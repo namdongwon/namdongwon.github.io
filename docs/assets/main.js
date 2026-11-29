@@ -558,10 +558,20 @@
       tHide = setTimeout(() => { if (cur === null) { mm.classList.remove("vis"); panes.forEach(x => x.classList.remove("go")); } }, still() ? 0 : 320);  // 불투명 0.3초로 사라진 뒤
     };
     const inside = el => el && (mmTop.contains(el) || mm.contains(el));
+    // 11/29 동원 캡처 "이거 누른 다음에 페이지가 변하면 이거 마우스 오버 계속 그 상태로 있으면 아래에 펼쳐지는 거 안 나오게 … 보기가 가려서":
+    // 메뉴 이름을 마우스로 누르면 칸을 닫고, 새 페이지에서도 마우스가 그 이름(또는 띠)에서 벗어날 때까지 열지 않음 — 누른 표시는 10초 안의 다음 페이지에만
+    let hold = false;
+    try { hold = Date.now() - (+sessionStorage.getItem("mm-hold") || 0) < 10000; sessionStorage.removeItem("mm-hold"); } catch (x) { /* 저장소가 막힌 창 */ }
     navA.forEach(a => {
-      a.addEventListener("mouseenter", () => { clearTimeout(tClose); clearTimeout(tOpen); tOpen = setTimeout(() => open(a.dataset.pg), cur !== null ? 60 : 150); });
-      a.addEventListener("mouseleave", () => clearTimeout(tOpen));
+      a.addEventListener("mouseenter", () => { if (hold) return; clearTimeout(tClose); clearTimeout(tOpen); tOpen = setTimeout(() => open(a.dataset.pg), cur !== null ? 60 : 150); });
+      a.addEventListener("mouseleave", () => { clearTimeout(tOpen); hold = false; });  // 누른 이름에서 벗어나면 다시 평소대로(옆 메뉴로 옮기면 열림)
+      a.addEventListener("click", ev => {
+        if (!ev.detail) return;  // 키보드 Enter는 그대로
+        hold = true; clearTimeout(tOpen); close();
+        try { sessionStorage.setItem("mm-hold", String(Date.now())); } catch (x) { /* 저장소가 막힌 창 */ }
+      });
     });
+    mmTop.addEventListener("mouseleave", ev => { if (!inside(ev.relatedTarget)) hold = false; });
     [mmTop, mm].forEach(el => {
       el.addEventListener("mouseleave", ev => { if (!inside(ev.relatedTarget)) { clearTimeout(tOpen); tClose = setTimeout(close, 200); } });
       el.addEventListener("mouseenter", () => clearTimeout(tClose));
