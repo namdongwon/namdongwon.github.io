@@ -2497,7 +2497,8 @@ def render(site, poem, videos, photos, lang="ko"):
         # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
         # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
-        "home": f"""  <section id="home" class="rd-extra" aria-label="{t("home_label")}">
+        # 11/29 링크 점검(관리 화면 — 11/19부터 48곳 '열리지 않음'): 메뉴 '시집 뒷면' book/#back은 main.js가 읽는 주소라 자리가 없었음 → 첫 화면 맨 앞에 숨은 #back 표시(hidden — 화면 · 스크롤 그대로)
+        "home": f"""  <section id="home" class="rd-extra" aria-label="{t("home_label")}"><i id="back" hidden></i>
     <div class="l"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs hsl">{hs}</span></h1>{paths("pl")}</div>
     <div class="r book"><div class="side"><p class="hs" aria-hidden="true">{hs}</p>{paths("ps")}</div>
