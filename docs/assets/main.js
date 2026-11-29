@@ -1387,6 +1387,17 @@
       if (!t || gaSent.has(t) || /@|\d[\d\s-]{6,}\d/.test(t)) return;  // 메일 주소 · 전화번호 꼴은 보내지 않음(GA4 정책 — 개인 식별 정보 금지)
       gaSent.add(t);
       document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search", q: t, r: n } }));
+      // 11/29 사이트 검색어 데이터 설계(관리 화면 — 동원 "권장대로 1~4"): 결과가 0이면 search_empty도 — GA4 맞춤 측정기준 없이 이벤트 이름만으로 '결과 없음'을 셈
+      if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_empty", q: t } }));
+    };
+    // 결과 줄 누름(search_click) — 그때 칸의 검색어(같은 거르기) + 갈 곳(사이트 안은 경로 · 바깥은 주소 그대로) · 최근 검색어 줄 누름은 빼고 결과 줄만
+    const gaClick = a => {
+      const t = inp.value.trim().slice(0, 100);
+      if (!t || /@|\d[\d\s-]{6,}\d/.test(t)) return;
+      let u = a.getAttribute("href") || "";
+      try { const l = new URL(a.href); if (l.origin === location.origin) u = l.pathname + l.hash; } catch (x) { /* 그대로 */ }
+      clearTimeout(gaT); gaSearch(t, res.querySelectorAll("a").length);  // 1.5초 전에 눌러도 search가 먼저 남게(같은 말은 한 번)
+      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_click", q: t, u: u.slice(0, 200) } }));
     };
     const SR_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5" stroke-linecap="round"/></svg>';  // 찾기 칸 돋보기와 같은 선
     // 페이지 줄(맨 위 메뉴의 칸)은 돋보기 대신 32px 사각 그림 + 설명 한 줄(11/16 시안 찾기결과그림시안_v1 A) — 그림 · 설명은 build.py가 여섯째 값으로
@@ -1590,7 +1601,7 @@
       const a = ev.target.closest("a, button[data-q]");
       if (!a) return;
       if (a.dataset.q) { inp.value = a.dataset.q; run(); inp.focus(); return; }
-      if (res.contains(a)) remember(a.dataset.t || inp.value);  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
+      if (res.contains(a)) { gaClick(a); remember(a.dataset.t || inp.value); }  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
       const href = a.getAttribute("href") || "";
       if (!href.startsWith("#") && a.target !== "_blank") {  // 사이트 안 다른 쪽(10/31 쪽 나누기 — book/#toc 등): 창을 닫고 쌓아 둔 기록 칸을 그 쪽 주소로 바꿔 옮김(뒤로 가기는 찾기 전 자리로)
         ev.preventDefault();

@@ -203,6 +203,8 @@
     const d = ev.detail || {};
     if (!st.loaded || !window.gtag) return;
     if (d.n === "search") window.gtag("event", "search", { search_term: d.q, results: d.r });
+    else if (d.n === "search_empty") window.gtag("event", "search_empty", { search_term: d.q });  // 11/29 관리 화면 사이트 검색어 — 결과 없음
+    else if (d.n === "search_click") window.gtag("event", "search_click", { search_term: d.q, link_url: d.u });  // 11/29 — 누른 결과(사이트 안은 경로)
     else if (d.n === "poem_read") window.gtag("event", "poem_read", { lang: d.lang });
     else if (d.n === "share") window.gtag("event", "share", { method: d.m, content_type: d.t, item_id: d.id });  // 11/19 GA4 권장 share — page(쪽 공유) · photo(사진 링크) · image(「탁본」 그림)
   });
