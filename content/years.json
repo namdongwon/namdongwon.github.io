@@ -61,7 +61,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "",
+        "text": "Began studying photography",
+        "note": ""
+      },
+      "ja": {
+        "text": "写真を学び始める",
+        "note": ""
+      },
+      "ru": {
+        "text": "Начал изучать фотографию",
+        "note": ""
+      },
+      "es": {
+        "text": "Empieza a estudiar fotografía",
+        "note": ""
+      },
+      "fr": {
+        "text": "Commence à étudier la photographie",
         "note": ""
       }
     },
