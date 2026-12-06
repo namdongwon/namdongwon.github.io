@@ -684,20 +684,64 @@
     },
     {
       "post": "DWc-rG2Egc1",
+      "where": "",
+      "alt": "",
+      "art": {
+        "artist": "",
+        "title": "",
+        "year": "",
+        "show": "",
+        "venue": ""
+      },
       "en": {
-        "where": "As I change, nature looks different too"
+        "where": "As I change, nature looks different too",
+        "alt": "",
+        "art": {
+          "artist": "",
+          "title": "",
+          "show": "",
+          "venue": ""
+        }
       },
       "ja": {
-        "where": "私が変わると、自然も違って見えますね"
+        "where": "私が変わると、自然も違って見えますね",
+        "alt": "",
+        "art": {
+          "artist": "",
+          "title": "",
+          "show": "",
+          "venue": ""
+        }
       },
       "ru": {
-        "where": "Когда меняюсь я, природа тоже выглядит иначе"
+        "where": "Когда меняюсь я, природа тоже выглядит иначе",
+        "alt": "",
+        "art": {
+          "artist": "",
+          "title": "",
+          "show": "",
+          "venue": ""
+        }
       },
       "es": {
-        "where": "Cuando yo cambio, la naturaleza también se ve distinta"
+        "where": "Cuando yo cambio, la naturaleza también se ve distinta",
+        "alt": "",
+        "art": {
+          "artist": "",
+          "title": "",
+          "show": "",
+          "venue": ""
+        }
       },
       "fr": {
-        "where": "Quand je change, la nature aussi me semble différente"
+        "where": "Quand je change, la nature aussi me semble différente",
+        "alt": "",
+        "art": {
+          "artist": "",
+          "title": "",
+          "show": "",
+          "venue": ""
+        }
       }
     }
   ]
