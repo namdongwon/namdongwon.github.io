@@ -155,6 +155,58 @@
         "title": "",
         "desc": "Contacter Dongwon Nam : adresse e-mail et réponses aux questions fréquentes, comme la citation des poèmes ou le délai de réponse."
       }
+    },
+    {
+      "page": "음악 — /music/",
+      "path": "/music/",
+      "title": "",
+      "desc": "시가 노래가 되면 — 남동원이 쓴 시로 만든 음악을 곡마다 가사와 함께 듣는 페이지입니다.",
+      "en": {
+        "title": "",
+        "desc": "When a poem becomes a song — music made from Dongwon Nam’s poems, to listen to with the lyrics, track by track."
+      },
+      "ja": {
+        "title": "",
+        "desc": "詩が歌になると — ナム・ドンウォンの詩から生まれた音楽を、曲ごとに歌詞とともに聴けるページです。"
+      },
+      "ru": {
+        "title": "",
+        "desc": "Когда стихи становятся песней — музыка на стихи Нам Донвона: слушайте треки и читайте тексты."
+      },
+      "es": {
+        "title": "",
+        "desc": "Cuando un poema se vuelve canción — música creada a partir de los poemas de Dongwon Nam, para escuchar con la letra, tema a tema."
+      },
+      "fr": {
+        "title": "",
+        "desc": "Quand un poème devient chanson — la musique tirée des poèmes de Dongwon Nam, à écouter avec les paroles, morceau par morceau."
+      }
+    },
+    {
+      "page": "로코코 — /rococo/",
+      "path": "/rococo/",
+      "title": "",
+      "desc": "로코코 — 본 전시를 오래 오래. 한 점 한 점 남기는 전시 기록 앱을 남동원이 만들고 있습니다.",
+      "en": {
+        "title": "",
+        "desc": "Rococo — long after the show. An app by Dongwon Nam for keeping your exhibition log, one piece at a time."
+      },
+      "ja": {
+        "title": "",
+        "desc": "ロココ — 観た展示を、いつまでも。ナム・ドンウォンが作っている、一点ずつ残す展示記録アプリです。"
+      },
+      "ru": {
+        "title": "",
+        "desc": "Rococo — надолго после выставки. Приложение Нам Донвона: дневник выставок, работа за работой."
+      },
+      "es": {
+        "title": "",
+        "desc": "Rococo — mucho después de la exposición. La app de Dongwon Nam para llevar tu registro de exposiciones, obra a obra."
+      },
+      "fr": {
+        "title": "",
+        "desc": "Rococo — bien après l’exposition. L’application de Dongwon Nam pour garder votre carnet d’expositions, œuvre après œuvre."
+      }
     }
   ]
 }
