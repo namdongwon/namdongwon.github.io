@@ -864,6 +864,11 @@ PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", 
 # 허용은 지금 쓰는 곳만 — 스스로(self) · GA4(googletagmanager · google-analytics · www.google.com/g/collect — 실측 11/16 gtag가 이리로도 보냄) · Clarity · Cloudflare 웹 분석 · YouTube(nocookie 포함) · 구글 폼.
 # 쪽 안 스크립트(머리 시작 줄 · speculationrules)와 onerror · onload 같은 속성은 그 쪽의 글로 sha256을 재어 허락('unsafe-inline' 없이) · 데이터 JSON(application/json · ld+json)은 실행되지 않아 뺌
 # frame-ancestors · report-uri는 meta로 안 됨 — 뺌. 스타일은 JS가 style을 바꾸고 style 속성 셋이 있어 'unsafe-inline' 그대로
+# 이벤트 속성 대신 쓰는 작은 스크립트(12/6 제안 11 — CSP에서 'unsafe-hashes' 빼기): 같은 글이라 쪽마다 해시 하나
+# · main.js를 못 받으면 .js · .intro를 빼서 글이 숨은 채로 남지 않게(전엔 <script onerror>) — main.js 태그 바로 뒤에 두어 오류 알림보다 먼저 붙음
+MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js","intro")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
+# · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
+TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
 CSP_HOSTS = {
     "script": "https://www.googletagmanager.com https://*.clarity.ms https://static.cloudflareinsights.com https://www.youtube.com",
     "connect": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.clarity.ms https://cloudflareinsights.com https://docs.google.com",
@@ -888,6 +893,8 @@ def csp_meta(h, join=False):
     scripts, hands = csp_hashes(h)
     if join:
         scripts, hands = scripts | CSP_JOIN[0], hands | CSP_JOIN[1]
+    if hands:  # 인라인 이벤트 속성(onclick · onload …)은 쓰지 않기로 함(12/6 제안 11) — 생기면 알리고, 막히지 않게 unsafe-hashes로 허락
+        print(f"알림: 인라인 이벤트 속성 {len(hands)}종 — 작은 <script>나 main.js의 addEventListener로 옮길 것(CSP unsafe-hashes가 다시 들어감)")
     s = " ".join(sorted(scripts)) + ((" 'unsafe-hashes' " + " ".join(sorted(hands))) if hands else "")
     pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}; style-src 'self' 'unsafe-inline'; "
            f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}; "
@@ -2302,7 +2309,7 @@ def render(site, poem, videos, photos, lang="ko"):
     if ME_IMG.exists():
         with Image.open(ME_IMG) as im:
             # 대체 글(11/2 동원 버튼 '짧은 설명 넣기 (권장)' — 전엔 빈칸이라 hiddentext 알림 · 화면 읽기에 아무 말 없음): ui.json me_alt 세 판
-            tk_pic = f'<img class="tk-p" src="{P}assets/img/me.webp" alt="{t("me_alt")}" width="{im.width}" height="{im.height}" decoding="async" fetchpriority="high" onload="this.closest(\'.tk\').classList.add(\'pgo\')" onerror="this.closest(\'.tk\').classList.add(\'pgo\')">'  # 받는 대로 보이기 — main.js(느린 휴대폰에서 2초+)를 기다리지 않음(11/14 'A 사람 먼저')
+            tk_pic = f'<img class="tk-p" src="{P}assets/img/me.webp" alt="{t("me_alt")}" width="{im.width}" height="{im.height}" decoding="async" fetchpriority="high">' + TK_PGO_JS  # 받는 대로 보이기 — main.js(느린 휴대폰에서 2초+)를 기다리지 않음(11/14 'A 사람 먼저')
     tk = (f'<div class="tk"><p class="tk-w" aria-hidden="true" lang="en">{" ".join(f"<span>{w}</span>" for w in t("tk_word").split())}</p>{tk_pic}'
           f'<div class="tk-s"><p class="s" lang="en">{tk_big}</p><p class="ab">{tk_about}</p></div>'
           f'<div class="tk-l"><p class="k">{t("tk_kick")}</p><p class="tt">{tk_title}</p>'
@@ -2723,7 +2730,7 @@ def render(site, poem, videos, photos, lang="ko"):
 {sheet if bpg else ""}
 {pv if k == "photo" else ""}{srch}<script id="sidx" type="application/json">{sidx}</script><script id="nw" type="application/json">{nw_js}</script>
 <script id="ui" type="application/json">{ui_js}</script>
-{f'<script src="{P}assets/turbo.js" defer data-turbo-eval="false"></script>{chr(10)}' if k in TURBO_PG else ""}<script src="{P}assets/main.js" defer data-turbo-eval="false" onerror="document.documentElement.classList.remove('js','intro')"></script>
+{f'<script src="{P}assets/turbo.js" defer data-turbo-eval="false"></script>{chr(10)}' if k in TURBO_PG else ""}<script src="{P}assets/main.js" defer data-turbo-eval="false"></script>{MAIN_ERR_JS}
 <script src="{P}assets/cursor.js" defer data-turbo-eval="false"></script>
 {consent_html(L, ga, urlparse(base).netloc or base, clarity(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}{cf_tag(site)}</body>
 </html>
@@ -2840,7 +2847,7 @@ def page_privacy(site, lang, ver=None):
 <link rel="canonical" href="{e(base)}{"/" + lang if tr_ else ""}/privacy/"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{R}favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="{R}assets/style.css">
 <script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
-<body ontouchstart=""><div class="ppt"><a class="ppl" href="{up}">{e(site.get("logo") or site["name"])}</a><a class="ppb" href="{up}">{g(P["back"])}</a></div><main class="pp">
+<body><div class="ppt"><a class="ppl" href="{up}">{e(site.get("logo") or site["name"])}</a><a class="ppb" href="{up}">{g(P["back"])}</a></div><main class="pp">
 <h1 class="h2">{g(P["title"])}</h1>
 {oldbar}{sels}<p class="lead">{g(lead)}</p>
 {ckp}{toc}{secs}
@@ -2868,11 +2875,20 @@ def page_404(site, ja=True):
         if all(ui[x].get(lx) for x in ("nf_title", "nf_lead", "nf_back")):
             sl = (lambda key, lx=lx: e(ui[key][lx]))
             jp += f'\n<p class="lead" lang="{lx}">{sl("nf_title")}. {sl("nf_lead")}</p>\n<p lang="{lx}"><a class="buy" href="/{lx}/">{sl("nf_back")}</a></p>\n{five(lx, f"/{lx}/")}'
+    # 언어판 주소(/en/없는쪽/ 등)로 들어오면 그 말 줄을 맨 위로(12/6 제안 14 — GitHub Pages는 404.html 한 장이라 주소 앞부분을 보고 브라우저에서 순서만 바꿈 · 스크립트가 꺼져도 지금처럼 한국어 먼저 여섯 말이 다 보임)
+    nf_txt = {"ko": [ui["nf_title"]["ko"], ui["nf_lead"]["ko"]], "en": [ui["nf_title"]["en"], ui["nf_lead"]["en"]]}
+    for lx in ("ja", "ru", "es", "fr"):
+        if all(ui[x].get(lx) for x in ("nf_title", "nf_lead", "nf_back")):
+            nf_txt[lx] = [ui["nf_title"][lx], ui["nf_lead"][lx]]
+    nf_js = ('<script>(function(T){var m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1],M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),l=L&&T[L]&&M.querySelector(\'p.lead[lang="\'+L+\'"]\'),'
+             'b=l&&M.querySelector(\'p[lang="\'+L+\'"]:not(.lead)\'),n=l&&M.querySelector(\'nav[lang="\'+L+\'"]\'),k=h&&h.nextElementSibling;if(!(h&&l&&b&&n&&k))return;'
+             'document.documentElement.lang=L;document.title=document.title.split(" \\u2014 ")[0]+" \\u2014 "+T[L][0];k.lang="ko";k.textContent=T.ko[0]+". "+T.ko[1];'
+             'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n)})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
-<body ontouchstart=""><main class="nf" style="min-height:100vh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
+<body><main class="nf" style="min-height:100vh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
 <p class="label" style="justify-content:center">404</p>
 <h1 class="h2" style="margin-top:0">{k("nf_title")}</h1>
 <p class="lead">{k("nf_lead")}</p>
@@ -2880,7 +2896,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main><script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
+{five("en", "/en/")}{jp}</main>{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
 """
 
 

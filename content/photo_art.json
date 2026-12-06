@@ -446,7 +446,7 @@
         "venue": ""
       },
       "en": {
-        "where": "",
+        "where": "An artistic way of looking at nature",
         "alt": "A person stands at the edge of a green pond below a tall rock cliff covered in plants",
         "art": {
           "artist": "",
@@ -456,7 +456,7 @@
         }
       },
       "ja": {
-        "where": "",
+        "where": "自然を見つめる芸術的なまなざし",
         "alt": "草の生えた高い岩壁の下、緑色の水辺に人がひとり立っている",
         "art": {
           "artist": "",
@@ -466,7 +466,7 @@
         }
       },
       "ru": {
-        "where": "",
+        "where": "Художественный взгляд на природу",
         "alt": "Человек стоит у зелёной воды под высокой скалой, поросшей травой",
         "art": {
           "artist": "",
@@ -476,7 +476,7 @@
         }
       },
       "es": {
-        "where": "",
+        "where": "Una mirada artística a la naturaleza",
         "alt": "Una persona de pie junto a un agua verde, al pie de un alto acantilado de roca cubierto de hierba",
         "art": {
           "artist": "",
@@ -486,7 +486,7 @@
         }
       },
       "fr": {
-        "where": "",
+        "where": "Un regard artistique sur la nature",
         "alt": "Une personne debout au bord d’une eau verte, au pied d’une haute falaise rocheuse couverte d’herbe",
         "art": {
           "artist": "",
@@ -680,6 +680,24 @@
           "show": "",
           "venue": ""
         }
+      }
+    },
+    {
+      "post": "DWc-rG2Egc1",
+      "en": {
+        "where": "As I change, nature looks different too"
+      },
+      "ja": {
+        "where": "私が変わると、自然も違って見えますね"
+      },
+      "ru": {
+        "where": "Когда меняюсь я, природа тоже выглядит иначе"
+      },
+      "es": {
+        "where": "Cuando yo cambio, la naturaleza también se ve distinta"
+      },
+      "fr": {
+        "where": "Quand je change, la nature aussi me semble différente"
       }
     }
   ]
