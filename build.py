@@ -1851,8 +1851,9 @@ def render(site, poem, videos, photos, lang="ko"):
     # 자주 묻는 질문(11/5 동원 "FAQ를 넣는다고 한다면" → 원고 기준/웹사이트 FAQ 원고_v1.md · 목업 FAQ시안_v1 'A 접힘 (권장)' — 프라다 · 고야드 고객 서비스 꼴):
     # 연락 칸 오른쪽 메일 · 링크 아래 · 브라우저 접힘 칸(details — 자바스크립트 없이도 열림) · 첫 질문만 펼침 · 찾기(⌘K)로 오면 그 질문이 펼쳐진 채(main.js 깊은 링크)
     fq = c.get("faq") or []
-    faq = (f'<div class="faq"><h3 class="fqh">{t("faq_title")}</h3>'
-           + "".join(f'<details class="fq" id="fq{i}"{" open" if i == 1 else ""}><summary>{note_html(x["q"], lang)}</summary><p>{note_html(x["a"], lang)}</p></details>' for i, x in enumerate(fq, 1))
+    # 12/8 B — 넷째(강연 · 협업 … 문의)는 답 아래 '메일 칸 열기 ↑'(data-mail) · 질문 수는 머리 오른쪽(data-n — 글자에는 넣지 않음)
+    faq = (f'<div class="faq"><h3 class="fqh" data-n="{len(fq)}">{t("faq_title")}</h3>'
+           + "".join(f'<details class="fq" id="fq{i}"{" open" if i == 1 else ""}{" data-mail" if i == 4 else ""}><summary>{note_html(x["q"], lang)}</summary><p>{note_html(x["a"], lang)}</p></details>' for i, x in enumerate(fq, 1))
            + '</div>') if fq else ""
     sns = "".join(f'<a href="{e(l["url"])}" target="_blank" rel="noopener">{e(l["name"])} ↗</a>' for l in links)  # 밖으로 나가는 링크는 ↗(10/25 다듬기 가5)
     # 문의 폼(Formspree)을 붙이기 전에는 폼을 접고 인스타그램으로 — 다 쓰고 보낸 뒤에야 '연결 전'을 알게 되지 않게(10/25 다듬기 가4)
@@ -1871,6 +1872,32 @@ def render(site, poem, videos, photos, lang="ko"):
     em = c.get("email") or {}
     mail = (f'<p class="mail"><span>{t("mail")}</span><a class="buy ml" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
             f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></p>') if em.get("user") and em.get("domain") else ""
+    # 12/8 동원 '연락하기는 B로 하자'(11/9 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기 — 레퍼런스 Prada 연락 · Ada Limón · Celine FAQ · Rauno · Claudia Rankine):
+    # 길 세 칸(인스타그램 메시지 · 메일 · 방명록 — 올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 맨 아래 상태 줄) · 닫힌 길 '원고 읽고 평하기' ·
+    # 자주 묻는 질문은 칩(main.js가 아래 details 여섯을 칩으로 바꿈 — 스크립트가 없으면 details 그대로 · #fq1~6 깊은 링크 그대로). 메일 주소는 전처럼 뒤집은 조각(data-u · data-d)만
+    ig_u = link_url(site, "instagram")
+    ig_h = "@" + ig_u.rstrip("/").rsplit("/", 1)[-1] if ig_u else ""
+    ct_ic = {"ig": '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>',
+             "mail": '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2 12 13l8.4-5.8"/>',
+             "gb": '<rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M8 9h8M8 12.5h8M8 16h4.5"/>'}
+
+    def ct_path(n, k, name, sn, st, closed_dot, gd):
+        ic = f'<span class="ct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{ct_ic[k]}</svg></span>'
+        dot = '<span class="ct-dt" aria-hidden="true"></span>' if closed_dot else '<span class="ct-dt f" aria-hidden="true"></span>'
+        return (f'<div class="ct-path" data-k="{k}" style="--n:{n - 1}"><svg class="ct-edge" aria-hidden="true"><rect class="b" pathLength="1"/><rect class="k" pathLength="1"/></svg>{ic}'
+                f'<button type="button" class="ct-ph" aria-expanded="false" aria-controls="ct-gd-{k}"><span class="ct-hd"><span class="ct-no">{n:02d}</span>'
+                f'<span class="ct-nm">{name}</span><span class="ct-sn">{sn}</span><span class="ct-st">{dot}{st}</span></span></button>'
+                f'<div class="ct-gd" id="ct-gd-{k}"><div><div class="ct-gi">{gd}</div></div></div></div>')
+    ct_mail = (f'<span class="ct-gk">{t("mail")}</span><div class="ct-mrow"><a class="ml ct-addr" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
+               f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></div><p class="ct-fail" hidden></p><p class="ct-gt">{t("ct_mail_g")}</p>') if em.get("user") and em.get("domain") else f'<p class="ct-gt">{t("ct_mail_g")}</p>'
+    ct_paths_html = (f'<div class="ct-paths" role="group" aria-label="{t("ct_paths")}">'
+             + ct_path(1, "ig", t("ct_ig_n"), t("ct_ig_s"), t("ct_st_ig"), False,
+                       f'<span class="ct-gk">{L["nav"][2]}</span><span class="ct-big">{e(ig_h)}</span><a class="ct-go" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener">{t("ask_off")} ↗</a>')
+             + ct_path(2, "mail", t("mail"), t("ct_mail_s"), t("ct_st_mail"), False, ct_mail)
+             + ct_path(3, "gb", t("gb_title"), t("ct_gb_s"), t("ct_st_gb"), True,
+                       f'<span class="ct-gk">{t("gb_title")}</span><span class="ct-big">{t("next_d_guestbook")}</span><p class="ct-gt">{t("gb_when")}</p><a class="ct-go r" href="~R~guestbook/">{t("gb_title")} <i aria-hidden="true">→</i></a>')
+             + '</div>'
+             + f'<div class="ct-off" aria-disabled="true"><span class="ct-nm2">{t("ct_off_n")}</span><span class="ct-tx">{t("ct_off_t")}</span><span class="ct-st"><span class="ct-dt x" aria-hidden="true"></span>{t("ct_st_off")}</span></div>')
     # 방명록(10/26 동원 "방명록은 A 같은 글자 목록으로 하자" — 설계 `기준/웹사이트 방명록 설계_v2.md`) — 11/2부터 제 쪽(/guestbook/ · #guestbook 칸 — 관리 화면 미리 보기 자리, 전엔 연락 칸 안).
     # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
@@ -2565,11 +2592,10 @@ def render(site, poem, videos, photos, lang="ko"):
     {"" if solo else f'<div class="r"><p class="sub">{t("past")}</p>{past}</div>'}
   </section>
 """,
-        "contact": f"""  <section id="contact" aria-labelledby="contact-t">
+        "contact": f"""  <section id="contact" class="ct" aria-labelledby="contact-t">
     <p class="label">{t("label_contact")}</p>
-    <div class="l"><h2 class="h2" id="contact-t">{t("contact_title")}</h2><p class="lead">{lead}</p></div>
-    <div class="r">{ask}{mail}
-      <p class="sns">{sns}</p>{faq}</div>
+    <div class="l"><h2 class="h2" id="contact-t">{t("contact_title")}</h2><p class="lead">{lead}</p><span class="ct-rule" aria-hidden="true"></span><p class="sns">{sns}</p></div>
+    <div class="r">{ct_paths_html}{faq}</div>
   </section>
 """,
         "rococo": rococo_sec(),

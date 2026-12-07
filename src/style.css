@@ -2159,3 +2159,159 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 @media (prefers-reduced-motion:reduce){.gx,.gx *,.gx *::before,.gx *::after{animation:none!important;transition:none!important}}
 :root[data-motion="reduce"] .gx[data-sent] .gx-pill{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gx[data-sent] .gx-pill{visibility:hidden}}
+
+/* ── 12/8 연락하기 B 길 고르기(동원 '연락하기는 B로 하자' — 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기 · 레퍼런스 Prada 연락 · Ada Limón · Celine FAQ · Rauno · Claudia Rankine):
+   길 세 칸(올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 상태 줄) · 닫힌 길 · 질문 칩(답은 그 줄 바로 아래 · 한 번에 하나) · 이름은 모두 ct- */
+.ct{--ct-pr:cubic-bezier(.5,0,.5,1);--ct-e:cubic-bezier(.2,.75,.1,1)}
+@media (min-width:1180px){main>#contact.ct{grid-template-columns:minmax(0,360px) minmax(0,760px);justify-content:center;column-gap:72px}}
+@media (min-width:768px) and (max-width:1179px){
+  main>#contact.ct{grid-template-columns:minmax(0,760px);justify-content:center}
+  main>#contact.ct>.l{grid-column:1;grid-row:2;position:static;margin-top:16px}
+  main>#contact.ct>.r{grid-column:1;grid-row:3;margin-top:44px}
+}
+.ct .h2{font:400 clamp(40px,4.4vw,64px)/1.2 var(--serif);letter-spacing:-.035em}
+.ct .lead{margin-top:22px;font:300 15px/1.9 var(--sans);color:var(--muted);word-break:keep-all}
+.ct-rule{display:block;width:32px;height:1px;margin-top:30px;background:var(--ink);transform-origin:left}
+.js .ct-rule{animation:ct-rule .9s var(--ct-e) .55s both}
+@keyframes ct-rule{from{transform:scaleX(0)}}
+.ct .sns{margin-top:30px}
+/* 길 칸 */
+.ct-paths{display:flex;gap:12px;align-items:stretch}
+.ct-path{position:relative;display:flex;flex-direction:column;flex:var(--g,1) 1 0px;min-width:0;overflow:hidden;background:var(--bg);transition:flex-grow .62s var(--ct-e)}
+.js .ct-path{animation:ct-in .8s var(--ct-e) both;animation-delay:calc(.25s + var(--n) * 90ms)}
+@keyframes ct-in{from{opacity:0;transform:translateY(10px)}}
+.ct-edge{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ct-edge rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);fill:none;stroke-width:1px}
+.ct-edge .b{stroke:var(--rule)}
+.ct-edge .k{stroke:var(--ink);stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .2s var(--ct-pr)}
+.ct-path.open .ct-edge .k,.ct-path:has(.ct-ph:focus-visible) .ct-edge .k{stroke-dashoffset:0;transition-duration:.34s}
+@media (hover:hover){.ct-path:hover .ct-edge .k{stroke-dashoffset:0;transition-duration:.34s}}
+.ct-path:has(.ct-ph:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.ct .ct-ph{position:relative;flex:1 0 auto;display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:0;padding:22px 22px 20px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;outline:0}
+.js .ct .ct-ph:active{transform:none}
+.ct-path.open .ct-ph{flex:none}
+.ct-ph:active .ct-hd{transform:scale(.985)}
+.ct-hd{flex:1 0 auto;display:flex;flex-direction:column;width:200px;transform-origin:left top;transition:transform .15s ease}
+.ct-hd .ct-st{margin-top:auto;padding-top:16px}
+.ct-no{display:block;font:400 11px/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--faint);transition:color .3s ease}
+.ct-nm{display:block;margin-top:30px;font:400 19px/1.3 var(--serif);letter-spacing:-.01em;color:var(--ink);word-break:keep-all;transition:color .35s ease}
+.ct-sn{display:block;margin-top:12px;font:400 14px/1.7 var(--serif);color:var(--muted);word-break:keep-all;transition:opacity .35s ease,color .35s ease}
+.ct-st{display:flex;align-items:center;gap:6px;margin-top:16px;font:400 11px/1.3 var(--sans);letter-spacing:.04em;color:var(--faint);transition:color .35s ease}
+.ct-dt{width:5px;height:5px;border-radius:50%;border:1px solid currentColor;flex:none}
+.ct-dt.f{background:currentColor}
+.ct-dt.x{position:relative}
+.ct-dt.x::after{content:"";position:absolute;left:-2px;top:1px;width:7px;height:1px;background:currentColor;transform:rotate(-45deg)}
+.ct-ic{position:absolute;top:20px;right:20px;width:20px;height:20px;color:var(--faint);pointer-events:none;transition:color .25s ease,transform .45s var(--ct-e)}
+.ct-ic svg{display:block;width:20px;height:20px}
+.ct-path.open :is(.ct-ic,.ct-no){color:var(--ink)}
+@media (hover:hover){.ct-path:hover :is(.ct-ic,.ct-no){color:var(--ink)}.ct-path:hover .ct-ic{transform:translateY(-2px)}}
+/* 하나가 열리면 나머지는 회색으로 물러남(Celine) — 이름은 칸 끝에서 흐려짐 */
+.ct-paths.has-open .ct-path:not(.open) .ct-nm{color:var(--faint)}
+.ct-paths.has-open .ct-path:not(.open) .ct-sn{opacity:0}
+.ct-paths.has-open .ct-path:not(.open) .ct-st{color:var(--line)}
+@media (hover:hover){.ct-paths.has-open .ct-path:not(.open):hover .ct-nm{color:var(--ink)}}
+.ct-paths.has-open .ct-path:not(.open) .ct-ph{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent calc(100% - 6px));mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent calc(100% - 6px))}
+/* 펼친 안내 */
+.ct-gd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ct-e)}
+.ct-path.open .ct-gd,html:not(.js) .ct-gd{grid-template-rows:1fr}
+.ct-gd>div{overflow:hidden;min-height:0}
+.ct-gi{width:372px;max-width:calc(100% - 44px);margin:0 22px;padding:4px 0 22px;border-top:1px solid var(--rule)}
+.ct-gi>*{opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .4s var(--ct-e)}
+.ct-path.open .ct-gi>*,html:not(.js) .ct-gi>*{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--ct-e)}
+.ct-path.open .ct-gi>:nth-child(1){transition-delay:.16s}
+.ct-path.open .ct-gi>:nth-child(2){transition-delay:.24s}
+.ct-path.open .ct-gi>:nth-child(3){transition-delay:.32s}
+.ct-path.open .ct-gi>:nth-child(n+4){transition-delay:.4s}
+.ct-gk{display:block;margin-top:20px;font:400 11px/1 var(--sans);letter-spacing:.04em;color:var(--faint)}
+.ct-big{display:block;margin-top:8px;font:400 22px/1.5 var(--serif);color:var(--ink);word-break:keep-all}
+.ct-mrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:8px}
+.ct .ct-addr{font:400 22px/1.5 var(--serif);color:var(--ink);text-decoration:none;-webkit-user-select:all;user-select:all;white-space:nowrap;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 1px no-repeat;transition:background-size .45s var(--ct-e)}
+.ct .ct-addr:hover{background-size:100% 1px}
+.ct .ct-addr:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ct-gt{margin-top:12px;font:300 14px/1.9 var(--sans);color:var(--muted);word-break:keep-all}
+.ct-kb{display:inline-block;margin:0 2px;padding:0 4px;border:1px solid var(--line);border-radius:2px;font:400 12.5px/1.6 var(--sans);color:var(--ink)}
+.ct-fail{margin-top:8px;font:400 12.5px/1.6 var(--sans);color:var(--ink)}
+.ct-fail[hidden]{display:none}
+/* 복사 — 누르면 글자가 위로 밀려 '복사됨 ✓'(Rauno) */
+.ct .ct-cp{position:relative;display:inline-grid;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--bg);font:400 12.5px/30px var(--sans);letter-spacing:.04em;color:var(--ink);cursor:pointer;flex:none;transition:border-color .2s var(--ct-pr),background-color .25s ease,transform .15s ease}
+.ct-cp span{grid-area:1/1;text-align:center;transition:transform .35s var(--ct-e),opacity .35s ease}
+.ct-cp .b{transform:translateY(100%);opacity:0}
+.ct-cp.done .a{transform:translateY(-100%);opacity:0}
+.ct-cp.done .b{transform:none;opacity:1}
+.ct .ct-cp:hover{border-color:var(--ink)}
+.js .ct .ct-cp:active{transform:scale(.96);background:var(--hv)}
+.ct .ct-cp:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ct .ct-go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;height:38px;padding:0 16px;border-radius:var(--btn-r);background:var(--ink);color:var(--bg);font:400 12.5px/1 var(--sans);letter-spacing:.04em;text-decoration:none;transition:opacity .25s ease,transform .15s ease}
+.ct-go i{font-style:normal;display:inline-block;transition:transform .35s var(--ct-e)}
+.ct .ct-go:hover{opacity:.85}
+.ct .ct-go.r:hover i{transform:translateX(4px)}
+.ct .ct-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* 닫힌 길 — 숨기지 않고 흐리게 + 상태 글(Prada '(Offline)') */
+.ct-off{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:0 22px;margin-top:12px;padding:16px 22px;border:1px solid var(--rule);color:var(--line)}
+.js .ct-off{animation:ct-fade .7s ease .8s both}
+@keyframes ct-fade{from{opacity:0}}
+.ct-nm2{font:400 15px/1.5 var(--serif);color:var(--line);white-space:nowrap}
+.ct-tx{font:400 13px/1.6 var(--serif);color:var(--faint);word-break:keep-all}
+.ct-off .ct-st{margin:0;color:var(--faint);white-space:nowrap}
+/* 자주 묻는 질문 칩 — 누르면 먹으로 차고, 답은 그 칩이 있는 줄 바로 아래로 */
+.ct .faq{margin-top:72px}
+.ct .fqh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--rule);font:400 11px/1.5 var(--sans);letter-spacing:.04em;color:var(--ink)}
+.ct .fqh::after{content:attr(data-n);color:var(--faint);font-variant-numeric:tabular-nums}
+.ct .faq.chipped>details{display:none}
+.ct-chips{position:relative;display:flex;flex-wrap:wrap;gap:12px}
+.ct .ct-chip{position:relative;z-index:0;display:inline-flex;align-items:center;gap:12px;max-width:100%;margin:0;padding:12px 16px;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:none;font:400 14px/1.5 var(--serif);color:var(--ink);text-align:left;word-break:keep-all;cursor:pointer;transition:border-color .2s var(--ct-pr),color .35s ease,transform .15s ease}
+.ct-chip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ct-e)}
+@media (hover:hover){.ct .ct-chip:hover{border-color:var(--ink)}.ct-chip:hover::before{transform:scaleX(.022)}}
+.ct .ct-chip.on{color:var(--bg);border-color:var(--ink)}
+.ct .ct-chip.on::before{transform:none}
+.js .ct .ct-chip:active{transform:scale(.98)}
+.ct .ct-chip:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ct-chip .n{font:400 11px/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--faint);transition:color .35s ease}
+.ct-chip.on .n{color:var(--line)}
+.ct-chip .pl{position:relative;width:9px;height:9px;flex:none;transition:transform .45s var(--ct-e)}
+.ct-chip .pl::before,.ct-chip .pl::after{content:"";position:absolute;left:0;top:4px;width:9px;height:1px;background:currentColor}
+.ct-chip .pl::after{transform:rotate(90deg)}
+.ct-chip.on .pl{transform:rotate(45deg)}
+.ct-ans{flex-basis:100%;display:grid;grid-template-rows:0fr;margin-top:-12px;transition:grid-template-rows .5s var(--ct-e)}
+.ct-ans.open{grid-template-rows:1fr}
+.ct-ans>div{overflow:hidden;min-height:0}
+.ct-ai{position:relative;margin-top:12px;padding:22px 2px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ct-ai::before{content:"";position:absolute;top:-1px;left:var(--x0,0);width:var(--w0,0);height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ct-e) .1s}
+.ct-ans.open .ct-ai::before{transform:none}
+.ct-ai>*{opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .5s var(--ct-e)}
+.ct-ans.open .ct-ai>*{opacity:1;transform:none;transition:opacity .5s ease .18s,transform .7s var(--ct-e) .18s}
+.ct-ans.open .ct-ai>*+*{transition-delay:.28s}
+.ct-aq{font:400 11px/1.5 var(--sans);letter-spacing:.04em;color:var(--faint)}
+.ct-at{margin-top:8px;max-width:640px;font:400 15px/1.9 var(--serif);color:var(--ink);word-break:keep-all}
+.ct .ct-ax{position:relative;display:inline-flex;gap:6px;margin-top:12px;padding:4px 0;border:0;background:none;font:400 12.5px/1.2 var(--sans);color:var(--muted);cursor:pointer;transition:color .25s ease}
+.ct-ax::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:.35;transition:opacity .25s ease}
+.ct .ct-ax:hover{color:var(--ink)}
+.ct-ax:hover::after{opacity:1}
+.ct-ax i{font-style:normal;display:inline-block;transition:transform .35s var(--ct-e)}
+.ct-ax:hover i{transform:translateY(-3px)}
+.js .ct .ct-ax:active{transform:none;opacity:.55}
+.ct .ct-ax:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:767px){
+  .ct .h2{font-size:46px}
+  .ct-paths{flex-direction:column;gap:8px}
+  .ct-path{flex:none}
+  .ct .ct-ph{padding:16px}
+  .ct-hd{width:auto;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}
+  .ct-hd .ct-st{padding-top:0;margin-top:12px}
+  .ct-no{grid-row:1;padding-top:1px}
+  .ct-nm{margin-top:0;grid-row:1;grid-column:2;padding-right:30px}
+  .ct-sn{grid-column:2;margin-top:6px}
+  .ct-st{grid-column:2}
+  .ct-ic{top:16px;right:16px}
+  .ct-paths.has-open .ct-path:not(.open) .ct-sn{opacity:1}
+  .ct-paths.has-open .ct-path:not(.open) .ct-ph{-webkit-mask-image:none;mask-image:none}
+  .ct-gi{width:auto;max-width:none;margin:0 16px}
+  .ct .ct-addr,.ct-big{font-size:19px}
+  .ct-off{grid-template-columns:1fr auto;gap:6px 12px;padding:16px}
+  .ct-tx{grid-column:1/-1;grid-row:2}
+  .ct .faq{margin-top:64px}
+  .ct .ct-chip{padding:12px 12px 12px 16px}
+  main>#contact.ct>.r{margin-top:36px}
+}
+:root[data-motion="reduce"] .ct,:root[data-motion="reduce"] .ct *,:root[data-motion="reduce"] .ct *::before,:root[data-motion="reduce"] .ct *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.ct,.ct *,.ct *::before,.ct *::after{animation:none!important;transition:none!important}}

@@ -1851,7 +1851,10 @@
       "gb_reread": "처음부터 다시 읽기",
       "gb_nth": "{n}번째 글",
       "gb_next": "다음 글",
-      "gb_next_end": "다 읽음 — 남기기로"
+      "gb_next_end": "다 읽음 — 남기기로",
+      "ct_copy_fail": "복사하지 못했어요 — 주소를 길게 눌러 복사해 주세요.",
+      "ct_ans": "답 {n}",
+      "ct_open_mail": "메일 칸 열기"
     },
     "en": {
       "play": "Play {title}",
@@ -1918,7 +1921,10 @@
       "gb_reread": "Read again from the start",
       "gb_nth": "Note {n}",
       "gb_next": "Next note",
-      "gb_next_end": "Finished — leave a note"
+      "gb_next_end": "Finished — leave a note",
+      "ct_copy_fail": "Couldn’t copy — press and hold the address to copy it.",
+      "ct_ans": "Answer {n}",
+      "ct_open_mail": "Open the email panel"
     },
     "ja": {
       "play": "{title}を再生",
@@ -1985,7 +1991,10 @@
       "gb_reread": "最初から読み直す",
       "gb_nth": "{n}件目",
       "gb_next": "次のメッセージ",
-      "gb_next_end": "読み終えて、書き込みへ"
+      "gb_next_end": "読み終えて、書き込みへ",
+      "ct_copy_fail": "コピーできませんでした — アドレスを長押ししてコピーしてください。",
+      "ct_ans": "回答 {n}",
+      "ct_open_mail": "メール欄を開く"
     },
     "ru": {
       "play": "Воспроизвести: {title}",
@@ -2052,7 +2061,10 @@
       "gb_reread": "Читать сначала",
       "gb_nth": "Запись {n}",
       "gb_next": "Следующая запись",
-      "gb_next_end": "Дочитано — оставить запись"
+      "gb_next_end": "Дочитано — оставить запись",
+      "ct_copy_fail": "Не удалось скопировать — нажмите на адрес и удерживайте, чтобы скопировать.",
+      "ct_ans": "Ответ {n}",
+      "ct_open_mail": "Открыть почту"
     },
     "es": {
       "play": "Reproducir {title}",
@@ -2119,7 +2131,10 @@
       "gb_reread": "Volver a leer desde el principio",
       "gb_nth": "Nota {n}",
       "gb_next": "Nota siguiente",
-      "gb_next_end": "Terminado: dejar una nota"
+      "gb_next_end": "Terminado: dejar una nota",
+      "ct_copy_fail": "No se pudo copiar: mantén pulsada la dirección para copiarla.",
+      "ct_ans": "Respuesta {n}",
+      "ct_open_mail": "Abrir el correo"
     },
     "fr": {
       "play": "Lire {title}",
@@ -2186,7 +2201,10 @@
       "gb_reread": "Relire depuis le début",
       "gb_nth": "Mot {n}",
       "gb_next": "Mot suivant",
-      "gb_next_end": "Terminé — laisser un mot"
+      "gb_next_end": "Terminé — laisser un mot",
+      "ct_copy_fail": "Impossible de copier — appuyez longuement sur l’adresse pour la copier.",
+      "ct_ans": "Réponse {n}",
+      "ct_open_mail": "Ouvrir l’e-mail"
     }
   },
   "pop_post": {
@@ -2968,5 +2986,101 @@
     "ru": "листайте свайпом",
     "es": "desliza para pasar",
     "fr": "balayez pour tourner"
+  },
+  "ct_paths": {
+    "ko": "연락 길",
+    "en": "Ways to reach me",
+    "ja": "連絡の方法",
+    "ru": "Способы связи",
+    "es": "Formas de contacto",
+    "fr": "Moyens de contact"
+  },
+  "ct_ig_n": {
+    "ko": "인스타그램 메시지",
+    "en": "Instagram message",
+    "ja": "Instagramメッセージ",
+    "ru": "Сообщение в Instagram",
+    "es": "Mensaje de Instagram",
+    "fr": "Message Instagram"
+  },
+  "ct_ig_s": {
+    "ko": "궁금한 것은 메시지로 가볍게 물어 주세요.",
+    "en": "For a quick question, just send a message.",
+    "ja": "気になることは、メッセージで気軽にどうぞ。",
+    "ru": "С вопросом — просто напишите в сообщения.",
+    "es": "Para una pregunta, basta con un mensaje.",
+    "fr": "Pour une question, un simple message suffit."
+  },
+  "ct_mail_s": {
+    "ko": "강연 · 협업 · 번역 · 인터뷰는 메일로 보내 주세요.",
+    "en": "Talks, collaborations, translations and interviews by email.",
+    "ja": "講演・コラボ・翻訳・取材はメールでお送りください。",
+    "ru": "Выступления, сотрудничество, переводы и интервью — на почту.",
+    "es": "Charlas, colaboraciones, traducciones y entrevistas, por correo.",
+    "fr": "Conférences, collaborations, traductions et entretiens : par e-mail."
+  },
+  "ct_gb_s": {
+    "ko": "공개로 남기는 한 줄은 방명록에.",
+    "en": "A public line goes in the guestbook.",
+    "ja": "公開のひとことは芳名録へ。",
+    "ru": "Открытая строка — в гостевую книгу.",
+    "es": "Una línea pública, en el libro de visitas.",
+    "fr": "Un mot public : dans le livre d’or."
+  },
+  "ct_st_ig": {
+    "ko": "비공개",
+    "en": "Private",
+    "ja": "非公開",
+    "ru": "Лично",
+    "es": "Privado",
+    "fr": "Privé"
+  },
+  "ct_st_mail": {
+    "ko": "비공개 · 사흘 안에 답장",
+    "en": "Private · reply within three days",
+    "ja": "非公開 · 三日以内に返信",
+    "ru": "Лично · ответ в течение трёх дней",
+    "es": "Privado · respuesta en tres días",
+    "fr": "Privé · réponse sous trois jours"
+  },
+  "ct_st_gb": {
+    "ko": "공개 · 월요일에 읽음",
+    "en": "Public · read on Mondays",
+    "ja": "公開 · 月曜日に読みます",
+    "ru": "Открыто · читаю по понедельникам",
+    "es": "Público · se lee los lunes",
+    "fr": "Public · lu le lundi"
+  },
+  "ct_off_n": {
+    "ko": "원고 읽고 평하기",
+    "en": "Manuscript reviews",
+    "ja": "原稿の講評",
+    "ru": "Разбор рукописей",
+    "es": "Lectura de manuscritos",
+    "fr": "Lecture de manuscrits"
+  },
+  "ct_off_t": {
+    "ko": "보내 주시는 원고를 따로 읽고 평해 드리지는 못해요.",
+    "en": "I can’t read or comment on manuscripts individually.",
+    "ja": "お送りいただく原稿を個別に読んで講評することはできません。",
+    "ru": "Я не могу читать и разбирать присланные рукописи.",
+    "es": "No puedo leer ni comentar manuscritos de forma individual.",
+    "fr": "Je ne peux ni lire ni commenter les manuscrits au cas par cas."
+  },
+  "ct_st_off": {
+    "ko": "받지 않음",
+    "en": "Not accepted",
+    "ja": "受け付けていません",
+    "ru": "Не принимаю",
+    "es": "No se aceptan",
+    "fr": "Non accepté"
+  },
+  "ct_mail_g": {
+    "ko": "제목에 [강연], [협업]처럼 문의 종류를 적어 주시면 먼저 확인하고, 사흘 안에 답장드릴게요.",
+    "en": "Put the kind of request in the subject, like [Talk] or [Collaboration], and I will reply within three days.",
+    "ja": "件名に［講演］［コラボ］のように種類を書いていただければ先に確認し、三日以内にお返事します。",
+    "ru": "Укажите в теме вид запроса, например [Выступление] или [Сотрудничество], — я отвечу в течение трёх дней.",
+    "es": "Indica el tipo de solicitud en el asunto, como [Charla] o [Colaboración], y te responderé en un plazo de tres días.",
+    "fr": "Indiquez le type de demande dans l’objet, par exemple [Conférence] ou [Collaboration], et je vous répondrai sous trois jours."
   }
 }

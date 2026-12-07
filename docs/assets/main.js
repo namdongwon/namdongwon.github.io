@@ -2425,6 +2425,180 @@
     });
   });
 
+  // 12/8 연락하기 B 길 고르기(동원 '연락하기는 B로 하자' — 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기): 길 세 칸 · 메일 복사 · 질문 칩 · 키보드
+  // 칸을 누르면 그 칸이 넓어지고(1 : 2.6 : 1) 안내가 차례로 떠오름 · 같은 칸을 다시 누르거나 Esc면 닫힘 · 접힌 안내 속 단추는 inert(Tab이 건너뜀) · 칸 사이 ←→
+  const ct = document.querySelector("#contact.ct");
+  if (ct) {
+    const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pathsEl = ct.querySelector(".ct-paths"), paths = pathsEl ? [...pathsEl.querySelectorAll(".ct-path")] : [];
+    const P = k => paths.find(p => p.dataset.k === k);
+    const openPath = p => {  // p가 없으면 모두 닫음
+      paths.forEach(x => {
+        const on = x === p;
+        x.classList.toggle("open", on);
+        x.style.setProperty("--g", p && on && innerWidth >= 768 ? 2.6 : 1);
+        x.querySelector(".ct-ph").setAttribute("aria-expanded", String(on));
+        x.querySelector(".ct-gd").inert = !on;
+      });
+      if (pathsEl) pathsEl.classList.toggle("has-open", !!p);
+    };
+    paths.forEach((p, i) => {
+      const ph = p.querySelector(".ct-ph");
+      p.querySelector(".ct-gd").inert = true;
+      ph.addEventListener("click", () => openPath(p.classList.contains("open") ? null : p));
+      ph.addEventListener("keydown", ev => {
+        const d = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+        if (!d) return;
+        ev.preventDefault();
+        paths[(i + d + paths.length) % paths.length].querySelector(".ct-ph").focus();
+      });
+    });
+    // 메일 복사 — 진짜 클립보드(navigator.clipboard → 안 되면 execCommand) · 둘 다 막히면 '길게 눌러 복사' 안내 + 주소를 골라 둠 · 화면 읽기에 알림
+    const addr = ct.querySelector(".ct-addr"), fail = ct.querySelector(".ct-fail");
+    if (addr) {
+      const m = [...addr.dataset.u].reverse().join("") + "@" + [...addr.dataset.d].reverse().join("");
+      const cp = document.createElement("button"), st = document.createElement("span");
+      cp.type = "button"; cp.className = "ct-cp";
+      cp.innerHTML = '<span class="a"></span><span class="b" aria-hidden="true"></span>';
+      cp.querySelector(".a").textContent = uiText("copy", "복사");
+      cp.querySelector(".b").textContent = uiText("copied", "복사됨 ✓");
+      st.className = "sr"; st.setAttribute("role", "status");
+      addr.after(cp, st);
+      let tm = 0;
+      const said = ok => {
+        if (!ok) {
+          if (fail) { fail.textContent = uiText("ct_copy_fail", "복사하지 못했어요 — 주소를 길게 눌러 복사해 주세요."); fail.hidden = false; }
+          const r = document.createRange(); r.selectNodeContents(addr); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+          st.textContent = uiText("copy_fail", "복사하지 못했어요");
+          return;
+        }
+        if (fail) fail.hidden = true;
+        cp.classList.add("done"); st.textContent = uiText("copied", "복사됨 ✓");
+        clearTimeout(tm); tm = setTimeout(() => { if (!dead) cp.classList.remove("done"); }, 1200);
+      };
+      const old = () => {
+        let ok = false;
+        try {
+          const ta = Object.assign(document.createElement("textarea"), { value: m });
+          ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
+          document.body.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+        } catch (x) { ok = false; }
+        said(ok);
+      };
+      cp.addEventListener("click", () => {
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(m).then(() => said(true), old);
+        else old();
+      });
+    }
+    // 메일 안내 · 답의 [강연] · [협업]은 작은 상자로(같은 꼴)
+    const kb = el => {
+      [...el.childNodes].forEach(n => {
+        if (n.nodeType !== 3 || !/[[［]/.test(n.data)) return;
+        const frag = document.createDocumentFragment();
+        n.data.split(/([[［][^\]］]+[\]］])/).forEach(part => {
+          if (/^[[［].+[\]］]$/.test(part)) { const k = document.createElement("span"); k.className = "ct-kb"; k.textContent = part; frag.append(k); }
+          else if (part) frag.append(part);
+        });
+        n.replaceWith(frag);
+      });
+    };
+    ct.querySelectorAll(".ct-gt").forEach(kb);
+    // 자주 묻는 질문 — details 여섯을 칩으로(스크립트가 없으면 details 그대로) · 답은 그 칩이 있는 줄의 마지막 칩 뒤에 끼움 · 한 번에 하나 · #fq1~6은 그 칩
+    const faq = ct.querySelector(".faq"), dets = faq ? [...faq.querySelectorAll(":scope > details.fq")] : [];
+    let chips = [], cur = null, ans = null;
+    const smooth = (to, ms) => {
+      if (calm()) { scrollTo(0, to); return; }
+      const from = scrollY, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
+      const step = now => { const t = Math.min(1, (now - t0) / ms); scrollTo(0, from + (to - from) * ease(t)); if (t < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const goMail = () => {  // 답에서 길로 — 위로 올라가 메일 칸이 넓어짐
+      const ml = P("mail");
+      if (!ml) return;
+      if (!ml.classList.contains("open")) openPath(ml);
+      const tb = (document.querySelector(".top") || {}).offsetHeight || 64;
+      smooth(Math.max(0, pathsEl.getBoundingClientRect().top + scrollY - tb - 36), 900);
+      setTimeout(() => { if (!dead) ml.querySelector(".ct-ph").focus({ preventScroll: true }); }, calm() ? 0 : 950);
+    };
+    const closeAns = () => {
+      if (!ans) return;
+      const a = ans; ans = null;
+      a.classList.remove("open");
+      cur.classList.remove("on"); cur.setAttribute("aria-expanded", "false");
+      cur = null;
+      setTimeout(() => a.remove(), calm() ? 0 : 520);
+    };
+    const place = (c, a) => {  // 이 칩이 있는 줄의 마지막 칩 뒤 · 답 위 선은 누른 칩 폭만큼
+      const top = c.offsetTop;
+      let last = c;
+      chips.forEach(x => { if (Math.abs(x.offsetTop - top) < 4) last = x; });
+      if (last.nextElementSibling !== a) last.after(a);
+      const box = c.parentElement.getBoundingClientRect(), cb = c.getBoundingClientRect(), ai = a.querySelector(".ct-ai");
+      ai.style.setProperty("--x0", (cb.left - box.left) + "px");
+      ai.style.setProperty("--w0", cb.width + "px");
+    };
+    const openChip = (c, scroll) => {
+      if (c === cur) { closeAns(); return; }
+      closeAns();
+      const i = chips.indexOf(c), d = dets[i], a = document.createElement("div");
+      a.className = "ct-ans"; a.id = "ct-ans-" + (i + 1); a.setAttribute("role", "region"); a.setAttribute("aria-labelledby", c.id);
+      a.innerHTML = '<div><div class="ct-ai"><p class="ct-aq"></p><p class="ct-at"></p></div></div>';
+      a.querySelector(".ct-aq").textContent = uiText("ct_ans", "답 {n}", { n: String(i + 1).padStart(2, "0") });
+      const at = a.querySelector(".ct-at"), src = d.querySelector(":scope > p");
+      if (src) { at.innerHTML = src.innerHTML; kb(at); }  // 원고는 빌드가 글자로만 넣은 것(note_html)
+      if (d.hasAttribute("data-mail") && P("mail")) {
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "ct-ax";
+        x.append(uiText("ct_open_mail", "메일 칸 열기") + " ");
+        const ar = document.createElement("i"); ar.setAttribute("aria-hidden", "true"); ar.textContent = "↑"; x.append(ar);
+        x.addEventListener("click", goMail);
+        a.querySelector(".ct-ai").append(x);
+      }
+      place(c, a);
+      c.classList.add("on"); c.setAttribute("aria-expanded", "true"); c.setAttribute("aria-controls", a.id);
+      cur = c; ans = a;
+      void a.offsetWidth;
+      if (calm()) a.classList.add("open"); else requestAnimationFrame(() => a.classList.add("open"));
+      if (scroll) {
+        const tb = (document.querySelector(".top") || {}).offsetHeight || 64;
+        smooth(Math.max(0, c.getBoundingClientRect().top + scrollY - tb - 64), 700);
+      }
+    };
+    if (dets.length) {
+      const box = document.createElement("div");
+      box.className = "ct-chips";
+      chips = dets.map((d, i) => {
+        const b = document.createElement("button"), sm = d.querySelector("summary");
+        b.type = "button"; b.className = "ct-chip"; b.id = d.id; d.removeAttribute("id");  // 깊은 링크(#fq1 …)는 칩으로
+        b.setAttribute("aria-expanded", "false");
+        b.innerHTML = '<span class="n" aria-hidden="true"></span><span class="q"></span><span class="pl" aria-hidden="true"></span>';
+        b.querySelector(".n").textContent = String(i + 1).padStart(2, "0");
+        b.querySelector(".q").innerHTML = sm ? sm.innerHTML : "";
+        b.addEventListener("click", () => openChip(b, false));
+        box.append(b);
+        return b;
+      });
+      faq.append(box);
+      faq.classList.add("chipped");
+      let rt = 0;
+      addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (cur && ans) place(cur, ans); paths.forEach(x => x.classList.contains("open") && x.style.setProperty("--g", innerWidth >= 768 ? 2.6 : 1)); }, 120); }, { passive: true });  // 창 폭이 바뀌면 줄이 달라짐 — 답 자리를 다시
+    }
+    docOn("keydown", ev => {  // Esc — 열린 칸 · 답을 모두 닫음(찾기 창 · 메뉴가 열려 있으면 그쪽 몫)
+      if (ev.key !== "Escape" || !(ans || (pathsEl && pathsEl.classList.contains("has-open")))) return;
+      if (document.querySelector(".srch:not([hidden])") || H.classList.contains("mm-on")) return;
+      closeAns(); openPath(null);
+    });
+    const goHash = h => { const m = /^#fq(\d+)$/.exec(h), c = m && chips[+m[1] - 1]; if (c && c !== cur) openChip(c, true); };
+    if (location.hash) goHash(location.hash);
+    addEventListener("hashchange", () => goHash(location.hash));
+    docOn("click", ev => {  // 같은 페이지 찾기 결과 · 링크로 같은 #fq를 다시 누를 때
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      const u = new URL(a.href, location.href);
+      if (u.pathname === location.pathname && /^#fq\d+$/.test(u.hash)) setTimeout(() => { if (!dead) goHash(u.hash); }, 0);
+    }, true);
+  }
+
   // 누름 반응 하나로(10/28 ⑧ A) — 아이폰 Safari는 터치를 듣는 곳이 있어야 :active를 그림. 문서에 하나 두면 모든 링크 · 단추가 닿는 동안 옅어짐(style.css hover:none)
   docOn("touchstart", () => {}, { passive: true });
 
