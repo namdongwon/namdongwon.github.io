@@ -1810,7 +1810,7 @@
       "kb_items": "검색 열기|열린 창 닫기|사진 넘기기(사진 창에서)|방명록 남기기(글 칸에서)|이 안내",
       "gb_mine": "내가 남긴 글",
       "gb_wait_k": "{d}에 보낸 글이에요. 이 기기에서만 보여요.",
-      "gb_wait_s": "실리면 아래 목록에서 ‘내가 남긴 글’로 보여요.",
+      "gb_wait_s": "실리면 그 글에 ‘내가 남긴 글’ 표시가 붙어요.",
       "kb_found": "“{k}”{ro} 찾았어요",
       "kb_orig": "{q} 그대로 찾기",
       "gb_empty_msg": "글을 한 줄 적어 주세요.",
@@ -1845,7 +1845,13 @@
       "nw_sr": "새 글 있음",
       "gb_xfer_msg": "보내려면 국외 이전에 동의해 주세요.",
       "new_tab": " (새 창)",
-      "si_years": "연표"
+      "si_years": "연표",
+      "gb_ask": "한 줄 남기시겠어요?",
+      "gb_end": "다 읽으셨어요 — 한 줄 남기시겠어요?",
+      "gb_reread": "처음부터 다시 읽기",
+      "gb_nth": "{n}번째 글",
+      "gb_next": "다음 글",
+      "gb_next_end": "다 읽음 — 남기기로"
     },
     "en": {
       "play": "Play {title}",
@@ -1871,7 +1877,7 @@
       "kb_items": "Open search|Close what’s open|Next or previous photo (in the photo viewer)|Send a guestbook note (in the text box)|This guide",
       "gb_mine": "Your note",
       "gb_wait_k": "Sent {d} · visible only on this device",
-      "gb_wait_s": "Once it’s published, it will be marked in the list below.",
+      "gb_wait_s": "Once it’s published, it will be marked as yours.",
       "kb_found": "Showing results for “{k}”",
       "kb_orig": "Search for “{q}” instead",
       "gb_empty_msg": "Please write at least a line.",
@@ -1906,7 +1912,13 @@
       "nw_sr": "new",
       "gb_xfer_msg": "Please agree to the transfer to send your note.",
       "new_tab": " (new tab)",
-      "si_years": "Timeline"
+      "si_years": "Timeline",
+      "gb_ask": "Would you like to leave a line?",
+      "gb_end": "That’s every note — would you like to leave a line?",
+      "gb_reread": "Read again from the start",
+      "gb_nth": "Note {n}",
+      "gb_next": "Next note",
+      "gb_next_end": "Finished — leave a note"
     },
     "ja": {
       "play": "{title}を再生",
@@ -1932,7 +1944,7 @@
       "kb_items": "検索を開く|開いている画面を閉じる|写真を送る(写真画面で)|ゲストブックに送る(入力欄で)|この案内",
       "gb_mine": "あなたのメッセージ",
       "gb_wait_k": "{d}に送信 · この端末にだけ表示されます",
-      "gb_wait_s": "掲載されると、下の一覧で「あなたのメッセージ」と表示されます。",
+      "gb_wait_s": "掲載されると、そのメッセージに「あなたのメッセージ」と表示されます。",
       "kb_found": "「{k}」で検索しました",
       "kb_orig": "「{q}」で検索する",
       "gb_empty_msg": "ひとことでも書いてください。",
@@ -1967,7 +1979,13 @@
       "nw_sr": "新着あり",
       "gb_xfer_msg": "送信するには、国外移転への同意が必要です。",
       "new_tab": "（新しいタブ）",
-      "si_years": "年表"
+      "si_years": "年表",
+      "gb_ask": "ひとこと残していきませんか？",
+      "gb_end": "すべて読み終えました — ひとこと残していきませんか？",
+      "gb_reread": "最初から読み直す",
+      "gb_nth": "{n}件目",
+      "gb_next": "次のメッセージ",
+      "gb_next_end": "読み終えて、書き込みへ"
     },
     "ru": {
       "play": "Воспроизвести: {title}",
@@ -1993,7 +2011,7 @@
       "kb_items": "Открыть поиск|Закрыть открытое окно|Листать фото (в просмотре фото)|Отправить запись в гостевую книгу (в поле ввода)|Эта подсказка",
       "gb_mine": "Ваша запись",
       "gb_wait_k": "Отправлено {d} · видно только на этом устройстве",
-      "gb_wait_s": "После публикации она будет отмечена в списке ниже как «Ваша запись».",
+      "gb_wait_s": "После публикации она будет отмечена как «Ваша запись».",
       "kb_found": "Показаны результаты по запросу «{k}»",
       "kb_orig": "Искать «{q}»",
       "gb_empty_msg": "Напишите хотя бы строчку.",
@@ -2028,7 +2046,13 @@
       "nw_sr": "новое",
       "gb_xfer_msg": "Чтобы отправить запись, отметьте согласие на передачу.",
       "new_tab": " (новая вкладка)",
-      "si_years": "Хронология"
+      "si_years": "Хронология",
+      "gb_ask": "Оставите строку?",
+      "gb_end": "Вы дочитали до конца — оставите строку?",
+      "gb_reread": "Читать сначала",
+      "gb_nth": "Запись {n}",
+      "gb_next": "Следующая запись",
+      "gb_next_end": "Дочитано — оставить запись"
     },
     "es": {
       "play": "Reproducir {title}",
@@ -2054,7 +2078,7 @@
       "kb_items": "Abrir la búsqueda|Cerrar lo que está abierto|Pasar fotos (en el visor)|Enviar la nota al libro de visitas (en el cuadro)|Esta guía",
       "gb_mine": "Tu nota",
       "gb_wait_k": "Enviada el {d} · solo visible en este dispositivo",
-      "gb_wait_s": "Cuando se publique, aparecerá marcada en la lista de abajo.",
+      "gb_wait_s": "Cuando se publique, aparecerá marcada como tuya.",
       "kb_found": "Resultados para «{k}»",
       "kb_orig": "Buscar «{q}»",
       "gb_empty_msg": "Escribe al menos una línea.",
@@ -2089,7 +2113,13 @@
       "nw_sr": "nuevo",
       "gb_xfer_msg": "Para enviar la nota, acepta la transferencia.",
       "new_tab": " (nueva pestaña)",
-      "si_years": "Cronología"
+      "si_years": "Cronología",
+      "gb_ask": "¿Quieres dejar una línea?",
+      "gb_end": "Has llegado al final: ¿quieres dejar una línea?",
+      "gb_reread": "Volver a leer desde el principio",
+      "gb_nth": "Nota {n}",
+      "gb_next": "Nota siguiente",
+      "gb_next_end": "Terminado: dejar una nota"
     },
     "fr": {
       "play": "Lire {title}",
@@ -2115,7 +2145,7 @@
       "kb_items": "Ouvrir la recherche|Fermer ce qui est ouvert|Faire défiler les photos (dans la visionneuse)|Envoyer un mot au livre d’or (dans le champ)|Ce guide",
       "gb_mine": "Votre mot",
       "gb_wait_k": "Envoyé le {d} · visible seulement sur cet appareil",
-      "gb_wait_s": "Une fois publié, il sera signalé dans la liste ci-dessous.",
+      "gb_wait_s": "Une fois publié, il sera signalé comme le vôtre.",
       "kb_found": "Résultats pour « {k} »",
       "kb_orig": "Rechercher « {q} »",
       "gb_empty_msg": "Écrivez au moins une ligne.",
@@ -2150,7 +2180,13 @@
       "nw_sr": "nouveau",
       "gb_xfer_msg": "Pour envoyer votre mot, acceptez le transfert.",
       "new_tab": " (nouvel onglet)",
-      "si_years": "Chronologie"
+      "si_years": "Chronologie",
+      "gb_ask": "Vous laissez un mot ?",
+      "gb_end": "Vous avez tout lu — vous laissez un mot ?",
+      "gb_reread": "Relire depuis le début",
+      "gb_nth": "Mot {n}",
+      "gb_next": "Mot suivant",
+      "gb_next_end": "Terminé — laisser un mot"
     }
   },
   "pop_post": {
@@ -2876,5 +2912,61 @@
     "ru": "Перейти: {page}",
     "es": "Ir a {page}",
     "fr": "Aller à {page}"
+  },
+  "gb_ask": {
+    "ko": "한 줄 남기시겠어요?",
+    "en": "Would you like to leave a line?",
+    "ja": "ひとこと残していきませんか？",
+    "ru": "Оставите строку?",
+    "es": "¿Quieres dejar una línea?",
+    "fr": "Vous laissez un mot ?"
+  },
+  "gb_deck": {
+    "ko": "실린 글 한 편씩 보기",
+    "en": "Published notes, one at a time",
+    "ja": "掲載メッセージを一件ずつ",
+    "ru": "Опубликованные записи по одной",
+    "es": "Notas publicadas, una a una",
+    "fr": "Mots publiés, un par un"
+  },
+  "gb_prev": {
+    "ko": "이전 글",
+    "en": "Previous note",
+    "ja": "前のメッセージ",
+    "ru": "Предыдущая запись",
+    "es": "Nota anterior",
+    "fr": "Mot précédent"
+  },
+  "gb_next": {
+    "ko": "다음 글",
+    "en": "Next note",
+    "ja": "次のメッセージ",
+    "ru": "Следующая запись",
+    "es": "Nota siguiente",
+    "fr": "Mot suivant"
+  },
+  "gb_jump": {
+    "ko": "몇째 글로 가기",
+    "en": "Go to a note",
+    "ja": "メッセージを選ぶ",
+    "ru": "Перейти к записи",
+    "es": "Ir a una nota",
+    "fr": "Aller à un mot"
+  },
+  "gb_hint_kb": {
+    "ko": "← → 키",
+    "en": "← → keys",
+    "ja": "← → キー",
+    "ru": "Клавиши ← →",
+    "es": "Teclas ← →",
+    "fr": "Touches ← →"
+  },
+  "gb_hint_swipe": {
+    "ko": "밀어서 넘기기",
+    "en": "swipe to turn",
+    "ja": "スワイプでめくる",
+    "ru": "листайте свайпом",
+    "es": "desliza para pasar",
+    "fr": "balayez pour tourner"
   }
 }

@@ -1881,37 +1881,55 @@ def render(site, poem, videos, photos, lang="ko"):
     gbook = sorted((x for x in (load("guestbook.json").get("items", []) if (CONTENT / "guestbook.json").exists() else []) if x.get("text") and x.get("date")),
                    key=lambda x: x["date"], reverse=True)
 
-    def gb_li(x):
+    def gb_li(x, n):
+        # 12/8 E 한 장씩 — 실린 글 한 편 = 한 줄(li). main.js가 이 줄을 종이 한 장으로 옮겨 그림(스크립트가 없으면 이 목록 그대로 보임) · 번호는 실린 차례(오래된 글이 No. 01)
         txt = "<br>".join(e(ln) for ln in x["text"].strip().split("\n"))
         lk = ' lang="ko"' if tr_ and re.search(r"[가-힣]", x["text"]) else ""  # 영어판 · 일본어판에서 한국어 글은 한국어로 읽히게
         rp = ((x.get(lang) or {}).get("reply") or x.get("reply", "")) if tr_ else x.get("reply", "")
-        rep = f'<p class="rp">{e(rp)}<span>— {t("gb_reply_by")}</span></p>' if rp else ""
-        return f'<li><p class="tx"{lk}>{txt}</p>{rep}</li>'  # 11/2 이름 · 날짜 줄 뺌(동원 '이름 날짜도 없이 그냥 내용만') — 날짜는 차례 · 30일 지우기에만
+        rep = f'<div class="re"><span class="who">{t("gb_reply_by")}</span><p class="rp">{e(rp)}</p></div>' if rp else ""
+        return f'<li data-no="{n:02d}" data-d="{e(dtxt(x["date"]))}"><p class="tx"{lk}>{txt}</p>{rep}</li>'  # 날짜는 받은 날(관리 화면 시트) — 종이 아래 옅은 한 줄
     priv = f'<a href="~R~privacy/">{t("gb_privacy")}</a>'  # 처리방침 쪽(한 · 영 모두 제 판 아래 privacy/ — ~R~은 그 판 맨 위, page()가 채움)
     # 11/2 방명록 쪽(/guestbook/ — 동원 "방명록 사이트를 먼저 추가하는 게 나은 거 같아 … 디자인은 바꿀 수 있으니까"): 묶음을 연락 칸에서 떼어 제 칸으로. 받는 곳(구글 폼)이 없으면
     # 쓰는 칸 대신 '곧 열립니다' 한 줄 — 받을 곳 없이 폼을 열면 남긴 글이 사라짐. 실린 글이 없으면 '첫 글을 기다립니다'
-    more = f'<details><summary>{t("gb_more")}</summary><ol>{"".join(gb_li(x) for x in gbook[12:])}</ol></details>' if len(gbook) > 12 else ""
-    body = f'<ol>{"".join(gb_li(x) for x in gbook[:12])}</ol>{more}' if gbook else f'<p class="empty">{t("gb_empty")}</p>'
+    # 12/8 동원 '방명록 E로 하자'(11/9 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩) — 실린 글은 모두 한 목록(최근 글이 먼저 · 12편 끊기 · '지난 글' 접기 없음 — 넘겨 읽음)
+    body = f'<ol class="gx-src">{"".join(gb_li(x, len(gbook) - i) for i, x in enumerate(gbook))}</ol>' if gbook else ""
     # 11/2 엽서 한 장(동원 버튼 '① + ⑤ 엽서 + 달 묶음 (권장)' → '질문 없이' · '달 묶음은 없어도' · 실린 글 '가는 줄 목록, 번호 없이' · '이름 날짜도 없이 그냥 내용만'
     # — 목업 기준/브랜드 시안/방명록일곱방향_v1_휴대폰.png · 보고서 기준/레퍼런스/reports/방명록 화면 레퍼런스와 아이디어.md): 맨 위 쓰는 카드 한 장(받는 사람 줄 · 줄 친 글 칸 ·
     # 글자 수 · 안내 한 줄 · 남기기 · 단추 아래 약속 한 줄 — 보내면 그 자리가 상태 한 줄) → 아래 실린 글(글만 · 가는 줄). 이름 칸은 없음(받지 않음)
     # 동의 체크 둘(싣기 · 저작권 / 국외 이전)은 11/2 밤 안내 한 줄로(동원 "근데 방명록 쓰는데 무슨 동의 할 게 있어" → 목업 방명록동의시안_v1 → 'B 안내 한 줄 (권장)'):
     # 받는 것은 글 하나뿐 · 국외 이전은 처리방침 공개로(개인정보보호법 제28조의8 — 공개로 갈음하는 길[추정 · 법률 자문 아님]) · 체크 없이 단추 위 한 줄 + 처리방침 링크
-    to = f'<p class="to">{t("gb_to")}</p>'
+    # 12/8 E — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
+    # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="gform" — 관리 화면 '출간 전 할 일'도 이 꼴을 읽음) · 받는 사람 줄(gb_to)은 시안에 없어 뺌
+    arw_up = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12.5V1.5M2 6.5l5-5 5 5"/></svg>'
     if gb_id or gf:
         # 구글 폼이면 칸 이름이 그 폼의 칸 번호(entry.…) · data-kind="gform"(main.js가 글 칸만 no-cors로 보냄)
-        card = (to + (f'<form class="gbf" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf else f'<form class="gbf" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
-                + f'<label>{t("gb_text")} <i>{t("gb_text_hint")}</i><textarea name="{e(gf["text"]) if gf else "message"}" maxlength="{GB_MAX}" rows="4" required></textarea></label>'
-                + f'<p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
+        card = ((f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
+                + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
+                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
+                + f'<button type="button" class="gx-go" tabindex="-1" aria-hidden="true">{arw_up}</button>'
+                + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p><button class="send" type="submit">{t("gb_send")}</button></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
+                + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
                 + '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
-                + f'<p class="gbn">{t("gb_note_g" if gf else "gb_note", privacy=priv)}</p>'
+                + f'<div class="gx-fine"><p class="gbn">{t("gb_note_g" if gf else "gb_note", privacy=priv)}</p>'
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
-                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{t("gb_xfer_agree", privacy=priv)}</span></label>'
-                + f'<button class="send" type="submit">{t("gb_send")}</button><p class="msg" role="status">{t("gb_when")}</p></form>')  # 약속 한 줄 — 보내면 main.js가 상태로 바꿈
+                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{t("gb_xfer_agree", privacy=priv)}</span></label></div>'
+                + f'<p class="msg" role="status">{t("gb_when")}</p>'  # 약속 한 줄 — 보내면 main.js가 상태로 바꿈
+                + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
-        card = to + f'<p class="when">{t("gb_soon")}</p><p class="msg">{t("gb_when")}</p>'
-    guest = f'<div class="gb" data-clarity-mask="true"><h3 class="sr">{t("gb_write")}</h3><div class="card">{card}</div>{body}</div>'
+        card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p><p class="msg">{t("gb_when")}</p></div>'
+    # 화면 상태(data-mode): empty 실린 글 0편 — 가운데 한 줄 + 알약 / read 한 편씩 넘김 / end 다 읽은 뒤 먹 화면 + 알약(main.js가 바꿈) · data-one: 1편이면 화살표 · 더미 · n / N 숨김(권장안)
+    arw = lambda d: f'<svg viewBox="0 0 44 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="{d}"/></svg>'  # noqa: E731
+    deck = ('<div class="gx-deckwrap" id="all" role="region" aria-label="' + t("gb_deck") + '">'
+            '<div class="gx-deck" id="recent"><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-sheets" aria-live="polite"></div></div>'
+            f'<div class="gx-ctrl"><button type="button" class="gx-arw gx-prev" aria-label="{t("gb_prev")}">{arw("M43 7H1.5M7.5 1 1.5 7l6 6")}</button>'
+            f'<div class="gx-mid"><p class="gx-count"><b>1</b> / <span>{len(gbook)}</span></p><div class="gx-segs" role="group" aria-label="{t("gb_jump")}"></div>'
+            f'<p class="gx-hint"><span class="gx-kb">{t("gb_hint_kb")} · </span>{t("gb_hint_swipe")}</p></div>'
+            f'<button type="button" class="gx-arw gx-next" aria-label="{t("gb_next")}">{arw("M1 7h41.5M36.5 1l6 6-6 6")}</button></div>'
+            f'<button type="button" class="gx-skip">{t("mm_write")} <span aria-hidden="true">→</span></button></div>') if gbook else ""
+    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if gbook else t("gb_empty")}</p>'
+              f'<p class="gx-done" role="status" tabindex="-1"></p></div>{card}<div class="gx-wait"></div></section>')
+    guest = f'<div class="gx-stage" data-clarity-mask="true">{deck}{invite}</div>{body}'
     # 바닥글 아래 띠 오른쪽은 고야드 문구 그대로 'Copyright © 2026 남동원. All rights reserved'(11/2 동원 "이런 느낌으로 바꿔" — site.json copyright) ·
     # 판권면(10/24 A)에서 이어 온 고친 날 · 판 · 쇄 줄은 이때 뺌(쇄를 세던 printing_no도 함께 — 되살릴 땐 git 기록 56579fb). 다시 쓰기 안내(note)는 안내 단에
     co = S["colophon"]
@@ -2556,10 +2574,11 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "rococo": rococo_sec(),
         "music": music_sec(),
-        "guestbook": f"""  <section id="guestbook" aria-labelledby="guestbook-t">
+        "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook else "empty"}"{" data-one" if len(gbook) == 1 else ""} aria-labelledby="guestbook-t">
+    <div class="gx-ink" aria-hidden="true"></div>
     <p class="label">{t("gb_title")}</p>
     <div class="l"><h2 class="h2" id="guestbook-t">{t("gb_h")}</h2><p class="lead">{t("gb_sep")}</p></div>
-    <div class="r">{guest}</div>
+    {guest}
   </section>
 """,
     }
@@ -2963,6 +2982,8 @@ SCALE_ALLOW = {
     (".yr-n", "letter-spacing"): "소개 허브 큰 연도 자간 .2em — Goyard 역사 페이지 실측(11/23 시안 B · 숫자 4자 폭 233px)",
     ("#poem>.l", "top"): "띠 아래 제목 자리", ("#me>.l", "top"): "띠 아래 제목 자리",
     ("#contact>.l", "top"): "띠 아래 제목 자리", ("#palette>.l", "top"): "띠 아래 제목 자리",
+    (".gx>.l", "top"): "방명록 E — 라벨 아래 캡션 자리(30 + 라벨 19 + 12)", (".gx-prev", "left"): "방명록 E — 종이 밖 화살표 자리(시안 136px)", (".gx-next", "right"): "방명록 E — 종이 밖 화살표 자리(시안 136px)",
+    (".gx-go", "right"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데", (".gx-go", "top"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데",
     # 표장(11/3 동원 '이름 표기 여덟' → "2 자간 넓게 가늘게" · 실측 겹침으로 좁은 폭 한 단계 작게)
     (".top .logo", "font"): "표장 Didot 13px — 고른 꼴(11/18 밤)", (".ppl", "letter-spacing"): "처리방침 위 띠 표장 — 헤더 표장과 같은 Didot 자간 0.2em · 휴대폰 0.16em(11/20 동원 버튼 'B 얇은 위 띠')", (".top .logo", "letter-spacing"): "표장 Didot 자간 0.2em — 11/18 밤 동원 버튼 'T2 .2em'(시안 표장자간13 v3)", (".js .top .logo", "letter-spacing"): "휴대폰 표장 자간 0.16 · 0.12em(11/18 밤 Didot) — 폭 따라 줄임", (".js:lang(ja) .top .logo", "letter-spacing"): "일본어판 표장 자간 0.1em — 430 아래", (".js .top .logo", "font-size"): "휴대폰 표장 10px — 390 아래 찾기 단추와 겹침", (".js:lang(ja) .top .logo", "font-size"): "일본어판 표장 9px — 430 아래 겹침",
     # 동의 창(.cz…) — 고야드 창에서 잰 값 그대로(11/1 동원 '좀 정확히 따라해봐' · 단 검사 29곳에 버튼 '고야드 값 그대로 (권장)')

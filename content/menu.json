@@ -519,7 +519,7 @@
             "fr": "Sans compte, juste un nom —"
           },
           "n": "ui:mm_write",
-          "href": "~R~guestbook/",
+          "href": "~R~guestbook/#write",
           "fit": "pc"
         },
         {
@@ -539,7 +539,7 @@
             "es": "Nota reciente",
             "fr": "Mot récent"
           },
-          "href": "~R~guestbook/",
+          "href": "~R~guestbook/#recent",
           "fit": "soon"
         },
         {
@@ -559,7 +559,7 @@
             "es": "Nota reciente",
             "fr": "Mot récent"
           },
-          "href": "~R~guestbook/",
+          "href": "~R~guestbook/#recent",
           "fit": "soon",
           "show": false
         },
@@ -580,7 +580,7 @@
             "es": "Nota reciente",
             "fr": "Mot récent"
           },
-          "href": "~R~guestbook/",
+          "href": "~R~guestbook/#recent",
           "fit": "soon",
           "show": false
         },
@@ -601,7 +601,7 @@
             "es": "Todas las notas",
             "fr": "Tous les mots"
           },
-          "href": "~R~guestbook/",
+          "href": "~R~guestbook/#all",
           "fit": "pc"
         }
       ]

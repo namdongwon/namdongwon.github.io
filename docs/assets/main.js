@@ -2000,6 +2000,32 @@
   };
 
   const gbf = document.querySelector("form.gbf");
+  // 12/8 방명록 E 한 장씩(동원 '방명록 E로 하자' — 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩): section.gx의 data-mode(empty · read · end)로 화면을 바꿈.
+  // 쓰는 칸은 알약 하나 — 누르면 글 칸으로 펼침(0.55초) · 보내면 동그라미로 줄고 원이 그려진 뒤 '글을 보냈어요.' · 보내는 길(구글 폼 · 동의 · 오류)은 전과 같음
+  const gx = document.querySelector("#guestbook.gx");
+  const gxCalm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gxLater = (f, ms) => setTimeout(() => { if (!dead) f(); }, gxCalm() ? 0 : ms);
+  // 낱말마다 24ms씩 늦게 올라오는 글(Lines 0.8초를 낱말 단위로) — 줄바꿈(br)은 그대로 · 30낱말 뒤는 함께
+  const gxWords = (el, parts, dy) => {
+    el.textContent = "";
+    let i = 0;
+    parts.forEach(p => {
+      if (p === "\n") { el.append(document.createElement("br")); return; }
+      p.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { el.append(" "); return; }
+        const s = document.createElement("span");
+        s.className = "gx-w"; s.style.setProperty("--i", Math.min(i++, 30)); s.textContent = w;
+        el.append(s);
+      });
+    });
+    el.style.setProperty("--dy", (dy || 10) + "px");
+  };
+  const gxReplay = el => { el.classList.remove("rise"); void el.offsetWidth; el.classList.add("rise"); };
+  const gxAsk = gx && gx.querySelector(".gx-ask"), gxDone = gx && gx.querySelector(".gx-done");
+  const gxAgain = gx && gx.querySelector(".gx-again"), gxPill = gx && gx.querySelector(".gx-pill");
+  const gxEmptyTxt = gxAsk ? gxAsk.textContent : "";
+  let gxSent = null;  // 보낸 뒤 그리기 — 아래 넘김 코드가 채움
   if (gbf) {
     // 11/18 싣는 날을 날짜로(동원 — 시안 UX여섯째시안_v1/⑪): '월요일에' → '11월 23일 월요일에' — 서울 날짜로 오늘이 월요일이면 오늘, 아니면 다음 월요일 · 판마다 그 말의 날짜 꼴(Intl)
     const gbMonday = (() => {
@@ -2008,7 +2034,7 @@
         const add = (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(wd) + 7 - 0) % 7, day = new Date(now.getTime() + ((7 - add) % 7) * 864e5);
         let s = new Intl.DateTimeFormat(H.lang || "ko", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: H.lang === "ja" ? "short" : "long" }).format(day);
         if (H.lang === "fr") s = s.replace(/(^|\s)1(?=\s)/, "$11er");  // 프랑스어 초하루는 1er(빌드의 frday와 같은 규칙)
-        return s.replace(/ /g, "\u00a0");  // 날짜는 한 덩어리 — 줄에서 쪼개지지 않게(빌드 날짜와 같은 붙임 공백 · 11/18 estest · frtest)
+        return s.replace(/ /g, " ");  // 날짜는 한 덩어리 — 줄에서 쪼개지지 않게(빌드 날짜와 같은 붙임 공백 · 11/18 estest · frtest)
       } catch (x) { return ""; }
     })();
     { const m0 = gbf.querySelector(".msg"); if (m0 && gbMonday && UI.gb_promise_d) m0.textContent = uiText("gb_promise_d", "", { d: gbMonday }); }
@@ -2020,6 +2046,7 @@
     // 다시 열면 칸은 비어 있고 '↶ 쓰던 글 되돌리기' — 누를 때만 글이 뜸(같이 쓰는 기기에서 다음 사람 화면에 바로 뜨지 않게 · Gmail 실행취소 · 아이폰 메모 되돌리기 꼴).
     // 쓰다가 10자 넘게 지우거나 다 비우면 '↶ 지운 글 되돌리기' — 간직하는 것은 가장 길었던 판(snap) · 다시 그보다 길게 쓰면 그 판으로 바뀌고 버튼은 숨음.
     // 보내면(reset) 지움 · 7일 지나면 지움(같이 쓰는 PC 대비) · 저장소가 막힌 브라우저(사생활 보호 창 등)도 지운 글 되돌리기는 이 쪽에 있는 동안 됨
+    // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
     const DK = "gb-draft", WEEK = 7 * 864e5, CUT = 10;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
     if (gbTa) {
@@ -2036,9 +2063,9 @@
       const say = k => { back.lastChild.textContent = k === "undo" ? uiText("gb_undo", "지운 글 되돌리기") : uiText("gb_back", "쓰던 글 되돌리기"); back.hidden = false; };
       const row = document.createElement("div");
       row.className = "gbrow";
-      (gbCnt || gbTa.closest("label")).before(row);
-      row.appendChild(back);
+      (gbCnt || gbTa.closest("label") || gbTa).before(row);
       if (gbCnt) row.appendChild(gbCnt);
+      row.appendChild(back);
       if (snap && !gbTa.value) say("back");
       gbTa.addEventListener("input", () => {
         const v = gbTa.value;
@@ -2055,7 +2082,10 @@
       gbf.addEventListener("reset", () => { snap = ""; dSet(""); back.hidden = true; });
     }
     if (gbTa && gbCnt) {
-      const n = gbCnt.querySelector("span"), count = () => { n.textContent = gbTa.value.length.toLocaleString(H.lang); };
+      const n = gbCnt.querySelector("span"), count = () => {
+        n.textContent = gbTa.value.length.toLocaleString(H.lang);
+        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
+      };
       gbTa.addEventListener("input", count);
       gbf.addEventListener("reset", () => setTimeout(count));
       // 한도보다 길게 붙여 넣으면 조용히 잘리지 않게(11/6 섬세한 배려 ⑫ A — 동원 '1,000자' · GOV.UK '잘린 걸 모르게 하지 않기'): 잘린 글자 수를 약속 줄 자리에 알림 · 다시 고치면 약속 줄로
@@ -2078,23 +2108,33 @@
       const fit = smooth => {
         if (document.activeElement !== gbTa || vv.height > full - 100) return;  // 키보드가 없으면(컴퓨터 · 하드웨어 자판) 그대로
         const top = vv.offsetTop, d = Math.min(gbSend.getBoundingClientRect().bottom + 12 - (top + vv.height), gbTa.getBoundingClientRect().top - (top + 16));
-        if (d > 4) scrollBy({ top: d, behavior: smooth && H.getAttribute("data-motion") !== "reduce" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+        if (d > 4) scrollBy({ top: d, behavior: smooth && !gxCalm() ? "smooth" : "auto" });
       };
       on(vv, "resize", () => { if (document.activeElement !== gbTa) full = vv.height; clearTimeout(tm); tm = setTimeout(() => fit(true), 80); });
       gbTa.addEventListener("input", () => fit(false));
     }
     gbSend.addEventListener("touchstart", () => {}, { passive: true });  // 아이폰 누름 모양(문의 단추와 같음)
-    // ⑦ 누르면 쓰던 칸이 0.32초에 위로 접혀 올라감 → 받으면 완료 화면(11/4 동원 'A 엽서가 접혀 올라감' — 방명록보냄_v1) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 지금처럼 바로
-    const gbCard = gbf.closest(".card");
+    // 알약 ↔ 글 칸(12/8 E): 누르거나 Tab으로 들어가면 펼침 · Esc나 빈 채로 밖으로 나가면 다시 알약 · 펼칠 때만 안내 한 줄 · 동의 칸이 내려옴
+    const gxOpen = () => { if (!gxPill) return; gxPill.classList.add("open"); gbf.classList.add("op"); };
+    const gxClose = () => { if (gxPill && !gbTa.value.trim() && !gxPill.classList.contains("sending") && !gbf.contains(document.activeElement)) { gxPill.classList.remove("open"); gbf.classList.remove("op"); } };
+    if (gxPill && gbTa) {
+      gbTa.addEventListener("focus", gxOpen);
+      gbf.addEventListener("focusout", () => setTimeout(gxClose, 150));
+      gbTa.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); gbTa.blur(); } });
+      gxPill.addEventListener("click", ev => { if (!gxPill.classList.contains("open") && ev.target !== gbTa) gbTa.focus(); });
+      const go = gbf.querySelector(".gx-go");
+      if (go) go.addEventListener("click", () => gbTa.focus());
+    }
+    // 보내는 동안: 칸이 56px 동그라미로 줄고 가는 원이 한 바퀴 그려진 뒤 사라짐(1.25초) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 바로
     const fold = () => {
-      if (!gbCard || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
-      gbCard.classList.add("fold");
-      return new Promise(r => setTimeout(r, 320));
+      if (!gxPill) return Promise.resolve();
+      gxPill.classList.add("sending"); gbf.classList.remove("op"); gbTa.readOnly = true; gbTa.blur();
+      return new Promise(r => gxLater(r, 1250));
     };
-    const unfold = () => { if (gbCard) gbCard.classList.remove("fold"); };
+    const unfold = () => { if (!gxPill) return; gxPill.classList.remove("sending"); gbTa.readOnly = false; gxOpen(); };
     // 11/18 빈 글 안내(동원 버튼 "A 글 칸 아래 한 줄 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑥ · GOV.UK 오류 메시지 꼴): 브라우저 기본 말풍선(브라우저 말 · 회색) 대신
     // 글 칸 바로 아래 그 판의 말 한 줄 · 칸 밑줄 먹 · 초점은 글 칸 · 화면 읽기는 role=alert. 빈칸만 친 글도 막음(required는 빈칸을 글로 봄). 스크립트가 없으면 required 그대로
-    // 11/18 ⌘+Enter(맥 밖은 Ctrl+Enter)로 남기기(동원 버튼 "방명록 ⌘+Enter로 남기기 (권장)" — GitHub · Slack · Gmail 댓글 칸 꼴) · 한글을 짜는 중의 Enter는 건너뜀 · 빈 글이면 아래 안내 한 줄
+    // 11/18 ⌘+Enter(맥 밖은 Ctrl+Enter)로 남기기(동원 버튼 "방명록 ⌘+Enter로 남기기 (권장)" — GitHub · Slack · Gmail 댓글 칸 꼴) · 한글을 짜는 중의 Enter는 건너뜀 · 빈 글이면 남기기가 꺼져 있음(E)
     if (gbTa) gbTa.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && !ev.isComposing && !gbSend.disabled) { ev.preventDefault(); gbf.requestSubmit(); } });
     const gbErr = document.createElement("p");
     if (gbTa) {
@@ -2104,8 +2144,21 @@
       gbTa.setAttribute("aria-describedby", [gbTa.getAttribute("aria-describedby"), "gb-err"].filter(Boolean).join(" "));
       gbTa.addEventListener("input", () => { if (!gbErr.hidden && gbTa.value.trim()) { gbErr.hidden = true; gbTa.removeAttribute("aria-invalid"); } });
     }
+    // 보낸 뒤(12/8 E): 같은 자리에 '글을 보냈어요.'가 낱말마다 올라오고, 약속 줄(월요일에 골라 실음)은 그대로 · 아래에 '새로 쓰기'(끝 화면이면 '처음부터 다시 읽기')
+    // — 구글 폼은 답을 읽을 수 없어(no-cors) '받았다'고 말하지 않음 · 보낸 글은 이 기기의 '보낸 글' 칸(gb-mine)에
+    const sentOk = () => {
+      gbf.reset();
+      gbSend.disabled = true;
+      gbMsg.textContent = gbPromise;
+      if (!gx || !gxDone) { done(gbf, false, uiText("gb_ok", "글을 보냈습니다."), gbPromise); return; }
+      gx.dataset.sent = "1";
+      gxWords(gxDone, [uiText("gb_ok", "글을 보냈어요.")]);
+      if (gxSent) gxSent();
+      gxDone.focus({ preventScroll: true });
+    };
     gbf.addEventListener("submit", async ev => {
       ev.preventDefault();
+      if (gxPill && gxPill.classList.contains("sending")) return;
       if (gbTa && !gbTa.value.trim()) {
         gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
         gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
@@ -2123,7 +2176,6 @@
       // 시험 서버(staging.* · *.pages.dev)에서는 보내지 않음 — 시험 글이 진짜 받은 글에 섞이지 않게
       if (/^staging\.|\.pages\.dev$/.test(location.hostname)) { gbMsg.textContent = uiText("gb_staging", "스테이징 서버라 보내지 않았습니다 — 운영 사이트에서만 보내집니다."); return; }
       gbMsg.textContent = uiText("sending", "보내는 중…");
-      gbMsg.prepend(spinEl("msp"));  // 불러오는 중 고리 — 다음 글로 바뀌면 함께 사라짐
       gbSend.disabled = true;
       const folded = fold();
       try {
@@ -2138,25 +2190,20 @@
             gbMine.add(sentTxt);
           }
           await folded;
-          gbf.reset();
-          gbSend.disabled = false;
-          gbMsg.textContent = gbPromise;
-          done(gbf.closest(".card") || gbf, !!gbf.closest(".card"), uiText("gb_ok", "글을 보냈습니다."), (gbMonday && UI.gb_promise_d ? gbPromise : uiText("gb_ok_sub", gbPromise)));
+          sentOk();
           return;
         }
         const r = await fetch(gbf.dataset.endpoint, { method: "POST", body: new FormData(gbf), headers: { Accept: "application/json" } });
         await folded;
-        if (!r.ok) unfold();
-        gbMsg.textContent = r.ok ? gbPromise
-          : r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.")
-          : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
-        if (r.ok) { gbMine.add(sentTxt); gbf.reset(); done(gbf.closest(".card") || gbf, !!gbf.closest(".card"), uiText("gb_ok", "글을 보냈습니다."), (gbMonday && UI.gb_promise_d ? gbPromise : uiText("gb_ok_sub", gbPromise))); }
+        if (r.ok) { gbMine.add(sentTxt); sentOk(); return; }
+        unfold();
+        gbMsg.textContent = r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.") : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
       } catch {
         await folded;
         unfold();
         gbMsg.textContent = uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
       }
-      gbSend.disabled = false;
+      gbSend.disabled = !(gbTa && gbTa.value.trim());
     });
   }
 
@@ -2169,10 +2216,10 @@
     const fp = x => { let h = 2166136261; for (const ch of norm(x)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
     const get = () => { try { const v = JSON.parse(localStorage.getItem(MK) || "{}"); return { sent: Array.isArray(v.sent) ? v.sent : [], fps: Array.isArray(v.fps) ? v.fps : [] }; } catch (x) { return { sent: [], fps: [] }; } };
     const put = v => { try { if (v.sent.length || v.fps.length) localStorage.setItem(MK, JSON.stringify(v)); else localStorage.removeItem(MK); } catch (x) { /* 못 적으면 표시만 없음 */ } };
-    const box = document.querySelector("#guestbook .gb");
+    const box = document.querySelector("#guestbook.gx");  // 12/8 E — 실린 글은 .gx-src 목록 · 보낸 글은 알약 아래 .gx-wait(가장 최근 한 편)
     const paint = () => {
       if (!box) return;
-      const v = get(), now = Date.now(), lis = [...box.querySelectorAll("ol > li")];
+      const v = get(), now = Date.now(), lis = [...box.querySelectorAll(".gx-src > li")];
       const txtOf = li => { const p = li.querySelector(".tx"); return p ? p.innerText : ""; };
       v.sent = v.sent.filter(x => x && typeof x.t === "string" && now - x.d < MONTH).filter(x => {
         const key = norm(x.t).slice(0, 40), hit = key && lis.find(li => norm(txtOf(li)).includes(key));
@@ -2186,20 +2233,170 @@
         const m = document.createElement("span"); m.className = "mine"; m.textContent = uiText("gb_mine", "내가 남긴 글"); li.prepend(m);
       });
       box.querySelectorAll(".gbw").forEach(x => x.remove());
-      const list = box.querySelector(":scope > ol, .empty");
+      const list = box.querySelector(".gx-wait");
       if (!v.sent.length || !list) return;
       const fmt = new Intl.DateTimeFormat(H.lang || "ko", { month: "long", day: "numeric" });
-      v.sent.slice(-3).forEach(x => {
+      v.sent.slice(-1).forEach(x => {
         const w = document.createElement("div"), k = document.createElement("span"), p = document.createElement("p"), sm = document.createElement("span");
         w.className = "gbw"; k.className = "k"; p.className = "t"; sm.className = "s";
         k.textContent = uiText("gb_wait_k", "{d}에 보낸 글 · 이 기기에서만 보여요", { d: fmt.format(new Date(x.d)) });
         p.textContent = x.t; sm.textContent = uiText("gb_wait_s", "실리면 아래 목록에서 ‘내가 남긴 글’로 보여요.");
-        w.append(k, p, sm); list.before(w);
+        w.append(k, p, sm); list.append(w);
       });
     };
     paint();
     return { add: t => { t = String(t || "").trim(); if (!t) return; const v = get(); v.sent.push({ d: Date.now(), t: t.slice(0, 1000) }); put(v); paint(); } };
   })();
+
+  // 12/8 방명록 E — 실린 글 한 편씩 종이 한 장(넘김 ← → · 키보드 · 휴대폰 밀기 · n / N + 칸 선 · 남은 장만큼 아래 더미 · 마지막 장 뒤 먹 끝 화면 + 알약)
+  // 글은 빌드가 그린 목록(.gx-src — 스크립트가 없으면 그대로 보임)에서 옮김(글자는 textContent로만) · 1편이면 화살표 · 더미 · n / N 숨김(data-one — 권장안)
+  // 메뉴 펼침 '글 남기기'(#write) · '최근 인사'(#recent) · '모든 인사'(#all)는 이 화면의 그 자리로
+  if (gx) {
+    const src = [...gx.querySelectorAll(".gx-src > li")], N = src.length;
+    const sheets = gx.querySelector(".gx-sheets"), unders = [...gx.querySelectorAll(".gx-under")];
+    const segs = gx.querySelector(".gx-segs"), prevB = gx.querySelector(".gx-prev"), nextB = gx.querySelector(".gx-next");
+    const nowEl = gx.querySelector(".gx-count b"), pw = gx.querySelector(".gx-pw"), ta = gx.querySelector(".gx-pill textarea");
+    let idx = 0, mode = gx.dataset.mode || (N ? "read" : "empty");
+    const setMode = m => { mode = m; gx.dataset.mode = m; };
+    const textParts = li => {  // 실린 글(.tx)의 글과 줄바꿈 차례
+      const out = [];
+      (li.querySelector(".tx") || li).childNodes.forEach(n => { if (n.nodeName === "BR") out.push("\n"); else out.push(n.textContent); });
+      return out;
+    };
+    const makeSheet = (i, dir) => {
+      const li = src[i], s = document.createElement("article"), body = document.createElement("div"), tx = document.createElement("p");
+      const parts = textParts(li), len = parts.join("").length;
+      s.className = "gx-sheet" + (dir > 0 ? " in-up" : dir < 0 ? " in-down" : "");
+      s.dataset.len = len > 300 ? "xl" : len > 140 ? "l" : len > 60 ? "m" : "s";
+      s.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (i + 1).toLocaleString(H.lang) }) + " / " + N.toLocaleString(H.lang));
+      const no = document.createElement("span"); no.className = "gx-no"; no.textContent = "No. " + (li.dataset.no || String(N - i).padStart(2, "0"));
+      s.append(no);
+      const mine = li.querySelector(".mine");  // 이 기기에서 보낸 글이 실렸으면 '내가 남긴 글'(11/18 · gbMine)
+      if (mine) { const tg = document.createElement("span"); tg.className = "gx-tag"; tg.textContent = mine.textContent; s.append(tg); }
+      body.className = "gx-body"; tx.className = "gx-txt";
+      const src_tx = li.querySelector(".tx");
+      if (src_tx && src_tx.lang) tx.lang = src_tx.lang;
+      gxWords(tx, parts, dir < 0 ? -10 : 10);
+      body.append(tx);
+      if (li.dataset.d) { const m = document.createElement("p"); m.className = "gx-meta"; m.textContent = li.dataset.d; body.append(m); }
+      const re = li.querySelector(".re");
+      if (re) {
+        const r = document.createElement("div"), w = document.createElement("span"), p = document.createElement("p");
+        r.className = "gx-re"; w.className = "who"; p.className = "rp";
+        w.textContent = (re.querySelector(".who") || {}).textContent || ""; p.textContent = (re.querySelector(".rp") || {}).textContent || "";
+        r.append(w, p); body.append(r);
+      }
+      s.append(body);
+      return s;
+    };
+    const paint = () => {
+      const rem = N > 1 ? N - 1 - idx : 0;
+      unders.forEach((u, k) => u.classList.toggle("on", k < Math.min(rem, 4)));
+      if (nowEl) nowEl.textContent = (idx + 1).toLocaleString(H.lang);
+      if (segs) [...segs.children].forEach((b, k) => { b.classList.toggle("on", k <= idx); b.setAttribute("aria-current", k === idx ? "true" : "false"); });
+      if (prevB) prevB.disabled = idx === 0;
+      if (nextB) nextB.setAttribute("aria-label", idx === N - 1 ? uiText("gb_next_end", "다 읽음 — 남기기로") : uiText("gb_next", "다음 글"));
+    };
+    const show = (i, dir) => {
+      if (!sheets) return;
+      sheets.querySelectorAll(".gx-sheet.out").forEach(x => x.remove());
+      const old = sheets.querySelector(".gx-sheet");
+      if (old) {
+        if (gxCalm()) old.remove();
+        else { old.classList.add("out", dir < 0 ? "out-down" : "out-up"); gxLater(() => old.remove(), 500); }
+      }
+      idx = i;
+      sheets.append(makeSheet(i, dir));
+      paint();
+    };
+    const inviteAs = text => {  // 가운데 큰 한 줄을 다시 쓰고 알약 칸을 처음 꼴로
+      if (gxPill) gxPill.classList.remove("open", "sending", "near");
+      if (pw) pw.classList.remove("op");
+      if (ta) ta.readOnly = false;
+      delete gx.dataset.sent;
+      if (gxDone) gxDone.textContent = "";
+      if (gxAsk) gxWords(gxAsk, [text]);
+      if (pw) gxReplay(pw);
+    };
+    const toEnd = skipped => {
+      if (mode !== "read") return;
+      setMode("end");
+      inviteAs(skipped ? uiText("gb_ask", "한 줄 남기시겠어요?") : uiText("gb_end", "다 읽으셨어요 — 한 줄 남기시겠어요?"));
+    };
+    const next = () => { if (mode !== "read") return; if (idx < N - 1) show(idx + 1, 1); else toEnd(false); };
+    const prev = () => {
+      if (mode === "end" && !gx.dataset.sent) { if (ta) ta.blur(); setMode("read"); paint(); return; }
+      if (mode === "read" && idx > 0) show(idx - 1, -1);
+    };
+    const restart = () => { setMode("read"); inviteAs(uiText("gb_ask", "한 줄 남기시겠어요?")); if (sheets) sheets.textContent = ""; show(0, 1); };
+    // 보낸 뒤 아래 단추 — 끝 화면이면 '처음부터 다시 읽기', 빈 화면이면 '새로 쓰기'
+    gxSent = () => { if (gxAgain) gxAgain.textContent = mode === "end" ? uiText("gb_reread", "처음부터 다시 읽기") : uiText("done_again", "새로 쓰기"); };
+    if (gxAgain) {
+      gxAgain.hidden = false;
+      gxAgain.addEventListener("click", () => {
+        if (mode === "end" && N) { restart(); return; }
+        inviteAs(gxEmptyTxt);
+        if (ta) ta.focus({ preventScroll: true });
+      });
+    }
+    if (N) {
+      if (segs && N > 1 && N <= 12) {  // 칸 선은 12편까지(그보다 많으면 n / N만)
+        for (let k = 0; k < N; k++) {
+          const b = document.createElement("button");
+          b.type = "button"; b.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (k + 1).toLocaleString(H.lang) }));
+          b.addEventListener("click", () => { if (mode === "read" && k !== idx) show(k, k > idx ? 1 : -1); });
+          segs.append(b);
+        }
+      } else if (segs) segs.hidden = true;
+      if (prevB) prevB.addEventListener("click", prev);
+      if (nextB) nextB.addEventListener("click", next);
+      const skip = gx.querySelector(".gx-skip");
+      if (skip) skip.addEventListener("click", () => { toEnd(true); gxLater(() => { if (ta) ta.focus({ preventScroll: true }); }, 900); });
+      setMode("read");
+      show(0, 0);
+      // 키보드 ← → — 글 칸 · 입력 칸 · 다른 창(찾기 · 메뉴)이 잡고 있을 땐 건너뜀 · 방명록이 화면에 보일 때만
+      docOn("keydown", ev => {
+        if (ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.defaultPrevented) return;
+        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+        const t = ev.target;
+        if (t && t.closest && t.closest("input, textarea, select, [contenteditable], .srch, .mm, .mnu, dialog")) return;
+        const r = gx.getBoundingClientRect();
+        if (r.bottom < 80 || r.top > innerHeight - 80) return;
+        ev.preventDefault();
+        if (ev.key === "ArrowRight") next(); else prev();
+      });
+      // 휴대폰 밀기 — 48px 넘게 · 세로보다 1.4배 가로일 때만(쪽 올리기와 헷갈리지 않게)
+      let sx = null, sy = 0;
+      const stage = gx.querySelector(".gx-stage");
+      on(stage, "touchstart", e => { if (e.target.closest("textarea, input, a, .gx-inv")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      on(stage, "touchend", e => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (dx < 0) next(); else prev();
+      }, { passive: true });
+    } else if (pw) gxReplay(pw);
+    if (gxAsk && gxAsk.textContent) gxWords(gxAsk, [gxAsk.textContent]);
+    // 메뉴 펼침 · 깊은 링크 — #write 글 칸으로(읽는 중이면 끝 화면 '한 줄 남기시겠어요?') · #recent · #all 첫 장(가장 최근 글)으로
+    const goHash = h => {
+      if (h === "#write") {
+        if (mode === "read") toEnd(true);
+        gxLater(() => { if (ta && !gx.dataset.sent) ta.focus({ preventScroll: true }); }, mode === "end" ? 900 : 300);
+      } else if ((h === "#recent" || h === "#all") && N) {
+        if (mode === "end" && !gx.dataset.sent) { setMode("read"); paint(); }
+        else if (mode === "end") restart();
+        if (mode === "read" && idx !== 0) show(0, -1);
+      }
+    };
+    if (/^#(write|recent|all)$/.test(location.hash)) goHash(location.hash);
+    addEventListener("hashchange", () => goHash(location.hash));
+    docOn("click", ev => {  // 같은 페이지 안에서 메뉴 칸을 누를 때(주소가 그대로면 hashchange가 없음)
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      const u = new URL(a.href, location.href);
+      if (u.pathname === location.pathname && /^#(write|recent|all)$/.test(u.hash)) setTimeout(() => { if (!dead) goHash(u.hash); }, 0);
+    }, true);
+  }
 
   // 메일(10/26) — 쪽 원본에는 뒤집은 두 조각만 있음(주소를 긁어 가는 프로그램 대비) → 여기서 주소와 mailto를 이어 붙임
   document.querySelectorAll("a.ml[data-u]").forEach(a => {
