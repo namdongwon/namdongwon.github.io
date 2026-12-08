@@ -1015,7 +1015,7 @@
     }, { passive: true });
     const open = (i, btn, start = 0) => {  // start: 흐르는 벽(11/3)에서 누른 그 사진부터
       const list = posts[i] || [];
-      if (list.length < 2) return;
+      if (!list.length) return;  // 12/8 한 장짜리 게시물도 엶(전엔 2장 미만이면 돌아감)
       n = list.length;
       from = btn;
       const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);  // 첫 장 설명 — 벽의 첫 사진 단추 이름에서 ' — 1 / n'을 뺀 것
@@ -3313,6 +3313,70 @@
   }
 
 
+  // 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자") — 마우스가 가로지르면 그 자리 띠가 사진 한 장 너비로 넓어짐(나머지는 고르게 좁아짐 ·
+  // 고르는 자리는 처음 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 아래 캡션 크로스페이드(날짜 · 캡션만) · 휴대폰은 첫 탭 펼침 · 둘째 탭 열기(옆으로 쓸면 훑어 봄) ·
+  // 키보드 초점도 펼침 · 여는 것은 지금 게시물 창(.pop — 누른 띠 자리에서 커지며 누른 장부터)
+  const xbar = document.querySelector("#photo .xs-bar");
+  if (xbar) {
+    const strips = [...xbar.querySelectorAll(".xs-st")], capEl = document.querySelector("#photo .xs-cap"), cs = capEl ? [...capEl.children] : [];
+    const idle = cs[0] ? cs[0].textContent : "";
+    let on = -1, cur = 0, capKey = "idle", ptype = "mouse", pass = false, down = null;
+    const setCap = (s, key) => {
+      if (!cs.length || key === capKey) return;
+      capKey = key;
+      const a = cs[cur], b = cs[1 - cur];
+      b.textContent = "";
+      if (s) {
+        const [d, t] = (s.dataset.xc || "").split("\t"), bb = document.createElement("b"), tt = document.createElement("span");
+        bb.textContent = d || ""; tt.textContent = t || ""; tt.style.position = "static";
+        if (s.dataset.xl) tt.lang = s.dataset.xl;
+        b.append(bb, tt);
+      } else b.textContent = idle;
+      b.classList.remove("out"); a.classList.add("out"); cur = 1 - cur;
+    };
+    const grow = (k, force) => {
+      if (k === on && !force) return;
+      on = k;
+      const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
+      const want = Math.min(Hh * .75, W * .62);
+      const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
+      const G = k < 0 ? 1 : want * (rest + nb * ((k > 0) + (k < n - 1))) / Math.max(1, W - want);
+      strips.forEach((s, j) => {
+        s.style.flexGrow = k < 0 ? "" : String(j === k ? G : 1);
+        s.classList.toggle("on", j === k);
+      });
+      setCap(k < 0 ? null : strips[k], k < 0 ? "idle" : k);
+    };
+    const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
+    xbar.addEventListener("pointermove", ev => {
+      if (ev.pointerType !== "touch") { grow(pick(ev.clientX)); return; }
+      if (down && Math.abs(ev.clientX - down.x) > 8) { down.moved = true; grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄
+    });
+    xbar.addEventListener("pointerdown", ev => { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, moved: false } : null; });
+    xbar.addEventListener("pointerup", () => { setTimeout(() => { down = null; }, 0); });
+    xbar.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
+    xbar.addEventListener("click", ev => {  // 게시물 창(.pop 단추마다 붙은 열기)보다 먼저 받음(잡는 차례)
+      if (pass) return;
+      const t = ev.target.closest(".xs-st");
+      if (!t) return;
+      let k = strips.indexOf(t);
+      if (ev.detail === 0) { grow(k); return; }  // 키보드 Enter · Space — 그 띠를 그대로 엶
+      if (ptype === "touch") {
+        if ((down && down.moved) || k !== on) { ev.stopPropagation(); ev.preventDefault(); if (!(down && down.moved)) grow(k); return; }  // 첫 탭은 펼치기 · 쓸고 뗀 것은 열지 않음
+        return;
+      }
+      k = pick(ev.clientX);
+      grow(k);
+      if (strips[k] !== t) { ev.stopPropagation(); ev.preventDefault(); pass = true; strips[k].click(); pass = false; }  // 마우스 밑(고른 자리)의 띠를 엶
+    }, true);
+    xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t) grow(strips.indexOf(t)); });
+    xbar.addEventListener("focusout", ev => { if (!xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
+    // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
+    docOn("pointermove", ev => { if (on >= 0 && ev.pointerType === "mouse" && !xbar.contains(ev.target) && !H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
+    addEventListener("resize", () => { if (on >= 0) grow(on, true); }, { passive: true });
+  }
+
+
   // 누름 반응 하나로(10/28 ⑧ A) — 아이폰 Safari는 터치를 듣는 곳이 있어야 :active를 그림. 문서에 하나 두면 모든 링크 · 단추가 닿는 동안 옅어짐(style.css hover:none)
   docOn("touchstart", () => {}, { passive: true });
 
@@ -3599,7 +3663,7 @@
   }
 
   // ① 사진이 받아지면 0.5초에 스며듦 · 받는 동안은 옅은 회색 자리(11/4 동원 '넣기' — 손반응열_v1 01 · recent.design) — 이미 받아 둔 사진은 그대로
-  document.querySelectorAll(".wall .wt img, #video .nt img, #video img.big").forEach(im => {
+  document.querySelectorAll(".wall .wt:not(.xs-st) img, #video .nt img, #video img.big")  /* 12/8 색 띠 사진은 펼칠 때만 보임 — 스며듦 표시는 빼고 */.forEach(im => {
     if (im.complete && im.naturalWidth) return;
     im.classList.add("fi");
     const done = () => im.classList.add("ld");

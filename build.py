@@ -5,6 +5,7 @@
 글꼴 원본은 맥의 정해진 자리에서 찾고, 없으면 docs/assets/fonts에 이미 있는 줄인 판을 그대로 쓴다(새 글자가 생겼으면 빠질 수 있어 알림).
 """
 import base64
+import colorsys
 import hashlib
 import html
 import html as html_mod  # 함수 안에서 html 이름을 쪽 글로 쓰는 곳이 있어 새 창 안내(new_tab_mark)는 이 이름으로
@@ -1025,6 +1026,37 @@ def psrc(p):
 _PHOTO = {}  # 원본 자리 → (확장자, 바이트) — 한 번 굽고 세 판이 같이 씀
 
 
+def strip_color(src):
+    # 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠):
+    # 사진 평균 색(띠 바탕) · 채도 가중 색상(원형 평균) · 채도 · 밝기 — 시안 colors.json과 같은 셈(48 × 64로 줄여 잼) · 원본 지문으로 .cache/xs에 두고 같으면 꺼내 씀(photo_pick과 같은 꼴)
+    data = Path(src).read_bytes()
+    key = hashlib.sha1(data + b"|xs-color-v1").hexdigest()[:20]
+    hit = HERE / ".cache/xs" / f"{key}.json"
+    if hit.exists():
+        return json.loads(hit.read_text(encoding="utf-8"))
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB").resize((48, 64))
+    px = list(im.getdata())
+    r, g, b = (sum(c[j] for c in px) / len(px) for j in range(3))
+    sx = sy = ws = 0.0
+    for c in px:
+        h, l, s = colorsys.rgb_to_hls(c[0] / 255, c[1] / 255, c[2] / 255)
+        w = s * (1 - abs(2 * l - 1))
+        sx += math.cos(h * 2 * math.pi) * w
+        sy += math.sin(h * 2 * math.pi) * w
+        ws += w
+    out = {"hex": "#%02x%02x%02x" % (round(r), round(g), round(b)), "hue": round((math.degrees(math.atan2(sy, sx)) + 360) % 360, 1),
+           "sat": round(math.hypot(sx, sy) / max(ws, 1e-6), 3), "lum": round(colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1], 3)}
+    hit.parent.mkdir(parents=True, exist_ok=True)
+    hit.write_text(json.dumps(out), encoding="utf-8")
+    return out
+
+
+def strip_key(c):  # 차례 — 채도가 낮은(무채색에 가까운) 사진은 끝에 밝은 것부터, 나머지는 색상 30° 묶음(빨강 → 보라) · 같은 묶음 안에서 밝기(시안 그대로)
+    if c["sat"] < 0.18:
+        return (1, -c["lum"])
+    return (0, ((c["hue"] + 20) % 360) // 30, c["lum"])
+
+
 def photo_pick(src, keep=False):
     # 인스타 사진 꼴(11/2 동원 버튼 'WebP 80 (권장)' — 비교 기준/브랜드 시안/사진압축시안_v1.png · 73장 14.4 → 약 10.2MB): 같은 1080px에서
     # WebP 80과 JPEG 80 가운데 작은 쪽(결이 아주 촘촘한 몇 장은 WebP가 더 커서 JPEG 그대로). keep이면 JPEG는 받아 온 파일 그대로(게시물 속 사진 — 다시 굽지 않음)
@@ -1755,8 +1787,8 @@ def render(site, poem, videos, photos, lang="ko"):
     iu = link_url(site, PH["account"].get("link", "instagram"))
     acc = {**PH["account"], "url": iu, "handle": iu.rstrip("/").rsplit("/", 1)[-1]}  # 계정 이름은 links 인스타 주소 끝(설계서 ③)
     # 게시물 열어 보기(10/25 ⑤ A) — 게시물마다 띠의 사진 + 게시물 안 사진 주소(창은 main.js가 열 때 채움). 한 장짜리 게시물은 빈 목록
-    posts = [[f'{P}assets/img/photos/{Path(p["file"]).stem}.{photo_pick(psrc(p))[0]}'] + [f'{P}assets/img/photos/post/{Path(k).stem}.{photo_pick(k, keep=True)[0]}' for k in p["kids"]] if p.get("kids") else []
-             for p in PH["items"]]
+    posts = [[f'{P}assets/img/photos/{Path(p["file"]).stem}.{photo_pick(psrc(p))[0]}'] + [f'{P}assets/img/photos/post/{Path(k).stem}.{photo_pick(k, keep=True)[0]}' for k in p.get("kids", [])]
+             for p in PH["items"]]  # 12/8 한 장짜리 게시물도 창으로 열림(전엔 여러 장 게시물만 목록 — 한 장은 빈 목록이라 눌러도 안 열렸음)
     posts_js = json.dumps(posts).replace("</", "<\\/")
     # 11/23 동원 버튼 "B 흰 바탕 + 오른쪽 글 칸" · "B로 하는 건 좋은데 디자인 어느정도 맞춰야해"(인스타그램 게시물 창 캡처 — 시안 기준/브랜드 시안/인스타창시안_v1):
     # 넓은 창(1024~)은 사진 오른쪽에 글 칸 — 머리(프로필 · 아이디) · 인스타그램 원문 그대로(해시태그는 아래 줄로 모음) · 아래 칸(인스타그램에서 보기 · 링크 복사 · 날짜).
@@ -1773,31 +1805,26 @@ def render(site, poem, videos, photos, lang="ko"):
           f'<div class="pvf"></div></div>\n'
           f'<script id="posts" type="application/json">{posts_js}</script>\n<script id="postinfo" type="application/json">{info_js}</script>\n') if any(posts) else ""
     # 옛 작은 줄 · '모아 보기' 격자는 11/3 흐르는 벽으로 바뀌며 뺌(11/4 정리) — 작은 사진(thumb)은 찾기 · 공유에서 그대로 씀
-    # 흐르는 벽(11/3 동원 "https://motionsites.ai/?prompt=atrium-mtl 내 인스타그램 페이지 이거로 하는 건 어때?" → 목업 인스타벽시안_v1 · 예시 영상 → 'A 흐르는 벽 (권장)'):
-    # 게시물마다 첫 사진 + 안쪽 사진을 작은 판(photos/wall 480px)으로 세 줄에 차례로(휴대폰은 두 줄) · 줄마다 두 벌을 이어 끝없이 흐름(둘째 벌은 화면 읽기 · Tab에서 뺌) ·
-    # 누르면 게시물 창이 그 사진에서 열림(.pop · data-k) · 넷째 자리마다 옅은 빈칸(레퍼런스의 색 블록 자리 — 흰 바탕 · 무채색)
+    # 벽 사진 작은 판(photos/wall 480px · 360px) — 11/3 흐르는 벽(세 줄)은 12/8 J 색 순서 띠로 바뀜(아래)
     wsrc = lambda f, sfx="": f'{P}assets/img/photos/wall/{e(Path(f).stem)}{sfx}.webp'
-    wtiles = []
+    # 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자") — 흐르는 벽(세 줄)을 색 막대로: 벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩.
+    # 띠는 지금 벽과 같은 .pop.wt 단추(data-i · data-k) — 누르면 지금 게시물 창이 그 띠 자리에서 커지며 누른 장부터 열림 · 펼침 · 캡션 크로스페이드는 main.js
+    xs = []
     for i, p in enumerate(PH["items"]):
         files = [psrc(p), *p.get("kids", [])]
+        hd = re.sub("<[^>]+>", "", art_parts(p["art"], lang)[0]) if is_art(p) else ""
+        first = (hd or (p.get("where") or "").split("\n")[0]).strip()
         for k, f in enumerate(files):
-            ww, wh = out_size(f, 480)
+            c = strip_color(f)
             lab = f'{alts[i]} — {k + 1} / {len(files)}' if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
             lang_ = ' lang="ko"' if tr_ and re.search("[가-힣]", lab) else ""
-            hd = art_parts(p["art"], lang)[0] if is_art(p) else ""
-            cap = " · ".join(x for x in (re.sub("<[^>]+>", "", hd) if hd else p.get("where", ""), p.get("date", "")) if x)  # ② 손 대면 사진 아래 한 줄(11/4) — 작품은 '작가, 〈작품〉' · 그 밖엔 글 첫 줄 · 날짜
-            ko_cap = tr_ and re.search("[가-힣]", cap or "")  # 옮긴 판에서 한국어 인스타 원문이면(11/6 전수 점검 중3 · 동원 '원문 두고 표시만') — 확대창처럼 lang="ko"를 단 글 칸으로(가상 요소엔 말 표시를 못 닮)
-            dc = f' data-cap="{e(html.unescape(cap))}"' if cap and not ko_cap else ""
-            kc = f'<span class="wcap" lang="ko" aria-hidden="true">{e(html.unescape(cap))}</span>' if ko_cap else ""
-            wtiles.append((k, i, f'<button type="button" class="pop wt{" art" if is_art(p) else ""}" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_}{dc}>'
-                          f'<img src="{wsrc(f)}" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="(min-width: 768px) 17vw, 46vw" alt="" loading="lazy" width="{ww}" height="{wh}">{kc}</button>'))  # 휴대폰 한 칸 약 170px(2배 화면 360) · 컴퓨터 약 230px
-    wtiles = [x for _, _, x in sorted(wtiles, key=lambda z: (z[0], z[1]))]  # 게시물을 섞어 늘어놓음(각 게시물의 첫 장들 → 둘째 장들 …) — 세 줄이 서로 다른 게시물로 시작
-
-    def wcol(c):
-        own = list(wtiles[c::3])  # 11/15 넷째마다 두던 옅은 빈칸(.wb — 11/3 레퍼런스 색 블록 자리)은 뺌: 무채색 벽에선 '못 불러온 사진'으로 읽힘(동원 "아직도 회색 화면 보이는데" → 버튼 "빈 칸 빼기 (권장)")
-        dup = "".join(own).replace('<button type="button" class="pop', '<button type="button" tabindex="-1" class="pop')
-        return f'<div class="col"><div class="wv">{"".join(own)}</div><div class="wv dup" aria-hidden="true">{dup}</div></div>'
-    wall = "".join(wcol(c) for c in range(3))
+            ww, wh = out_size(f, 480)
+            xc = html.unescape(f'{p.get("date", "")}\t{first}')  # 띠 아래 캡션 — 날짜 · 캡션 첫 줄만(색 이름 없음)
+            ko_xc = ' data-xl="ko"' if tr_ and re.search("[가-힣]", first) else ""
+            xs.append((strip_key(c), i, k, f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}>'
+                                       f'<img src="{wsrc(f)}" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="(min-width: 768px) 440px, 62vw" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></button>'))
+    xs.sort(key=lambda z: (z[0], z[1], z[2]))
+    xs_strips = "".join(x for _, _, _, x in xs)
 
     # 영상 칸 — 최신 한 편 크게 + 지난 편은 차례처럼(편 번호 없음)
     ch, items, kinds = {**S["channel"], "url": link_url(site, S["channel"]["link"])}, V["items"], L["kinds"]
@@ -2780,9 +2807,10 @@ def render(site, poem, videos, photos, lang="ko"):
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
-    <div class="wall"><div class="wl"><p class="label">{t("label_photo")}</p><h2 id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}
+    <div class="wall xs"><div class="wl"><p class="label">{t("label_photo")}</p><h2 id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}
       <a class="go" href="{e(acc["url"])}" target="_blank" rel="noopener">{t("more_ig")} ↗</a></div>
-      <div class="cols" role="group" aria-label="{t("wall_label", n=len(wtiles))}">{wall}</div></div>
+      <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
+      <p class="xs-cap" aria-hidden="true"><span>{t("wall_label", n=len(xs))}</span><span class="out"></span></p></div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
 """,
