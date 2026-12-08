@@ -2279,6 +2279,24 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k mm-rk" aria-hidden="true">{kick}</span><div class="mm-r5">{"".join(out)}</div>'
                 f'<p class="mm-n mm-xf"><span>{st_}</span><a href="{mhref(s_["go"])}">{e(L["nav"][6])} <span aria-hidden="true">→</span></a></p></div></div>')
 
+    def mm_mu(k_, pane):
+        # 12/9 음악 메뉴 C '재생 줄'(동원 "C 재생 줄" — 시안 기준/브랜드 시안/음악메뉴시안_v1/C): '준비 중' 먹 칸 둘 + 빈 줄 칸 → 음악 페이지 재생 줄 꼴 한 줄(890 폭) ·
+        # 표지(가장 최근 앨범 · 없으면 먹 칸) · 제목(앨범이 있으면 앨범 이름 · 없으면 음악 페이지 제목) · 아래 줄(앨범 해 · 없으면 '첫 앨범을 만들고 있어요') · 재생 원 · 0:00 ── –:––
+        # 줄 전체가 음악 페이지로 가는 링크(재생은 페이지에서 — 메뉴에서 소리가 나지 않게) · 곡이 생기면 재생 원이 먹으로
+        def tx(v):
+            return e(v.get(lang) or v.get("en") or v.get("ko", "")) if isinstance(v, dict) else e(v or "")
+        kick = mtext(pane["solo"], "music solo")
+        a0 = mu_alb[0] if mu_alb else None
+        title = tx(a0.get("title")) if a0 else tx(MU.get("title"))
+        sub = e(str(a0.get("date", ""))[:4]) if a0 else tx(MU.get("empty"))
+        cov = f'<img data-src="{mu_cover}" alt="" width="56" height="56" decoding="async">' if mu_cover else ""
+        on = " on" if mu_items else ""
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{kick}</span>'
+                f'<a class="mm-c mm-pw{on}" href="{mhref(pane["player"]["href"])}"><span class="mm-ph mm-pl"><span class="mm-pcv">{cov}</span>'
+                f'<span class="mm-plt"><b>{title}</b><small>{sub}</small></span><i class="mm-plb" aria-hidden="true"></i>'
+                f'<span class="mm-plr" aria-hidden="true">0:00<i></i>–:––</span></span></a>'
+                f'<p class="mm-n mm-xf"><span></span><a href="{mhref(pane["player"]["href"])}">{e(L["nav"][7])} <span aria-hidden="true">→</span></a></p></div></div>')
+
     def mm_pane(k_, pane):
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
@@ -2286,6 +2304,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return mm_write(k_, pane)
         if pane.get("shots"):
             return mm_rc(k_, pane)
+        if pane.get("player"):
+            return mm_mu(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])

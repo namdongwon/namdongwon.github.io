@@ -270,104 +270,10 @@
     },
     "music": {
       "solo": "ui:mm_d_music",
-      "cards": [
-        {
-          "k": {
-            "ko": "시를",
-            "en": "Poems",
-            "ja": "詩を",
-            "ru": "Стихи,",
-            "es": "Poemas",
-            "fr": "Des poèmes"
-          },
-          "n": {
-            "ko": "첫 앨범",
-            "en": "First album",
-            "ja": "ファーストアルバム",
-            "ru": "Первый альбом",
-            "es": "Primer álbum",
-            "fr": "Premier album"
-          },
-          "href": "~R~music/",
-          "fit": "soon",
-          "show": false
-        },
-        {
-          "k": {
-            "ko": "시를 가사로 고쳐 쓰고",
-            "en": "Poems rewritten as lyrics,",
-            "ja": "詩を歌詞に書き直し",
-            "ru": "Стихи, ставшие текстами,",
-            "es": "Poemas reescritos como letras,",
-            "fr": "Des poèmes réécrits en paroles,"
-          },
-          "n": {
-            "ko": "가사",
-            "en": "Lyrics",
-            "ja": "歌詞",
-            "ru": "Тексты",
-            "es": "Letras",
-            "fr": "Paroles"
-          },
-          "href": "~R~music/",
-          "fit": "soon"
-        },
-        {
-          "k": {
-            "ko": "노래로 불러",
-            "en": "sung aloud,",
-            "ja": "歌にして",
-            "ru": "спетые вслух",
-            "es": "cantados,",
-            "fr": "chantés,"
-          },
-          "n": {
-            "ko": "둘째 곡",
-            "en": "Second song",
-            "ja": "二曲目",
-            "ru": "Вторая песня",
-            "es": "Segunda canción",
-            "fr": "Deuxième chanson"
-          },
-          "href": "~R~music/",
-          "fit": "soon",
-          "show": false
-        },
-        {
-          "k": {
-            "ko": "노래로 불러 한 장에 담는",
-            "en": "sung, gathered on one record —",
-            "ja": "歌にして一枚に収める",
-            "ru": "спетые на одном альбоме —",
-            "es": "cantados en un solo disco:",
-            "fr": "chantés sur un disque —"
-          },
-          "n": {
-            "ko": "첫 곡",
-            "en": "First song",
-            "ja": "一曲目",
-            "ru": "Первая песня",
-            "es": "Primera canción",
-            "fr": "Première chanson"
-          },
-          "href": "~R~music/",
-          "fit": "soon"
-        },
-        {
-          "k": {
-            "ko": "{name}의 첫 앨범",
-            "en": "{name}’s first album",
-            "ja": "{name}の初アルバム",
-            "ru": "первый альбом",
-            "es": "el primer álbum de {name}",
-            "fr": "le premier album de {name}"
-          },
-          "n": "@nav:7",
-          "href": "~R~music/",
-          "fit": "pc",
-          "img": "@mu_cover"
-        }
-      ]
+      "cards": [],
+      "player": {
+        "href": "~R~music/"
+      }
     },
     "rococo": {
       "solo": "@rc_oneliner",
