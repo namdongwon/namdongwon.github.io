@@ -2621,29 +2621,59 @@ def render(site, poem, videos, photos, lang="ko"):
         gn += 1
         doors_html += gate(gn, key_, (gn + 1) % 2, fr_, cl_, cr_, mt_, h_, ls_, f"~R~{pg_}/", go_ or t("door_go", page=e(navname[key_])))
 
-    def rococo_sec():  # 로코코 쪽 본문(11/15 'D 큰 한 줄 · 좌우 번갈아' — 목업 기준/브랜드 시안/로코코소개시안_v1_D.png · Day One 꼴)
-        # 화면은 11/15 동원 "화면 준비중 뭐 이런거로 대체 … 구조가 더 중요" → 이야기마다 shot(content/img/rococo/ 파일 이름)이 있으면 그 그림, 없으면 '화면 준비 중' 자리
+    def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
+        # 첫 화면(아이콘 · 슬로건 두 줄 · 한 줄 · 홈 폰 떠오름) → 넓은 창은 폰이 붙고 왼쪽 기능 ①~⑤ 진행(지금 것만 먹 · 나머지 .2 · 폰 화면 겹쳐 바뀜 · 01/05 · 눈금 · 폰 밖 카드) → 믿음 두 줄 → 끝 칸
+        # 휴대폰은 고정을 풀고 기능 = 카드 한 장. 기능 하나 = 1.0화면(시안 1.2에서 줄임 — 동원 '전체를 짧게'). 단추는 status 그대로(preparing → 'artrococo.com · 곧 열려요' 글자 · 스토어 배지 없음)
         if not RC:
             return ""
-        wm = (CONTENT / "img/rococo-wordmark.svg").read_text(encoding="utf-8").replace("<svg ", '<svg aria-hidden="true" focusable="false" ', 1)
         tr = lambda d: e((d or {}).get(lang) or (d or {}).get("en") or (d or {}).get("ko", ""))  # noqa: E731
-        def fig(f):
-            if f.get("shot") and (CONTENT / "img/rococo" / f["shot"]).exists():
-                return f'<figure class="rco-fig"><img src="{P}assets/img/rococo/{e(f["shot"])}" alt="{tr(f["title"])}" loading="lazy" decoding="async"></figure>'
-            return f'<figure class="rco-fig"><div class="rco-ph"><span class="rco-wm">{wm}</span><span class="rco-phs">{rc_t("screen_soon")}</span></div></figure>'
+        icon = f"{P}assets/img/rococo-icon.png"
+        shot = lambda f: f"{P}assets/img/rococo/{e(f)}" if f and (CONTENT / "img/rococo" / f).exists() else ""  # noqa: E731
+        feats = RC.get("features", [])
+        N = len(feats)
         st = RC.get("status", "preparing")
         href = e(RC.get("url", "") + (RC.get("url_lang") or {}).get(lang, ""))
-        btn = (f'<span class="rco-btn rco-soon-web">{rc_t("soon_web")}</span>' if st == "preparing"
-               else f'<a class="rco-btn" href="{href}" target="_blank" rel="noopener">{rc_t("cta")} <span aria-hidden="true">↗</span></a>')
-        # 스토어 배지는 stores 값이 생긴 쪽만(출시 전 Download 배지 금지 — Apple 라이선스 · 기획 3절) — 그 전엔 '앱은 준비 중' 한 줄
-        rows = "".join(
-            f'<div class="rco-row{" rev" if i % 2 else ""}">{fig(f)}'
-            f'<div class="rco-tx"><p class="rco-k">{tr(f["k"])}</p><h3 class="rco-h">{tr(f["title"])}</h3><p class="rco-p">{tr(f["text"])}</p></div></div>'
-            for i, f in enumerate(RC.get("features", [])))
-        return f"""  <section id="rococo" aria-labelledby="rococo-t">
-    <div class="rco-hd"><p class="rco-k">{rc_t("kicker")}</p><h2 class="rco-t" id="rococo-t">{rc_t("slogan")}</h2><p class="rco-one">{rc_t("oneliner")}</p>
-      <p class="rco-go">{btn}</p>{"" if st == "launched" else f'<p class="rco-soon">{rc_t("soon_app")}</p>'}</div>
-    {rows}
+        btn = (f'<p class="rca-cta"><span class="dot" aria-hidden="true"></span>{rc_t("soon_web")}</p>' if st == "preparing"
+               else f'<p class="rca-cta"><a href="{href}" target="_blank" rel="noopener">{rc_t("cta")} <span aria-hidden="true">↗</span></a></p>')
+        slog = rc_t("slogan")
+        cut = re.search(r"(, |、|\. )", slog)  # 두 줄 — 쉼표 · 읽점 · 마침표 뒤에서
+        l1, l2 = (slog[:cut.end()].rstrip(), slog[cut.end():]) if cut else (slog, "")
+        two = lambda k: "<br>".join(e(x) for x in tr(RC.get(k)).split("|")) if RC.get(k) else ""  # noqa: E731
+        SP = '<path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z"/>'
+        stars = "".join(f'<span class="st" style="--k:{k};--f:{f}"><svg class="base" viewBox="0 0 24 24">{SP}</svg><span class="fill"><svg viewBox="0 0 24 24">{SP}</svg></span></span>'
+                        for k, f in enumerate((1, 1, 1, 1, .5)))
+        hist = "".join(f'<i style="--k:{k};--h:{h}%"></i>' for k, h in enumerate((6, 10, 8, 16, 22, 44, 62, 100, 72, 38)))
+        rows_t = tr(RC.get("taste_rows")).split("|")
+        f0_tags = feats[0].get("tags", []) if feats else []
+        lis = "".join(
+            f'<li class="rca-feat{" on" if i == 0 else ""}" data-i="{i}">'
+            + (f'<div class="rca-fs" aria-hidden="true"><div class="rca-phone"><div class="scr"><img src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748"></div></div></div>' if shot(f.get("shot")) else "")
+            + f'<button type="button" class="rca-fh"><span class="no">{i + 1:02d}</span><span class="h">{tr(f["title"])}</span></button>'
+            f'<div class="rca-fb"><div class="rca-fi"><p>{tr(f["text"])}</p><ul class="rca-tags">{"".join(f"<li style=--k:{k}>{tr(tg)}</li>" for k, tg in enumerate(f.get("tags", [])))}</ul></div></div></li>'
+            for i, f in enumerate(feats))
+        shots = "".join(f'<img class="shot{" on" if i == 0 else ""}" data-i="{i}" src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748">' for i, f in enumerate(feats) if shot(f.get("shot")))
+        pops = (f'<div class="pop pop-find" data-i="0"><p class="pop-k">{rc_t("pop_find")}</p><div class="chips">{"".join(f"<span style=--k:{k}>{tr(tg)}</span>" for k, tg in enumerate(f0_tags))}</div></div>'
+                f'<div class="pop pop-star" data-i="1"><p class="pop-k">{rc_t("pop_star")}</p><div class="stars">{stars}</div><p class="pop-line"><span>{rc_t("pop_line")}</span><i class="caret"></i></p><p class="pop-s">{rc_t("pop_star_s")}</p></div>'
+                f'<div class="noti-ghost" data-i="2"></div><div class="pop pop-noti" data-i="2"><img src="{icon}" alt=""><div><p class="n-h"><b>Rococo</b><span>{rc_t("noti_now")}</span></p><p class="n-t">{rc_t("noti_t")}</p><p class="n-s">{rc_t("noti_s")}</p></div></div>'
+                f'<div class="pop pop-taste" data-i="3"><p class="pop-k">{rc_t("taste_k")}</p><div class="hist">{hist}</div><div class="hist-x"><span>0.5</span><span>{rc_t("taste_x")}</span><span>5.0</span></div>'
+                f'<ul class="taste-rows">{"".join(f"<li><span>{x}</span><b>·</b></li>" for x in rows_t)}</ul></div>')
+        trust = "".join(f'<div class="rca-tr"><span class="tn">{i + 1:02d}</span><h4 class="rv">{tr(x["title"])}</h4><p class="rv">{tr(x["text"])}</p></div>' for i, x in enumerate(RC.get("trust", [])))
+        home = shot(RC.get("shot_home"))
+        return f"""  <section id="rococo" class="rca" aria-labelledby="rococo-t" style="--n:{N}">
+    <div class="rca-hero"><div class="rca-copy"><p class="rca-kick rv"><img src="{icon}" alt="" width="30" height="30"><span>{rc_t("kicker")}</span></p>
+      <h2 class="rca-h1" id="rococo-t"><span class="rv">{e(l1)}</span>{f'<span class="rv">{e(l2)}</span>' if l2 else ""}</h2><p class="rca-tag rv">{rc_t("oneliner")}</p></div>
+      <div class="rca-stage">{f'<div class="rca-halo" aria-hidden="true"></div><div class="rca-phone hero-phone"><div class="scr"><img src="{home}" alt="{tr(RC.get("shot_home_alt"))}" width="804" height="1748" fetchpriority="high"></div></div>' if home else ""}</div>
+      <div class="rca-cue" aria-hidden="true"><i></i><span>{rc_t("cue")}</span></div></div>
+    <div class="rca-pin" id="rc-feat"><div class="rca-sticky"><div class="rca-grid">
+      <div class="rca-left"><p class="rca-sk rv">{rc_t("how_k")}</p><h3 class="rca-h2 rv">{two("how_h")}</h3><ol class="rca-feats">{lis}</ol></div>
+      <div class="rca-right" aria-hidden="true"><div class="rca-st"><div class="disc"></div><div class="floor"></div><div class="rca-phone main-phone"><div class="scr">{shots}</div></div>{pops}</div>
+        <div class="rca-rail"><p class="count"><span class="roll"><span class="roll-in rno">{"".join(f"<i>{i + 1:02d}</i>" for i in range(N))}</span></span><span class="of">/ {N:02d}</span></p><div class="ticks"></div>
+          <p class="rname"><span class="roll-in rnm">{"".join(f"<i>{tr(f['k'])}</i>" for f in feats)}</span></p></div></div>
+    </div></div></div>
+    <div class="rca-trust" id="rc-trust"><div class="wrap"><p class="rca-sk rv">{rc_t("trust_k")}</p><h3 class="rca-h2 rv">{two("trust_h")}</h3>{trust}</div></div>
+    <div class="rca-end"><div class="rca-panel"><img class="rca-icon rv" src="{icon}" alt="{rc_t("kicker")}" width="84" height="84" loading="lazy">
+      <p class="rca-et rv">{rc_t("end_title")}</p><div class="rv">{btn}</div>{"" if st == "launched" else f'<p class="rca-note rv">{rc_t("soon_app")}</p>'}
+      <a class="rca-top rv" href="#rococo">{rc_t("totop")} <span aria-hidden="true">↑</span></a></div></div>
   </section>
 """
 

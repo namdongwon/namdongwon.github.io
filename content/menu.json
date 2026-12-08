@@ -446,12 +446,12 @@
       "cards": [
         {
           "k": {
-            "ko": "본 전시를 남기면",
-            "en": "Log the shows you see,",
-            "ja": "見た展示を残せば",
-            "ru": "Сохраните выставки —",
-            "es": "Guarda lo que ves:",
-            "fr": "Gardez vos expositions —"
+            "ko": "볼 전시는 찾고,",
+            "en": "Find shows to see,",
+            "ja": "観たい展示は探して、",
+            "ru": "Находите выставки,",
+            "es": "Encuentra exposiciones,",
+            "fr": "Trouvez les expositions,"
           },
           "n": "@nav:6",
           "href": "~R~rococo/",
@@ -460,27 +460,27 @@
         },
         {
           "k": {
-            "ko": "기록이 도록이 되고",
-            "en": "records become catalogues,",
-            "ja": "記録が図録になり",
-            "ru": "записи станут каталогом,",
-            "es": "notas que hacen catálogo,",
-            "fr": "les notes font un catalogue,"
+            "ko": "본 전시는 남기고,",
+            "en": "keep the ones you saw,",
+            "ja": "観た展示は残して、",
+            "ru": "сохраняйте увиденное,",
+            "es": "guarda las que viste,",
+            "fr": "gardez celles vues,"
           },
-          "n": "@rc_feat:0",
+          "n": "@rc_feat:1",
           "href": "~R~rococo/",
           "fit": "soon"
         },
         {
           "k": {
-            "ko": "한 해가 한 장이 되는",
-            "en": "a year becomes one page —",
-            "ja": "一年が一枚になる",
-            "ru": "год — одной страницей:",
-            "es": "un año, una página —",
-            "fr": "une année, une page —"
+            "ko": "기록은 도록이 되는",
+            "en": "and your log becomes a catalog —",
+            "ja": "記録が図録になる",
+            "ru": "записи станут каталогом —",
+            "es": "y tu registro, catálogo —",
+            "fr": "vos notes font un catalogue —"
           },
-          "n": "@rc_feat:1",
+          "n": "@rc_feat:3",
           "href": "~R~rococo/",
           "fit": "soon"
         },
@@ -493,7 +493,7 @@
             "es": "Rococo, app de exposiciones",
             "fr": "Rococo, carnet d’expositions"
           },
-          "n": "@rc_feat:2",
+          "n": "@rc_feat:4",
           "href": "~R~rococo/",
           "fit": "soon"
         }

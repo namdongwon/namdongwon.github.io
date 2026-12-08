@@ -1,5 +1,5 @@
 {
-  "_설명": "로코코 소개 페이지(/rococo/ — 11/15 동원 'D 큰 한 줄 · 좌우 번갈아' · 기획 기준/로코코 소개 페이지 기획_v1.md). status 하나로 단추가 바뀜: preparing(웹 공개 전 — 단추 대신 '곧 열려요' 글자) · web(artrococo.com 링크) · beta(+ beta 링크) · launched(+ stores 배지 — 값이 생긴 쪽만). 문구는 로코코 저장소 정한 것.md의 확정 문구 그대로(한 · 영 · 일) · 러 · 서 · 프는 Claude 옮김. 화면은 11/15 동원 \"화면 준비중 뭐 이런거로 대체 … 구조가 더 중요\" → features마다 shot 칸(assets/img/rococo/ 아래 파일 이름 — 비면 '화면 준비 중' 자리) · 실제 캡처가 생기면 content/img/rococo/에 넣고 shot에 이름만",
+  "_설명": "로코코 소개 페이지(/rococo/ — 11/15 동원 'D 큰 한 줄 · 좌우 번갈아' · 기획 기준/로코코 소개 페이지 기획_v1.md). status 하나로 단추가 바뀜: preparing(웹 공개 전 — 단추 대신 '곧 열려요' 글자) · web(artrococo.com 링크) · beta(+ beta 링크) · launched(+ stores 배지 — 값이 생긴 쪽만). 문구는 로코코 저장소 정한 것.md의 확정 문구 그대로(한 · 영 · 일) · 러 · 서 · 프는 Claude 옮김. 화면은 11/15 동원 \"화면 준비중 뭐 이런거로 대체 … 구조가 더 중요\" → features마다 shot 칸(assets/img/rococo/ 아래 파일 이름 — 비면 '화면 준비 중' 자리) · 실제 캡처가 생기면 content/img/rococo/에 넣고 shot에 이름만 · 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰): 슬로건 '볼 전시는 찾고, 본 전시는 남겨요'(로코코 11/18 슬로건 · 한 · 영 · 일은 로코코 앱 원문) · 기능 다섯(k = 폰 옆 짧은 이름 · tags = 꼬리표 · shot = content/img/rococo/ 캡처) · how · trust · end · pop은 시안 A 문구",
   "status": "preparing",
   "url": "https://artrococo.com",
   "url_lang": {
@@ -26,12 +26,12 @@
     "fr": "ROCOCO"
   },
   "slogan": {
-    "ko": "본 전시를 오래 오래",
-    "en": "Long after the show",
-    "ja": "観た展示を、いつまでも",
-    "ru": "Надолго после выставки",
-    "es": "Mucho después de la exposición",
-    "fr": "Bien après l’exposition"
+    "ko": "볼 전시는 찾고, 본 전시는 남겨요",
+    "en": "Find shows to see. Keep the ones you saw.",
+    "ja": "観たい展示は探して、観た展示は残す",
+    "ru": "Находите выставки, которые стоит увидеть. Сохраняйте те, что видели.",
+    "es": "Encuentra exposiciones por ver. Guarda las que viste.",
+    "fr": "Trouvez les expositions à voir. Gardez celles que vous avez vues."
   },
   "oneliner": {
     "ko": "한 점 한 점 남기는 전시 기록",
@@ -68,34 +68,174 @@
   "features": [
     {
       "k": {
-        "ko": "남기기",
-        "en": "Log",
-        "ja": "残す",
-        "ru": "Запись",
-        "es": "Registrar",
-        "fr": "Noter"
+        "ko": "찾기 · 정보",
+        "en": "Find",
+        "ja": "探す・情報",
+        "ru": "Поиск",
+        "es": "Buscar",
+        "fr": "Trouver"
       },
       "title": {
-        "ko": "본 전시를 남겨요",
-        "en": "Keep what you saw",
-        "ja": "観た展示を残す",
-        "ru": "Сохраните увиденное",
-        "es": "Guarda lo que viste",
-        "fr": "Gardez ce que vous avez vu"
+        "ko": "전시 찾기 · 정보",
+        "en": "Find shows · details",
+        "ja": "展示を探す・情報",
+        "ru": "Поиск выставок",
+        "es": "Buscar exposiciones",
+        "fr": "Trouver des expositions"
       },
       "text": {
-        "ko": "즐겨찾기 · 다녀왔어요 · 한 점. 전시장을 나서는 길에 세 번 누르면 기록이 돼요.",
-        "en": "Favorite, Been there, One piece. Three taps on your way out, and the visit is logged.",
-        "ja": "お気に入り · 行った · 一点。会場を出る道すがら三回タップすれば、記録になります。",
-        "ru": "Избранное, «Был», «Одна работа». Три касания на выходе из зала — и визит записан.",
-        "es": "Favorito, Fui, Una obra. Tres toques al salir de la sala y la visita queda registrada.",
-        "fr": "Favori, J’y suis allé, Une œuvre. Trois touches en sortant de la salle, et la visite est notée."
+        "ko": "전국 미술관 · 갤러리의 전시를 지역 · 매체 · 기간으로 걸러 찾아요. 초성이나 오타로도 찾고, 기간 · 운영시간 · 예약 안내는 전시 화면 하나에 모여 있어요.",
+        "en": "Filter shows at museums and galleries across Korea by area, medium and dates. Initials or typos still find them, and dates, opening hours and booking notes sit together on one screen.",
+        "ja": "全国の美術館・ギャラリーの展示を、地域・ジャンル・期間で絞って探せます。頭文字や打ち間違いでも見つかり、期間・開館時間・予約案内は展示画面ひとつにまとまっています。",
+        "ru": "Выставки музеев и галерей Кореи можно отбирать по району, жанру и датам. Найдутся даже по первым буквам или с опечаткой, а сроки, часы работы и бронирование собраны на одном экране.",
+        "es": "Filtra exposiciones de museos y galerías de toda Corea por zona, técnica y fechas. Las encuentras incluso con iniciales o erratas, y fechas, horarios y reservas están juntos en una sola pantalla.",
+        "fr": "Filtrez les expositions des musées et galeries de Corée par quartier, médium et dates. Les initiales ou les fautes de frappe suffisent, et dates, horaires et réservation tiennent sur un seul écran."
       },
-      "shot": null
+      "tags": [
+        {
+          "ko": "이번 주말",
+          "en": "This weekend",
+          "ja": "今週末",
+          "ru": "В эти выходные",
+          "es": "Este fin de semana",
+          "fr": "Ce week-end"
+        },
+        {
+          "ko": "무료 전시",
+          "en": "Free",
+          "ja": "無料展示",
+          "ru": "Бесплатно",
+          "es": "Gratis",
+          "fr": "Gratuit"
+        },
+        {
+          "ko": "곧 끝나는",
+          "en": "Ending soon",
+          "ja": "まもなく終了",
+          "ru": "Скоро закроются",
+          "es": "Terminan pronto",
+          "fr": "Bientôt finies"
+        },
+        {
+          "ko": "TOP 100",
+          "en": "TOP 100",
+          "ja": "TOP 100",
+          "ru": "TOP 100",
+          "es": "TOP 100",
+          "fr": "TOP 100"
+        }
+      ],
+      "shot": "rc-02-find.webp"
     },
     {
       "k": {
-        "ko": "내 도록",
+        "ko": "별점",
+        "en": "Rate",
+        "ja": "星評価",
+        "ru": "Оценка",
+        "es": "Valorar",
+        "fr": "Noter"
+      },
+      "title": {
+        "ko": "별점 남기기",
+        "en": "Rate a show",
+        "ja": "星をつける",
+        "ru": "Поставьте оценку",
+        "es": "Valora una exposición",
+        "fr": "Notez une exposition"
+      },
+      "text": {
+        "ko": "별을 밀어 0.5점 단위로 별점을 주고, 100자 한 줄을 남겨요. 별을 누르면 바로 남아요.",
+        "en": "Slide across the stars to rate in half-star steps, and leave a one-line note of up to 100 characters. Tap a star and it is saved.",
+        "ja": "星をなぞって0.5点刻みで評価し、100字のひとことを残します。星を押せばすぐに残ります。",
+        "ru": "Проведите по звёздам, чтобы оценить с шагом в полбалла, и оставьте строку до 100 знаков. Нажали на звезду — и оценка сохранена.",
+        "es": "Desliza por las estrellas para valorar de media en media y deja una línea de hasta 100 caracteres. Al tocar una estrella, queda guardada.",
+        "fr": "Glissez sur les étoiles pour noter par demi-point et laissez une ligne de 100 caractères. Touchez une étoile, c’est enregistré."
+      },
+      "tags": [
+        {
+          "ko": "0.5점 단위",
+          "en": "Half-star steps",
+          "ja": "0.5点刻み",
+          "ru": "Шаг 0,5",
+          "es": "Medias estrellas",
+          "fr": "Demi-points"
+        },
+        {
+          "ko": "한 줄 100자",
+          "en": "One line, 100 chars",
+          "ja": "ひとこと100字",
+          "ru": "Строка до 100 знаков",
+          "es": "Una línea, 100 caracteres",
+          "fr": "Une ligne, 100 caractères"
+        },
+        {
+          "ko": "다녀왔어요",
+          "en": "Been there",
+          "ja": "行った",
+          "ru": "Был",
+          "es": "Fui",
+          "fr": "J’y suis allé"
+        }
+      ],
+      "shot": "rc-03-rate.webp"
+    },
+    {
+      "k": {
+        "ko": "캘린더 · 알림",
+        "en": "Calendar",
+        "ja": "カレンダー・通知",
+        "ru": "Календарь",
+        "es": "Calendario",
+        "fr": "Calendrier"
+      },
+      "title": {
+        "ko": "캘린더 · 알림",
+        "en": "Calendar · alerts",
+        "ja": "カレンダー・通知",
+        "ru": "Календарь и напоминания",
+        "es": "Calendario y avisos",
+        "fr": "Calendrier et alertes"
+      },
+      "text": {
+        "ko": "즐겨찾기한 전시는 끝나기 7일 전과 전날에, 기다리던 전시는 여는 날 아침에 알려 줘요. 여는 날 · 끝나는 날은 캘린더에서 한눈에 봐요.",
+        "en": "Shows you favorite get a reminder seven days before they close and the day before; shows you are waiting for, on the morning they open. Opening and closing days are all on the calendar.",
+        "ja": "お気に入りの展示は終了7日前と前日に、待っていた展示は開幕の朝にお知らせします。開幕日・終了日はカレンダーでひと目でわかります。",
+        "ru": "Об избранных выставках напомним за семь дней до закрытия и накануне, о долгожданных — утром в день открытия. Дни открытия и закрытия видны в календаре.",
+        "es": "Las exposiciones favoritas te avisan siete días antes de cerrar y la víspera; las que esperas, la mañana en que abren. Aperturas y cierres, de un vistazo en el calendario.",
+        "fr": "Vos expositions favorites vous préviennent sept jours avant la fin et la veille ; celles que vous attendez, le matin de l’ouverture. Ouvertures et fermetures se lisent d’un coup d’œil dans le calendrier."
+      },
+      "tags": [
+        {
+          "ko": "끝나기 7일 전",
+          "en": "7 days before closing",
+          "ja": "終了7日前",
+          "ru": "За 7 дней до конца",
+          "es": "7 días antes del cierre",
+          "fr": "7 jours avant la fin"
+        },
+        {
+          "ko": "전날",
+          "en": "The day before",
+          "ja": "前日",
+          "ru": "Накануне",
+          "es": "La víspera",
+          "fr": "La veille"
+        },
+        {
+          "ko": "여는 날",
+          "en": "Opening day",
+          "ja": "開幕日",
+          "ru": "День открытия",
+          "es": "Día de apertura",
+          "fr": "Jour d’ouverture"
+        }
+      ],
+      "shot": "rc-04-detail.webp"
+    },
+    {
+      "k": {
+        "ko": "내 도록 · 취향",
         "en": "My catalog",
         "ja": "わたしの図録",
         "ru": "Мой каталог",
@@ -103,49 +243,101 @@
         "fr": "Mon catalogue"
       },
       "title": {
-        "ko": "기록이 도록이 돼요",
-        "en": "Your log becomes a catalog",
-        "ja": "記録が図録になる",
-        "ru": "Записи становятся каталогом",
-        "es": "Tu registro se vuelve catálogo",
-        "fr": "Vos notes deviennent un catalogue"
+        "ko": "내 도록 · 취향",
+        "en": "My catalog · taste",
+        "ja": "わたしの図録・好み",
+        "ru": "Мой каталог и вкус",
+        "es": "Mi catálogo y mi gusto",
+        "fr": "Mon catalogue et mes goûts"
       },
       "text": {
-        "ko": "다녀온 전시가 한 권의 도록처럼 쌓이고, 쌓인 만큼 내 취향이 보여요.",
-        "en": "The shows you visit pile up like one catalog, and the more they pile up, the clearer your taste.",
-        "ja": "行った展示が一冊の図録のように積み重なり、重なるほど自分の好みが見えてきます。",
-        "ru": "Выставки складываются в один каталог, и чем он толще, тем яснее ваш вкус.",
-        "es": "Las exposiciones se acumulan como un solo catálogo, y cuanto más crece, más claro se ve tu gusto.",
-        "fr": "Les expositions s’empilent comme un seul catalogue, et plus il grossit, plus votre goût se dessine."
+        "ko": "다녀온 전시가 한 권의 도록처럼 쌓여요. 별점이 10개가 되면 평균 · 별점 분포 · 많이 본 매체로 내 취향이 보여요. 취향은 나만 봐요.",
+        "en": "The shows you visit pile up like one catalog. After ten ratings, your average, rating spread and most-seen media show your taste — visible only to you.",
+        "ja": "行った展示が一冊の図録のように積み重なります。星が10個になると、平均・評価の分布・よく見たジャンルで好みが見えてきます。好みは自分だけが見られます。",
+        "ru": "Посещённые выставки складываются в один каталог. После десяти оценок средний балл, распределение оценок и любимые жанры покажут ваш вкус — его видите только вы.",
+        "es": "Las exposiciones que visitas se acumulan como un catálogo. Con diez valoraciones, la media, el reparto de estrellas y las técnicas que más ves muestran tu gusto, que solo ves tú.",
+        "fr": "Les expositions visitées s’accumulent comme un catalogue. Après dix notes, la moyenne, la répartition des notes et les médiums les plus vus dessinent vos goûts — visibles par vous seul."
       },
-      "shot": null
+      "tags": [
+        {
+          "ko": "기록",
+          "en": "Log",
+          "ja": "記録",
+          "ru": "Записи",
+          "es": "Registro",
+          "fr": "Journal"
+        },
+        {
+          "ko": "즐겨찾기",
+          "en": "Favorites",
+          "ja": "お気に入り",
+          "ru": "Избранное",
+          "es": "Favoritos",
+          "fr": "Favoris"
+        },
+        {
+          "ko": "리스트",
+          "en": "Lists",
+          "ja": "リスト",
+          "ru": "Списки",
+          "es": "Listas",
+          "fr": "Listes"
+        },
+        {
+          "ko": "취향",
+          "en": "Taste",
+          "ja": "好み",
+          "ru": "Вкус",
+          "es": "Gusto",
+          "fr": "Goûts"
+        }
+      ],
+      "shot": "rc-05-catalog.webp"
     },
     {
       "k": {
-        "ko": "나의 도록",
-        "en": "Year in review",
-        "ja": "わたしの一年",
-        "ru": "Итоги года",
+        "ko": "올해의 도록",
+        "en": "Year in shows",
+        "ja": "今年の図録",
+        "ru": "Год в выставках",
         "es": "Tu año",
         "fr": "Votre année"
       },
       "title": {
-        "ko": "한 해를 한 장으로",
-        "en": "A year on one page",
-        "ja": "一年を一枚に",
-        "ru": "Год на одной странице",
-        "es": "Un año en una página",
-        "fr": "Une année sur une page"
+        "ko": "올해의 도록",
+        "en": "Your year in shows",
+        "ja": "今年の図録",
+        "ru": "Ваш год в выставках",
+        "es": "Tu año en exposiciones",
+        "fr": "Votre année en expositions"
       },
       "text": {
-        "ko": "연말이면 그해 본 전시가 「나의 도록」 한 장으로 묶여요.",
-        "en": "At year’s end, every show you saw is bound into a single page.",
-        "ja": "年末には、その年に観た展示が一枚の図録にまとまります。",
-        "ru": "В конце года все увиденные выставки собираются на одной странице.",
-        "es": "A fin de año, todas las exposiciones que viste se reúnen en una sola página.",
-        "fr": "En fin d’année, toutes les expositions vues sont réunies sur une seule page."
+        "ko": "연말이면 그해 본 전시가 「나의 도록」 한 장으로 묶여요. 올해 본 전시 · 가장 많이 본 달 · 자주 간 동네를 카드로 나눠요.",
+        "en": "At year’s end, the shows you saw are bound into one page, “My Catalog.” Share your count, busiest month and favorite neighborhood as a card.",
+        "ja": "年末には、その年に観た展示が「わたしの図録」一枚にまとまります。今年観た展示・いちばん観た月・よく行った街をカードで分け合えます。",
+        "ru": "В конце года увиденные выставки собираются в одну страницу «Мой каталог». Сколько выставок, самый насыщенный месяц, любимый район — можно поделиться карточкой.",
+        "es": "A final de año, las exposiciones que viste se reúnen en una página, «Mi catálogo». Comparte en una tarjeta cuántas viste, tu mes más activo y tu barrio favorito.",
+        "fr": "En fin d’année, les expositions vues se réunissent en une page, « Mon catalogue ». Partagez en carte leur nombre, votre mois le plus riche et votre quartier préféré."
       },
-      "shot": null
+      "tags": [
+        {
+          "ko": "공유 카드",
+          "en": "Share card",
+          "ja": "シェアカード",
+          "ru": "Карточка",
+          "es": "Tarjeta",
+          "fr": "Carte à partager"
+        },
+        {
+          "ko": "사진 저장",
+          "en": "Save as photo",
+          "ja": "写真に保存",
+          "ru": "Сохранить фото",
+          "es": "Guardar foto",
+          "fr": "Enregistrer en photo"
+        }
+      ],
+      "shot": "rc-06-card.webp"
     }
   ],
   "screen_soon": {
@@ -155,5 +347,188 @@
     "ru": "Экраны скоро появятся",
     "es": "Pantallas en preparación",
     "fr": "Écrans en préparation"
+  },
+  "shot_home": "rc-01-home.webp",
+  "shot_home_alt": {
+    "ko": "로코코 앱 홈 화면 — 이번 주말 · 무료 전시 칩과 이달의 전시",
+    "en": "Rococo app home — This weekend and Free chips, and the show of the month",
+    "ja": "ロココアプリのホーム画面 — 今週末・無料展示のチップと今月の展示",
+    "ru": "Главный экран Rococo — кнопки «В эти выходные» и «Бесплатно», выставка месяца",
+    "es": "Inicio de la app Rococo — botones Este fin de semana y Gratis, y la exposición del mes",
+    "fr": "Accueil de l’app Rococo — boutons Ce week-end et Gratuit, et l’exposition du mois"
+  },
+  "how_k": {
+    "ko": "이렇게 써요",
+    "en": "How it works",
+    "ja": "使いかた",
+    "ru": "Как это работает",
+    "es": "Cómo funciona",
+    "fr": "Comment ça marche"
+  },
+  "how_h": {
+    "ko": "고르고, 보고,|남기고, 엮어요",
+    "en": "Choose, see,|keep, bind",
+    "ja": "選んで、観て、|残して、綴じる",
+    "ru": "Выбирайте, смотрите,|сохраняйте, собирайте",
+    "es": "Elige, mira,|guarda, reúne",
+    "fr": "Choisir, voir,|garder, relier"
+  },
+  "cue": {
+    "ko": "내려 보며 둘러보기",
+    "en": "Scroll to look around",
+    "ja": "スクロールして見てみる",
+    "ru": "Листайте вниз",
+    "es": "Desplázate para ver",
+    "fr": "Faites défiler pour découvrir"
+  },
+  "pop_find": {
+    "ko": "홈에서 바로",
+    "en": "Right from home",
+    "ja": "ホームからすぐ",
+    "ru": "Прямо с главной",
+    "es": "Desde el inicio",
+    "fr": "Dès l’accueil"
+  },
+  "pop_star": {
+    "ko": "내 별점",
+    "en": "My rating",
+    "ja": "わたしの評価",
+    "ru": "Моя оценка",
+    "es": "Mi valoración",
+    "fr": "Ma note"
+  },
+  "pop_line": {
+    "ko": "전시장을 나서는 길에, 한 줄",
+    "en": "One line, on the way out",
+    "ja": "会場を出る道すがら、ひとこと",
+    "ru": "Строка — на выходе из зала",
+    "es": "Una línea, al salir",
+    "fr": "Une ligne, en sortant"
+  },
+  "pop_star_s": {
+    "ko": "0.5점 단위 · 한 줄 100자",
+    "en": "Half-star steps · one line, 100 chars",
+    "ja": "0.5点刻み・ひとこと100字",
+    "ru": "Шаг 0,5 · строка до 100 знаков",
+    "es": "Medias estrellas · una línea, 100 caracteres",
+    "fr": "Demi-points · une ligne, 100 caractères"
+  },
+  "noti_now": {
+    "ko": "지금",
+    "en": "now",
+    "ja": "今",
+    "ru": "сейчас",
+    "es": "ahora",
+    "fr": "maintenant"
+  },
+  "noti_t": {
+    "ko": "즐겨찾기한 전시가 7일 뒤 끝나요",
+    "en": "A favorite show closes in 7 days",
+    "ja": "お気に入りの展示があと7日で終わります",
+    "ru": "Избранная выставка закроется через 7 дней",
+    "es": "Una exposición favorita cierra en 7 días",
+    "fr": "Une exposition favorite ferme dans 7 jours"
+  },
+  "noti_s": {
+    "ko": "끝나기 7일 전 · 전날 · 여는 날에 알려요",
+    "en": "7 days before · the day before · opening day",
+    "ja": "終了7日前・前日・開幕日にお知らせ",
+    "ru": "За 7 дней · накануне · в день открытия",
+    "es": "7 días antes · la víspera · el día de apertura",
+    "fr": "7 jours avant · la veille · le jour d’ouverture"
+  },
+  "taste_k": {
+    "ko": "취향 · 나만 봐요",
+    "en": "Taste · only you see it",
+    "ja": "好み・自分だけ",
+    "ru": "Вкус · видите только вы",
+    "es": "Gusto · solo tú lo ves",
+    "fr": "Goûts · visibles par vous seul"
+  },
+  "taste_x": {
+    "ko": "별점 분포",
+    "en": "Rating spread",
+    "ja": "評価の分布",
+    "ru": "Распределение оценок",
+    "es": "Reparto de estrellas",
+    "fr": "Répartition des notes"
+  },
+  "taste_rows": {
+    "ko": "많이 본 매체|자주 간 장소",
+    "en": "Most-seen media|Frequent places",
+    "ja": "よく見たジャンル|よく行く場所",
+    "ru": "Любимые жанры|Частые места",
+    "es": "Técnicas más vistas|Lugares frecuentes",
+    "fr": "Médiums les plus vus|Lieux fréquents"
+  },
+  "trust_k": {
+    "ko": "믿을 수 있게",
+    "en": "Built on trust",
+    "ja": "信頼できるように",
+    "ru": "Чтобы можно было доверять",
+    "es": "Para que puedas confiar",
+    "fr": "Pour qu’on puisse s’y fier"
+  },
+  "trust_h": {
+    "ko": "그림도 별점도,|있는 그대로",
+    "en": "Images and ratings,|as they are",
+    "ja": "画像も評価も、|ありのまま",
+    "ru": "И картинки, и оценки —|как есть",
+    "es": "Imágenes y valoraciones,|tal como son",
+    "fr": "Images et notes,|telles quelles"
+  },
+  "trust": [
+    {
+      "title": {
+        "ko": "기관이 허락한 그림만 보여요",
+        "en": "Only images the venue allows",
+        "ja": "施設が許可した画像だけ",
+        "ru": "Только разрешённые изображения",
+        "es": "Solo imágenes autorizadas por el museo",
+        "fr": "Seulement les images autorisées"
+      },
+      "text": {
+        "ko": "포스터 · 전시 사진은 기관이 허락한 전시만 보여요. 허락이 없는 전시는 글자 카드로 보여요.",
+        "en": "Posters and exhibition photos appear only for shows whose venue has allowed it. Others appear as text cards.",
+        "ja": "ポスター・展示写真は、施設が許可した展示だけに表示します。許可のない展示は文字のカードで表示します。",
+        "ru": "Постеры и фото показываем, только если площадка разрешила. Остальные выставки — текстовыми карточками.",
+        "es": "Carteles y fotos solo aparecen si el museo lo ha permitido. Las demás exposiciones se muestran como tarjetas de texto.",
+        "fr": "Affiches et photos n’apparaissent que si le lieu l’a permis. Les autres expositions s’affichent en cartes de texte."
+      }
+    },
+    {
+      "title": {
+        "ko": "광고는 별점에 닿지 않아요",
+        "en": "Ads never touch ratings",
+        "ja": "広告は評価に触れません",
+        "ru": "Реклама не влияет на оценки",
+        "es": "La publicidad no toca las valoraciones",
+        "fr": "La publicité ne touche pas aux notes"
+      },
+      "text": {
+        "ko": "광고 · 제휴는 별점 · 평균 · 순서에 영향을 주지 않아요. 협찬 리뷰는 따로 표시해요.",
+        "en": "Ads and partnerships never affect ratings, averages or order. Sponsored reviews are labeled.",
+        "ja": "広告・提携は、評価・平均・並び順に影響しません。協賛レビューは別に表示します。",
+        "ru": "Реклама и партнёрства не влияют на оценки, средний балл и порядок. Спонсорские отзывы помечены отдельно.",
+        "es": "La publicidad y las alianzas no influyen en valoraciones, medias ni orden. Las reseñas patrocinadas se marcan aparte.",
+        "fr": "Publicités et partenariats n’influent ni sur les notes, ni sur les moyennes, ni sur l’ordre. Les avis sponsorisés sont signalés."
+      }
+    }
+  ],
+  "end_title": {
+    "ko": "오늘도 로코코",
+    "en": "Rococo, today too",
+    "ja": "今日もロココ",
+    "ru": "Сегодня тоже — Rococo",
+    "es": "Hoy también, Rococo",
+    "fr": "Aujourd’hui aussi, Rococo"
+  },
+  "totop": {
+    "ko": "맨 위로",
+    "en": "Back to top",
+    "ja": "ページの先頭へ",
+    "ru": "Наверх",
+    "es": "Volver arriba",
+    "fr": "Haut de page"
   }
 }

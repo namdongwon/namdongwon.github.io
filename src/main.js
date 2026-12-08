@@ -3225,6 +3225,71 @@
   }
 
 
+  // 12/8 로코코 A '고정 폰'(동원 '로코코는 A로 하자' — 시안 기준/브랜드 시안/로코코소개시안_v2/A_고정폰)
+  // 첫 화면 — 글은 흐려지며 위로 · 폰은 조금 더 빨리 올라옴(시차) · 넓은 창 고정 구간 — 진행만큼 지금 기능(먹) · 폰 화면 · 폰 밖 카드 · 01/05 · 눈금 · 기능 이름 ·
+  // 폰이 1 → .955로 · 뒤 원이 커짐 · 끝 칸 회색 면이 펴짐(clip-path). 기능 제목을 누르면 그 자리로. 휴대폰은 고정 없이 카드가 화면에 들어올 때 또렷해짐
+  const rca = document.querySelector("#rococo.rca");
+  if (rca) {
+    const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wide = () => matchMedia("(min-width: 768px)").matches;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const q = s => rca.querySelector(s), qa = s => [...rca.querySelectorAll(s)];
+    const pin = q(".rca-pin"), feats = qa(".rca-feat"), shots = qa(".rca .shot"), pops = qa(".pop, .noti-ghost");
+    const rno = q(".rno"), rnm = q(".rnm"), tickBox = q(".rca-rail .ticks"), copy = q(".rca-copy"), stage = q(".rca-stage");
+    const mainPhone = q(".main-phone"), disc = q(".disc"), panel = q(".rca-panel"), N = feats.length, PER = 5;
+    if (tickBox) for (let k = 0; k < N * PER; k++) { const t = document.createElement("i"); if (k % PER === 0) t.className = "major"; tickBox.append(t); }
+    const ticks = tickBox ? [...tickBox.children] : [];
+    let active = -1;
+    const setActive = i => {
+      if (i === active) return;
+      active = i;
+      feats.forEach((f, k) => f.classList.toggle("on", k === i));
+      shots.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("past", k < i); });
+      pops.forEach(p => p.classList.toggle("on", +p.dataset.i === i));
+      if (rno) rno.style.transform = `translateY(${-i * 1.3}em)`;
+      if (rnm) rnm.style.transform = `translateY(${-i * 1.5}em)`;
+      ticks.forEach((t, k) => t.classList.toggle("grp", Math.floor(k / PER) === i));
+    };
+    let pend = false;
+    const frame = () => {
+      pend = false;
+      if (dead) return;
+      const vh = innerHeight, still = calm();
+      const hr = q(".rca-hero").getBoundingClientRect(), s = clamp(-hr.top / vh);
+      if (!still && copy) { copy.style.opacity = String(clamp(1 - s * 1.5)); copy.style.transform = `translate3d(0,${(-s * 48).toFixed(1)}px,0)`; }
+      if (!still && stage) stage.style.transform = `translate3d(-50%,${(-s * vh * .16).toFixed(1)}px,0)`;
+      if (wide() && pin) {
+        const r = pin.getBoundingClientRect(), total = Math.max(1, pin.offsetHeight - vh), p = clamp(-r.top / total);
+        setActive(Math.min(N - 1, Math.floor(p * N)));
+        ticks.forEach((t, k) => t.classList.toggle("done", k / ticks.length < p - .001 || (k === 0 && r.top <= 0)));
+        if (!still && mainPhone) { mainPhone.style.transform = `scale(${(1 - .045 * p).toFixed(4)})`; disc.style.transform = `scale(${(.92 + .12 * p).toFixed(4)})`; }
+      } else if (active !== 0) setActive(0);
+      if (!still && panel) {
+        const er = panel.getBoundingClientRect(), e2 = clamp((vh - er.top) / (vh * .8)), side = wide() ? 64 : 16, rad = wide() ? 40 : 30;
+        panel.style.clipPath = `inset(0 ${(side * (1 - e2)).toFixed(1)}px round ${(rad * (1 - e2)).toFixed(1)}px)`;
+      } else if (panel) panel.style.clipPath = "";
+    };
+    const ask = () => { if (!pend) { pend = true; requestAnimationFrame(frame); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", () => { active = -1; ask(); }, { passive: true });
+    // 기능 제목 → 그 기능 자리(넓은 창)
+    feats.forEach((f, k) => f.querySelector(".rca-fh").addEventListener("click", () => {
+      if (!wide() || !pin) return;
+      const top = pin.getBoundingClientRect().top + scrollY, seg = (pin.offsetHeight - innerHeight) / N;
+      scrollTo({ top: top + (k + .35) * seg, behavior: calm() ? "auto" : "smooth" });
+    }));
+    const tt = q(".rca-top");
+    if (tt) tt.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); });
+    // 나타남 — 첫 화면은 글꼴이 오면 · 나머지는 화면에 들어올 때
+    const heroIn = () => { if (!dead) qa(".rca-hero .rv, .rca .hero-phone").forEach(el => el.classList.add("in")); };
+    if (calm()) heroIn(); else Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => setTimeout(heroIn, 120));
+    const later = qa(".rv, .rca-feat, .rca-tr").filter(el => !el.closest(".rca-hero"));
+    if (calm() || !("IntersectionObserver" in window)) later.forEach(el => el.classList.add("in"));
+    else { const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: .15, rootMargin: "0px 0px -6% 0px" }); later.forEach(el => io.observe(el)); }
+    frame();
+  }
+
+
   // 누름 반응 하나로(10/28 ⑧ A) — 아이폰 Safari는 터치를 듣는 곳이 있어야 :active를 그림. 문서에 하나 두면 모든 링크 · 단추가 닿는 동안 옅어짐(style.css hover:none)
   docOn("touchstart", () => {}, { passive: true });
 
