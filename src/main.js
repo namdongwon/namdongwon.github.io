@@ -517,6 +517,21 @@
   // 메뉴 펼침(11/15 동원 무인양품 캡처 → 메뉴펼침시안_v1 'B 사진 카드' — 빌드의 #mm): 넓은 창(1024~) · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 그 쪽 칸이 열림
   // (지나가기만 하면 안 열림) · 열린 채 다른 메뉴로 옮기면 칸은 두고 안만 바뀜 · 띠와 칸 밖으로 나가면 0.2초 뒤 닫힘 · 이름 · 찾기 · 연락하기 위로 가도 닫힘 · Esc · 스크롤 · 키보드 초점이면 닫힘
   // 닫혀 있을 땐 inert + aria-hidden(키보드 · 읽기 도구는 메뉴 링크 그대로 — 같은 링크는 바닥글에도 있음) · 사진은 처음 열 때 받음(data-src)
+  // 12/9 동원 "인스타그램 마우스 오버시 항상 내가 지금 보이는 부분 먼저 나오게" — 메뉴 색 띠(mm-xs)는 처음 펼친 띠가 늘 가장 최근 게시물 첫 장이었음 →
+  // 페이지 색 띠에서 마지막으로 펼친 사진(이 탭 sessionStorage 'xs-seen')을 메뉴를 열 때 먼저 펼침(숨은 채 바꿔서 열릴 때 이미 그 자리) · 없으면 그대로 최근 게시물
+  const xsKey = u => { const m = /([^/]+?)(?:-\d+)?\.(?:webp|jpe?g|png)(?:$|\?)/.exec(u || ""); return m ? m[1] : ""; };
+  const xsSync = root => {
+    let st = "";
+    try { st = sessionStorage.getItem("xs-seen") || ""; } catch (e) {}
+    if (!st || !root) return;
+    root.querySelectorAll(".mm-xs").forEach(b => {
+      const s = [...b.children];
+      const t = s.find(x => xsKey(x.dataset.im || (x.firstElementChild && (x.firstElementChild.dataset.src || x.firstElementChild.getAttribute("src")))) === st);
+      if (!t || t.classList.contains("o")) return;
+      if (!t.firstChild && t.dataset.im) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = t.dataset.im; t.append(im); }
+      s.forEach(x => x.classList.toggle("o", x === t));
+    });
+  };
   const mm = document.getElementById("mm"), mmTop = document.querySelector("header.top");
   if (mm && mmTop && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const navA = [...mmTop.querySelectorAll("nav a[data-pg]")], panes = [...mm.querySelectorAll(".mm-in")];
@@ -527,6 +542,7 @@
     const show = k => {
       const p = panes.find(x => x.dataset.pg === k);
       if (!p) return null;
+      xsSync(p);
       p.querySelectorAll("img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
       panes.forEach(x => { x.hidden = x !== p; x.classList.remove("go"); });
       return p;
@@ -653,6 +669,7 @@
             r.querySelectorAll("img[data-src]").forEach(m => { m.src = m.dataset.src; m.removeAttribute("data-src"); m.loading = "lazy"; });
             box.append(r);
           }
+          if (on) xsSync(box);
           box.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false");
         };
         xs.push(set);
@@ -3354,6 +3371,7 @@
       if (k === on && !force) return;
       on = k;
       if (k >= 0 && sweep[k]) { sweep[k].cancel(); sweep[k] = null; }
+      if (k >= 0) { const im = strips[k].querySelector("img"), st = xsKey(im && im.getAttribute("src")); if (st) try { sessionStorage.setItem("xs-seen", st); } catch (e) {} }  // 메뉴 띠가 이 사진부터(위 xsSync)
       const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
       const want = Math.min(Hh * .75, W * .62);
       const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
