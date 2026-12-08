@@ -2426,7 +2426,7 @@
   });
 
   // 12/8 연락하기 B 길 고르기(동원 '연락하기는 B로 하자' — 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기): 길 세 칸 · 메일 복사 · 질문 칩 · 키보드
-  // 칸을 누르면 그 칸이 넓어지고(1 : 2.6 : 1) 안내가 차례로 떠오름 · 열린 채 아무 칸이나 다시 누르거나 Esc면 닫힘 · 접힌 안내 속 단추는 inert(Tab이 건너뜀) · 칸 사이 ←→
+  // 칸을 누르면 그 칸이 넓어지고(1 : 2.6 : 1) 안내가 차례로 떠오름 · 다른 칸을 누르면 그 칸이 열림 · 같은 칸을 다시 누르거나 칸 밖을 누르거나 Esc면 닫힘 · 접힌 안내 속 단추는 inert(Tab이 건너뜀) · 칸 사이 ←→
   const ct = document.querySelector("#contact.ct");
   if (ct) {
     const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2445,8 +2445,7 @@
     paths.forEach((p, i) => {
       const ph = p.querySelector(".ct-ph");
       p.querySelector(".ct-gd").inert = true;
-      // 12/8 동원 '누르고 다른 걸 눌렀을 때 다시 원상복구': 열린 칸이 있을 때 어느 칸을 누르든 먼저 셋 다 같은 폭으로 돌아감 · 닫힌 상태에서 누르면 그 칸이 열림
-      ph.addEventListener("click", () => openPath(pathsEl && pathsEl.classList.contains("has-open") ? null : p));
+      ph.addEventListener("click", () => openPath(p.classList.contains("open") ? null : p));
       ph.addEventListener("keydown", ev => {
         const d = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
         if (!d) return;
@@ -2588,6 +2587,13 @@
       if (ev.key !== "Escape" || !(ans || (pathsEl && pathsEl.classList.contains("has-open")))) return;
       if (document.querySelector(".srch:not([hidden])") || H.classList.contains("mm-on")) return;
       closeAns(); openPath(null);
+    });
+    // 12/8 동원 '다른 칸을 누르면 그 칸이 나오고, 칸이 아닌 다른 걸 누르면 원래대로': 길 칸 밖(빈 곳 · 글 · 칩 …)을 누르면 열린 칸이 닫혀 셋 다 같은 폭 · '메일 칸 열기 ↑'는 빼고
+    docOn("click", ev => {
+      if (!pathsEl || !pathsEl.classList.contains("has-open")) return;
+      const t = ev.target;
+      if (t && t.closest && (t.closest(".ct-paths") || t.closest(".ct-ax"))) return;
+      openPath(null);
     });
     const goHash = h => { const m = /^#fq(\d+)$/.exec(h), c = m && chips[+m[1] - 1]; if (c && c !== cur) openChip(c, true); };
     if (location.hash) goHash(location.hash);
