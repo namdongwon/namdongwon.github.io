@@ -3691,81 +3691,13 @@
   }
 
   // ① 사진이 받아지면 0.5초에 스며듦 · 받는 동안은 옅은 회색 자리(11/4 동원 '넣기' — 손반응열_v1 01 · recent.design) — 이미 받아 둔 사진은 그대로
-  document.querySelectorAll(".wall .wt:not(.xs-st) img, #video .nt img, #video img.big")  /* 12/8 색 띠 사진은 펼칠 때만 보임 — 스며듦 표시는 빼고 */.forEach(im => {
+  document.querySelectorAll("#video .nt img, #video img.big")  /* 12/9 인스타그램 벽 사진은 뺌(색 띠 사진은 펼칠 때만 보임 · 옛 흐르는 벽 정리) */.forEach(im => {
     if (im.complete && im.naturalWidth) return;
     im.classList.add("fi");
     const done = () => im.classList.add("ld");
     im.addEventListener("load", done, { once: true });
     im.addEventListener("error", done, { once: true });
   });
-  // ⑥ 휴대폰에서 쪽을 내리는 손을 인스타 벽 흐름이 따라감 — 내린 빠르기만큼 왼쪽 줄은 손과 같은 쪽, 오른쪽 줄은 반대로 더 흐르고 0.12초에 걸쳐 원래 흐름(반 바퀴 60초)으로(11/4 동원 'A 손을 흐름이 따라감' — 벽끌기_v1)
-  // 쪽 스크롤은 막지 않음 · 화면에 보일 때만 돎 · 움직임 줄이기를 켜면 바로 멈추고 스타일 흐름으로 돌려줌
-  const wcols = document.querySelector(".wall .cols");
-  // 흐르는 벽 사진 미리 받기(11/15 동원 "안 보이는 사진들 좀 많은데 미리 사진을 다운 받아놓으면 되지 않나?" — 실측: 빠른 서버에서도 15초 뒤 화면 속 9칸 중 5칸이 빔):
-  // 벽은 쪽이 아니라 줄이 움직여 흘러서, loading="lazy"인 사진은 브라우저가 '화면에 들어왔다'를 못 알아채 끝내 받지 않았음 → 쪽이 다 뜬 뒤(load · 첫 화면 속도엔 그대로) 벽 사진을 모두 바로 받기로 · 데이터 절약을 켠 기기는 그대로
-  if (wcols && !(navigator.connection && navigator.connection.saveData)) {
-    const wpre = () => wcols.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = "eager"; });
-    if (document.readyState === "complete") setTimeout(wpre, 300); else addEventListener("load", () => setTimeout(wpre, 300), { once: true });
-  }
-  if (wcols && motion && matchMedia("(pointer: coarse)").matches) {
-    let S = [], run = false, lt = 0, ly = 0;
-    const ty = c => { const m = getComputedStyle(c).transform; return m && m !== "none" ? new DOMMatrixReadOnly(m).m42 : 0; };  // 스타일 흐름이 지금 있는 자리에서 이어받음
-    const tick = n => {
-      if (!run) return;
-      if (H.getAttribute("data-motion") === "reduce") { run = false; wcols.classList.remove("flow"); S.forEach(s => { s.c.style.transform = ""; }); return; }
-      const dt = Math.min(50, n - lt), sv = (scrollY - ly) / Math.max(1, dt);
-      lt = n; ly = scrollY;
-      S.forEach(s => {
-        const half = s.c.offsetHeight / 2;
-        if (!half) return;
-        s.v += (sv * 0.8 * s.dir - s.v) * Math.min(1, dt / 120);
-        if (!s.c.querySelector(":focus-visible") && !s.c.classList.contains("hold")) s.pos += (s.dir * half / 60000 + s.v) * dt;  // 2차 ③ 꾹 누른 줄은 멈춤 · 키보드 초점(:focus-visible)일 때만 멈춤 — 손가락으로 누른 사진에 남는 초점으로는 멈추지 않게(11/4 고침)
-        s.pos = ((s.pos % half) - half) % half;
-        s.c.style.transform = `translateY(${s.pos}px)`;
-      });
-      requestAnimationFrame(tick);
-    };
-    new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) { run = false; return; }
-      if (run || H.getAttribute("data-motion") === "reduce") return;
-      S = [...wcols.querySelectorAll(".col")].filter(c => c.offsetParent).map((c, i) => {
-        const old = S.find(o => o.c === c);
-        return { c, dir: i % 2 ? 1 : -1, v: 0, pos: old ? old.pos : ty(c) };
-      });
-      wcols.classList.add("flow");
-      run = true; lt = performance.now(); ly = scrollY;
-      requestAnimationFrame(tick);
-    }).observe(wcols);
-    // 2차 ③ 사진을 꾹 누르고 있으면 그 줄만 멈추고 떼면 다시 흐름(11/4 동원 'A 누른 줄만 멈춤' — 갤러리UX열_v1 13 · 인스타그램 스토리 관행 · 컴퓨터의 '올린 줄만 멈춤'과 같은 규칙)
-    // 0.5초 넘게 누르고 뗐으면 그 누름은 사진 열기로 치지 않음
-    let held = null, t0 = 0;
-    wcols.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; held = e.target.closest(".col"); t0 = performance.now(); if (held) held.classList.add("hold"); });
-    const free = () => { if (held) held.classList.remove("hold"); held = null; };
-    addEventListener("pointerup", free); addEventListener("pointercancel", free);
-    wcols.addEventListener("click", e => { if (performance.now() - t0 > 500 && t0) { e.preventDefault(); e.stopImmediatePropagation(); } t0 = 0; }, true);
-  }
-  // 사진 벽 키보드 초점(11/14 PC 점검 — 동원 'PC 사진 벽 초점 (권장)'): 흐르는 벽에서 Tab으로 사진에 닿으면 줄은 멈추지만(CSS :has(:focus-visible))
-  // 그 사진이 상자 밖(위로 수천 px)에 있어 초점이 보이지 않았음 — 실측 Tab 70번 중 29번 · WCAG 2.4.11 초점 가림 금지 →
-  // 초점이 닿은 줄의 흐름 시각(CSS 움직임의 currentTime)을 그 사진이 상자 가운데에 오는 때로 옮김 · 초점이 떠나면 그 자리에서 다시 흐름(뜀 없음)
-  // 마우스 · 움직임 줄이기(벽이 펼쳐짐) · 휴대폰 흐름(스크립트가 맡음)은 그대로
-  if (wcols && motion) {
-    wcols.addEventListener("focusin", e => {
-      const b = e.target.closest(".wt"), col = b && b.closest(".col");
-      if (!col || wcols.classList.contains("flow") || !b.matches(":focus-visible")) return;
-      const an = col.getAnimations().find(a => a.animationName === "wup" || a.animationName === "wdown");
-      if (!an) return;
-      const half = col.offsetHeight / 2, box = wcols.clientHeight, D = an.effect.getComputedTiming().duration;
-      if (!half || !D) return;
-      // 그 사진이 상자 가운데 오는 이동 값 — 흐름 범위(0 ~ -half) 안으로 · 맨 앞 사진은 0(상자 위쪽)
-      // (뒤에 이어 붙인 복사본 자리로 옮기면 사진은 보여도 초점 고리는 진짜 쪽(위로 1만 px)에 있어 안 보임 — 실측)
-      let y = box / 2 - b.offsetHeight / 2 - (b.getBoundingClientRect().top - col.getBoundingClientRect().top);  // 줄 안 자리(이동 · 상자 굴림과 무관)
-      y = Math.max(-half, Math.min(0, y));
-      const k = an.animationName === "wup" ? -y / half : 1 + y / half;  // wup: 0 → -50% · wdown: -50% → 0
-      an.currentTime = Math.min(k * D, D - 1);  // 끝 시각(D)은 다음 바퀴 처음(-50%)으로 넘어가 버림 — 1ms 앞
-      // 브라우저는 초점을 보이려고 넘침 숨김 상자(.cols) 자체를 굴려 버림(scrollTop) — 이동은 우리가 맡으므로 0으로 되돌림(지금 · 다음 그림 때)
-      wcols.scrollTop = 0; requestAnimationFrame(() => { wcols.scrollTop = 0; });
-    });
-  }
   // 글자 팔레트에 손을 대면 그 글자 — 누른(마우스는 올린) 글자를 먹 바탕으로 뒤집고, 아래 줄을 '「빛」 14번 — 612가지 가운데 117번째로 많이 쓴 글자'로(11/4 동원 'A 아래 줄이 그 글자로' — 팔레트누름_v1 · Taper 「16 anna」)
   // 글자 612개를 요소로 쪼개지 않고 글자 자리(Range)를 한 번 재어 둠(팔레트 크기가 바뀌면 다시) · 표시는 CSS Highlight API(없는 브라우저는 줄만 바뀜) · 빈 곳을 누르거나 마우스가 나가면 원래 줄
   const pal = document.querySelector("#palette .pal"), pk = document.querySelector("#palette .pk");

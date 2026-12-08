@@ -1437,9 +1437,8 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 
 /* ⑥ 고리를 쓰지 않는 마우스 기기('동작 줄이기')는 흑백 한 줄에 올리면 그 장만 색 — 휴대폰은 지금 그대로 */
 
-/* 흐르는 벽(11/3 동원 'A 흐르는 벽 (권장)' — 목업 인스타벽시안_v1 · 예시 영상 · 레퍼런스 Atrium MTL의 원리: 큰 머리 + 사진 줄이 세로로 끝없이 흐름 · 가운데 줄만 반대).
-   색 블록 · 둥근 모서리 · 굵은 산세리프는 따르지 않음(흰 바탕 · 무채색 · 단추 모서리 2px · 명조). 줄마다 같은 사진 두 벌(.wv · .dup)을 이어 -50%까지 흘려 끝이 이어짐.
-   손을 대면(마우스 · 포커스) 그 줄이 멈추고 그 사진만 색 · 움직임 줄이기면 멈춘 벽(줄 높이 그대로 다 보임) · 휴대폰은 두 줄(셋째 줄 숨김) */
+/* 인스타그램 칸 머리(제목 · 한 줄 · '인스타그램에서 더 보기')와 사진 단추(.wt) 바탕 — 12/8부터 사진은 색 순서 띠(.wall.xs · 아래 3200줄대)가 맡음.
+   11/3의 흐르는 벽(세 줄이 세로로 흐름 · .cols · .col · .wv · .dup · 사진 위 ↗ · 캡션)은 12/9 정리로 뺌(git 기록에 남음) */
 #photo.wallp{display:block}
 .wall{display:grid;gap:30px}
 .wall .wl{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
@@ -1447,32 +1446,17 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 .wall h2{margin:0;font:300 46px/1.05 var(--serif);letter-spacing:-.035em;color:var(--ink);overflow-wrap:anywhere}
 .wall .wd{margin:0;font:400 14px/1.7 var(--sans);color:var(--muted)}
 .wall .go{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:var(--btn-r);font:500 14px/1 var(--sans);text-decoration:none}
-.wall .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;height:min(560px,72svh);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
-.wall .col{animation:wup 60s linear infinite}
-.wall .col:nth-child(2){animation-name:wdown}
-.wall .col:nth-child(3){display:none}
-.wall .col:hover,.wall .col:has(:focus-visible){animation-play-state:paused}  /* 키보드 초점일 때만(11/4 — 눌러서 남은 초점으로 멈춰 있던 것 고침) */
-.wall .cols.flow .col{animation:none}  /* ⑥ 휴대폰은 스크립트가 흐름을 맡음(쪽 내리는 손을 따라감 · 11/4) */
 .wall .wt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}  /* 2차 ③ 꾹 누를 때 아이폰 이미지 저장 메뉴 · 글 고르기가 뜨지 않게(11/4) */
-.wall .wv{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
-@keyframes wup{to{transform:translateY(-50%)}}
-@keyframes wdown{from{transform:translateY(-50%)}to{transform:none}}
 .wall .wt{display:block;width:100%;padding:0;border:0;border-radius:var(--btn-r);background:var(--ph);cursor:zoom-in;-webkit-tap-highlight-color:transparent}  /* ① 받는 동안 옅은 회색 자리(11/4) */
 .wall .wt img{display:block;width:100%;height:auto;border-radius:var(--btn-r)}  /* 11/4 동원 "모두 컬러가 낫지" — 흑백(10/29 모아 보기 · 11/3 벽) 대신 사진은 늘 컬러 · 화면 틀은 무채색 그대로 */
 .wall .wt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.wall .wb{display:block;aspect-ratio:3/4;border-radius:var(--btn-r);background:var(--ph)}
-:root[data-motion="reduce"] .wall .cols{height:auto;-webkit-mask:none;mask:none}:root[data-motion="reduce"] .wall .col{animation:none}:root[data-motion="reduce"] .wall .dup{display:none}
-@media (prefers-reduced-motion:reduce){.wall .cols{height:auto;-webkit-mask:none;mask:none}.wall .col{animation:none}.wall .dup{display:none}}
 @media (min-width:768px){
   .wall{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:center}
   .wall h2{font-size:clamp(46px,4.6vw,72px);overflow-wrap:normal}
-  .wall .cols{grid-template-columns:repeat(3,minmax(0,1fr));height:calc(100svh - var(--top) - 94px)}
-  .wall .col:nth-child(3){display:block}
 }  /* 11/4 고침: 이 닫는 괄호가 빠져 아래 손 반응 다섯 · 아홉 · 가장자리 안개가 컴퓨터(768px 위)에서만 걸렸음 — 휴대폰 띠 숨김 · 사진 스며듦 · 진행 테두리 · 쪽 겹쳐 바뀜 등 */
 
 /* 손에 닿는 반응 열 가운데 아홉(11/4 동원 "이런 시도가 좀 다양했으면 좋겠어 … 한 10개 정도 예시로 가져와줘 영상으로" → 영상 손반응열_v1 하나씩 → ①②④⑤⑥⑦⑧⑨ '넣기' · ⑩ 'A 테두리가 진행' · ③ 장수 뺌) */
 .js img.fi{opacity:0;transition:opacity .5s linear}.js img.fi.ld{opacity:1}  /* ① 스며듦 */
-.wall .wt .wcap,.wall .wt[data-cap]::before{content:attr(data-cap);position:absolute;left:0;right:0;bottom:0;z-index:1;padding:22px 12px 8px;border-radius:0 0 var(--btn-r) var(--btn-r);background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font:400 12.5px/1.3 var(--sans);text-align:left;opacity:0;transform:translateY(6px);transition:opacity var(--mid) var(--e2),transform var(--mid) var(--e2);pointer-events:none}  /* ② 사진 아래 글 첫 줄 · 날짜 */
 .top{transition:transform .25s var(--e2),box-shadow .4s}.top.hide{transform:translateY(-100%)}  /* ⑥ 내리면 숨는 띠 */
 .buy .ar{display:inline-block;margin-left:.3em;transition:transform var(--mid) var(--e2)}  /* ⑤ 화살표 */
 .fog{position:fixed;left:0;right:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease-out,transform .25s var(--e2)}.fog.t{top:0;height:min(96px,12svh);transform:translateY(var(--toph,56px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.t.up{transform:none}.fog.b{bottom:0;height:min(91px,12svh);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.on{opacity:1}@media print{.fog{display:none}}  /* 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — 갤러리UX열_v1 00 · dmcg.co 실측 11단 곡선 · 아래 91px): 글이 맨 위 띠 밑 · 화면 아래 끝에서 스며듦 · 위는 띠를 따라(숨으면 화면 맨 위) · 맨 위 · 맨 아래에선 0.35초에 사라짐 · 맨 위로 단추(9) · 띠(10) 아래 */
@@ -1502,7 +1486,6 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 ::view-transition-old(ndw-dot),::view-transition-new(ndw-dot){animation:none}::view-transition-old(ndw-dot){opacity:0}
 :root:not(.thx)::view-transition-group(ndw-ul){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media (hover:hover) and (pointer:fine){
-  .wall .wt:hover::before,.wall .wt:focus-visible::before,.wall .wt:hover .wcap,.wall .wt:focus-visible .wcap{opacity:1;transform:none}
   .buy{border-bottom-color:var(--line)}  /* ④ 옅은 줄 위로 먹 줄이 왼쪽에서 그어짐 — 손가락 기기는 지금처럼 먹 줄 */
   .buy::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--e2);pointer-events:none}
   .buy:hover::after,.buy:focus-visible::after{transform:none}
@@ -1516,10 +1499,8 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 .ficons a{transition:transform var(--mid) var(--e2),background-color .2s ease}
 .fcols a,.fcols .cz-open{transition:opacity var(--fast) var(--e2),color .2s ease,text-decoration-color .2s ease}
 .wall .wt{position:relative}
-.wall .wt::after{content:"↗";position:absolute;top:8px;right:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(17,17,17,.72);color:#fff;font:400 14px/1 var(--sans);opacity:0;transform:scale(.9);transition:opacity var(--mid) var(--e2),transform var(--mid) var(--e2);pointer-events:none}
 @media (hover:hover) and (pointer:fine){
   .ficons a:hover{transform:translateY(-4px) scale(1.03)}  /* ⑤ 바닥글 둥근 아이콘 — 4px 떠오름 · 103% */
-  .wall .wt:hover::after,.wall .wt:focus-visible::after{opacity:1;transform:none}  /* ⑥ 사진 위 ↗ — 누르면 크게 */
   /* ③ 메뉴는 다른 이름을 옅게 하지 않음(11/4 동원 '마우스 오버시 굳이 다른 것들 흐려지게 할 필요 없을 거 같아') — 바닥글 단만 */
   /* 바닥글 단도 다른 줄을 옅게 하지 않음(11/4 밤 정갈 A — 메뉴와 같이) */
 }
@@ -1663,7 +1644,6 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
   .gbn a:hover{color:var(--ink)}  /* 중8 — 방명록 안내 속 처리방침 링크 */
   :is(#home .n6 a.go,#home .lab a.go,.pp .oth,.gbn a){transition:color .2s ease,border-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
 }
-.wall .wt .wcap{content:normal}  /* 글 칸은 제 글을 그대로(가상 요소 규칙과 묶여 있어 content만 풀어 둠) */
 /* 커서 점 · 누르면 파동(11/9 동원 "A 점만 (권장)" — 시안 기준/브랜드 시안/커서시안_v1 · 움직임은 cursor.js) — 마우스 기기에서만 기본 화살표를 숨김(.cur-on은 cursor.js가 붙임 · 스크립트가 없으면 기본 그대로) · 글 칸은 기본 글 커서
    11/9 밤 동원 "마우스 오버시 원이 커지지 않았으면" · "기본 마우스포인터 크기가 좀 작지 않아?" → 수상작 실측(Architecture.Film — Awwwards HM: 22.4px 꽉 찬 원 · 링크 위 변화 없음 · mix-blend-mode difference) → 버튼 "14px · 뒤집기 (권장)"
    흰 점 + difference: 흰 바탕에선 먹 점, 사진 · 어두운 화면에선 밝은 점, 점 밑 글자는 뒤집혀 비침(무채색 그대로) · 링크 위에서도 같은 크기(누를 수 있다는 신호는 링크 스스로의 호버 반응으로)
@@ -1673,7 +1653,7 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
 .cur-on.cur-ctx,.cur-on.cur-ctx *{cursor:auto!important}  /* 11/21 우클릭 메뉴가 떠 있는 동안 — 브라우저가 마우스 자리를 안 알려 줘 점이 못 따라감 → 그동안은 기본 화살표 · 점은 숨김(cursor.js) */
 .cur{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:5px;background:transparent;-webkit-backdrop-filter:invert(1) brightness(1.7);backdrop-filter:invert(1) brightness(1.7);pointer-events:none;z-index:2147483647;transform:translate3d(-100px,-100px,0);transition:width .2s var(--e2),height .2s var(--e2),border-radius .2s var(--e2),opacity .2s}
 .cur.dn{width:8px;height:8px}.cur.off{opacity:0}.cur-on :is(.cur-ink,.cur-ink *){color:var(--ink)!important}  /* 원이 덮은 회색 링크 글자 → 먹색(반전되면 순흰 · 11/10 동원 "전부 흰색으로") */.cur.lk{width:32px;height:32px;border-radius:16px;-webkit-backdrop-filter:invert(1) brightness(1.35);backdrop-filter:invert(1) brightness(1.35);-webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px),#000 calc(100% - .3px),transparent 100%);mask-image:radial-gradient(circle closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px),#000 calc(100% - .3px),transparent 100%)}  /* 12/8 동원 "마우스 오버시 변환되는 거 통일해야할 거 같아 고리로 통일하자" — 단추 · 아이콘 · 검색 칸도 꽉 찬 반전 원 대신 1.5px 고리(글자 링크 .pl과 같은 굵기) · 고리 선만 반전이라 검은 단추 위에선 흰 고리 · 흰 바탕에선 먹 고리 */.cur.lk.dn{width:28px;height:28px}.ttp{position:fixed;left:0;top:0;z-index:2147483646;padding:6px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font:500 12.5px/1.2 var(--sans);letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity .15s var(--e2),transform .15s var(--e2)}.ttp.up{transform:translateY(2px)}.ttp.on{opacity:1;transform:none}  /* 기호 단추 말풍선(11/11 동원 — 검은 말풍선 · 흰 글) · 어둡게는 반대로 */
-@media (prefers-reduced-motion:reduce){.ttp{transition:none}}.cur.pl{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;box-shadow:inset 0 0 0 1.5px var(--ink)}  /* 언어 목록 줄 — 반전 없이 테두리만, 국기 본래 색(11/10 동원) */  /* 링크 · 단추 위 32px(11/10 동원 버튼 "32px (권장)" — 두 글자 낱말이 원 안에 들어와 반전) · 누르면 28 · 밝기 1.35 + 가장자리 1.2px 부드럽게(11/10 동원 "글자 왤케 깨지지?" — 1920 모니터(배율 1)에서 1.7이 글자 회색 단계를 뭉개고 원 가장자리가 계단 → 버튼 "1.35 + 가장자리 (권장)" · 평소 10px 점은 1.7 그대로) */.cur:is(.tx,.sl){width:2px;height:var(--tx-h,18px);border-radius:1px}.cur:is(.tx,.sl).dn{width:2px}  /* 글 칸 위 I빔(11/10 동원 "지금 마우스 포인터와 매칭되게 만들어야하지 않냐") — 같은 반전 · 점에서 막대로 0.2초 */  /* 11/9 밤 동원 "11로 해보자 그리고 흰색하면 글자가 가려" → 11px · 점 뒤를 반전 + 1.7배 밝게(backdrop-filter · 동원 "내 몸에 오버하면 회색이야 흰색이어야지" — 1.4는 사진 진회색 위에서 연회색): 흰 바탕 → 검은 점 · 흰 글자 / 검정 · 진회색 단추(#111 · #444) → 순흰 점 · 그 위 흰 글자는 검게 — 바탕 밝기 읽기(.lt)는 뺌 */
+@media (prefers-reduced-motion:reduce){.ttp{transition:none}}.cur.pl{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;box-shadow:inset 0 0 0 1.5px var(--ink)}  /* 언어 목록 줄 — 반전 없이 테두리만, 국기 본래 색(11/10 동원) */.cur.pl.pd{box-shadow:inset 0 0 0 1.5px #efeae0}  /* 12/9 먹 바탕 푸터 위 고리는 아이보리(푸터 글자 색) */  /* 링크 · 단추 위 32px(11/10 동원 버튼 "32px (권장)" — 두 글자 낱말이 원 안에 들어와 반전) · 누르면 28 · 밝기 1.35 + 가장자리 1.2px 부드럽게(11/10 동원 "글자 왤케 깨지지?" — 1920 모니터(배율 1)에서 1.7이 글자 회색 단계를 뭉개고 원 가장자리가 계단 → 버튼 "1.35 + 가장자리 (권장)" · 평소 10px 점은 1.7 그대로) */.cur:is(.tx,.sl){width:2px;height:var(--tx-h,18px);border-radius:1px}.cur:is(.tx,.sl).dn{width:2px}  /* 글 칸 위 I빔(11/10 동원 "지금 마우스 포인터와 매칭되게 만들어야하지 않냐") — 같은 반전 · 점에서 막대로 0.2초 */  /* 11/9 밤 동원 "11로 해보자 그리고 흰색하면 글자가 가려" → 11px · 점 뒤를 반전 + 1.7배 밝게(backdrop-filter · 동원 "내 몸에 오버하면 회색이야 흰색이어야지" — 1.4는 사진 진회색 위에서 연회색): 흰 바탕 → 검은 점 · 흰 글자 / 검정 · 진회색 단추(#111 · #444) → 순흰 점 · 그 위 흰 글자는 검게 — 바탕 밝기 읽기(.lt)는 뺌 */
 .rip{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);pointer-events:none;z-index:2147483646;transform:translate(-50%,-50%);animation:rip .6s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(5.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cur,.rip{display:none}}:root[data-motion="reduce"] :is(.cur,.rip){display:none}

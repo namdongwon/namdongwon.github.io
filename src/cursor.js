@@ -74,9 +74,11 @@
     const L = !f && !sl && t && !t.closest(".si") ? t.closest(LINK) : null;  // 랜딩 칸 표시(.si) 위에선 점 그대로 — 큰 원이 5px 막대를 덮었음(11/16)
     const held = performance.now() < hold;
     dot.classList.toggle("lk", !!L && !held);
-    if (L !== plL) { plL = L; plV = !!L && plain(L); }
+    const ft = !!L && !!L.closest(".colo");  // 12/9 동원 "푸터 … 흰색이 커지는데" → "테두리 고리로" — 먹 바탕 푸터에선 아이콘 · 단추까지 늘 고리(반전 원이 흰 덩어리로 보였음) · 고리는 아이보리(.pd)
+    if (L !== plL) { plL = L; plV = !!L && (ft || plain(L)); }
     dot.classList.toggle("pl", plV && !held);  // 반전 없는 테두리 원(먹고리) — 언어 목록 줄(국기 본래 색 · 11/10 동원 "국가의 국기들 … 본연의 색깔 그대로") · 11/22부터 한 줄 글자 링크도(위 plain)
-    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li") && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
+    dot.classList.toggle("pd", ft && !held);  // 12/9 푸터(먹 바탕)에선 고리를 아이보리로
+    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li,.colo") && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
     dot.classList.remove("off");
     if (!run) { run = true; requestAnimationFrame(tick); }
   }, { passive: true });
@@ -98,7 +100,7 @@
   // 먹고리(테두리 선)에 묻혀 안 보였음(운영의 반전 원은 점을 흰색으로 뒤집어 보였음) → 맨 위 메뉴를 누르면 0.6초 동안 고리 대신 작은 점(조금 움직여도) · 그 뒤 움직이면 다시 고리
   addEventListener("click", (e) => {
     if (!dot || !(e.target instanceof Element) || !e.target.closest(".top nav a[href]")) return;
-    dot.classList.remove("lk", "pl"); unink(); plL = null; plV = false; hold = performance.now() + 600;  // 점 튐 0.45초 + 여유 · 11/27 plV도 비움(동원 "마우스 저거 왜 먹고리돼" — 메뉴를 누른 뒤 빈 곳에서 L · plL이 둘 다 null이라 다시 재지 않아 옛 먹고리 표시가 남았음 · 웨일 재현 cur pl 10px)
+    dot.classList.remove("lk", "pl", "pd"); unink(); plL = null; plV = false; hold = performance.now() + 600;  // 점 튐 0.45초 + 여유 · 11/27 plV도 비움(동원 "마우스 저거 왜 먹고리돼" — 메뉴를 누른 뒤 빈 곳에서 L · plL이 둘 다 null이라 다시 재지 않아 옛 먹고리 표시가 남았음 · 웨일 재현 cur pl 10px)
   }, { passive: true });
   H.addEventListener("pointerleave", () => { unink(); if (dot) dot.classList.add("off"); });  // 창 밖 · 유튜브 틀(iframe) 안으로 가면 숨김
   addEventListener("blur", () => { drag = false; unink(); if (dot) dot.classList.add("off"); });
