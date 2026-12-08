@@ -2769,6 +2769,14 @@
     "es": "Contraportada",
     "fr": "Quatrième de couverture"
   },
+  "mm_side": {
+    "ko": "시집 옆면",
+    "en": "Spine",
+    "ja": "背表紙",
+    "ru": "Корешок",
+    "es": "Lomo",
+    "fr": "Dos du livre"
+  },
   "mm_d_music": {
     "ko": "시를 가사로 지은 노래",
     "en": "Poems turned into songs",

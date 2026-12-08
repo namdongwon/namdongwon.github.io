@@ -143,16 +143,16 @@
         },
         {
           "k": {
-            "ko": "한 편은 먼저 펼쳐 둔",
-            "en": "one opened here first —",
-            "ja": "一篇は先にここで開いた",
-            "ru": "одно уже открыто здесь —",
-            "es": "uno abierto aquí primero:",
-            "fr": "l’un ouvert ici d’abord —"
+            "ko": "책등에 제목을 세운",
+            "en": "its title set on the spine —",
+            "ja": "背に題を立てた",
+            "ru": "с названием на корешке —",
+            "es": "con el título en el lomo:",
+            "fr": "le titre dressé sur le dos —"
           },
-          "n": "ui:read",
-          "href": "~R~book/#poem",
-          "img": "img/takbon.jpg",
+          "n": "ui:mm_side",
+          "href": "~R~book/#back",
+          "img": "img/spine.jpg",
           "fit": "ct"
         },
         {
