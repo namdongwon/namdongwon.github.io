@@ -815,7 +815,7 @@ CIN_JS = ('try{var c=JSON.parse(sessionStorage.getItem("cto")||"null");sessionSt
 # 첫 화면에 보이는 글 · 그림을 위에서부터 0.06초 차례로 흐림 8px → 또렷 0.6초(곡선 .333,.667,.667,1) — 많아야 10개(끝까지 약 1.2초) · 문 장면 · 움직임 줄이기면 안 함 · main.js(defer)는 늦어 머리에
 STAG_JS = ('addEventListener("pagereveal",function(e){try{if(!e.viewTransition||H.classList.contains("intro")||H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
            'var vh=innerHeight,seen=[],L=[];document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(function(el){'
-           'for(var q=el.parentElement;q;q=q.parentElement)if(seen.indexOf(q)>=0)return;var r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.top>vh||r.bottom<0)return;seen.push(el);L.push([r.top,r.left,el])});'
+           'if(el.closest(".xs-st"))return;for(var q=el.parentElement;q;q=q.parentElement)if(seen.indexOf(q)>=0)return;var r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.top>vh||r.bottom<0)return;seen.push(el);L.push([r.top,r.left,el])});'
            'L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});L.slice(0,10).forEach(function(x,i){x[2].animate([{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0)"}],{duration:600,delay:i*60,easing:"cubic-bezier(.333,.667,.667,1)",fill:"backwards"})})}catch(x){}});')
 # 11/20 동원 "개인정보 처리 방침 누르면 마우스 나오고 움직이면 동그라미 되긴하는데 마우스가 번뜩이면서 가끔 보여" — 커서 점(cur-on · 기본 화살표 숨김)을 cursor.js(defer)가 켜면
 # 첫 그림은 화살표로 그려지고 크롬은 움직일 때까지 그 화살표를 둠 → 머리에서 먼저 켬(마우스 기기 · 움직임 켬일 때만 — cursor.js sync와 같은 조건)

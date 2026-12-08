@@ -3334,9 +3334,26 @@
       } else b.textContent = idle;
       b.classList.remove("out"); a.classList.add("out"); cur = 1 - cur;
     };
+    // 12/8 동원 "들어오면 왼쪽에서부터 조금씩 사진들이 보이거든? 이거 왼쪽에서부터 오른쪽 끝까지 해줘" — 전엔 쪽 열림(위 10개 차례로 또렷)에 앞 띠 몇 장만 우연히 끼어 왼쪽만 비쳤음
+    // → 띠 전용 쪽 열림: 막대가 처음 보일 때 띠 사진이 왼쪽 끝부터 오른쪽 끝까지 물결처럼 비쳤다 사라짐(띠마다 0.7초 · 0.02초 차례 — 끝까지 약 2초) · 한 번만 ·
+    // 움직임 줄이기 · 문 장면이면 안 함 · 그 사이 마우스로 펼친 띠는 물결에서 빼서 바로 펼친 모습
+    const sweep = [];
+    if (motion && !H.classList.contains("intro")) {
+      const io = new IntersectionObserver(es => {
+        if (!es.some(e => e.isIntersecting)) return;
+        io.disconnect();
+        strips.forEach((s, j) => {
+          const im = s.querySelector("img");
+          if (!im || j === on) return;
+          sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * 20, easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });
+        });
+      }, { threshold: .3 });
+      io.observe(xbar);
+    }
     const grow = (k, force) => {
       if (k === on && !force) return;
       on = k;
+      if (k >= 0 && sweep[k]) { sweep[k].cancel(); sweep[k] = null; }
       const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
       const want = Math.min(Hh * .75, W * .62);
       const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
@@ -4460,6 +4477,7 @@
     if (H.classList.contains("intro") || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return;
     const vh = innerHeight, seen = [], L = [];
     document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(el => {
+      if (el.closest(".xs-st")) return;  // 12/8 인스타그램 색 띠 사진은 띠 쪽 열림(왼쪽 끝 → 오른쪽 끝 물결)이 따로 함
       for (let q = el.parentElement; q; q = q.parentElement) if (seen.indexOf(q) >= 0) return;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || r.top > vh || r.bottom < 0) return;

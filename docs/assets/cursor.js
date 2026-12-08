@@ -104,7 +104,7 @@
   addEventListener("blur", () => { drag = false; unink(); if (dot) dot.classList.add("off"); });
   // 기호 단추 말풍선(11/11 동원 "우리 문양으로 되어있는 것 마우스 오버시 이렇게 설명 나오는 것도 좋겠네" — 보낸 그림의 검은 말풍선 꼴):
   // 이름(aria-label)이 있고 보이는 글이 한 글자 이하인 단추 · 링크(돋보기 · 원 아이콘 · 화면 · 글자 '가' · 맨 위로 · 닫기)에 올리면 0.4초 뒤 아래에(자리가 없으면 위에) — 키보드 초점에도 · 브라우저 기본 말풍선(title)은 겹치지 않게 뺌
-  const TIPS = "a[aria-label]:not(.si a),button[aria-label],summary[aria-label]";  // 랜딩 칸 표시(.si)는 제 이름 글이 있어 말풍선을 띄우지 않음(11/16)
+  const TIPS = "a[aria-label]:not(.si a),button[aria-label]:not(.xs-st),summary[aria-label]";  // 랜딩 칸 표시(.si)는 제 이름 글이 있어 말풍선을 띄우지 않음(11/16) · 인스타그램 색 띠(.xs-st)도 뺌 — 아래 캡션이 있어 '게시물 사진 6 / 11' 말풍선은 군더더기(12/8 동원 "없애줘")
   const icon = (el) => el && el.matches(TIPS) && [...el.childNodes].map((n) => (n.nodeType === 3 || !(n.classList && n.classList.contains("sr")) ? n.textContent : "")).join("").trim().length <= 1;
   let tipEl = null, tipFor = null, tipT = 0;
   const hideTip = () => { clearTimeout(tipT); tipFor = null; if (tipEl) tipEl.classList.remove("on"); };
