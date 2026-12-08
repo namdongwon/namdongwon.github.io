@@ -269,6 +269,15 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 .mnu .mx .mm-c.mm-wc{flex:none;width:auto}.mnu .mx .mm-ph.mm-wb{width:100%;height:52px;padding-left:20px}.mnu .mx .mm-wt{font-size:15px}.mnu .mx .mm-wb b{width:38px;height:38px}
 .mnu .mx .mm-xf{gap:12px}
 @media (prefers-reduced-motion:reduce){.mm-wt i{animation:none}.mm-wb,.mm-wb b{transition:none!important}}:root[data-motion="reduce"] .mm-wt i{animation:none}
+/* 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 162 × 5 + 20 × 4 = 890 · 실제 앱 화면을 폰 틀(먹 테 5px)로 칸 위에서 내려오게 · 올리면 폰이 4px 떠오름 */
+.mm-r5{display:flex;gap:20px}.mm-r5 .mm-c{width:162px}.mm-r5 .mm-k{overflow:hidden;text-overflow:ellipsis}
+.mm-r5 .mm-ph.mm-rs{position:relative;width:162px;height:206px}
+.mm-ph.mm-rs img{position:absolute;left:50%;top:16px;width:74%;height:auto;object-fit:initial;border-radius:16px;box-shadow:0 0 0 5px #1c1c1c,0 12px 30px rgba(0,0,0,.18);transform:translateX(-50%);transition:transform .5s var(--e2,ease)}
+.mm-c:hover .mm-rs img{transform:translateX(-50%) translateY(-4px)}
+.mnu .mx .mm-r5{gap:12px;margin:0 -20px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}.mnu .mx .mm-r5::-webkit-scrollbar{display:none}
+.mnu .mx .mm-r5 .mm-ph.mm-rs{width:128px;height:128px}.mnu .mx .mm-rs img{top:12px;width:70%;border-radius:12px;box-shadow:0 0 0 4px #1c1c1c,0 8px 20px rgba(0,0,0,.16)}
+@media (min-width:768px){.mnu .mx .mm-r5{margin:0 -64px;padding:0 64px;scroll-padding:0 64px}.mnu .mx .mm-r5 .mm-ph.mm-rs{width:160px;height:160px}}
+@media (prefers-reduced-motion:reduce){.mm-rs img{transition:none!important}}:root[data-motion="reduce"] .mm-rs img{transition:none!important}
 @media (prefers-reduced-motion:reduce){.mm-xs i,.mm-xs img{transition:none!important}}:root[data-motion="reduce"] :is(.mm-xs i,.mm-xs img){transition:none!important}
 .top nav a.hov{color:var(--ink)}
 .mmk{position:absolute;top:0;left:0;display:grid;place-items:center;width:12px;height:12px;margin:0;padding:0;border:0;border-radius:4px;background:none;color:var(--muted);opacity:0;pointer-events:none;cursor:pointer}  /* 메뉴 펼침 키보드 단추(11/15 — 애플 꼴): Tab으로 닿을 때만 메뉴 이름 바로 아래 가운데(메뉴 사이 틈 16px엔 안 들어가 옆 글자를 덮어서) · 자리는 main.js */

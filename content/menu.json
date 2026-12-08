@@ -371,61 +371,11 @@
     },
     "rococo": {
       "solo": "@rc_oneliner",
-      "cards": [
-        {
-          "k": {
-            "ko": "볼 전시는 찾고,",
-            "en": "Find shows to see,",
-            "ja": "観たい展示は探して、",
-            "ru": "Находите выставки,",
-            "es": "Encuentra exposiciones,",
-            "fr": "Trouvez les expositions,"
-          },
-          "n": "@nav:6",
-          "href": "~R~rococo/",
-          "img": "img/rococo-icon.png",
-          "fit": "ct"
-        },
-        {
-          "k": {
-            "ko": "본 전시는 남기고,",
-            "en": "keep the ones you saw,",
-            "ja": "観た展示は残して、",
-            "ru": "сохраняйте увиденное,",
-            "es": "guarda las que viste,",
-            "fr": "gardez celles vues,"
-          },
-          "n": "@rc_feat:1",
-          "href": "~R~rococo/",
-          "fit": "soon"
-        },
-        {
-          "k": {
-            "ko": "기록은 도록이 되는",
-            "en": "and your log becomes a catalog —",
-            "ja": "記録が図録になる",
-            "ru": "записи станут каталогом —",
-            "es": "y tu registro, catálogo —",
-            "fr": "vos notes font un catalogue —"
-          },
-          "n": "@rc_feat:3",
-          "href": "~R~rococo/",
-          "fit": "soon"
-        },
-        {
-          "k": {
-            "ko": "전시 기록 앱, 로코코",
-            "en": "Rococo, an exhibition log app",
-            "ja": "展示記録アプリ、ロココ",
-            "ru": "Rococo, дневник выставок",
-            "es": "Rococo, app de exposiciones",
-            "fr": "Rococo, carnet d’expositions"
-          },
-          "n": "@rc_feat:4",
-          "href": "~R~rococo/",
-          "fit": "soon"
-        }
-      ]
+      "cards": [],
+      "shots": {
+        "href": "~R~rococo/",
+        "go": "~R~rococo/"
+      }
     },
     "guestbook": {
       "solo": {

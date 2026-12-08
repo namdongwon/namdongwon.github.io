@@ -2261,11 +2261,31 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i>{mtext(w_["ph"], "guestbook 쓰기 칸")}</span><b aria-hidden="true">{arrow}</b></span></a>'
                 f'<p class="mm-n mm-xf"><span>{e(L["gb_when"])}</span><a href="{mhref(w_["go"])}">{e(L["nav"][5])} <span aria-hidden="true">→</span></a></p></div></div>')
 
+    def mm_rc(k_, pane):
+        # 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
+        # 실제 앱 화면(사이트에 둔 캡처 shot)을 폰 틀로 · 이름은 기능 제목 · 위 멘트는 줄 전체에 한 줄(로코코 한 줄 소개 — 칸마다 기능 머리말을 달면 이름과 같은 말이 두 번)
+        # · 아래 줄 상태 한 줄(준비 중이면 soon_web · 열면 cta) · 오른쪽 '로코코 →'
+        s_ = pane["shots"]
+        href = mhref(s_["href"])
+        out = []
+        for f_ in (RC.get("features") or [])[:5]:
+            if not f_.get("shot"):
+                continue
+            out.append(f'<a class="mm-c" href="{href}"><span class="mm-ph mm-rs">'
+                       f'<img data-src="{P}assets/img/rococo/{e(f_["shot"])}" alt="" width="120" height="261" decoding="async"></span>'
+                       f'<span class="mm-n">{mtext(f_.get("title", ""), "rococo 기능 제목")}</span></a>')
+        st_ = rc_t("soon_web") if RC.get("status", "preparing") == "preparing" else rc_t("cta")
+        kick = mtext(pane["solo"], "rococo solo")
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k mm-rk" aria-hidden="true">{kick}</span><div class="mm-r5">{"".join(out)}</div>'
+                f'<p class="mm-n mm-xf"><span>{st_}</span><a href="{mhref(s_["go"])}">{e(L["nav"][6])} <span aria-hidden="true">→</span></a></p></div></div>')
+
     def mm_pane(k_, pane):
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
         if pane.get("write"):
             return mm_write(k_, pane)
+        if pane.get("shots"):
+            return mm_rc(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])
