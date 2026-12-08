@@ -59,6 +59,20 @@ FOOT_ICONS = {k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
     "mail": '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2 12 13l8.4-5.8"/>',
     "book": '<path d="M12 7c-2.2-1.6-5.2-2-8-1.4v12.6c2.8-.6 5.8-.2 8 1.4 2.2-1.6 5.2-2 8-1.4V5.6c-2.8-.6-5.8-.2-8 1.4z"/><path d="M12 7v12.6"/>',
 }.items()}
+KYOBO_SVG = re.sub(r'\s*(width|height)="\d+"', "", (Path(__file__).parent / "content/img/kyobo.svg").read_text(encoding="utf-8").strip(), count=2)
+
+
+def kyobo_mark(where, mono=False):
+    # 12/9 동원 "교보문고 표현할 때 약간 마크라던가 좀 더 특색있게" → 시안 기준/브랜드 시안/교보마크시안_v1 → 버튼 "B 교보 색 + 초록 불":
+    # 사는 곳 글 '교보문고'(다른 판은 'Kyobo Book Centre · in Korean')의 이름 몫을 교보 공식 로고로(content/img/kyobo-출처.txt) · ' · 한국어판' 꼬리는 글 그대로 ·
+    # 먹 단추 안은 mono(글자색 한 색) · 읽기 도구는 aria-label로 이름을 읽음
+    brand, _, rest = where.partition(" · ")
+    svg = KYOBO_SVG.replace("<svg ", f'<svg class="kbm" role="img" aria-label="{e(brand)}" focusable="false" ', 1)
+    if mono:
+        svg = svg.replace("#081D58", "currentColor").replace("#6DB329", "currentColor")
+    return svg + (f'<span class="kbr"> · {rest}</span>' if rest else "")
+
+
 SHARE_ICON = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5"/><path d="M4.5 10v6.5h11V10"/></svg>'  # 공유 — 위로 나가는 화살표 + 상자(휴대폰 공유 표시 관행)
 THEME_ICONS = {k: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + v + '</svg>' for k, v in {
     "system": '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17h6M10 13.5V17"/>',
@@ -1723,7 +1737,7 @@ def render(site, poem, videos, photos, lang="ko"):
              f'<p class="st" id="sheet-t"{ko_attr}>「{e(site["poem"]["title"])}」</p><div class="sp"{ko_attr}>{ko_html}</div>'
              f'<div class="sf"><div class="se" id="sheet-e"><p class="g">{t("colo_end")}</p>'
              # 다리 한 줄이 곧 사는 길(10/29 동원 'B 다리가 곧 길' — 새 눈 비평 그 밖 4: 교보 단추는 간직한 뒤에만 나와, 읽고 닫는 손님은 정점에서 사는 길을 못 봤음)
-             f'<p class="bl"><a href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("탁본다리")}>{t("sheet_bridge").rstrip(".。")} ↗</a><small class="whr">{t("buy_where")}</small></p></div>'  # 일본어 '。'도 뗌(11/1)
+             f'<p class="bl"><a href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("탁본다리")}>{t("sheet_bridge").rstrip(".。")} ↗</a><small class="whr">{kyobo_mark(t("buy_where"))}</small></p></div>'  # 일본어 '。'도 뗌(11/1)
              f'<span class="sbk">{t("sheet_book", name=e(S["name"]), pages=e(S["poem"]["pages"]))}<br>{sheet_title}</span>'
              f'<span class="btns"><button type="button" class="keep">{t("keep")}</button>'
              f'<a class="kb" href="{e(book["buy_url"])}" target="_blank" rel="noopener" hidden{gcc("탁본")}>{e(book["store_label"])} ↗</a>'
@@ -2524,7 +2538,8 @@ def render(site, poem, videos, photos, lang="ko"):
     exl = exl.replace("<dl>", f'<dl class="n{6 if month_row[0] else 5}">', 1)  # 라벨 칸 수 — 컴퓨터 한 줄 짜임이 '이달의 한 줄'이 든 달(여섯 칸)에도 맞게(10/29 고침 2)  # 첫 화면 라벨의 '이달의 한 줄' — 차례에서 그달 줄을 찾은 뒤(열린 줄이 없으면 빈 칸)
     # 시집 상태 낱말 · 시집 소식(10/25 A 쌓이는 소식 세 줄) — 빌드한 날 기준: 나온 날 전이면 '출간 예정', 그날부터 '판매 중'.
     # 소식은 책에 일어난 일(판권면 '고친 날'은 사이트에 일어난 일) — 날짜가 지난 것만, 최근 세 줄 + 나머지는 '지난 소식'으로 접음
-    state = f'<p class="bstate"><i aria-hidden="true"></i>{t("book_on" if day >= date.fromisoformat(book["published"]) else "book_soon")}</p>'
+    on_sale = day >= date.fromisoformat(book["published"])  # 12/9 '판매 중'이면 점에 초록 불(.on — 동원 "초록 불 들어와야 하는 거 아닌가?" → 교보마크시안_v1 B)
+    state = f'<p class="bstate{" on" if on_sale else ""}"><i aria-hidden="true"></i>{t("book_on" if on_sale else "book_soon")}</p>'
     news = sorted((x for x in row_lang(tb["news"]["items"], lang) if x["text"] and date.fromisoformat(x["date"]) <= day), key=lambda x: x["date"], reverse=True)
 
     def news_li(k, x):  # 소식 줄마다 id(n1 = 가장 최근) — 찾기 결과가 그 줄로 감(10/27 점검: 시집 칸 맨 위로 가서 소식이 1.6–2.3화면 아래였음)
@@ -2540,7 +2555,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2><p class="bx-ld rv2">{"<br>".join(e(x) for x in bi["lead"])}</p>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
-              f'<span class="cts">{t("buy_where")}<span class="ar" aria-hidden="true">↗</span></span></a>{note}{bnews}</div></div></section>')
+              f'<span class="cts">{kyobo_mark(t("buy_where"), mono=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}{bnews}</div></div></section>')
     ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
@@ -2652,7 +2667,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/9 동원 "시 탁본 읽기 이거 없애줘" — 첫 화면 「탁본」 읽기 링크 뺌(메뉴 셋째 칸도 같은 날 '시집 옆면'으로) · 「탁본」은 아래로 내려 읽음 · 찾기 · 바닥글 길은 그대로
         return (f'<p class="paths {k}"><span class="buyrow">'
                 f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} ↗</a>'
-                f'<button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button><span class="whr">{t("buy_where")}</span></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js)
+                f'<button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js)
 
     # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로

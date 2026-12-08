@@ -11,8 +11,8 @@
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=85adf8ad3d") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTDF";src:url("fonts/ndw-sans-light-first.woff2?v=dc6cb5afd5") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTDF";src:url("fonts/ndw-sans-semibold-first.woff2?v=979d3c2545") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"PTDF";src:url("fonts/ndw-sans-light-first.woff2?v=c8eb4492ae") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTDF";src:url("fonts/ndw-sans-semibold-first.woff2?v=cee71f3491") format("woff2");font-weight:600;font-display:swap}
 html:lang(ko) .door .t,html:lang(ko) #home .hs{font-family:"BMJF",var(--serif)}
 #home{--sans:"PTDF","PTD",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}  
 @font-face{font-family:"NRDF";src:url("fonts/newsreader-first.woff2?v=c439bf1ed6") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
@@ -33,8 +33,8 @@ html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:
 @font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-semibold.woff2?v=c91766da59") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-first.woff2?v=1beaf3c9bd") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-bold-first.woff2?v=72b7718a65") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-light-first.woff2?v=2531b8b8e4") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-semibold-first.woff2?v=b13823e64d") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-light-first.woff2?v=d2d1975b74") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-semibold-first.woff2?v=2250ab55b5") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"RMJ";src:url("fonts/ndw-serif-ru-light.woff2?v=18592822b9") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"RMJ";src:url("fonts/ndw-serif-ru.woff2?v=82d3668a58") format("woff2");font-weight:400;font-display:swap}
@@ -397,6 +397,9 @@ html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
 
 .bstate{display:flex;width:max-content;align-items:center;gap:8px;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:300 calc(11px * var(--fs))/1 var(--sans);color:var(--ink)}
 .bstate i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.bstate.on i{background:#6DB329;box-shadow:0 0 0 3px rgba(109,179,41,.18)}  
+.kbm{display:inline-block;height:20px;width:auto;vertical-align:-6px}.cts .kbm{height:18px;margin-right:8px;vertical-align:-5px}.sheet .se .bl .whr .kbm{height:16px;vertical-align:-5px}  
+:root[data-theme="dark"] .kbm path[fill="#081D58"]{fill:currentColor}@media (prefers-color-scheme:dark){:root[data-theme="system"] .kbm path[fill="#081D58"]{fill:currentColor}}  
 .bnews{margin-top:30px}
 .bnews h3{font:300 calc(11px * var(--fs))/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
 .bnews ol{list-style:none;margin:16px 0 0;padding:0}
