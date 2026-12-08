@@ -2686,7 +2686,7 @@
         if (bt && !btSeen) { btSeen = true; new MutationObserver(ask).observe(bt, { attributes: true, attributeFilter: ["class"] }); }  // 탭 줄이 나타나고 숨는 때에도 붙는 자리를 다시
         const want = hdH + (bt && bt.classList.contains("on") ? bt.offsetHeight : 0);
         if (want !== ptv) { ptv = want; H.style.setProperty("--bx-pt", (hd ? want : 0) + "px"); }
-        const pt = ptOf(), tr = toc.getBoundingClientRect().top, peek = parseFloat(getComputedStyle(bxs).getPropertyValue("--bx-peek")) || 78;
+        const pt = ptOf(), tr = toc.getBoundingClientRect().top, peek = parseFloat(getComputedStyle(bxs).getPropertyValue("--bx-show")) || 0;  /* 12/9 첫 화면에 보이는 차례 판 높이(0 — 처음엔 안 보임) */
         const pc = clamp(1 - (tr - pt) / Math.max(1, innerHeight - peek - pt), 0, 1);
         if (!calm()) {
           hi.style.transform = `translate3d(0,${(-28 * pc).toFixed(2)}px,0) scale(${(1 - .055 * pc).toFixed(4)})`;

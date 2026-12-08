@@ -2377,9 +2377,9 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 /* 12/8 시집 A+D(동원 "시집 페이지 맨 위에는 A 부분으로 하고 그 아래는 전부 D로" — 시안 기준/브랜드 시안/시집쪽시안_v1/A_고정덮기 · D_가로넘김):
    첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목 sticky · 차례 판 머리가 아래에 살짝 → 올라와 덮음 · 첫 화면 물러남) · 덮는 판부터 D(고정 가로 넘김 차례 · 「탁본」 펼쳐 읽기 · 사기) */
 .bx-stage,.bx-rd,.bx-buy{--bx-side:max(20px,calc((100vw - 1200px) / 2));--bx-e:cubic-bezier(.76,0,.24,1);--bx-o:cubic-bezier(.22,1,.36,1)}
-.bx-stage{--bx-peek:78px;position:relative;margin-top:calc(-1 * var(--top))}
+.bx-stage{--bx-peek:78px;--bx-show:0px;position:relative;margin-top:calc(-1 * var(--top))}  /* 12/9 동원 "차례가 더 밑으로 … 딱 처음에 들어갔을때 이렇게만" — 첫 화면에 차례 판 머리를 보이지 않음(--bx-show 0 · 전엔 --bx-peek만큼 보였음 · 판 머리 높이는 --bx-peek 그대로) */
 /* 첫 화면 — 맨 위 띠(sticky) 밑에서 시작해 화면 높이 그대로 붙음 · 아래 --bx-peek만큼 차례 판 머리가 보임 */
-.bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;height:100vh;height:100svh;min-height:520px;margin:0;padding:var(--top) 20px var(--bx-peek)}
+.bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;height:100vh;height:100svh;min-height:520px;margin:0;padding:var(--top) 20px var(--bx-show)}
 #home.bx-hero.bx-gone{visibility:hidden}
 .bx-hi{display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 42%;will-change:transform,opacity}
 .bx-cov{width:148px;margin:0;aspect-ratio:600/881;background:var(--bg);box-shadow:0 0 0 1px var(--rule),0 2px 3px rgba(17,17,17,.06),0 22px 44px -22px rgba(17,17,17,.42)}
@@ -2394,7 +2394,7 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 html:lang(ja) #home.bx-hero .ht{font-size:40px}
 
 /* 차례 판(A 덮는 판 = D 고정 구간): 첫 화면 위로 올라와 덮고, 그대로 붙어 세로 스크롤이 가로 넘김이 됨(500vh) */
-.bx-stage>#toc.bx-toc{position:relative;z-index:2;height:500vh;margin:calc(-1 * var(--bx-peek)) 0 0;padding:0}
+.bx-stage>#toc.bx-toc{position:relative;z-index:2;height:500vh;margin:calc(-1 * var(--bx-show)) 0 0;padding:0}
 .bx-pin{--bx-a:.62;position:sticky;top:var(--bx-pt,var(--top));display:flex;flex-direction:column;height:calc(100vh - var(--bx-pt,var(--top)));height:calc(100svh - var(--bx-pt,var(--top)));overflow:hidden;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--bg) calc(var(--bx-a) * 100%),transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:top .35s var(--e2),height .35s var(--e2)}
 .bx-pin::before{content:"";position:absolute;top:8px;left:calc(50% - 15px);width:30px;height:2px;border-radius:1px;background:var(--line)}
 .bx-th{flex:none;display:flex;align-items:baseline;justify-content:space-between;height:var(--bx-peek);padding:30px var(--bx-side) 0}
