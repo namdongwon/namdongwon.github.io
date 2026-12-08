@@ -243,6 +243,20 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 .mm-n{display:block;margin-top:12px;font:400 15px/1.3 var(--sans)}
 .mm-c:hover .mm-n,.mm-l:hover{text-decoration:underline;text-underline-offset:4px}.mm-c:hover .mm-ph img{transform:scale(1.03)}
 .mm-c:active .mm-ph{opacity:.85}
+/* 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나" — 시안 기준/브랜드 시안/인스타메뉴시안_v1/B): 다른 메뉴 네 칸 폭(206 × 4 + 22 × 3 = 890) 한 줄 띠 ·
+   펼친 띠 150px · 띠 너비 · 사진 바뀜은 페이지 띠와 같은 .4s 곡선 · 아래 줄 왼쪽 '색 띠로 보기' · 오른쪽 '인스타그램에서 더 보기 ↗'(옅은 글) */
+.mm-xr{flex-direction:column;gap:0;width:890px}.mm-xc{width:100%}
+.mm-ph.mm-xs{display:flex;width:100%;height:206px;background:none;box-shadow:none}
+.mm-xs i{flex:1 1 0;min-width:0;height:100%;overflow:hidden;background:var(--c);transition:flex-grow .4s cubic-bezier(.2,0,0,1),flex-basis .4s cubic-bezier(.2,0,0,1)}
+.mm-xs i.o{flex:0 0 150px}
+.mm-ph.mm-xs img{width:100%;height:100%;object-fit:cover;opacity:0;transform:none;transition:opacity .4s cubic-bezier(.2,0,0,1)}.mm-xs i.o img{opacity:1}
+.mm-c.mm-xc:hover .mm-ph img{transform:none}
+.mm-xf{display:flex;justify-content:space-between;align-items:baseline}
+.mm-xf a{color:var(--ink);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s ease}.mm-xf a:hover{text-decoration-color:currentColor}.mm-xf a+a{color:var(--muted)}
+.mnu .mx .mm-xr{flex-direction:column;gap:0;width:auto;overflow:visible}.mnu .mx .mm-c.mm-xc{flex:none;width:auto}.mnu .mx .mm-ph.mm-xs{width:100%;height:128px}.mnu .mx .mm-xs i.o{flex-basis:96px}
+.mnu .mx .mm-xf a{display:inline;padding:0;border:0;font:500 12.5px/1.3 var(--sans);letter-spacing:0}.mnu .mx .mm-xf a+a{color:var(--muted)}
+@media (min-width:768px){.mnu .mx .mm-ph.mm-xs{height:160px}.mnu .mx .mm-xs i.o{flex-basis:120px}}
+@media (prefers-reduced-motion:reduce){.mm-xs i,.mm-xs img{transition:none!important}}:root[data-motion="reduce"] :is(.mm-xs i,.mm-xs img){transition:none!important}
 .top nav a.hov{color:var(--ink)}
 .mmk{position:absolute;top:0;left:0;display:grid;place-items:center;width:12px;height:12px;margin:0;padding:0;border:0;border-radius:4px;background:none;color:var(--muted);opacity:0;pointer-events:none;cursor:pointer}  /* 메뉴 펼침 키보드 단추(11/15 — 애플 꼴): Tab으로 닿을 때만 메뉴 이름 바로 아래 가운데(메뉴 사이 틈 16px엔 안 들어가 옆 글자를 덮어서) · 자리는 main.js */
 .mmk svg{width:8px;height:8px;transition:transform .2s}.mmk:focus-visible,.mmk.kb{opacity:1;pointer-events:auto}.mmk.kb{color:var(--ink)}.mmk[aria-expanded="true"] svg{transform:rotate(180deg)}

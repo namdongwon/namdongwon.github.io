@@ -170,100 +170,28 @@
     },
     "photo": {
       "solo": "ui:mm_d_photo",
-      "cards": [
-        {
-          "k": {
-            "ko": "전시에서 만난",
-            "en": "Works met",
-            "ja": "展示で出会った",
-            "ru": "Работы с выставок",
-            "es": "Obras vistas",
-            "fr": "Œuvres vues"
-          },
-          "n": "ui:mm_wall",
-          "href": "~R~photo/",
-          "img": "@wall0",
-          "fit": "img"
+      "xs": {
+        "k": {
+          "ko": "사진 {xs_n}장을 색 차례로 늘어놓았어요",
+          "en": "{xs_n} photos, laid out in order of color",
+          "ja": "写真{xs_n}枚を色の順に並べました",
+          "ru": "Фото: {xs_n}, разложенные по цвету",
+          "es": "{xs_n} fotos ordenadas por color",
+          "fr": "{xs_n} photos rangées par couleur"
         },
-        {
-          "k": {
-            "ko": "작품을 한 장씩",
-            "en": "at exhibitions, one by one,",
-            "ja": "作品を一枚ずつ",
-            "ru": "одна за другой,",
-            "es": "en exposiciones, una a una,",
-            "fr": "en exposition, une à une,"
-          },
-          "n": {
-            "ko": "최근 사진",
-            "en": "Recent",
-            "ja": "最近の写真",
-            "ru": "Недавнее",
-            "es": "Reciente",
-            "fr": "Récent"
-          },
-          "href": "~R~photo/",
-          "img": "@wall1",
-          "fit": "img"
+        "n": {
+          "ko": "색 띠로 보기",
+          "en": "See the color strip",
+          "ja": "色の帯で見る",
+          "ru": "Смотреть цветную ленту",
+          "es": "Ver la franja de color",
+          "fr": "Voir le ruban de couleurs"
         },
-        {
-          "k": {
-            "ko": "작가 · 제목 · 연도까지 적어",
-            "en": "with artist, title and year,",
-            "ja": "作家・題名・制作年まで記して",
-            "ru": "автор, название, год —",
-            "es": "con artista, título y año,",
-            "fr": "avec artiste, titre et année,"
-          },
-          "n": {
-            "ko": "최근 사진",
-            "en": "Recent",
-            "ja": "最近の写真",
-            "ru": "Недавнее",
-            "es": "Reciente",
-            "fr": "Récent"
-          },
-          "href": "~R~photo/",
-          "img": "@wall2",
-          "fit": "img"
-        },
-        {
-          "k": {
-            "ko": "연도까지 적어",
-            "en": "and year,",
-            "ja": "制作年まで記して",
-            "ru": "и годом —",
-            "es": "y año,",
-            "fr": "et année,"
-          },
-          "n": {
-            "ko": "최근 사진",
-            "en": "Recent",
-            "ja": "最近の写真",
-            "ru": "Недавнее",
-            "es": "Reciente",
-            "fr": "Récent"
-          },
-          "href": "~R~photo/",
-          "img": "@wall3",
-          "fit": "img",
-          "show": false
-        },
-        {
-          "k": {
-            "ko": "쌓아 두는 사진첩",
-            "en": "kept in an album",
-            "ja": "積み重ねるアルバム",
-            "ru": "в одном альбоме",
-            "es": "guardadas en un álbum",
-            "fr": "rangées dans un album"
-          },
-          "n": "ui:more_ig",
-          "arrow": true,
-          "href": "@ig",
-          "fit": "pc"
-        }
-      ]
+        "href": "~R~photo/",
+        "more": "ui:more_ig",
+        "more_href": "@ig"
+      },
+      "cards": []
     },
     "video": {
       "solo": "ui:mm_d_video",

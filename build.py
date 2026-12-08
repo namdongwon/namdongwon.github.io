@@ -1026,14 +1026,20 @@ def psrc(p):
 _PHOTO = {}  # 원본 자리 → (확장자, 바이트) — 한 번 굽고 세 판이 같이 씀
 
 
+_XSC = {}  # 한 번의 빌드 안 — 원본 자리 → 색(쪽마다 메뉴에서 73장을 다시 재지 않게)
+
+
 def strip_color(src):
     # 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠):
     # 사진 평균 색(띠 바탕) · 채도 가중 색상(원형 평균) · 채도 · 밝기 — 시안 colors.json과 같은 셈(48 × 64로 줄여 잼) · 원본 지문으로 .cache/xs에 두고 같으면 꺼내 씀(photo_pick과 같은 꼴)
+    if str(src) in _XSC:
+        return _XSC[str(src)]
     data = Path(src).read_bytes()
     key = hashlib.sha1(data + b"|xs-color-v1").hexdigest()[:20]
     hit = HERE / ".cache/xs" / f"{key}.json"
     if hit.exists():
-        return json.loads(hit.read_text(encoding="utf-8"))
+        _XSC[str(src)] = json.loads(hit.read_text(encoding="utf-8"))
+        return _XSC[str(src)]
     im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB").resize((48, 64))
     px = list(im.getdata())
     r, g, b = (sum(c[j] for c in px) / len(px) for j in range(3))
@@ -1048,6 +1054,7 @@ def strip_color(src):
            "sat": round(math.hypot(sx, sy) / max(ws, 1e-6), 3), "lum": round(colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1], 3)}
     hit.parent.mkdir(parents=True, exist_ok=True)
     hit.write_text(json.dumps(out), encoding="utf-8")
+    _XSC[str(src)] = out
     return out
 
 
@@ -2164,7 +2171,8 @@ def render(site, poem, videos, photos, lang="ko"):
         img_focus[f"{P}assets/img/next.jpg"] = up_raw["thumb_focus"]
     if mu_cover and mu_alb and mu_alb[0].get("cover_focus") and mu_cover.endswith(str(mu_alb[0].get("cover") or "~")):
         img_focus[mu_cover] = mu_alb[0]["cover_focus"]
-    fmt = dict(name=e(S["name"]), ch=e(ch_nm), poem=poem_t)
+    xs_menu = sorted((strip_key(c_), i_, k_, c_["hex"], f_) for i_, p_ in enumerate(PH["items"]) for k_, f_ in enumerate([psrc(p_), *p_.get("kids", [])]) for c_ in [strip_color(f_)])
+    fmt = dict(name=e(S["name"]), ch=e(ch_nm), poem=poem_t, xs_n=len(xs_menu))
 
     def mtext(v, where):
         if isinstance(v, str) and v.startswith("ui:"):
@@ -2225,7 +2233,26 @@ def render(site, poem, videos, photos, lang="ko"):
         mn = L["months"].split("|")[m - 1]
         return t("soon_m", m=m, mn=mn) if y == build_day().year else t("soon_ym", y=y, m=m, mn=mn)
 
+    def mm_xs(k_, x):
+        # 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나" — 시안 기준/브랜드 시안/인스타메뉴시안_v1/B): 페이지와 같은 색 차례 띠(사진 전부)를 메뉴 폭 한 줄로 ·
+        # 처음엔 가장 최근 게시물 첫 장이 펼쳐 있고 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
+        # 아래 줄 왼쪽 '색 띠로 보기' · 오른쪽 '인스타그램에서 더 보기 ↗' — 띠 자체도 누르면 페이지로(마우스 몫 · 키보드 · 읽기 도구는 아래 두 링크)
+        kick = mtext(x["k"], "photo xs 멘트")
+        cells = []
+        for key_, i_, kk_, hx, f in xs_menu:
+            im = f'{P}assets/img/photos/wall/{e(Path(f).stem)}-360.webp'
+            cells.append(f'<i class="o" style="--c:{hx}"><img data-src="{im}" alt="" width="150" height="206" decoding="async"></i>' if (i_, kk_) == (0, 0)
+                         else f'<i style="--c:{hx}" data-im="{im}"></i>')
+        more = mhref(x["more_href"])
+        tgt_ = ' target="_blank" rel="noopener"' if more.startswith("http") else ""
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
+                f'<a class="mm-c mm-xc" href="{mhref(x["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-k">{kick}</span><span class="mm-ph mm-xs">{"".join(cells)}</span></a>'
+                f'<p class="mm-n mm-xf"><a href="{mhref(x["href"])}">{mtext(x["n"], "photo xs 이름")}</a>'
+                f'<a href="{more}"{tgt_}>{mtext(x["more"], "photo xs 더 보기")} <span aria-hidden="true">↗</span></a></p></div></div>')
+
     def mm_pane(k_, pane):
+        if pane.get("xs"):
+            return mm_xs(k_, pane["xs"])
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])

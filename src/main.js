@@ -3392,6 +3392,17 @@
     docOn("pointermove", ev => { if (on >= 0 && ev.pointerType === "mouse" && !xbar.contains(ev.target) && !H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
     addEventListener("resize", () => { if (on >= 0) grow(on, true); }, { passive: true });
   }
+  // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
+  // 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 사진은 처음 펼칠 때 받음(넣고 한 번 잰 뒤 펼쳐야 투명 0에서 스며듦) · 떠나도 마지막 띠를 둠 · 휴대폰 메뉴 복제본도 같은 셈
+  docOn("pointermove", ev => {
+    if (ev.pointerType === "touch") return;
+    const b = ev.target instanceof Element ? ev.target.closest(".mm-xs") : null;
+    if (!b) return;
+    const s = [...b.children], r = b.getBoundingClientRect(), t = s[Math.max(0, Math.min(s.length - 1, Math.floor((ev.clientX - r.left) / r.width * s.length)))];
+    if (!t || t.classList.contains("o")) return;
+    if (!t.firstChild && t.dataset.im) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = t.dataset.im; t.append(im); void im.offsetWidth; }
+    s.forEach(x => x.classList.toggle("o", x === t));
+  }, { passive: true });
 
 
   // 누름 반응 하나로(10/28 ⑧ A) — 아이폰 Safari는 터치를 듣는 곳이 있어야 :active를 그림. 문서에 하나 두면 모든 링크 · 단추가 닿는 동안 옅어짐(style.css hover:none)
