@@ -869,42 +869,48 @@
       "책": "책",
       "전시": "전시",
       "시": "시",
-      "작품": "작품"
+      "작품": "작품",
+      "시리즈": "시리즈"
     },
     "en": {
       "영화": "Film",
       "책": "Book",
       "전시": "Exhibition",
       "시": "Poem",
-      "작품": "Artwork"
+      "작품": "Artwork",
+      "시리즈": "Series"
     },
     "ja": {
       "영화": "映画",
       "책": "本",
       "전시": "展示",
       "시": "詩",
-      "작품": "作品"
+      "작품": "作品",
+      "시리즈": "シリーズ"
     },
     "ru": {
       "영화": "Фильм",
       "책": "Книга",
       "전시": "Выставка",
       "시": "Стихотворение",
-      "작품": "Произведение"
+      "작품": "Произведение",
+      "시리즈": "Сериал"
     },
     "es": {
       "영화": "Película",
       "책": "Libro",
       "전시": "Exposición",
       "시": "Poema",
-      "작품": "Obra"
+      "작품": "Obra",
+      "시리즈": "Serie"
     },
     "fr": {
       "영화": "Film",
       "책": "Livre",
       "전시": "Exposition",
       "시": "Poème",
-      "작품": "Œuvre"
+      "작품": "Œuvre",
+      "시리즈": "Série"
     }
   },
   "coming": {
@@ -1862,7 +1868,9 @@
       "bx_end": "끝",
       "bx_stn": "{n}연",
       "bx_back": "차례로 돌아가기",
-      "bx_read": "{poem} 읽기"
+      "bx_read": "{poem} 읽기",
+      "vx_toast": "{no} {title} — 아직 계획 단계입니다. 001부터 차례로 공개합니다.",
+      "vx_goto": "{no} {title}로 가기"
     },
     "en": {
       "play": "Play {title}",
@@ -1940,7 +1948,9 @@
       "bx_end": "End",
       "bx_stn": "Stanza {n}",
       "bx_back": "Back to the contents",
-      "bx_read": "Reading {poem}"
+      "bx_read": "Reading {poem}",
+      "vx_toast": "{no} {title} — still at the planning stage. Episodes go out in order from 001.",
+      "vx_goto": "Go to {no} {title}"
     },
     "ja": {
       "play": "{title}を再生",
@@ -2018,7 +2028,9 @@
       "bx_end": "おわり",
       "bx_stn": "第{n}連",
       "bx_back": "目次にもどる",
-      "bx_read": "{poem}を読む"
+      "bx_read": "{poem}を読む",
+      "vx_toast": "{no} {title} — まだ計画段階です。001から順に公開します。",
+      "vx_goto": "{no} {title}へ"
     },
     "ru": {
       "play": "Воспроизвести: {title}",
@@ -2096,7 +2108,9 @@
       "bx_end": "Конец",
       "bx_stn": "Строфа {n}",
       "bx_back": "К содержанию",
-      "bx_read": "Чтение: {poem}"
+      "bx_read": "Чтение: {poem}",
+      "vx_toast": "{no} {title} — пока в планах. Выпуски выходят по порядку, начиная с 001.",
+      "vx_goto": "К выпуску {no} {title}"
     },
     "es": {
       "play": "Reproducir {title}",
@@ -2174,7 +2188,9 @@
       "bx_end": "Fin",
       "bx_stn": "Estrofa {n}",
       "bx_back": "Volver al índice",
-      "bx_read": "Leer {poem}"
+      "bx_read": "Leer {poem}",
+      "vx_toast": "{no} {title}: aún en fase de planificación. Se estrenan en orden desde el 001.",
+      "vx_goto": "Ir a {no} {title}"
     },
     "fr": {
       "play": "Lire {title}",
@@ -2252,7 +2268,9 @@
       "bx_end": "Fin",
       "bx_stn": "Strophe {n}",
       "bx_back": "Retour au sommaire",
-      "bx_read": "Lire {poem}"
+      "bx_read": "Lire {poem}",
+      "vx_toast": "{no} {title} — encore à l’état de projet. Les épisodes sortent dans l’ordre à partir du 001.",
+      "vx_goto": "Aller à {no} {title}"
     }
   },
   "pop_post": {
@@ -3218,5 +3236,285 @@
     "ru": "Раздел «{part}» продолжается до {last}, с. {page}, — всего стихотворений: {n}.",
     "es": "La {part} sigue hasta {last}, p. {page}: {n} poemas en total.",
     "fr": "La {part} se poursuit jusqu’à {last}, p. {page} : {n} poèmes en tout."
+  },
+  "vx_eyebrow": {
+    "ko": "첫 편 · {no} / 100 · {kind}",
+    "en": "Episode one · {no} / 100 · {kind}",
+    "ja": "第1回・{no} / 100・{kind}",
+    "ru": "Первый выпуск · {no} / 100 · {kind}",
+    "es": "Primer episodio · {no} / 100 · {kind}",
+    "fr": "Premier épisode · {no} / 100 · {kind}"
+  },
+  "vx_who": {
+    "ko": "{creator} 감독 · {facts}",
+    "en": "Directed by {creator} · {facts}",
+    "ja": "{creator}監督・{facts}",
+    "ru": "Режиссёр {creator} · {facts}",
+    "es": "Dirigida por {creator} · {facts}",
+    "fr": "Réalisé par {creator} · {facts}"
+  },
+  "vx_play": {
+    "ko": "재생",
+    "en": "Play",
+    "ja": "再生",
+    "ru": "Смотреть",
+    "es": "Reproducir",
+    "fr": "Lecture"
+  },
+  "vx_state_b": {
+    "ko": "공개 전",
+    "en": "Not yet released",
+    "ja": "公開前",
+    "ru": "Ещё не вышел",
+    "es": "Aún sin estrenar",
+    "fr": "Pas encore en ligne"
+  },
+  "vx_state": {
+    "ko": "지금 편집 중",
+    "en": "Now in editing",
+    "ja": "いま編集中",
+    "ru": "Сейчас в монтаже",
+    "es": "Ahora en edición",
+    "fr": "En cours de montage"
+  },
+  "vx_chap_label": {
+    "ko": "장 이동",
+    "en": "Chapters",
+    "ja": "章",
+    "ru": "Разделы",
+    "es": "Capítulos",
+    "fr": "Chapitres"
+  },
+  "vx_chaps": {
+    "ko": "소개|영상|스틸|크레딧|다음 편",
+    "en": "About|Video|Stills|Credits|Next episodes",
+    "ja": "紹介|映像|スチール|クレジット|次の回",
+    "ru": "О выпуске|Видео|Кадры|Титры|Следующие",
+    "es": "Presentación|Vídeo|Fotogramas|Créditos|Próximos",
+    "fr": "Présentation|Vidéo|Photos|Générique|À suivre"
+  },
+  "vx_me1": {
+    "ko": "{no} / 100 — 첫 편 상세",
+    "en": "{no} / 100 — the first episode",
+    "ja": "{no} / 100 — 第1回の詳細",
+    "ru": "{no} / 100 — первый выпуск",
+    "es": "{no} / 100 — el primer episodio",
+    "fr": "{no} / 100 — le premier épisode"
+  },
+  "vx_lead": {
+    "ko": "본 사람과 나누는 이야기. 영화 · 시리즈 · 책 · 전시를 한 편에 약 8분으로, 100편을 차례로 쌓습니다.",
+    "en": "A conversation with people who have already watched. Films, series, books and exhibitions, about eight minutes each — one hundred episodes, one by one.",
+    "ja": "観た人と交わす話。映画・シリーズ・本・展示を一回約8分で、100回まで順に積み重ねます。",
+    "ru": "Разговор с теми, кто уже посмотрел. Фильмы, сериалы, книги и выставки — около восьми минут на выпуск, сто выпусков по порядку.",
+    "es": "Una conversación con quien ya lo ha visto. Películas, series, libros y exposiciones, unos ocho minutos cada uno: cien episodios, uno tras otro.",
+    "fr": "Une conversation avec celles et ceux qui ont déjà vu. Films, séries, livres et expositions, environ huit minutes chacun — cent épisodes, l’un après l’autre."
+  },
+  "vx_p1": {
+    "ko": "{ch}은 {name}이 만드는 리뷰 채널입니다. 줄거리를 다시 들려주기보다, 이미 본 사람과 함께 같은 장면을 다르게 보는 쪽을 고릅니다.",
+    "en": "{ch} is a review channel made by {name}. Rather than retelling the plot, it looks again at the same scenes with people who have already seen them.",
+    "ja": "{ch}は{name}がつくるレビューチャンネルです。あらすじをもう一度語るより、すでに観た人と同じ場面を違うふうに見るほうを選びます。",
+    "ru": "{ch} — канал обзоров, который делает {name}. Вместо пересказа сюжета он заново смотрит на те же сцены вместе с теми, кто их уже видел.",
+    "es": "{ch} es un canal de reseñas que hace {name}. En lugar de volver a contar la trama, mira de otra manera las mismas escenas junto a quien ya las ha visto.",
+    "fr": "{ch} est une chaîne de critiques réalisée par {name}. Plutôt que de raconter l’intrigue, elle regarde autrement les mêmes scènes avec celles et ceux qui les ont déjà vues."
+  },
+  "vx_p2": {
+    "ko": "첫 편은 {creator}의 {title}. 지금 편집 중이고, 공개일은 정해지는 대로 이 자리에 적습니다. 그전까지 이 페이지는 공식 스틸과 크레딧으로 채워 둡니다.",
+    "en": "The first episode is {title} by {creator}. It is being edited now; the release date will be posted here once it is set. Until then, this page holds the official stills and credits.",
+    "ja": "第1回は{creator}の{title}。いま編集中で、公開日は決まり次第ここに記します。それまでこのページは公式スチールとクレジットで埋めておきます。",
+    "ru": "Первый выпуск — {title}, режиссёр {creator}. Сейчас он в монтаже; дату выхода напишем здесь, как только она появится. А пока на этой странице — официальные кадры и титры.",
+    "es": "El primer episodio es {title}, de {creator}. Ahora está en edición; la fecha de estreno se anunciará aquí en cuanto se fije. Mientras tanto, esta página reúne los fotogramas oficiales y los créditos.",
+    "fr": "Le premier épisode porte sur {title} de {creator}. Il est en cours de montage ; la date de sortie sera indiquée ici dès qu’elle sera fixée. D’ici là, cette page rassemble les photos officielles et le générique."
+  },
+  "vx_meta": {
+    "ko": "편|갈래|길이|상태",
+    "en": "Episode|Kind|Length|Status",
+    "ja": "回|ジャンル|長さ|状態",
+    "ru": "Выпуск|Жанр|Длина|Статус",
+    "es": "Episodio|Tipo|Duración|Estado",
+    "fr": "Épisode|Genre|Durée|Statut"
+  },
+  "vx_len": {
+    "ko": "약 8분",
+    "en": "About 8 min",
+    "ja": "約8分",
+    "ru": "Около 8 мин",
+    "es": "Unos 8 min",
+    "fr": "Environ 8 min"
+  },
+  "vx_plan": {
+    "ko": "계획",
+    "en": "Planned",
+    "ja": "予定",
+    "ru": "В планах",
+    "es": "Previsto",
+    "fr": "Prévu"
+  },
+  "vx_film_aria": {
+    "ko": "영상 재생 — 첫 편 공개 전",
+    "en": "Play video — the first episode is not yet released",
+    "ja": "映像を再生 — 第1回は公開前",
+    "ru": "Смотреть — первый выпуск ещё не вышел",
+    "es": "Reproducir — el primer episodio aún no se ha estrenado",
+    "fr": "Lire la vidéo — le premier épisode n’est pas encore en ligne"
+  },
+  "vx_noyet": {
+    "ko": "아직 영상이 없습니다",
+    "en": "No video yet",
+    "ja": "まだ映像はありません",
+    "ru": "Видео пока нет",
+    "es": "Aún no hay vídeo",
+    "fr": "Pas encore de vidéo"
+  },
+  "vx_film_cap": {
+    "ko": "유튜브 영상은 누르기 전에는 불러오지 않습니다 — 공개되면 이 틀 안에서 재생됩니다.",
+    "en": "The YouTube video won’t load until you press play — once released, it will play in this frame.",
+    "ja": "YouTubeの映像は押すまで読み込みません — 公開されたらこの枠の中で再生されます。",
+    "ru": "Видео с YouTube не загружается, пока вы не нажмёте, — после выхода оно будет играть в этой рамке.",
+    "es": "El vídeo de YouTube no se carga hasta que lo pulses; cuando se estrene, se reproducirá en este marco.",
+    "fr": "La vidéo YouTube ne se charge pas avant que vous appuyiez — une fois en ligne, elle se lira dans ce cadre."
+  },
+  "vx_stills_h": {
+    "ko": "공식 스틸 {n}장",
+    "en": "{n} official stills",
+    "ja": "公式スチール{n}枚",
+    "ru": "Официальные кадры: {n}",
+    "es": "{n} fotogramas oficiales",
+    "fr": "{n} photos officielles"
+  },
+  "vx_still": {
+    "ko": "스틸 {n}",
+    "en": "Still {n}",
+    "ja": "スチール{n}",
+    "ru": "Кадр {n}",
+    "es": "Fotograma {n}",
+    "fr": "Photo {n}"
+  },
+  "vx_still_alt": {
+    "ko": "{title} 공식 스틸 {n}",
+    "en": "{title} — official still {n}",
+    "ja": "{title} 公式スチール{n}",
+    "ru": "{title} — официальный кадр {n}",
+    "es": "{title} — fotograma oficial {n}",
+    "fr": "{title} — photo officielle {n}"
+  },
+  "vx_snav": {
+    "ko": "이전 스틸|다음 스틸|스틸 고르기",
+    "en": "Previous still|Next still|Choose a still",
+    "ja": "前のスチール|次のスチール|スチールを選ぶ",
+    "ru": "Предыдущий кадр|Следующий кадр|Выбрать кадр",
+    "es": "Fotograma anterior|Fotograma siguiente|Elegir fotograma",
+    "fr": "Photo précédente|Photo suivante|Choisir une photo"
+  },
+  "vx_cred_s": {
+    "ko": "작품과 작가에게 먼저 —|영상에 쓰는 그림은 공식 스틸만.",
+    "en": "The work and its makers first —|only official stills in the video.",
+    "ja": "作品と作り手を先に —|映像に使う画は公式スチールだけ。",
+    "ru": "Сначала — работа и её авторы:|в видео только официальные кадры.",
+    "es": "Primero, la obra y sus autores:|en el vídeo, solo fotogramas oficiales.",
+    "fr": "D’abord l’œuvre et ses auteurs —|dans la vidéo, seulement des photos officielles."
+  },
+  "vx_cred_k": {
+    "ko": "감독|해|나라|원제|영어 제목|스틸 출처|리뷰",
+    "en": "Director|Year|Country|Original title|English title|Stills|Review",
+    "ja": "監督|年|国|原題|英題|スチール出典|レビュー",
+    "ru": "Режиссёр|Год|Страна|Оригинальное название|Английское название|Кадры|Обзор",
+    "es": "Dirección|Año|País|Título original|Título en inglés|Fotogramas|Reseña",
+    "fr": "Réalisation|Année|Pays|Titre original|Titre anglais|Photos|Critique"
+  },
+  "vx_pn": {
+    "ko": "← 이전 편 없음 · 첫 편|다음 편",
+    "en": "← No earlier episode · the first|Next episodes",
+    "ja": "← 前の回なし・第1回|次の回",
+    "ru": "← Предыдущих нет · первый выпуск|Следующие",
+    "es": "← Sin episodio anterior · el primero|Próximos",
+    "fr": "← Pas d’épisode précédent · le premier|À suivre"
+  },
+  "vx_reel_h": {
+    "ko": "첫 스무 편,|한 줄의 필름",
+    "en": "The first twenty,|one strip of film",
+    "ja": "最初の二十回、|一本のフィルム",
+    "ru": "Первые двадцать —|одна плёнка",
+    "es": "Los primeros veinte,|una tira de película",
+    "fr": "Les vingt premiers,|une bande de film"
+  },
+  "vx_reel_lede": {
+    "ko": "영화와 시리즈를 본 뒤, 본 사람과 나누는 약 8분의 리뷰. 아직 한 편도 공개 전이라 만들 순서대로 걸어 둡니다.",
+    "en": "About eight minutes of review, shared with people who have seen the film or series. None is out yet, so here they hang in the order they will be made.",
+    "ja": "映画やシリーズを観たあと、観た人と交わす約8分のレビュー。まだ一回も公開前なので、作る順に掛けておきます。",
+    "ru": "Около восьми минут разговора о фильмах и сериалах с теми, кто их уже видел. Пока не вышло ни одного выпуска, поэтому они висят здесь в порядке работы.",
+    "es": "Unos ocho minutos de reseña sobre películas y series, para quien ya las ha visto. Aún no se ha estrenado ninguno, así que cuelgan aquí en el orden en que se harán.",
+    "fr": "Environ huit minutes de critique sur des films et des séries, pour celles et ceux qui les ont vus. Aucun n’est encore en ligne : ils sont accrochés ici dans l’ordre où ils seront faits."
+  },
+  "vx_reel_label": {
+    "ko": "첫 스무 편 필름 띠",
+    "en": "Film strip of the first twenty episodes",
+    "ja": "最初の二十回のフィルム帯",
+    "ru": "Лента первых двадцати выпусков",
+    "es": "Tira de los primeros veinte episodios",
+    "fr": "Bande des vingt premiers épisodes"
+  },
+  "vx_reel_hint": {
+    "ko": "↓ 내리면 옆으로 흐릅니다 · 끌거나 ← →",
+    "en": "↓ Scroll and it runs sideways · drag or ← →",
+    "ja": "↓ 下へスクロールすると横に流れます・ドラッグか ← →",
+    "ru": "↓ Прокрутите — лента идёт вбок · тяните или ← →",
+    "es": "↓ Desplázate y avanza de lado · arrastra o ← →",
+    "fr": "↓ Faites défiler, la bande glisse · glissez ou ← →"
+  },
+  "vx_end_big": {
+    "ko": "스물한 번째부터는|아직 비어 있습니다.",
+    "en": "From the twenty-first on,|still empty.",
+    "ja": "二十一回目からは|まだ空いています。",
+    "ru": "С двадцать первого —|пока пусто.",
+    "es": "Del vigésimo primero en adelante,|aún vacío.",
+    "fr": "À partir du vingt et unième,|encore vide."
+  },
+  "vx_end_s": {
+    "ko": "백 편까지 한 칸씩 채워 갑니다. 첫 편이 공개되면 이 띠의 맨 앞 칸에서 재생됩니다.",
+    "en": "One frame at a time, up to a hundred. When the first episode is out, it will play from the first frame of this strip.",
+    "ja": "百回まで一コマずつ埋めていきます。第1回が公開されたら、この帯の先頭のコマで再生されます。",
+    "ru": "Кадр за кадром — до сотни. Когда выйдет первый выпуск, он будет играть в первом кадре этой ленты.",
+    "es": "Un fotograma cada vez, hasta cien. Cuando se estrene el primer episodio, se reproducirá en el primer fotograma de esta tira.",
+    "fr": "Une case après l’autre, jusqu’à cent. Quand le premier épisode sortira, il se lira dans la première case de cette bande."
+  },
+  "vx_channel": {
+    "ko": "유튜브 채널 보기",
+    "en": "Visit the YouTube channel",
+    "ja": "YouTubeチャンネルを見る",
+    "ru": "Канал на YouTube",
+    "es": "Ver el canal de YouTube",
+    "fr": "Voir la chaîne YouTube"
+  },
+  "vx_tally": {
+    "ko": "{list}편 계획",
+    "en": "Planned: {list}",
+    "ja": "予定：{list}",
+    "ru": "В планах: {list}",
+    "es": "Previstos: {list}",
+    "fr": "Prévus : {list}"
+  },
+  "vx_dir": {
+    "ko": "감독 {d}",
+    "en": "Dir. {d}",
+    "ja": "監督 {d}",
+    "ru": "Реж. {d}",
+    "es": "Dir. {d}",
+    "fr": "Réal. {d}"
+  },
+  "vx_pnl": {
+    "ko": "{ch} — 유튜브|첫 편 공개 전|채널을 구독하고 알림을 켜 두면, 공개되는 날 유튜브가 먼저 알려 드립니다.|유튜브 채널에서 알림 받기",
+    "en": "{ch} — YouTube|The first episode is not yet released|Subscribe and turn on notifications, and YouTube will let you know the day it comes out.|Get notified on YouTube",
+    "ja": "{ch} — YouTube|第1回は公開前|チャンネル登録して通知をオンにしておくと、公開の日にYouTubeがお知らせします。|YouTubeで通知を受け取る",
+    "ru": "{ch} — YouTube|Первый выпуск ещё не вышел|Подпишитесь и включите уведомления — YouTube сообщит в день выхода.|Получать уведомления на YouTube",
+    "es": "{ch} — YouTube|El primer episodio aún no se ha estrenado|Suscríbete y activa las notificaciones: YouTube te avisará el día del estreno.|Recibir avisos en YouTube",
+    "fr": "{ch} — YouTube|Le premier épisode n’est pas encore en ligne|Abonnez-vous et activez les notifications : YouTube vous préviendra le jour de la sortie.|Être averti sur YouTube"
+  },
+  "vx_close": {
+    "ko": "닫기",
+    "en": "Close",
+    "ja": "閉じる",
+    "ru": "Закрыть",
+    "es": "Cerrar",
+    "fr": "Fermer"
   }
 }

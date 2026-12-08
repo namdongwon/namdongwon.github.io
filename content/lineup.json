@@ -1,0 +1,225 @@
+{
+  "_설명": "12/8 유튜브 E+C — 필름 띠 1~20편 계획(편/*/편집 노트 '작품:' 줄 · 11/9 시안 lineup.json에서 옮김). 001은 videos.json upcoming이 맡음(번역 · 스틸). 공개일은 적지 않음 — 지어내지 말 것. 표기 · 연도는 KOBIS · 공식 자료로 다시 확인 · orig_lang은 원제(orig)가 쓰인 말(화면 읽기 · 글꼴용)",
+  "items": [
+    {
+      "no": "001",
+      "kind": "영화",
+      "title": "릴리 슈슈의 모든 것",
+      "season": "",
+      "orig": "リリイ・シュシュのすべて",
+      "year": "2001",
+      "director": "이와이 슌지",
+      "status": "준비 중",
+      "orig_lang": "ja"
+    },
+    {
+      "no": "002",
+      "kind": "영화",
+      "title": "헤어질 결심",
+      "season": "",
+      "orig": "Decision to Leave",
+      "year": "2022",
+      "director": "박찬욱",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "003",
+      "kind": "시리즈",
+      "title": "장송의 프리렌 1기",
+      "season": "1기",
+      "orig": "葬送のフリーレン",
+      "year": "2023~2024",
+      "director": "사이토 케이이치로",
+      "status": "계획",
+      "orig_lang": "ja"
+    },
+    {
+      "no": "004",
+      "kind": "영화",
+      "title": "퍼펙트 데이즈",
+      "season": "",
+      "orig": "Perfect Days",
+      "year": "2023",
+      "director": "빔 벤더스",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "005",
+      "kind": "영화",
+      "title": "존 오브 인터레스트",
+      "season": "",
+      "orig": "The Zone of Interest",
+      "year": "2023",
+      "director": "조나단 글레이저",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "006",
+      "kind": "시리즈",
+      "title": "미생",
+      "season": "",
+      "orig": "未生",
+      "year": "2014",
+      "director": "",
+      "status": "계획",
+      "orig_lang": "ko"
+    },
+    {
+      "no": "007",
+      "kind": "영화",
+      "title": "아노라",
+      "season": "",
+      "orig": "Anora",
+      "year": "2024",
+      "director": "션 베이커",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "008",
+      "kind": "시리즈",
+      "title": "지옥 1·2",
+      "season": "",
+      "orig": "",
+      "year": "",
+      "director": "",
+      "status": "계획",
+      "orig_lang": ""
+    },
+    {
+      "no": "009",
+      "kind": "영화",
+      "title": "가여운 것들",
+      "season": "",
+      "orig": "Poor Things",
+      "year": "2023",
+      "director": "요르고스 란티모스",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "010",
+      "kind": "영화",
+      "title": "더 메뉴",
+      "season": "",
+      "orig": "The Menu",
+      "year": "2022",
+      "director": "마크 미로드",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "011",
+      "kind": "시리즈",
+      "title": "나의 아저씨",
+      "season": "",
+      "orig": "My Mister",
+      "year": "2018",
+      "director": "",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "012",
+      "kind": "영화",
+      "title": "시",
+      "season": "",
+      "orig": "Poetry",
+      "year": "2010",
+      "director": "이창동",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "013",
+      "kind": "영화",
+      "title": "슬픔의 삼각형",
+      "season": "",
+      "orig": "Triangle of Sadness",
+      "year": "2022",
+      "director": "루벤 외스틀룬드",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "014",
+      "kind": "영화",
+      "title": "파수꾼",
+      "season": "",
+      "orig": "Bleak Night",
+      "year": "2010",
+      "director": "윤성현",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "015",
+      "kind": "영화",
+      "title": "부고니아",
+      "season": "",
+      "orig": "Bugonia",
+      "year": "2025",
+      "director": "요르고스 란티모스",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "016",
+      "kind": "시리즈",
+      "title": "사이버펑크 엣지러너 1기",
+      "season": "1기",
+      "orig": "Cyberpunk: Edgerunners",
+      "year": "2022",
+      "director": "이마이시 히로유키",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "017",
+      "kind": "영화",
+      "title": "원더풀 라이프",
+      "season": "",
+      "orig": "ワンダフルライフ",
+      "year": "1998",
+      "director": "고레에다 히로카즈",
+      "status": "계획",
+      "orig_lang": "ja"
+    },
+    {
+      "no": "018",
+      "kind": "영화",
+      "title": "추락의 해부",
+      "season": "",
+      "orig": "Anatomie d'une chute",
+      "year": "2023",
+      "director": "쥐스틴 트리에",
+      "status": "계획",
+      "orig_lang": "fr"
+    },
+    {
+      "no": "019",
+      "kind": "영화",
+      "title": "레이디 버드",
+      "season": "",
+      "orig": "Lady Bird",
+      "year": "2017",
+      "director": "그레타 거윅",
+      "status": "계획",
+      "orig_lang": "en"
+    },
+    {
+      "no": "020",
+      "kind": "영화",
+      "title": "화양연화",
+      "season": "",
+      "orig": "花樣年華",
+      "year": "2000",
+      "director": "왕가위",
+      "status": "계획",
+      "orig_lang": "zh-Hant"
+    }
+  ]
+}

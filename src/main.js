@@ -2735,7 +2735,12 @@
       bxs.goRow = goRow;
       measure(); frame();
       const h0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (h0 && h0.closest(".bx-card")) setTimeout(() => { if (!dead) goRow(h0, true); }, 0);
+      if (h0 && h0.closest(".bx-card")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더(높이가 바뀌면 같은 스크롤이 다른 부가 됨)
+        setTimeout(() => { if (!dead) goRow(h0, true); }, 0);
+        const again = () => setTimeout(() => { if (!dead) { measure(); goPart(cards.indexOf(h0.closest(".bx-card")), true); } }, 120);
+        if (document.readyState === "complete") again(); else addEventListener("load", again, { once: true });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+      }
     }
 
     // ③ 「탁본」 펼쳐 읽기 — 같은 .poem · .ln을 면(한 연)으로 감싸 넘김(길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 링크는 그대로)
@@ -2963,6 +2968,260 @@
       if (calm() || !("IntersectionObserver" in window)) buy.classList.add("in");
       else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { buy.classList.add("in"); io.disconnect(); } }, { threshold: .22 }); io.observe(buy); }
     }
+  }
+
+
+  // 12/8 유튜브 E+C(동원 "유튜브는 편상세 e로 가자 · 근데 다음편이라는 마지막 세션은 c의 필름띠로 대체" — 시안 기준/브랜드 시안/영상쪽시안_v1/E_편상세 · C_필름띠)
+  // ① 첫 화면 나타남(스틸 1.07 → 1 · 제목 가림막 · 조작 띠 선) ② 장 막대(머리 밑에 붙음 · 밑줄 · 01/05 · 진행선 · 누르면 부드럽게) ③ 재생 → 누른 자리에서 검정 원 패널(Esc · X)
+  // ④ 스틸 띠(한 장씩 · 4.2초 자동 · 올리면 멈춤 · ← → · 짧은 선) ⑤ 다음 편 = C 필름 띠(핀 고정 · 세로 스크롤 → 가로 · 보간 0.05 · 진행선 · 편 눈금 · 굴러가는 001/020 · 호버 · 끌기 · 옆 휠 · ← →)
+  // 커서는 사이트 커서 그대로(C의 64px '끌기' 원은 넣지 않음 — 12/8 사이트 고리 커서 규칙). 움직임 줄이기면 핀 · 자동 넘김 · 나타남 없이 같은 내용
+  const vx = document.querySelector("#video.vx");
+  if (vx) {
+    const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const hd = document.querySelector("header.top");
+    const q = s => vx.querySelector(s), qa = s => [...vx.querySelectorAll(s)];
+    const roll = (el, i) => { if (el) el.firstElementChild.style.transform = `translateY(${-i * el.offsetHeight}px)`; };
+    const hdH = () => (hd && !hd.classList.contains("hide") ? hd.offsetHeight : 0);
+    // ① 나타남 — 첫 그림이 오면(늦으면 0.8초에) · 아래 장은 화면에 들어올 때
+    const ph = q(".vx-hero .ph img"), go = () => vx.classList.add("ld");
+    if (calm() || (ph && ph.complete && ph.naturalWidth)) go();
+    else { if (ph) ph.addEventListener("load", go, { once: true }); setTimeout(() => { if (!dead) go(); }, 800); }
+    const countUp = c => {
+      const to = +c.dataset.to || 0;
+      if (calm()) { c.textContent = String(to).padStart(3, "0"); return; }
+      const t0 = performance.now(), f = t => { if (dead) return; const p = Math.min(1, (t - t0) / 900); c.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))).padStart(3, "0"); if (p < 1) requestAnimationFrame(f); };
+      c.textContent = "000"; requestAnimationFrame(f);
+    };
+    if (calm() || !("IntersectionObserver" in window)) { qa(".r").forEach(el => el.classList.add("in")); }
+    else {
+      const io = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in"); io.unobserve(en.target);
+        en.target.querySelectorAll(".cu").forEach(countUp);
+      }), { rootMargin: "0px 0px 22% 0px" });
+      qa(".r").forEach(el => io.observe(el));
+    }
+    // 부드러운 이동(손으로 넘기듯)
+    const smooth = (y, ms = 1100) => {
+      const el = document.scrollingElement, y0 = el.scrollTop, dy = clamp(y, 0, el.scrollHeight - innerHeight) - y0;
+      if (calm() || !dy) { el.scrollTop = y0 + dy; return; }
+      const t0 = performance.now(), f = t => { if (dead) return; const p = Math.min(1, (t - t0) / ms); el.scrollTop = y0 + dy * io3(p); if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    };
+    // ② 장 막대
+    const chap = q(".vx-chap"), links = chap ? [...chap.querySelectorAll("ol a")] : [], ul = chap && chap.querySelector(".ul"), cRoll = chap && chap.querySelector(".cnt .roll"), cPg = chap && chap.querySelector(".pg");
+    const secs = links.map(a => vx.querySelector(a.getAttribute("href")));
+    let curC = -2, ctv = -1;
+    const setUl = i => {
+      if (i === curC) return;
+      curC = i;
+      links.forEach((a, k) => { a.classList.toggle("on", k === i); if (k === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+      roll(cRoll, i + 1);
+      if (i < 0) { ul.classList.remove("on"); return; }
+      const a = links[i], ol = a.closest("ol");
+      ul.style.width = a.offsetWidth + "px";
+      ul.style.transform = `translateX(${a.offsetLeft - (ol.scrollLeft || 0) + ol.offsetLeft}px)`;
+      ul.classList.add("on");
+      if (ol.scrollWidth > ol.clientWidth + 1) ol.scrollTo({ left: Math.max(0, a.offsetLeft - 20), behavior: calm() ? "auto" : "smooth" });
+    };
+    const chapFrame = () => {
+      const top = hdH();
+      if (top !== ctv) { ctv = top; vx.style.setProperty("--vx-ct", top + "px"); }
+      const cb = chap.getBoundingClientRect();
+      chap.classList.toggle("stuck", cb.top <= top + 1 && scrollY > 10);
+      vx.style.setProperty("--vx-pt", (top + chap.offsetHeight) + "px");
+      let a = -1;
+      secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top - (top + chap.offsetHeight) <= innerHeight * .32) a = k; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) a = secs.length - 1;
+      setUl(a);
+      const s0 = chap.getBoundingClientRect().top + scrollY, max = document.documentElement.scrollHeight - innerHeight - s0;
+      if (cPg) cPg.style.transform = `scaleX(${clamp((scrollY - s0 + top) / Math.max(1, max), 0, 1).toFixed(4)})`;
+    };
+    const secY = i => secs[i].getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - chap.offsetHeight - (i === secs.length - 1 ? 0 : 22);
+    links.forEach((a, k) => a.addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); smooth(secY(k)); }));
+    qa("[data-go]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); smooth(secY(+a.dataset.go)); }));
+    // ③ 재생 → 공개 전 패널
+    const pnl = q(".vx-pnl");
+    let opener = null, pT = 0;
+    const openP = btn => {
+      if (!pnl) return;
+      clearTimeout(pT);
+      const r = btn.getBoundingClientRect();
+      pnl.style.setProperty("--cx", r.left + r.width / 2 + "px");
+      pnl.style.setProperty("--cy", r.top + r.height / 2 + "px");
+      opener = btn;
+      pnl.hidden = false;
+      void pnl.offsetWidth;
+      pnl.classList.add("open");
+      H.classList.add("vx-lock");
+      pT = setTimeout(() => { if (!dead) pnl.querySelector(".x").focus({ preventScroll: true }); }, calm() ? 0 : 300);
+    };
+    const closeP = () => {
+      if (!pnl || !pnl.classList.contains("open")) return;
+      clearTimeout(pT);
+      pnl.classList.remove("open");
+      H.classList.remove("vx-lock");
+      if (opener) opener.focus({ preventScroll: true });
+      pT = setTimeout(() => { if (!dead && !pnl.classList.contains("open")) pnl.hidden = true; }, calm() ? 0 : 820);
+    };
+    qa("[data-open]").forEach(b => b.addEventListener("click", () => openP(b)));
+    if (pnl) pnl.querySelector(".x").addEventListener("click", closeP);
+    docOn("keydown", ev => {
+      if (!pnl || !pnl.classList.contains("open")) return;
+      if (ev.key === "Escape") { ev.preventDefault(); closeP(); }
+      else if (ev.key === "Tab") {  // 패널 안에서만 돎(X · 알림 받기)
+        const f = [...pnl.querySelectorAll("button, a")], i = f.indexOf(document.activeElement);
+        ev.preventDefault(); f[(i + (ev.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    // 영상 틀 — 선 위에 마우스를 대면 그 자리까지 차고 '아직 영상이 없습니다'
+    const film = q(".film"), ft = film && film.querySelector(".bar .t");
+    if (film && ft) {
+      film.addEventListener("mousemove", ev => { const r = ft.getBoundingClientRect(), x = clamp(ev.clientX - r.left, 0, r.width); ft.firstElementChild.style.width = x + "px"; ft.lastElementChild.style.left = x + "px"; ft.classList.add("on"); });
+      film.addEventListener("mouseleave", () => { ft.firstElementChild.style.width = 0; ft.classList.remove("on"); });
+    }
+    // ④ 스틸 띠
+    const trk = q(".trk2"), sls = qa(".sl"), dts = qa(".dots button"), stRoll = q(".st-cnt .roll"), stPg = q(".st-pg i"), strip2 = q(".strip2");
+    let si = 0, auto = 0, stIn = false, stHov = false;
+    const goS = (i, user) => {
+      if (!sls.length) return;
+      si = (i + sls.length) % sls.length;
+      const w = sls[0].getBoundingClientRect().width + parseFloat(getComputedStyle(trk).columnGap || 22);
+      trk.style.transform = `translateX(${(-si * w).toFixed(1)}px)`;
+      sls.forEach((s, k) => s.classList.toggle("on", k === si));
+      dts.forEach((d, k) => { d.classList.toggle("on", k === si); d.setAttribute("aria-pressed", String(k === si)); });
+      roll(stRoll, si);
+      if (user) startAuto();
+    };
+    const startAuto = () => {
+      clearTimeout(auto);
+      if (!stPg) return;
+      stPg.classList.remove("run"); void stPg.offsetWidth;
+      if (calm() || !stIn || stHov) return;
+      stPg.classList.add("run");
+      auto = setTimeout(() => { if (!dead) goS(si + 1, true); }, 4200);
+    };
+    if (strip2 && "IntersectionObserver" in window) new IntersectionObserver(es => { stIn = es[0].isIntersecting; startAuto(); }, { threshold: .45 }).observe(strip2);
+    const sp = q(".arw.sp"), sn = q(".arw.sn");
+    if (sp) sp.addEventListener("click", () => goS(si - 1, true));
+    if (sn) sn.addEventListener("click", () => goS(si + 1, true));
+    sls.forEach((s, k) => s.addEventListener("click", () => goS(k, true)));
+    dts.forEach((d, k) => d.addEventListener("click", () => goS(k, true)));
+    if (strip2) { strip2.addEventListener("mouseenter", () => { stHov = true; startAuto(); }); strip2.addEventListener("mouseleave", () => { stHov = false; startAuto(); }); }
+    goS(0);
+    // ⑤ 다음 편 — C 필름 띠
+    const reel = q(".vx-reel"), stg = reel && reel.querySelector(".vx-stg"), strip = reel && reel.querySelector(".strip"), track = reel && reel.querySelector(".track"), items = reel && reel.querySelector(".items");
+    const cards = items ? [...items.querySelectorAll(".vx-card")] : [], endEl = items && items.querySelector(".end");
+    let reelFrame = () => {};
+    if (reel && cards.length > 1) {
+      const N = cards.length, els = [...cards, endEl].filter(Boolean);
+      const rule = reel.querySelector(".rule"), fill = reel.querySelector(".fill"), perfT = reel.querySelector(".perf.t"), odo = reel.querySelector(".odo"), sub = reel.querySelector(".sub"), toast = reel.querySelector(".toast");
+      odo.innerHTML = [0, 1, 2].map(() => `<span class="dg"><i>${"0123456789".split("").map(n => `<b>${n}</b>`).join("")}</i></span>`).join("");
+      const dgs = [...odo.querySelectorAll("i")];
+      const marks = cards.map((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mk"; b.setAttribute("aria-label", uiText("vx_goto", "{no} {title}", { no: c.dataset.no, title: c.dataset.t }));
+        const em = document.createElement("em"); em.textContent = c.dataset.no; b.append(em);
+        b.addEventListener("click", () => goE(i));
+        rule.append(b); return b;
+      });
+      let idx = -1, L = [], W = [], P = [], travel = 0, cur = 0, last = -1, lastT = 0, raf = 0, pad = 20, vw = innerWidth;
+      const setCount = i => {
+        const s = cards[i].dataset.no;
+        dgs.forEach((g, k) => { g.style.transform = `translateY(${-Number(s[k])}em)`; });
+        sub.classList.add("swap");
+        sub.firstElementChild.textContent = cards[i].querySelector(".k span").textContent.replace(/^\d+\s*·\s*/, "") + " · " + cards[i].querySelector(".st").textContent;
+        requestAnimationFrame(() => requestAnimationFrame(() => sub.classList.remove("swap")));
+        cards.forEach((c, k) => c.classList.toggle("now", k === i));
+        marks.forEach((m, k) => m.classList.toggle("is-now", k === i));
+      };
+      const ptOf = () => parseFloat(getComputedStyle(stg).top) || 0;
+      const reelTop = () => reel.getBoundingClientRect().top + scrollY;
+      const layout = () => {
+        vw = innerWidth;
+        const mob = vw < 768;
+        pad = mob ? 20 : 64;
+        const sh = strip.clientHeight || 400;
+        const Hh = Math.max(280, Math.min(sh - 44, mob ? 400 : 470));
+        const CW = Math.round(Math.min(Hh * (mob ? .64 : .68), vw - pad * 2 - 40));
+        reel.style.setProperty("--H", Hh + "px"); reel.style.setProperty("--CW", CW + "px");
+        L = els.map(e => e.offsetLeft); W = els.map(e => e.offsetWidth);
+        travel = calm() ? 0 : Math.max(0, track.scrollWidth - vw);
+        reel.style.height = calm() ? "" : (travel + stg.offsetHeight) + "px";
+        P = cards.map((c, i) => travel ? clamp((L[i] - pad) / travel, 0, 1) : i / (N - 1));
+        marks.forEach((m, i) => { m.style.left = (P[i] * 100) + "%"; });
+        perfT.innerHTML = cards.map((c, i) => `<span class="maj" style="left:${L[i] - pad}px"><em>${c.dataset.no}</em></span>`).join("");
+        last = -1;
+      };
+      const target = () => (travel ? clamp(scrollY - (reelTop() - ptOf()), 0, travel) : 0);
+      const pick = x => {  // 지금 편 = 왼쪽 여백에 선 카드(재생 헤드는 그 카드 가운데 — 처음엔 001 · 눈금 · ← →와 같은 셈)
+        const c = x + pad + (W[0] || 0) / 2;
+        for (let i = 0; i < N; i++) if (c >= L[i] - 8 && c <= L[i] + W[i] + 8) return i;
+        if (endEl && c > L[N] - 8) return N - 1;
+        let b = 0, bd = 1e9;
+        for (let i = 0; i < N; i++) { const d = Math.abs(L[i] + W[i] / 2 - c); if (d < bd) { bd = d; b = i; } }
+        return b;
+      };
+      const loop = now => {
+        if (dead) return;
+        const dt = Math.min(64, now - (lastT || now)); lastT = now;
+        const tg = target(), k = 1 - Math.pow(1 - .05, dt / 16.67);
+        cur += (tg - cur) * k;
+        if (Math.abs(tg - cur) < .05) cur = tg;
+        if (cur !== last) {
+          track.style.transform = `translate3d(${(-cur).toFixed(2)}px,0,0)`;
+          fill.style.transform = `scaleX(${(travel ? cur / travel : 0).toFixed(4)})`;
+          const i = pick(cur);
+          if (i !== idx) { idx = i; setCount(i); }
+          items.classList.toggle("fast", Math.abs(tg - cur) > 30);
+          last = cur;
+        }
+        raf = cur !== tg ? requestAnimationFrame(loop) : 0;
+      };
+      reelFrame = () => { if (!calm() && !raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
+      const goE = i => {
+        if (calm()) { strip.scrollTo({ left: Math.max(0, L[i] + W[i] / 2 - vw / 2), behavior: "auto" }); return; }
+        smooth(reelTop() - ptOf() + P[i] * travel, 900);
+      };
+      // 호버 — 띠가 빠르게 흐르는 동안은 바꾸지 않음(깜빡임 없음)
+      cards.forEach(c => {
+        c.addEventListener("mouseenter", () => { if (items.classList.contains("fast")) return; c.classList.add("is-hover"); items.classList.add("has-hover"); });
+        c.addEventListener("mouseleave", () => { c.classList.remove("is-hover"); items.classList.remove("has-hover"); });
+      });
+      // 누르면 아래 줄 알림(계획 단계) · 끌었으면 무시
+      let down = null, dragged = false, tT = 0;
+      items.addEventListener("click", ev => {
+        const c = ev.target.closest(".vx-card");
+        if (!c || dragged) return;
+        toast.textContent = uiText("vx_toast", "{no} {title} — 아직 계획 단계입니다.", { no: c.dataset.no, title: c.dataset.t });
+        toast.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => { if (!dead) toast.classList.remove("on"); }, 3200);
+      });
+      strip.addEventListener("pointerdown", ev => { if (ev.pointerType !== "mouse" || calm() || ev.button) return; down = { x: ev.clientX, y: scrollY }; dragged = false; });
+      addEventListener("pointermove", ev => { if (!down) return; const dx = ev.clientX - down.x; if (Math.abs(dx) > 5) dragged = true; if (dragged) scrollTo(0, down.y - dx * 1.4); });
+      addEventListener("pointerup", () => { down = null; setTimeout(() => { dragged = false; }, 0); });
+      strip.addEventListener("wheel", ev => { if (calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
+      docOn("keydown", ev => {  // ← → 는 띠가 화면에 붙어 있을 때만 · 입력 칸 · 패널 · 다른 창이면 그쪽 몫
+        if ((ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
+        if ((pnl && pnl.classList.contains("open")) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv)-on( |$)/.test(H.className)) return;
+        const r = reel.getBoundingClientRect();
+        if (r.top > ptOf() + 2 || r.bottom < innerHeight * .5) return;
+        ev.preventDefault();
+        goE(clamp(idx + (ev.key === "ArrowRight" ? 1 : -1), 0, N - 1));
+      });
+      if (calm()) strip.addEventListener("scroll", () => { const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      layout(); setCount(0); idx = 0;
+      addEventListener("resize", () => { layout(); reelFrame(); goS(si); }, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) { layout(); reelFrame(); } });
+    }
+    let pend = false;
+    const frame = () => { pend = false; if (dead) return; if (chap) chapFrame(); reelFrame(); };
+    const ask = () => { if (!pend) { pend = true; requestAnimationFrame(frame); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", () => { curC = -2; ask(); }, { passive: true });
+    if (hd) new MutationObserver(ask).observe(hd, { attributes: true, attributeFilter: ["class"] });
+    frame();
   }
 
 

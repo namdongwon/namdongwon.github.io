@@ -857,7 +857,7 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
 NEXT_PAGE = {"": "book", "book": "photo", "photo": "video", "video": "music", "music": "rococo", "rococo": "guestbook", "guestbook": "", "contact": "guestbook"}  # 11/15 로코코(유튜브 다음)  # 쪽 끝 다음 쪽 카드 — 메뉴 차례대로 한 칸씩 · 방명록 다음은 처음(소개) · 연락 다음은 방명록(11/3)
-PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music"}  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
+PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
 # 보안 덧막이(11/16 관리 화면 세션 보안 점검 '기준/보안 점검_2026-11-16.md' · 동원 "응, 고쳐"): GitHub Pages는 머리줄을 못 보내 <meta> CSP로.
@@ -1839,6 +1839,131 @@ def render(site, poem, videos, photos, lang="ko"):
     # 지난 편이 없을 때(첫 편 전 · 첫 편만 있을 때, 10/29 동원 'B 접고 첫 편을 크게' — 새 눈 비평 그 밖 8): '지난 편' 칸 대신 한 줄 + 컴퓨터는 첫 편을 두 단에 걸쳐 크게(#video.solo)
     #   — 지난 편이 하나라도 생기면 지금 모양(오른쪽 차례)으로. 한 줄의 '지난 편'은 칸 꼬리표와 같은 .sub(영어는 대문자)
     solo = not past
+    # 12/8 유튜브 E+C(동원 "유튜브는 편상세 e로 가자 · 근데 다음편이라는 마지막 세션은 c의 필름띠로 대체" — 시안 기준/브랜드 시안/영상쪽시안_v1/E_편상세 · C_필름띠):
+    # 첫 편 공개 전(스틸이 있는 다음 편)일 때 — 첫 편 상세 첫 화면(스틸 전폭 · 조작 띠) → 머리 밑에 붙는 장 막대(소개 · 영상 · 스틸 · 크레딧 · 다음 편) →
+    # 다음 편 장은 C의 핀 고정 가로 필름 띠(1~20편 · content/lineup.json). 편이 공개되면(items) 지금까지의 꼴(최신 한 편 + 지난 편)이 그대로 맡음
+    vx_sec = ""
+    if not items and V["upcoming"].get("title") and V["upcoming"].get("stills"):
+        u, U0 = V["upcoming"], videos.get("upcoming") or {}
+        n_st = len(u["stills"])
+        kind_t = e(kinds.get(u.get("kind", ""), u.get("kind", "")))
+        handle = (re.search(r"@[\w.-]+", ch["url"]) or [""])[0]
+        sub_url = e(ch["url"] + "?sub_confirmation=1")
+
+        def vq(s, k="영화"):  # 작품 제목 — 그 판의 부호(한 · 일 〈〉 — 화면에선 옅은 부호) · 영 · 서 · 프 기울임 · 러 «»
+            if lang in ("ko", "ja"):
+                m_ = (MARKS_JA if lang == "ja" else MARKS).get(k, "〈〉")
+                return f'<span class="b">{m_[0]}</span>{e(s)}<span class="b">{m_[1]}</span>'
+            return marked(k if k in MARKS else "영화", s, "ru" if ru else "en" if lat else lang)
+        ttl_plain = html.unescape(re.sub(r"<[^>]+>", "", vq(u["title"], u.get("kind", "영화"))))
+        facts = " · ".join(e(x) for x in u.get("facts", []))
+        s_alt = (u.get("stills_alt") if isinstance(u.get("stills_alt"), list) else str(u.get("stills_alt") or "").split("\n"))
+        alt_i = lambda i: e(s_alt[i].strip()) if i < len(s_alt) and s_alt[i].strip() else t("vx_still_alt", title=e(ttl_plain), n=i + 1)  # noqa: E731
+        st_src = [f"{P}assets/img/stills/{i}.jpg" for i in range(1, n_st + 1)]
+        cr_src = e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", "")))  # 출처 — 머리말(출처: · Stills courtesy of …)을 뗀 이름만
+        chaps = t("vx_chaps").split("|")
+        meta_k = t("vx_meta").split("|")
+        cred_k = t("vx_cred_k").split("|")
+        pn = t("vx_pn").split("|")
+        pnl = t("vx_pnl", ch=e(ch["name"])).split("|")
+        cred_s = "<br>".join(t("vx_cred_s").split("|"))
+        snav = t("vx_snav").split("|")
+        ja_ = lambda s: ' lang="ja"' if re.search(r"[぀-ヿ]", s or "") else ""  # noqa: E731 — 가나가 든 원제만 일본어 표시(한자만이면 그대로)
+        en_title = (U0.get("en") or {}).get("title", "")
+        cred = [(cred_k[0], e(u.get("creator", "")), f'<span lang="ja">{e(U0.get("ja", {}).get("creator", ""))}</span>' if lang != "ja" and u.get("orig_lang") == "ja" and U0.get("ja", {}).get("creator") else ""),
+                (cred_k[1], e((u.get("facts") or [""])[0]), ""), (cred_k[2], e((u.get("facts") or ["", ""])[1] if len(u.get("facts") or []) > 1 else ""), ""),
+                (cred_k[3], e(u.get("orig", "")), ""), (cred_k[4], (f'<span lang="en">{e(en_title)}</span>' if lang != "en" else e(en_title)) if en_title else "", ""),
+                (cred_k[5], e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", ""))), ""), (cred_k[6], e(S["name"]), e(ch["name"]))]
+        cred_dl = "".join(f'<div class="r" style="--d:{.04 * i + .05:.2f}s"><dt>{k}</dt><dd><span{ja_(html.unescape(v))}>{v}</span>{f"<small{ja_(html.unescape(sm))}>{sm}</small>" if sm else ""}</dd></div>'
+                          for i, (k, v, sm) in enumerate(cred) if v)
+        strip = "".join(f'<figure class="sl" data-i="{i}"><div class="im"><img src="{s}" alt="{alt_i(i)}" width="1280" height="720" loading="lazy" decoding="async"></div>'
+                        f'<figcaption class="cp3"><span><b>{t("vx_still", n=f"{i + 1:02d}")}</b> · {vq(u["title"], u.get("kind", "영화"))}</span><span>{cr_src}</span></figcaption></figure>'
+                        for i, s in enumerate(st_src))
+        dots = "".join(f'<button type="button" aria-label="{t("vx_still", n=i + 1)}"></button>' for i in range(n_st))
+        roll = lambda n: "".join(f"<i>{k:02d}</i>" for k in range(n))  # noqa: E731
+        # C 필름 띠 — 001은 글자 카드(스틸은 위 스틸 장에만 · 같은 그림 두 번 없음) · 002~020은 lineup
+        LU = load("lineup.json")["items"] if (CONTENT / "lineup.json").exists() else []
+        st_t = {"준비 중": t("coming"), "계획": t("vx_plan")}
+
+        def card(x, i, first=False):
+            # 원제 줄 — 원제가 쓰인 말을 lang으로(lineup orig_lang · 001은 videos.json orig_lang) · 기울임은 라틴 원제만, 일본어 · 러시아어판은 기울이지 않음(그 판 관행) · 없으면 '—'(바로 섬)
+            no, k = x["no"], x.get("kind", "")
+            olang = (u.get("orig_lang") if first else x.get("orig_lang")) or ""
+            orig = u.get("orig", "") if first else x.get("orig", "")
+            la_ = lambda lg: f' lang="{lg}"' if lg and lg != lang else ""  # noqa: E731
+            it_ = " it" if orig and re.search(r"[A-Za-z]", orig) and lang not in ("ja", "ru") else ""
+            if first:
+                h3, dirs, yr = vq(u["title"], u.get("kind", "영화")), e(u.get("creator", "")), e((u.get("facts") or [""])[0])
+                o, ol = (e(orig), la_(olang)) if orig else ("—", "")
+            elif lang == "ko":
+                h3, dirs, yr = e(x["title"]), e(x.get("director", "")), e(x.get("year", ""))
+                o, ol = (e(orig), la_(olang)) if orig else ("—", "")
+            else:  # 옮긴 판 — 원제(라틴 · 가나)를 큰 제목으로, 한국어 제목은 아래 작은 줄 · 감독 이름은 한국어 자료뿐이라 넣지 않음
+                use_o = bool(orig) and bool(re.search(r"[A-Za-z぀-ヿ]", orig))
+                h3 = f'<span{la_(olang)}>{e(orig)}</span>' if use_o else f'<span lang="ko">{e(x["title"])}</span>'
+                if use_o:
+                    o, ol, it_ = e(x["title"]), ' lang="ko"', ""
+                else:
+                    o, ol = (e(orig), la_(olang)) if orig else ("—", "")
+                dirs, yr = "", e(x.get("year", ""))
+            cjk = " cjk" if re.search(r"[぀-ヿ一-鿿]", html.unescape(re.sub(r"<[^>]+>", "", o))) else ""
+            return (f'<button type="button" class="vx-card{" now" if i == 0 else ""}" data-i="{i}" data-no="{no}" data-t="{e(html.unescape(re.sub(r"<[^>]+>", "", h3)))}">'
+                    f'<span class="k"><span><b>{no}</b> · {e(kinds.get(k, k))}</span><span class="st">{st_t.get(x.get("status", ""), e(x.get("status", "")))}</span></span>'
+                    f'<span class="h3">{h3}</span><span class="o{cjk}{it_}"{ol}>{o}</span><span class="big" aria-hidden="true">{no[1:]}</span>'
+                    f'<span class="ft"><span>{t("vx_dir", d=dirs) if dirs else ""}</span><span>{yr or "—"}</span></span></button>')
+        cards = "".join(card(x, i, i == 0) for i, x in enumerate(LU)) if LU else ""
+        cnt_k = {}
+        for x in LU:
+            cnt_k[x.get("kind", "")] = cnt_k.get(x.get("kind", ""), 0) + 1
+        tally = t("vx_tally", list=" · ".join(f"{e(kinds.get(k, k))} {n}" for k, n in cnt_k.items()))
+        reel_h = t("vx_reel_h").split("|")
+        end_big = t("vx_end_big").split("|")
+        n_lu = len(LU)
+        reel = (f'<section class="vx-cp vx-reel" id="v-next" aria-labelledby="v-next-t"><div class="vx-stg">'
+                f'<div class="vx-rh"><div><p class="lab"><b>05</b><span>{chaps[4]}</span></p><h3 id="v-next-t">{reel_h[0]} <span>{reel_h[1] if len(reel_h) > 1 else ""}</span></h3><p class="lede">{t("vx_reel_lede")}</p></div>'
+                f'<div class="hud"><p class="count"><span class="odo" aria-hidden="true"></span><span class="of">/ {n_lu:03d}</span></p><p class="sub"><span></span></p></div></div>'
+                f'<div class="rule"><div class="fill"></div></div>'
+                f'<div class="strip" role="group" aria-label="{t("vx_reel_label")}"><div class="track"><div class="perf t"></div><div class="items">{cards}'
+                f'<div class="end"><div class="blank" aria-hidden="true">{"".join(f"<div>{n_lu + k:03d}</div>" for k in range(1, 5))}</div>'
+                f'<div class="fin"><p class="k">{n_lu + 1:03d} — 100</p><p class="big">{end_big[0]}<br><span>{end_big[1] if len(end_big) > 1 else ""}</span></p><p class="s">{t("vx_end_s")}</p>'
+                f'<a class="cta" href="{e(ch["url"])}" target="_blank" rel="noopener">{t("vx_channel")} <span class="ar" aria-hidden="true">↗</span></a><span class="h">{e(ch["name"])} · {e(handle)}</span></div></div>'
+                f'</div><div class="perf b"></div></div><div class="playhead" aria-hidden="true"></div></div>'
+                f'<div class="foot"><span class="l">{t("vx_reel_hint")}</span><span class="toast" role="status"></span><span class="rr">{tally}</span></div></div></section>')
+        vx_sec = f"""  <section id="video" class="vx" aria-labelledby="video-t">
+    <h2 class="sr" id="video-t">{e(ch["name"])}</h2>
+    <div class="vx-hero"><div class="ph"><img src="{st_src[0]}" alt="{alt_i(0)}" width="1280" height="720" fetchpriority="high"></div><div class="shade"></div>
+      <p class="tl fade">{e(ch["name"])} <i>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
+      <div class="body"><p class="eyebrow fade"><span class="dot"></span>{t("vx_eyebrow", no="001", kind=kind_t)}</p>
+        <h3 class="vx-ti"><span class="mask"><span>{vq(u["title"], u.get("kind", "영화"))}</span></span></h3>
+        <p class="who fade">{t("vx_who", creator=e(u.get("creator", "")), facts=facts)}</p>
+        <div class="row fade"><button type="button" class="play" data-open aria-haspopup="dialog"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 .8v10.4L11 6z"/></svg>{t("vx_play")}</button><span class="state"><b>{t("vx_state_b")}</b>{t("vx_state")}</span></div></div>
+      <div class="ctl fade" aria-hidden="true"><span>0:00</span><span class="trk"></span><span>{t("vx_state_b")}</span></div></div>
+    <nav class="vx-chap" aria-label="{t("vx_chap_label")}"><div class="in">
+      <p class="me" aria-hidden="true"><span>{t("vx_me1", no="001")}</span><span><b>001</b> {vq(u["title"], u.get("kind", "영화"))}</span></p>
+      <ol>{"".join(f'<li><a href="#{h}" data-c="{i}"><span class="n">{i + 1:02d}</span>{c}</a></li>' for i, (h, c) in enumerate(zip(("v-intro", "v-film", "v-stills", "v-credits", "v-next"), chaps)))}</ol><span class="ul" aria-hidden="true"></span>
+      <p class="cnt" aria-hidden="true"><span class="roll"><span>{roll(6)}</span></span> / 05</p><span class="pg" aria-hidden="true"></span></div></nav>
+    <section class="vx-cp" id="v-intro" aria-labelledby="v-intro-t"><div class="intro">
+      <p class="lab r"><b>01</b><span id="v-intro-t">{chaps[0]}</span></p>
+      <div class="main"><p class="lead r">{t("vx_lead")}</p><div class="two"><p class="r">{t("vx_p1", ch=e(ch["name"]), name=e(S["name"]))}</p><p class="r">{t("vx_p2", creator=e(u.get("creator", "")), title=vq(u["title"], u.get("kind", "영화")))}</p></div></div>
+      <dl class="meta r"><div><dt>{meta_k[0]}</dt><dd><span class="cu" data-to="1">001</span><small>/ 100</small></dd></div><div><dt>{meta_k[1]}</dt><dd>{kind_t}</dd></div>
+        <div><dt>{meta_k[2]}</dt><dd>{t("vx_len")}<small>{t("vx_plan")}</small></dd></div><div><dt>{meta_k[3]}</dt><dd>{t("vx_state_b")}</dd></div></dl></div></section>
+    <section class="vx-cp" id="v-film" aria-labelledby="v-film-t"><p class="lab r"><b>02</b><span id="v-film-t">{chaps[1]}</span></p>
+      <button type="button" class="film r" data-open aria-haspopup="dialog" aria-label="{t("vx_film_aria")}"><span class="k1">{e(ch["name"])}</span><span class="k2">001</span>
+        <span class="mid"><span class="circ"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 .8v10.4L11 6z"/></svg></span><small>{t("vx_state_b")}</small></span>
+        <span class="bar"><span>0:00</span><span class="t"><i></i><em>{t("vx_noyet")}</em></span><span>—:—</span></span></button>
+      <p class="cap2 r"><span>{t("vx_film_cap")}</span><a class="lnk" href="{e(ch["url"])}" target="_blank" rel="noopener">{e(handle)} <span aria-hidden="true">↗</span></a></p></section>
+    <section class="vx-cp" id="v-stills" aria-labelledby="v-stills-t"><div class="st-head"><div><p class="lab r"><b>03</b><span>{chaps[2]}</span></p><h3 class="r" id="v-stills-t">{t("vx_stills_h", n=n_st)}</h3></div>
+      <div class="st-ctl r"><p class="st-cnt" aria-hidden="true"><span class="roll"><span>{"".join(f"<i>{k:02d}</i>" for k in range(1, n_st + 1))}</span></span><small>/ {n_st:02d}</small></p>
+        <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button></div></div>
+      <div class="strip2 r"><div class="trk2">{strip}</div></div><div class="st-pg"><i></i></div><div class="dots" role="group" aria-label="{snav[2]}">{dots}</div></section>
+    <section class="vx-cp" id="v-credits" aria-labelledby="v-cred-t"><div class="cred"><h3 class="r" id="v-cred-t">{chaps[3]}<small>{cred_s}</small></h3><dl>{cred_dl}</dl></div>
+      <div class="pn"><span>{pn[0]}</span><a href="#v-next" data-go="4">{pn[1]} <i aria-hidden="true">→</i></a></div></section>
+    {reel}
+    <div class="vx-pnl" role="dialog" aria-modal="true" aria-labelledby="vx-pnl-t" hidden><p class="tl2">001 · {vq(u["title"], u.get("kind", "영화"))}</p><button type="button" class="x" aria-label="{t("vx_close")}"></button>
+      <div class="c"><small>{pnl[0]}</small><h3 id="vx-pnl-t">{pnl[1]}</h3><p>{pnl[2]}</p><a href="{sub_url}" target="_blank" rel="noopener">{pnl[3]} <span aria-hidden="true">↗</span></a></div>
+      <div class="bt" aria-hidden="true"><span>0:00</span><i></i><span>—:—</span></div></div>
+  </section>
+"""
     pastnone = f'<p class="pastnone"><b class="sub">{t("past")}</b> — {t("empty")}</p>' if solo else ""
 
     c = S["contact"]
@@ -2623,7 +2748,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
 """,
-        "video": f"""  <section id="video"{' class="solo"' if solo else ""} aria-labelledby="video-t">
+        "video": vx_sec or f"""  <section id="video"{' class="solo"' if solo else ""} aria-labelledby="video-t">
     <p class="label">{t("label_video")}</p>
     <div class="l"><div class="ch2"><h2 id="video-t"{ko_attr if re.search("[가-힣]", ch["name"]) else ""}>{e(ch["name"])}</h2><span>{e(ch["desc"])}</span></div>{latest}
       <div class="vside">{info}{pastnone}<a class="buy" href="{e(ch["url"] + sub_)}" target="_blank" rel="noopener">{go} ↗</a></div></div>
