@@ -2426,7 +2426,7 @@
   });
 
   // 12/8 연락하기 B 길 고르기(동원 '연락하기는 B로 하자' — 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기): 길 세 칸 · 메일 복사 · 질문 칩 · 키보드
-  // 칸을 누르면 그 칸이 넓어지고(1 : 2.6 : 1) 안내가 차례로 떠오름 · 같은 칸을 다시 누르거나 Esc면 닫힘 · 접힌 안내 속 단추는 inert(Tab이 건너뜀) · 칸 사이 ←→
+  // 칸을 누르면 그 칸이 넓어지고(1 : 2.6 : 1) 안내가 차례로 떠오름 · 열린 채 아무 칸이나 다시 누르거나 Esc면 닫힘 · 접힌 안내 속 단추는 inert(Tab이 건너뜀) · 칸 사이 ←→
   const ct = document.querySelector("#contact.ct");
   if (ct) {
     const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2445,7 +2445,8 @@
     paths.forEach((p, i) => {
       const ph = p.querySelector(".ct-ph");
       p.querySelector(".ct-gd").inert = true;
-      ph.addEventListener("click", () => openPath(p.classList.contains("open") ? null : p));
+      // 12/8 동원 '누르고 다른 걸 눌렀을 때 다시 원상복구': 열린 칸이 있을 때 어느 칸을 누르든 먼저 셋 다 같은 폭으로 돌아감 · 닫힌 상태에서 누르면 그 칸이 열림
+      ph.addEventListener("click", () => openPath(pathsEl && pathsEl.classList.contains("has-open") ? null : p));
       ph.addEventListener("keydown", ev => {
         const d = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
         if (!d) return;
