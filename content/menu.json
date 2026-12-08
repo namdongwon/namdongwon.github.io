@@ -105,7 +105,10 @@
           "fit": "pc",
           "show": false
         }
-      ]
+      ],
+      "about": {
+        "photo": "img/me.webp"
+      }
     },
     "book": {
       "link": "@buy",

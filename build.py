@@ -2312,6 +2312,24 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
                 f'<p class="mm-n mm-xf"><span>{mtext(pane["solo"], "video solo")}</span><a href="{yt_}" target="_blank" rel="noopener">{t("go_channel")} <span aria-hidden="true">↗</span></a></p></div></div>')
 
+    def mm_me(k_, pane):
+        # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
+        # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 넷(About Me → · 걸어온 길 첫 해 — 끝 해 · 자주 묻는 질문 수 · 연락하기 →) · 위 멘트는 옛 앞 세 칸 멘트를 이음
+        # (이름 아래 '크리에이티브 스튜디오'는 넣지 않음 — 아래 한 줄 끝과 같은 말이라)
+        cs = pane["cards"]
+        vis = [c_ for c_ in cs if c_.get("show", True)]
+        sep = ", " if lang == "ko" else "、" if lang == "ja" else " "
+        kick = sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
+        yrs = mlines("@years")
+        nfaq = len(S["contact"].get("faq") or [])
+        arr = '<span aria-hidden="true">→</span>'
+        rows = [(vis[1], arr), (vis[2], f"{yrs[0]} — {yrs[-1]}" if yrs else arr), (vis[3], str(nfaq) if nfaq else arr)] + [(c_, arr) for c_ in cs if c_.get("n") == "ui:nav_cta"][:1]
+        lis = "".join(f'<li><a href="{mhref(c_["href"])}">{mtext(c_["n"], "소개 목록")}<span>{m_}</span></a></li>' for c_, m_ in rows)
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{kick}</span><div class="mm-ab">'
+                f'<a class="mm-c mm-abp" href="{mhref(vis[1]["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-ph"><img data-src="{mimg(pane["about"]["photo"])}" alt="" width="190" height="260" decoding="async"></span></a>'
+                f'<div class="mm-n mm-abt"><span class="mm-abh">{e(S["name"])}</span><span class="mm-abs">{t("tk_about", city=t("tk_city"))}</span></div>'
+                f'<ul class="mm-n mm-abl">{lis}</ul></div></div></div>')
+
     def mm_pane(k_, pane):
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
@@ -2321,6 +2339,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return mm_rc(k_, pane)
         if pane.get("player"):
             return mm_mu(k_, pane)
+        if pane.get("about"):
+            return mm_me(k_, pane)
         if pane.get("hero") and not V["items"] and V["upcoming"].get("title"):
             return mm_vid(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
