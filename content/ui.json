@@ -1805,7 +1805,7 @@
       "si_label": "이 페이지 칸",
       "si_items": "처음|소개|지금|기록|다음 페이지",
       "bt_label": "이 페이지 탭",
-      "bt_items": "처음|시 {poem}|이달의 한 줄 · 차례|팔레트",
+      "bt_items": "처음|차례|시 {poem}|이달의 한 줄|팔레트|사기",
       "kb_title": "단축키",
       "kb_items": "검색 열기|열린 창 닫기|사진 넘기기(사진 창에서)|방명록 남기기(글 칸에서)|이 안내",
       "gb_mine": "내가 남긴 글",
@@ -1854,7 +1854,15 @@
       "gb_next_end": "다 읽음 — 남기기로",
       "ct_copy_fail": "복사하지 못했어요 — 주소를 길게 눌러 복사해 주세요.",
       "ct_ans": "답 {n}",
-      "ct_open_mail": "메일 칸 열기"
+      "ct_open_mail": "메일 칸 열기",
+      "bx_close": "닫기",
+      "bx_prev": "앞 면",
+      "bx_next": "다음 면",
+      "bx_st": "연",
+      "bx_end": "끝",
+      "bx_stn": "{n}연",
+      "bx_back": "차례로 돌아가기",
+      "bx_read": "{poem} 읽기"
     },
     "en": {
       "play": "Play {title}",
@@ -1875,7 +1883,7 @@
       "si_label": "Sections on this page",
       "si_items": "Top|About|Now|Records|Next page",
       "bt_label": "Tabs on this page",
-      "bt_items": "Top|{poem}|Line of the month · Contents|Palette",
+      "bt_items": "Top|Contents|{poem}|Line of the month|Palette|Buy",
       "kb_title": "Keyboard shortcuts",
       "kb_items": "Open search|Close what’s open|Next or previous photo (in the photo viewer)|Send a guestbook note (in the text box)|This guide",
       "gb_mine": "Your note",
@@ -1924,7 +1932,15 @@
       "gb_next_end": "Finished — leave a note",
       "ct_copy_fail": "Couldn’t copy — press and hold the address to copy it.",
       "ct_ans": "Answer {n}",
-      "ct_open_mail": "Open the email panel"
+      "ct_open_mail": "Open the email panel",
+      "bx_close": "Close",
+      "bx_prev": "Previous page",
+      "bx_next": "Next page",
+      "bx_st": "Stanza",
+      "bx_end": "End",
+      "bx_stn": "Stanza {n}",
+      "bx_back": "Back to the contents",
+      "bx_read": "Reading {poem}"
     },
     "ja": {
       "play": "{title}を再生",
@@ -1945,7 +1961,7 @@
       "si_label": "このページの項目",
       "si_items": "はじめに|紹介|いま|記録|次のページ",
       "bt_label": "このページのタブ",
-      "bt_items": "はじめに|詩{poem}|今月の一行・目次|パレット",
+      "bt_items": "はじめに|目次|詩{poem}|今月の一行|パレット|買う",
       "kb_title": "ショートカット",
       "kb_items": "検索を開く|開いている画面を閉じる|写真を送る(写真画面で)|ゲストブックに送る(入力欄で)|この案内",
       "gb_mine": "あなたのメッセージ",
@@ -1994,7 +2010,15 @@
       "gb_next_end": "読み終えて、書き込みへ",
       "ct_copy_fail": "コピーできませんでした — アドレスを長押ししてコピーしてください。",
       "ct_ans": "回答 {n}",
-      "ct_open_mail": "メール欄を開く"
+      "ct_open_mail": "メール欄を開く",
+      "bx_close": "閉じる",
+      "bx_prev": "前の面",
+      "bx_next": "次の面",
+      "bx_st": "連",
+      "bx_end": "おわり",
+      "bx_stn": "第{n}連",
+      "bx_back": "目次にもどる",
+      "bx_read": "{poem}を読む"
     },
     "ru": {
       "play": "Воспроизвести: {title}",
@@ -2015,7 +2039,7 @@
       "si_label": "Разделы страницы",
       "si_items": "Начало|Обо мне|Сейчас|Записи|Следующая",
       "bt_label": "Вкладки страницы",
-      "bt_items": "Начало|{poem}|Строка месяца · Содержание|Палитра",
+      "bt_items": "Начало|Содержание|{poem}|Строка месяца|Палитра|Купить",
       "kb_title": "Сочетания клавиш",
       "kb_items": "Открыть поиск|Закрыть открытое окно|Листать фото (в просмотре фото)|Отправить запись в гостевую книгу (в поле ввода)|Эта подсказка",
       "gb_mine": "Ваша запись",
@@ -2064,7 +2088,15 @@
       "gb_next_end": "Дочитано — оставить запись",
       "ct_copy_fail": "Не удалось скопировать — нажмите на адрес и удерживайте, чтобы скопировать.",
       "ct_ans": "Ответ {n}",
-      "ct_open_mail": "Открыть почту"
+      "ct_open_mail": "Открыть почту",
+      "bx_close": "Закрыть",
+      "bx_prev": "Предыдущая страница",
+      "bx_next": "Следующая страница",
+      "bx_st": "Строфа",
+      "bx_end": "Конец",
+      "bx_stn": "Строфа {n}",
+      "bx_back": "К содержанию",
+      "bx_read": "Чтение: {poem}"
     },
     "es": {
       "play": "Reproducir {title}",
@@ -2085,7 +2117,7 @@
       "si_label": "Secciones de la página",
       "si_items": "Inicio|Sobre mí|Ahora|Registros|Siguiente",
       "bt_label": "Pestañas de la página",
-      "bt_items": "Inicio|{poem}|Verso del mes · Índice|Paleta",
+      "bt_items": "Inicio|Índice|{poem}|Verso del mes|Paleta|Comprar",
       "kb_title": "Atajos de teclado",
       "kb_items": "Abrir la búsqueda|Cerrar lo que está abierto|Pasar fotos (en el visor)|Enviar la nota al libro de visitas (en el cuadro)|Esta guía",
       "gb_mine": "Tu nota",
@@ -2134,7 +2166,15 @@
       "gb_next_end": "Terminado: dejar una nota",
       "ct_copy_fail": "No se pudo copiar: mantén pulsada la dirección para copiarla.",
       "ct_ans": "Respuesta {n}",
-      "ct_open_mail": "Abrir el correo"
+      "ct_open_mail": "Abrir el correo",
+      "bx_close": "Cerrar",
+      "bx_prev": "Página anterior",
+      "bx_next": "Página siguiente",
+      "bx_st": "Estrofa",
+      "bx_end": "Fin",
+      "bx_stn": "Estrofa {n}",
+      "bx_back": "Volver al índice",
+      "bx_read": "Leer {poem}"
     },
     "fr": {
       "play": "Lire {title}",
@@ -2155,7 +2195,7 @@
       "si_label": "Sections de la page",
       "si_items": "Début|À propos|En ce moment|Archives|Suivante",
       "bt_label": "Onglets de la page",
-      "bt_items": "Début|{poem}|Vers du mois · Sommaire|Palette",
+      "bt_items": "Début|Sommaire|{poem}|Vers du mois|Palette|Acheter",
       "kb_title": "Raccourcis clavier",
       "kb_items": "Ouvrir la recherche|Fermer ce qui est ouvert|Faire défiler les photos (dans la visionneuse)|Envoyer un mot au livre d’or (dans le champ)|Ce guide",
       "gb_mine": "Votre mot",
@@ -2204,7 +2244,15 @@
       "gb_next_end": "Terminé — laisser un mot",
       "ct_copy_fail": "Impossible de copier — appuyez longuement sur l’adresse pour la copier.",
       "ct_ans": "Réponse {n}",
-      "ct_open_mail": "Ouvrir l’e-mail"
+      "ct_open_mail": "Ouvrir l’e-mail",
+      "bx_close": "Fermer",
+      "bx_prev": "Page précédente",
+      "bx_next": "Page suivante",
+      "bx_st": "Strophe",
+      "bx_end": "Fin",
+      "bx_stn": "Strophe {n}",
+      "bx_back": "Retour au sommaire",
+      "bx_read": "Lire {poem}"
     }
   },
   "pop_post": {
@@ -3082,5 +3130,93 @@
     "ru": "Укажите в теме вид запроса, например [Выступление] или [Сотрудничество], — я отвечу в течение трёх дней.",
     "es": "Indica el tipo de solicitud en el asunto, como [Charla] o [Colaboración], y te responderé en un plazo de tres días.",
     "fr": "Indiquez le type de demande dans l’objet, par exemple [Conférence] ou [Collaboration], et je vous répondrai sous trois jours."
+  },
+  "bx_open": {
+    "ko": "펼쳐 읽기",
+    "en": "Open and read",
+    "ja": "ひらいて読む",
+    "ru": "Открыть и читать",
+    "es": "Abrir y leer",
+    "fr": "Ouvrir et lire"
+  },
+  "bx_from": {
+    "ko": "{page}쪽부터",
+    "en": "from p. {page}",
+    "ja": "{page}ページから",
+    "ru": "со с. {page}",
+    "es": "desde la p. {page}",
+    "fr": "dès la p. {page}"
+  },
+  "bx_after": {
+    "ko": "{part} 다음",
+    "en": "After {part}",
+    "ja": "{part}のあと",
+    "ru": "После: {part}",
+    "es": "Tras la {part}",
+    "fr": "Après la {part}"
+  },
+  "bx_meta": {
+    "ko": "{p}부 · {n}편 · {pp}쪽",
+    "en": "{p} parts · {n} poems · {pp} pages",
+    "ja": "{p}部・{n}篇・{pp}ページ",
+    "ru": "Частей: {p} · стихотворений: {n} · страниц: {pp}",
+    "es": "{p} partes · {n} poemas · {pp} páginas",
+    "fr": "{p} parties · {n} poèmes · {pp} pages"
+  },
+  "bx_rail": {
+    "ko": "부 책갈피",
+    "en": "Part bookmarks",
+    "ja": "部のしおり",
+    "ru": "Закладки частей",
+    "es": "Marcadores de las partes",
+    "fr": "Signets des parties"
+  },
+  "bx_backcap": {
+    "ko": "뒤표지 · 책등",
+    "en": "Back cover · Spine",
+    "ja": "裏表紙・背",
+    "ru": "Задняя обложка · корешок",
+    "es": "Contraportada · lomo",
+    "fr": "Quatrième de couverture · dos"
+  },
+  "bx_first": {
+    "ko": "{part}의 첫 편",
+    "en": "{part} · the first poem",
+    "ja": "{part}の最初の一篇",
+    "ru": "{part} · первое стихотворение",
+    "es": "{part} · el primer poema",
+    "fr": "{part} · le premier poème"
+  },
+  "bx_nth": {
+    "ko": "{part}의 {n}번째 편",
+    "en": "{part} · poem {n}",
+    "ja": "{part}の{n}篇目",
+    "ru": "{part} · стихотворение {n}",
+    "es": "{part} · poema {n}",
+    "fr": "{part} · poème {n}"
+  },
+  "bx_end1": {
+    "ko": "{poem}{jo} {part}의 첫 편입니다.",
+    "en": "{poem} opens {part}.",
+    "ja": "{poem}は{part}の最初の一篇です。",
+    "ru": "{poem} открывает раздел «{part}».",
+    "es": "{poem} abre la {part}.",
+    "fr": "{poem} ouvre la {part}."
+  },
+  "bx_end1n": {
+    "ko": "{poem}{jo} {part}의 {n}번째 편입니다.",
+    "en": "{poem} is poem {n} of {part}.",
+    "ja": "{poem}は{part}の{n}篇目です。",
+    "ru": "{poem} — стихотворение {n} раздела «{part}».",
+    "es": "{poem} es el poema {n} de la {part}.",
+    "fr": "{poem} est le poème {n} de la {part}."
+  },
+  "bx_end2": {
+    "ko": "{part}{jo} {last} {page}쪽까지 {n}편이 이어집니다.",
+    "en": "{part} goes on to {last}, p. {page} — {n} poems in all.",
+    "ja": "{part}は{last}（{page}ページ）まで、{n}篇が続きます。",
+    "ru": "Раздел «{part}» продолжается до {last}, с. {page}, — всего стихотворений: {n}.",
+    "es": "La {part} sigue hasta {last}, p. {page}: {n} poemas en total.",
+    "fr": "La {part} se poursuit jusqu’à {last}, p. {page} : {n} poèmes en tout."
   }
 }

@@ -2196,26 +2196,53 @@ def render(site, poem, videos, photos, lang="ko"):
                                 f'<a class="go" href="#mline">{t("ex_month_go")} ↓</a></dd></div>')
                 ix["toc"].insert(0, (L["search_month_tag"], plain(" ".join(m["lines"])), L["search_month_where"].format(m=mname, title=row["title"], page=row["page"]),
                                      "#mline", L["search_month_keys"].format(m=mname.lower() if lat else mname)))
-        attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "")
-        # 먹 줄(사이트에 올린 시)은 제목이 그 시로 가는 링크 + 화면 읽기용 '— 여기서 읽기'(10/27 점검 a11y 11 — 색으로만 구별되던 것)
-        title = f'<a href="#poem">{e(row["title"])}</a>' if cls == "on" else e(row["title"])
-        here = f'<span class="sr"> {t("toc_here")}</span>' if cls == "on" else ""
-        return f'<li{attr}><span>{title}{ko}{here}{tag}</span><span>{row["page"]}</span>{line}</li>'
-    def part(p, kp):
+        attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "") + f' style="--r:{rn[0]}"'
+        rn[0] += 1
+        # 12/8 시집 A+D(동원 "맨 위에는 A … 그 아래는 전부 D") — 차례 줄은 D 카드의 한 줄: 제목 · 점선 이음줄 · 쪽(고딕 tabular)
+        # 먹 줄(사이트에 올린 시)은 줄 전체가 「탁본」 펼쳐 읽기 단추(링크 #poem — 스크립트가 없으면 아래 시 칸으로 내려감) + 화면 읽기용 '— 여기서 읽기'
+        if cls == "on":
+            return (f'<li{attr}><a class="bx-row bx-read" href="#poem" aria-haspopup="dialog"><span class="rt">{e(row["title"])}{ko}</span>'
+                    f'<span class="sr"> {t("toc_here")}</span><span class="tag" aria-hidden="true">{t("bx_open")}<span class="ar">→</span></span><span class="rp">{row["page"]}</span></a></li>')
+        return f'<li{attr}><span class="bx-row"><span class="rt">{e(row["title"])}{ko}{tag}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></span>{line}</li>'
+    rn = [0]
+
+    def card(i, name, first, lis, n=None, tail=False):  # D 카드 하나 — (01) · n쪽부터 · 큰 부 이름 · n편 · 줄들
+        rn[0] = 0
+        return (f'<article class="bx-card{" tail" if tail else ""}" data-i="{i}" aria-label="{e(name)}"><header class="ch"><span class="cn">({"+" if tail else f"{i + 1:02d}"})</span>'
+                f'<span class="cp">{t("bx_from", page=first)}</span></header>'
+                + (f'<p class="cc tc">{t("bx_after", part=e(toc["parts"][-1]["name"]))}</p>' if tail else f'<h3 class="cname">{e(name)}</h3><p class="cc">{t("toc_part_n", n=n)}</p>')
+                + f'<ol class="rows{" short" if tail else ""}">{lis}</ol></article>')
+
+    def part(i, p, kp):
+        rn[0] = 0
         lis = "".join(toc_li(r, k, p["name"]) for r, k in zip(p["items"], kp["items"]))
-        if not tr_:  # 일본어판(11/1)도 영어판처럼 부마다 접음 — 옮긴 제목 곁 한국어 원제로 줄이 길어 휴대폰은 한 단
-            return f'<div><h4>{e(p["name"])}</h4><ol>{lis}</ol></div>'
-        # 영어판은 부마다 접음(10/29 동원 'B 접고 첫 세 편' — 새 눈 비평 그 밖 9: 휴대폰 한 단 60줄이라 차례가 1,894px) — 「Rubbing」 · 이달의 줄이 든 부만 펼침,
-        # 접힌 부는 첫 세 편 제목을 미리 보임 · 쪽 안 링크(첫 화면 '이달의 한 줄' · 찾기)로 그 줄에 가면 main.js가 펼침. 한국어판은 두 단이라 그대로
-        op = any(k["title"] == site["poem"]["title"] or (k["title"] == cur and k["title"] in mo) for k in kp["items"])
-        pv = f"{NB}· ".join(e(r["title"]) for r in p["items"][:3])  # 하10 — 가운뎃점 · 말줄임이 줄 머리로 가지 않게 앞 낱말에 붙임
-        return (f'<details{" open" if op else ""}><summary><span class="lb"><b>{e(p["name"])}</b> · {t("toc_part_n", n=len(p["items"]))}</span>'
-                f'<small class="pv3">{pv}{NB}…</small></summary><ol>{lis}</ol></details>')
-    parts = "".join(part(p, kp) for p, kp in zip(toc["parts"], toc_ko["parts"]))
-    bintro = (f'<div class="bintro"><p class="bhead">{"<br>".join(e(x) for x in bi["lead"])}</p>'
-              f'<p class="btext">{keep(bi["text"])}</p>'
-              f'{stage[0]}<div class="btoc" id="toc"><h3>{e(toc["label"])}</h3><div class="parts">{parts}</div>'
-              f'<ol class="tail">{"".join(toc_li(r, k) for r, k in zip(toc["tail"], toc_ko["tail"]))}</ol></div></div>')
+        return card(i, p["name"], p["items"][0]["page"], lis, len(p["items"]))
+    parts = "".join(part(i, p, kp) for i, (p, kp) in enumerate(zip(toc["parts"], toc_ko["parts"])))
+    rn[0] = 0
+    tail_lis = "".join(toc_li(r, k) for r, k in zip(toc["tail"], toc_ko["tail"]))
+    parts += card(len(toc["parts"]), "+", toc["tail"][0]["page"], tail_lis, tail=True)
+    n_poems = sum(len(p["items"]) for p in toc["parts"])
+    pp_total = int(re.search(r"\d+", site["book"]["spec"]).group(0))  # 쪽 수는 한국어 사양 첫 숫자(110쪽)
+    # 「탁본」 읽기 화면의 머리 · 첫 면 · 끝 면 글(D 메모 '진짜 데이터만' — 차례에서 셈): '3부 · 61–62쪽' · '3부의 첫 편' · 끝 면 두 문장
+    raw = lambda k, **kw: L[k].format(**kw)  # noqa: E731 — 데이터 속성에 넣을 글(한 번만 이스케이프)
+    pi_ = next(i for i, kp in enumerate(toc_ko["parts"]) if any(k["title"] == site["poem"]["title"] for k in kp["items"]))
+    pno_ = [k["title"] for k in toc_ko["parts"][pi_]["items"]].index(site["poem"]["title"]) + 1
+    poem_part, last_ = toc["parts"][pi_]["name"], toc["parts"][pi_]["items"][-1]
+    qt = (lambda s: f"“{s}”") if en else (lambda s: f"«{NNB}{s}{NNB}»") if fr else (lambda s: f"«{s}»") if (ru or es) else (lambda s: f"「{s}」")  # noqa: E731
+    jo = lambda s, a, b: a if (ord(s[-1]) - 0xAC00) % 28 else b  # noqa: E731 — 받침이 있으면 a(은 · 이) · 없으면 b(는 · 가)
+    ptn = S["poem"]["title"]
+    poem_pages = f'{poem_part} · {S["poem"]["pages"]}'
+    poem_first = raw("bx_first" if pno_ == 1 else "bx_nth", part=poem_part, n=pno_)
+    poem_end1 = raw("bx_end1" if pno_ == 1 else "bx_end1n", poem=qt(ptn), part=poem_part, n=pno_, jo=jo(ptn, "은", "는") if lang == "ko" else "")
+    poem_end2 = raw("bx_end2", part=poem_part, last=qt(last_["title"]), page=last_["page"], n=len(toc["parts"][pi_]["items"]), jo=jo(poem_part, "은", "는") if lang == "ko" else "")
+    rail = "".join(f'<li><button type="button" data-part="{i}"><span>{e(p["name"])}</span></button></li>' for i, p in enumerate(toc["parts"]))
+    # A의 덮는 판(손잡이 선 · 「차례」 · 4부 · 60편) = D 고정 구간의 머리 — 첫 화면 아래에 살짝 보이다가 올라와 덮고, 그대로 붙어 가로 넘김(세로 스크롤 → 부마다 머묾 + 넘김)
+    bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><div class="bx-pin">'
+              f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2><p class="meta">{t("bx_meta", p=len(toc["parts"]), n=n_poems, pp=pp_total)}</p></div>'
+              f'<div class="bx-tb"><nav class="bx-rail" aria-label="{t("bx_rail")}"><span class="bx-vt" aria-hidden="true">INDEX</span><ol>{rail}</ol><i class="mkr" aria-hidden="true"></i></nav>'
+              f'<div class="bx-vp"><div class="bx-track">{parts}</div></div></div>'
+              f'<div class="bx-tf"><p class="cnt" aria-hidden="true"><span class="roll">{"".join(f"<span>{i + 1:02d}</span>" for i in range(len(toc["parts"])))}</span><span class="of">/ {len(toc["parts"]):02d}</span></p>'
+              f'<div class="prog" aria-hidden="true"><i></i></div></div></div></section>')
     exl, plab = (x.replace("\x00MONTH\x00", month_row[0]) for x in (exl, plab))
     exl = exl.replace("<dl>", f'<dl class="n{6 if month_row[0] else 5}">', 1)  # 라벨 칸 수 — 컴퓨터 한 줄 짜임이 '이달의 한 줄'이 든 달(여섯 칸)에도 맞게(10/29 고침 2)  # 첫 화면 라벨의 '이달의 한 줄' — 차례에서 그달 줄을 찾은 뒤(열린 줄이 없으면 빈 칸)
     # 시집 상태 낱말 · 시집 소식(10/25 A 쌓이는 소식 세 줄) — 빌드한 날 기준: 나온 날 전이면 '출간 예정', 그날부터 '판매 중'.
@@ -2227,6 +2254,16 @@ def render(site, poem, videos, photos, lang="ko"):
         return f'<li id="n{k}"><time datetime="{x["date"]}">{dtxt(x["date"])}</time><span>{row_link(x.get("url"), keep(x["text"]))}</span></li>'
     more = f'<details><summary>{t("news_more")}</summary><ol>{"".join(news_li(k, x) for k, x in enumerate(news[3:], 4))}</ol></details>' if len(news) > 3 else ""
     bnews = f'<div class="bnews"><h3>{t("news")}</h3><ol>{"".join(news_li(k, x) for k, x in enumerate(news[:3], 1))}</ol>{more}</div>' if news else ""
+    # 12/8 시집 A+D — 사기(D 맨 끝): 뒤표지는 아래에서 · 책등은 위에서 엇갈려 맞물림 → 제목 · 소개 · 판 정보(판권면 칸) · '책장에 꽂기' 단추 · 소식.
+    # 같은 그림 두 번 금지 — 앞표지는 첫 화면에만, 여기는 뒤표지 + 책등. 메뉴 '시집 뒷면'(book/#back) · 찾기의 책 제목(#bookcard)이 여기로
+    bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
+              f'<p class="bcap"><span>({t("ex_kick")})</span><span>{t("bx_backcap")}</span></p>'
+              f'<div class="obj" aria-hidden="true"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
+              f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></div>'
+              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2><p class="bx-ld rv2">{"<br>".join(e(x) for x in bi["lead"])}</p>'
+              f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
+              f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
+              f'<span class="cts">{t("buy_where")}<span class="ar" aria-hidden="true">↗</span></span></a>{note}{bnews}</div></div></section>')
     ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
@@ -2550,26 +2587,27 @@ def render(site, poem, videos, photos, lang="ko"):
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
         # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
         # 11/29 링크 점검(관리 화면 — 11/19부터 48곳 '열리지 않음'): 메뉴 '시집 뒷면' book/#back은 main.js가 읽는 주소라 자리가 없었음 → 첫 화면 맨 앞에 숨은 #back 표시(hidden — 화면 · 스크롤 그대로)
-        "home": f"""  <section id="home" class="rd-extra" aria-label="{t("home_label")}"><i id="back" hidden></i>
-    <div class="l"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
-      <span class="ht">{ht}</span><span class="hs hsl">{hs}</span></h1>{paths("pl")}</div>
-    <div class="r book"><div class="side"><p class="hs" aria-hidden="true">{hs}</p>{paths("ps")}</div>
-      <div class="bk" tabindex="0" role="button" aria-label="{t("turn_label", book=e(book["title"]))}"><div class="b"><img class="cover" src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" fetchpriority="high" draggable="false"><i class="bc"></i><i class="sp"></i><i class="pg"></i><i class="tp"></i><i class="bt"></i></div><i class="sh"></i><i class="win"></i></div>
-      <p class="tip">{t("ex_tip")}</p></div>
-    <div class="lab">{exl}</div>
+        # 12/8 시집 A+D(동원 "시집 페이지 맨 위에는 A 부분으로 하고 그 아래는 전부 D로" — 시안 기준/브랜드 시안/시집쪽시안_v1/A_고정덮기 · D_가로넘김):
+        # 첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목이 sticky로 붙고, 아래 차례 판 머리가 살짝 보이다가 올라와 덮음 · 덮이는 동안 첫 화면이 물러남)
+        # 덮는 판부터 아래는 D — 고정 가로 넘김 차례(#toc) · 「탁본」 펼쳐 읽기(#poem이 한 면 = 한 연 읽기 화면이 됨) · 이달의 한 줄 · 팔레트 · 사기(#bookcard)
+        "home": f"""  <div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}">
+    <div class="bx-hi"><figure class="bx-cov"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" fetchpriority="high" draggable="false"></figure>
+      <div class="bx-tt"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
+      <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
   </section>
+  {bx_toc}</div>
+  {stage[0]}
 """,
         # 11/18 시 칸은 <article>(따로 읽히는 한 편 — HTML 표준) — 읽기 모드 단추는 '긴 문단 · article' 글자 수로 뜨는데(Readability isProbablyReaderable) 한국어 시 행은 짧아 못 넘음 · 칸 전체로 899자(점수 27.5 > 20)
-        "poem": f"""  <article id="poem" aria-labelledby="poem-t">
+        # 「탁본」 — 스크립트가 있으면 D의 '펼쳐 읽기' 화면(차례 「탁본」 줄에서 clip-path로 펼쳐짐 · 한 면 = 한 연 · 끌어 넘김 · ← → · Esc) · 없으면 차례 아래 그대로 읽힘.
+        # 길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 · 읽은 사람의 한 줄은 그대로(같은 .poem · .ln)
+        "poem": f"""  <article id="poem" aria-labelledby="poem-t" data-part="{e(poem_part)}" data-pages="{e(poem_pages)}" data-first="{e(poem_first)}" data-end1="{e(poem_end1)}" data-end2="{e(poem_end2)}" data-buy="{e(book["buy_label"])}" data-buy-url="{e(book["buy_url"])}" data-where="{t("buy_where")}" data-ga-end="{e("책장에 꽂기-읽기끝" + (f"-{lang}" if tr_ else ""))}">
     <p class="label">{t("label_poem")}</p>
     <div class="r"><h2 class="h2" id="poem-t">{poem_t if lat else f"«{poem_t}»" if ru else f"「{poem_t}」"}</h2><span class="rt">{t("read_time", n=read_n)}</span><button type="button" class="hint" aria-haspopup="dialog">{t("hint")}</button><div class="poem" data-cite="{e(cite)}">{poem_html}</div>{pnotes}{rdl}
       <p class="pgno">{pgno}</p></div>
-    <div class="l pbook" id="bookcard"><div class="bk on" tabindex="0" role="button" aria-label="{t("turn_label", book=e(book["title"]))}"><div class="b"><img class="cover" src="{P}assets/img/cover.jpg" alt="" width="600" height="881" loading="lazy" draggable="false"><i class="bc"></i><i class="sp"></i><i class="pg"></i><i class="tp"></i><i class="bt"></i></div><i class="sh"></i></div>
-      {state}<p class="t">{book_title}<small>{keep(book["spec"])}</small>{credit}</p><a class="buy2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}>{e(book["store_label"])} ↗</a>{note}{plab}</div>
-    {bnews}{bintro}
   </article>
 """,
-        "palette": "  " + palette.rstrip() + "\n",
+        "palette": "  " + palette.rstrip() + "\n  " + bx_buy + "\n",
         # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p></div>
