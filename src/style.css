@@ -421,7 +421,7 @@ html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
 .bstate{display:flex;width:max-content;align-items:center;gap:8px;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:300 11px/1 var(--sans);color:var(--ink)}
 .bstate i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .bstate.on i{background:#6DB329;box-shadow:0 0 0 3px rgba(109,179,41,.18)}  /* 12/9 동원 "초록 불 들어와야 하는 거 아닌가?" → 교보마크시안_v1 B — 판매 중이면 교보 로고와 같은 초록(#6DB329) · 공개 사이트 색은 이 점과 교보 로고 두 곳만 */
-.kbm{display:inline-block;height:20px;width:auto;vertical-align:-6px}.cts .kbm{height:18px;margin-right:8px;vertical-align:-5px}.sheet .se .bl .whr .kbm{height:16px;vertical-align:-5px}  /* 12/9 교보문고 공식 로고(build.py kyobo_mark — 교보마크시안_v1 B) · 먹 단추 안은 글자색 한 색 */
+.kbm{display:inline-block;height:32px;width:auto;vertical-align:-10px}.cts .kbm{height:26px;margin-right:8px;vertical-align:-8px}.sheet .se .bl .whr .kbm{height:24px;vertical-align:-7px}  /* 12/9 교보문고 공식 로고(build.py kyobo_mark — 교보마크시안_v1 B) · 먹 단추 안은 글자색 한 색 · 높이 32 · 단추 26(동원 "좀 깨지는 거 같은데" → 크기견줌 · 전체_32px → 버튼 "32px") — 20px에선 로고 안 '교보문고'가 6px로 뭉개졌음 */
 :root[data-theme="dark"] .kbm path[fill="#081D58"]{fill:currentColor}@media (prefers-color-scheme:dark){:root[data-theme="system"] .kbm path[fill="#081D58"]{fill:currentColor}}  /* 어둡게 화면 — 남색 글자는 바탕에 묻혀 글자색으로(새 초록은 그대로) */
 .bnews{margin-top:30px}
 .bnews h3{font:300 11px/1 var(--sans);letter-spacing:.12em;color:var(--faint)}

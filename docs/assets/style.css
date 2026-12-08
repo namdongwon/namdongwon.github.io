@@ -398,7 +398,7 @@ html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
 .bstate{display:flex;width:max-content;align-items:center;gap:8px;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:300 calc(11px * var(--fs))/1 var(--sans);color:var(--ink)}
 .bstate i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .bstate.on i{background:#6DB329;box-shadow:0 0 0 3px rgba(109,179,41,.18)}  
-.kbm{display:inline-block;height:20px;width:auto;vertical-align:-6px}.cts .kbm{height:18px;margin-right:8px;vertical-align:-5px}.sheet .se .bl .whr .kbm{height:16px;vertical-align:-5px}  
+.kbm{display:inline-block;height:32px;width:auto;vertical-align:-10px}.cts .kbm{height:26px;margin-right:8px;vertical-align:-8px}.sheet .se .bl .whr .kbm{height:24px;vertical-align:-7px}  
 :root[data-theme="dark"] .kbm path[fill="#081D58"]{fill:currentColor}@media (prefers-color-scheme:dark){:root[data-theme="system"] .kbm path[fill="#081D58"]{fill:currentColor}}  
 .bnews{margin-top:30px}
 .bnews h3{font:300 calc(11px * var(--fs))/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
