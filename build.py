@@ -2250,9 +2250,22 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<p class="mm-n mm-xf"><a href="{mhref(x["href"])}">{mtext(x["n"], "photo xs 이름")}</a>'
                 f'<a href="{more}"{tgt_}>{mtext(x["more"], "photo xs 더 보기")} <span aria-hidden="true">↗</span></a></p></div></div>')
 
+    def mm_write(k_, pane):
+        # 12/8 방명록 메뉴 A '쓰기 칸'(동원 "A 쓰기 칸" — 시안 기준/브랜드 시안/방명록메뉴시안_v1/A): 빈 줄 칸 둘 + '준비 중' 먹 칸 → 방명록 글 칸과 같은 꼴의 둥근 칸 하나(890 폭) ·
+        # 누르면 방명록 글 칸으로 가 바로 씀(#write — main.js가 초점) · 아래 줄 약속 한 줄(gb_when — 날짜 없는 말이라 빌드 뒤에도 안 낡음) · 오른쪽 '방명록 →'
+        w_ = pane["write"]
+        kick = mtext(pane["solo"], "guestbook solo")
+        arrow = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>'
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
+                f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}"><span class="mm-k" aria-hidden="true">{kick}</span>'
+                f'<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i>{mtext(w_["ph"], "guestbook 쓰기 칸")}</span><b aria-hidden="true">{arrow}</b></span></a>'
+                f'<p class="mm-n mm-xf"><span>{e(L["gb_when"])}</span><a href="{mhref(w_["go"])}">{e(L["nav"][5])} <span aria-hidden="true">→</span></a></p></div></div>')
+
     def mm_pane(k_, pane):
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
+        if pane.get("write"):
+            return mm_write(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])

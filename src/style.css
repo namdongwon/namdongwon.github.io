@@ -256,6 +256,19 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 .mnu .mx .mm-xr{flex-direction:column;gap:0;width:auto;overflow:visible}.mnu .mx .mm-c.mm-xc{flex:none;width:auto}.mnu .mx .mm-ph.mm-xs{width:100%;height:128px}.mnu .mx .mm-xs i.o{flex-basis:96px}
 .mnu .mx .mm-xf a{display:inline;padding:0;border:0;font:500 12.5px/1.3 var(--sans);letter-spacing:0}.mnu .mx .mm-xf a+a{color:var(--muted)}
 @media (min-width:768px){.mnu .mx .mm-ph.mm-xs{height:160px}.mnu .mx .mm-xs i.o{flex-basis:120px}}
+/* 12/8 방명록 메뉴 A '쓰기 칸'(동원 "A 쓰기 칸" — 시안 기준/브랜드 시안/방명록메뉴시안_v1/A): 방명록 글 칸과 같은 둥근 칸 · 깜빡이는 글 막대(부드럽게 1.1초) · 올리면 테두리 먹 · 보내기 원이 먹으로 */
+.mm-c.mm-wc{width:100%}
+.mm-ph.mm-wb{display:flex;align-items:center;justify-content:space-between;width:100%;height:64px;padding:0 8px 0 30px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--rule),0 6px 20px rgba(0,0,0,.06);overflow:visible;transition:box-shadow .25s ease}
+.mm-wt{overflow:hidden;font:400 17px/1.2 var(--sans);color:var(--faint);white-space:nowrap;text-overflow:ellipsis}
+.mm-wt i{display:inline-block;width:1px;height:20px;margin-right:12px;background:var(--ink);vertical-align:-4px;animation:mmcar 1.1s ease-in-out infinite alternate}
+@keyframes mmcar{from{opacity:1}to{opacity:0}}
+.mm-wb b{display:grid;flex:none;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--rule);transition:background-color .25s ease}
+.mm-wb b svg{width:16px;height:16px;fill:none;stroke:var(--bg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mm-wc:hover .mm-wb{box-shadow:0 0 0 1px var(--ink),0 6px 20px rgba(0,0,0,.08)}.mm-wc:hover .mm-wb b{background:var(--ink)}
+.mm-xf>span:first-child{color:var(--muted)}
+.mnu .mx .mm-c.mm-wc{flex:none;width:auto}.mnu .mx .mm-ph.mm-wb{width:100%;height:52px;padding-left:20px}.mnu .mx .mm-wt{font-size:15px}.mnu .mx .mm-wb b{width:38px;height:38px}
+.mnu .mx .mm-xf{gap:12px}
+@media (prefers-reduced-motion:reduce){.mm-wt i{animation:none}.mm-wb,.mm-wb b{transition:none!important}}:root[data-motion="reduce"] .mm-wt i{animation:none}
 @media (prefers-reduced-motion:reduce){.mm-xs i,.mm-xs img{transition:none!important}}:root[data-motion="reduce"] :is(.mm-xs i,.mm-xs img){transition:none!important}
 .top nav a.hov{color:var(--ink)}
 .mmk{position:absolute;top:0;left:0;display:grid;place-items:center;width:12px;height:12px;margin:0;padding:0;border:0;border-radius:4px;background:none;color:var(--muted);opacity:0;pointer-events:none;cursor:pointer}  /* 메뉴 펼침 키보드 단추(11/15 — 애플 꼴): Tab으로 닿을 때만 메뉴 이름 바로 아래 가운데(메뉴 사이 틈 16px엔 안 들어가 옆 글자를 덮어서) · 자리는 main.js */

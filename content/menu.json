@@ -436,103 +436,19 @@
         "es": "Una nota breve, sin cuenta",
         "fr": "Un petit mot, sans compte"
       },
-      "cards": [
-        {
-          "k": {
-            "ko": "계정 없이 이름 하나로",
-            "en": "No account, just a name —",
-            "ja": "アカウントなし、名前ひとつで",
-            "ru": "Без входа, только имя —",
-            "es": "Sin cuenta, solo un nombre:",
-            "fr": "Sans compte, juste un nom —"
-          },
-          "n": "ui:mm_write",
-          "href": "~R~guestbook/#write",
-          "fit": "pc"
+      "cards": [],
+      "write": {
+        "ph": {
+          "ko": "다녀갑니다 — 한 줄이면 충분해요",
+          "en": "Stopped by — a line is plenty",
+          "ja": "来ました — ひとことで十分です",
+          "ru": "Заглянул — одной строки достаточно",
+          "es": "Pasé por aquí — basta una línea",
+          "fr": "De passage — une ligne suffit"
         },
-        {
-          "k": {
-            "ko": "짧게 남기면 차례로 쌓이는",
-            "en": "short notes piling up in order:",
-            "ja": "短く残せば順に積もっていく",
-            "ru": "короткие записи по порядку:",
-            "es": "notas breves, una tras otra:",
-            "fr": "de petits mots qui s’ajoutent —"
-          },
-          "n": {
-            "ko": "최근 인사",
-            "en": "Recent note",
-            "ja": "最近のひとこと",
-            "ru": "Недавняя запись",
-            "es": "Nota reciente",
-            "fr": "Mot récent"
-          },
-          "href": "~R~guestbook/#recent",
-          "fit": "soon"
-        },
-        {
-          "k": {
-            "ko": "짧게 남기면",
-            "en": "a short note",
-            "ja": "短く残せば",
-            "ru": "короткая запись",
-            "es": "una nota breve",
-            "fr": "un petit mot"
-          },
-          "n": {
-            "ko": "최근 인사",
-            "en": "Recent note",
-            "ja": "最近のひとこと",
-            "ru": "Недавняя запись",
-            "es": "Nota reciente",
-            "fr": "Mot récent"
-          },
-          "href": "~R~guestbook/#recent",
-          "fit": "soon",
-          "show": false
-        },
-        {
-          "k": {
-            "ko": "차례로 쌓이는",
-            "en": "piling up in order —",
-            "ja": "順に積もっていく",
-            "ru": "ложится по порядку —",
-            "es": "que se suma en orden:",
-            "fr": "qui s’ajoute en ordre —"
-          },
-          "n": {
-            "ko": "최근 인사",
-            "en": "Recent note",
-            "ja": "最近のひとこと",
-            "ru": "Недавняя запись",
-            "es": "Nota reciente",
-            "fr": "Mot récent"
-          },
-          "href": "~R~guestbook/#recent",
-          "fit": "soon",
-          "show": false
-        },
-        {
-          "k": {
-            "ko": "다녀간 사람들의 인사",
-            "en": "greetings from visitors",
-            "ja": "訪れた人たちのあいさつ",
-            "ru": "приветы гостей",
-            "es": "saludos de quienes pasaron",
-            "fr": "les mots des visiteurs"
-          },
-          "n": {
-            "ko": "모든 인사",
-            "en": "All notes",
-            "ja": "すべてのひとこと",
-            "ru": "Все записи",
-            "es": "Todas las notas",
-            "fr": "Tous les mots"
-          },
-          "href": "~R~guestbook/#all",
-          "fit": "pc"
-        }
-      ]
+        "href": "~R~guestbook/#write",
+        "go": "~R~guestbook/"
+      }
     }
   }
 }

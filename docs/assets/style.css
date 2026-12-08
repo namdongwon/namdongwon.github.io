@@ -4,10 +4,10 @@
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=fc15244fb1") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=2e9d97e2b9") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=b40fd58573") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=b877e1ff82") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=78450dcf43") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=5d0c25adad") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=aebce09a55") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=a36458134e") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=1d02eb792e") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=85adf8ad3d") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -240,6 +240,19 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 .mnu .mx .mm-xr{flex-direction:column;gap:0;width:auto;overflow:visible}.mnu .mx .mm-c.mm-xc{flex:none;width:auto}.mnu .mx .mm-ph.mm-xs{width:100%;height:128px}.mnu .mx .mm-xs i.o{flex-basis:96px}
 .mnu .mx .mm-xf a{display:inline;padding:0;border:0;font:500 12.5px/1.3 var(--sans);letter-spacing:0}.mnu .mx .mm-xf a+a{color:var(--muted)}
 @media (min-width:768px){.mnu .mx .mm-ph.mm-xs{height:160px}.mnu .mx .mm-xs i.o{flex-basis:120px}}
+
+.mm-c.mm-wc{width:100%}
+.mm-ph.mm-wb{display:flex;align-items:center;justify-content:space-between;width:100%;height:64px;padding:0 8px 0 30px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--rule),0 6px 20px rgba(0,0,0,.06);overflow:visible;transition:box-shadow .25s ease}
+.mm-wt{overflow:hidden;font:400 calc(17px * var(--fs))/1.2 var(--sans);color:var(--faint);white-space:nowrap;text-overflow:ellipsis}
+.mm-wt i{display:inline-block;width:1px;height:20px;margin-right:12px;background:var(--ink);vertical-align:-4px;animation:mmcar 1.1s ease-in-out infinite alternate}
+@keyframes mmcar{from{opacity:1}to{opacity:0}}
+.mm-wb b{display:grid;flex:none;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--rule);transition:background-color .25s ease}
+.mm-wb b svg{width:16px;height:16px;fill:none;stroke:var(--bg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mm-wc:hover .mm-wb{box-shadow:0 0 0 1px var(--ink),0 6px 20px rgba(0,0,0,.08)}.mm-wc:hover .mm-wb b{background:var(--ink)}
+.mm-xf>span:first-child{color:var(--muted)}
+.mnu .mx .mm-c.mm-wc{flex:none;width:auto}.mnu .mx .mm-ph.mm-wb{width:100%;height:52px;padding-left:20px}.mnu .mx .mm-wt{font-size:15px}.mnu .mx .mm-wb b{width:38px;height:38px}
+.mnu .mx .mm-xf{gap:12px}
+@media (prefers-reduced-motion:reduce){.mm-wt i{animation:none}.mm-wb,.mm-wb b{transition:none!important}}:where(:root[data-motion="reduce"]) .mm-wt i,:where(:root[data-motion="reduce"]).mm-wt i{animation:none}:where(:root[data-motion="reduce"]) .mm-wb,:where(:root[data-motion="reduce"]).mm-wb,:where(:root[data-motion="reduce"]) .mm-wb b,:where(:root[data-motion="reduce"]).mm-wb b{transition:none!important}:root[data-motion="reduce"] .mm-wt i{animation:none}
 @media (prefers-reduced-motion:reduce){.mm-xs i,.mm-xs img{transition:none!important}}:where(:root[data-motion="reduce"]) .mm-xs i,:where(:root[data-motion="reduce"]).mm-xs i,:where(:root[data-motion="reduce"]) .mm-xs img,:where(:root[data-motion="reduce"]).mm-xs img{transition:none!important}:root[data-motion="reduce"] :is(.mm-xs i,.mm-xs img){transition:none!important}
 .top nav a.hov{color:var(--ink)}
 .mmk{position:absolute;top:0;left:0;display:grid;place-items:center;width:12px;height:12px;margin:0;padding:0;border:0;border-radius:4px;background:none;color:var(--muted);opacity:0;pointer-events:none;cursor:pointer}  
