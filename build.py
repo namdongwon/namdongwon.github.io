@@ -79,7 +79,8 @@ CARET_ICON = '<svg class="cr" viewBox="0 0 10 10" fill="currentColor" aria-hidde
 MK_CARET = CARET_ICON.replace('class="cr"', 'class="mkc"')  # 메뉴 펼침 키보드 단추용 — 이름 cr은 언어 고르기 · 영상 출처 줄(.cr)과 겹쳐서(11/15 entest가 출처 줄 대신 집음)
 PAL_FONT = "bon-myeongjo.woff2"  # 글자 팔레트(10/28)의 글자 612가지는 본명조 보통 판에만 담음 — 굵게 · 고딕 판은 늘지 않게(main)
 LIGHT_ONLY = "bon-myeongjo-light.woff2"  # 굵기 300은 한국어판 첫 화면 큰 제목(#home .ht)에만 — 그 글자만 담아 가볍게. 다른 곳에 300을 쓰면 여기를 넓힐 것
-LOGO_FONT = ("ndw-bodoni-logo.woff2", "NAM DONGWON", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 500, "opsz": 6})  # 맨 위 줄 표장만 담은 판(11/18 밤 Didot → 11/19 0시 동원 "표장을 굵은 글씨로 … 너무 얇은 느낌" → 시안 표장굵기 v4 → 버튼 "W5 Bodoni 500 · 보정 최대 (권장)") — Bodoni Moda(OFL · 예약 이름 없음) 가변 글꼴을 굵기 500 · 작은 크기 보정 6으로 고정한 뒤 표장 글자만 · GFS Didot(11/18 밤 하루)은 13px에서 가는 획이 사라져 얇아 보였음
+FOOT = {}  # 12/8 푸터 F — 판마다 만든 바닥글(처리방침 · 404가 다시 씀)
+LOGO_FONT = ("ndw-bodoni-logo.woff2", "NAM DONGWON.C", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 500, "opsz": 6})  # 맨 위 줄 표장만 담은 판(11/18 밤 Didot → 11/19 0시 동원 "표장을 굵은 글씨로 … 너무 얇은 느낌" → 시안 표장굵기 v4 → 버튼 "W5 Bodoni 500 · 보정 최대 (권장)") — Bodoni Moda(OFL · 예약 이름 없음) 가변 글꼴을 굵기 500 · 작은 크기 보정 6으로 고정한 뒤 표장 글자만 · GFS Didot(11/18 밤 하루)은 13px에서 가는 획이 사라져 얇아 보였음
 ARROW = ("bon-myeongjo-arrow.woff2", "←↑→↓↗")  # 화살표만 담은 작은 판(11/7 밤부터 源ノ明朝 Regular에서 — 본명조와 같은 꼴 · ↗ 있음 · 파일 이름은 그대로)(CSS ARW · unicode-range) — 영어 · 일본어판 명조(Newsreader)에 화살표가 없어 → · ↗ 하나 때문에 본명조 통째 판 131KB를 받던 것(11/3 Lighthouse 점검)
 # 첫 화면 작은 판(10/27 동원 "첫 화면 작은 글꼴은 B로 하자"): 한국어판 첫 화면에 보이는 글자만 담아 미리 받는 판(CSS BMJF · PTDF) — 통째 판(본명조 보통 · 굵게 182KB)을
 # 미리 받느라 style.css · main.js가 늦던 것을 덜어 냄(시험용 복사본 실측: 느린 4G 문 열림 3.6 → 3.1초 · 보통 LTE 1.5 → 1.3초, 다 선 화면 같음). 통째 판은 아래 칸에서 그대로 씀
@@ -2226,21 +2227,28 @@ def render(site, poem, videos, photos, lang="ko"):
             + "".join(mm_pane(k_, MENU["panes"][k_]) for k_ in ("", "book", "photo", "video", "music", "rococo", "guestbook") if k_ in MENU["panes"])
             + '</div>')
     fnm = dict(zip(("ig", "yt", "mail", "book"), t("ficon_names").split("|")))  # 11/18 아이콘 아래 작은 이름(읽기 도구는 aria-label을 읽으니 aria-hidden)
-    icons = "".join(f'<li><a href="{h}" aria-label="{a}"{x}>{FOOT_ICONS[k]}<span class="fnm" aria-hidden="true">{e(fnm[k])}</span></a></li>' for k, h, a, x in (
-        ("ig", e(iu), e(L["nav"][2]), ext), ("yt", e(ch.get("url", "")), e(L["nav"][3]), ext),
-        ("mail", "~R~contact/", L["nav_cta"], ""), ("book", e(book["buy_url"]), e(book["store_label"]), ext + gcc("판권면 아이콘"))))
     # 언어(10/31 동원 "언어 설정 하단 푸터로 빼" · 11/1 세 판 '한국어 · English · 日本語') — 아래 띠 왼쪽: 지금 판은 먹 글자 · 다른 판은 그 쪽의 같은 자리로(~L:말~)
     # 11/9 네 개 나열 → '🌐 KO ▾' 하나 + 위로 펼침(동원 레퍼런스 그림 · 목업 기준/브랜드 시안/푸터언어고르기시안_v1 → "A 지구본 (권장)") · 펼친 목록엔 국기(11/10 동원 — 위 FLAG_ICON)
     # <details>라 스크립트 없이도 열림(처리방침 · 404처럼 main.js 없는 쪽도 같음) · 바깥 누름 · Esc로 닫기는 main.js · 고른 판의 ✓는 CSS(글자에 섞지 않음)
     langs = (f'<details class="lsw"><summary><span class="sr">{t("lng_pick")}: </span>{GLOBE_ICON}<span lang="{lang}">{LANG3[lang]}</span>{CARET_ICON}</summary>'
              f'<ul>{"".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])}</ul></details>')  # 11/20 동원 "지금 순서는 좋거든? 대신에 … 그 언어를 선택했을때 위치가 맨 위로" — 고른 판을 맨 위로, 나머지는 원래 차례(한 · 영 · 일 · 러 · 스 · 프)
-    colo = (f'<div class="colo"><div class="fcols"><div><h2 class="fh">{t("foot_pages")}</h2><ul>{nav_li}</ul></div>'
-            f'<div><h2 class="fh">{e(L["nav"][1])}</h2><ul>{book_li}</ul></div>'
-            f'<div><h2 class="fh">{t("foot_info")}</h2><ul>{info_li}</ul></div>'
-            f'<div><h2 class="fh">{t("foot_settings")}</h2>{ctl}</div></div>'
-            f'<div class="fmark"><p class="dm">{e(urlparse(base).netloc or base)}</p></div>'  # 가운데 이름 '남 동원'은 뺌(11/2 동원 '두 줄 뺀 상태')
-            f'<ul class="ficons">{icons}</ul>'  # 맺음 인사(10/27 '좋은 아침')는 바닥글에서 뺌(11/2) — 탁본 한 장에는 그대로
-            f'<div class="fbar"><div class="lng">{langs}</div><p class="cp">{e(S["copyright"])}</p></div></div>')
+    # 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
+    # 한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남) + 바닥 한 줄(저작권 | 둘러보기 8 | 안내 …… 아이콘 셋 | 설정 ∧ | 언어 ∧).
+    # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
+    # main.js · 시험이 읽는 이름 그대로 두고 자리만 옮김 — 설정은 '설정 ∧'를 누르면 바닥 줄 위로 펼침
+    icons = "".join(f'<li><a href="{h}" aria-label="{a}"{x}>{FOOT_ICONS[k]}<span class="fnm" aria-hidden="true">{e(fnm[k])}</span></a></li>' for k, h, a, x in (
+        ("ig", e(iu), e(L["nav"][2]), ext), ("yt", e(ch.get("url", "")), e(L["nav"][3]), ext), ("mail", "~R~contact/", L["nav_cta"], "")))
+    dom = e(urlparse(base).netloc or base).upper()
+    dom_html = dom.replace(".", '<span class="dot">.</span>')
+    colo = (f'<div class="colo ff"><div class="ff-nmw"><a class="ff-nm" href="#" aria-label="{dom} — {t("totop")}">{dom_html}</a></div>'
+            f'<div class="ff-bot"><div class="ff-fold" id="ff-set"><div><div class="ff-setrow">{ctl}</div></div></div>'
+            f'<div class="ff-line"><div class="ff-side ff-l"><p class="cp">{e(S["copyright"])}</p><span class="ff-vr" aria-hidden="true"></span>'
+            f'<nav aria-label="{t("foot_pages")}"><ul class="ff-lks">{nav_li}</ul></nav><span class="ff-vr" aria-hidden="true"></span>'
+            f'<nav aria-label="{t("foot_info")}"><ul class="ff-lks">{info_li}</ul></nav></div>'
+            f'<div class="ff-side ff-r"><ul class="ficons">{icons}</ul><span class="ff-vr" aria-hidden="true"></span>'
+            f'<button type="button" class="ff-st" aria-expanded="false" aria-controls="ff-set">{t("foot_settings")}<span class="ff-chev" aria-hidden="true"></span></button>'
+            f'<span class="ff-vr" aria-hidden="true"></span><div class="lng">{langs}</div></div></div></div></div>')
+    FOOT[lang] = colo  # 처리방침 · 404 쪽도 같은 푸터(12/8 — 전엔 두 쪽에 푸터가 없었음)
 
     secs = ("me", "poem", "photo", "video", "contact", "guestbook", "rococo", "music")  # 음악(11/17)은 ui.json nav 여덟째  # 로코코(11/15)는 ui.json nav 일곱째 — 앞 여섯 차례는 그대로  # 방명록(11/2)은 ui.json nav 여섯째 낱말 — 앞 다섯 차례는 그대로
     navname = dict(zip(secs, L["nav"]))  # 낱말은 ui.json nav 그대로(찾기 칸 이름도 이 차례로 씀)
@@ -3019,6 +3027,12 @@ def page_privacy(site, lang, ver=None):
         return None  # 그 판에 이 말이 아직 없었음(일본어판 11/1 · 러시아어판 11/2 판부터 …)
     g = lambda d: e(d["en"] if en else d[lang] if lang in TR and d.get(lang) else d["ko"])  # noqa: E731 — 일본어 · 러시아어(11/6)가 아직 없는 줄은 한국어(빈 칸 알림은 ja_gaps)
     R = ("../../" if tr_ else "../") + ("../" if ver else "")  # 쪽 자리에서 docs/ 맨 위까지 — 지난 판은 /privacy/<시행일>/로 한 칸 더 깊음
+    pp_foot = FOOT.get(lang, "")  # 12/8 푸터 F — 모든 쪽에 같은 바닥글(처리방침에도)
+    if pp_foot:
+        pp_foot = pp_foot.replace("~R~", "../" + ("../" if ver else ""))
+        for x_ in LANGS:
+            pp_foot = pp_foot.replace(f"~L:{x_}~", R + ("" if x_ == "ko" else x_ + "/") + "privacy/")
+        pp_foot = f'<footer class="foot">{pp_foot}</footer>'
     up = "../../" if ver else "../"  # 그 판 첫 화면(한국어 / · 영어 /en/ …)
     VU = P.get("ver_ui", {})
     base = site["base_url"].rstrip("/")
@@ -3091,11 +3105,17 @@ def page_privacy(site, lang, ver=None):
 {ckp}{toc}{secs}
 {"" if sec9 else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}
 <p class="back"><a class="buy" href="{up}">{g(P["back"])}</a>{"" if sels else oth}</p>
-</main>{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script>{cf_tag(site)}</body></html>
+</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script>{cf_tag(site)}</body></html>
 """
 
 
 def page_404(site, ja=True):
+    nf_foot = FOOT.get("ko", "")  # 12/8 푸터 F — 없는 쪽에도 같은 바닥글(한국어판 · 주소는 뿌리부터)
+    if nf_foot:
+        nf_foot = nf_foot.replace("~R~", "/")
+        for x_ in LANGS:
+            nf_foot = nf_foot.replace(f"~L:{x_}~", "/" + ("" if x_ == "ko" else x_ + "/"))
+        nf_foot = f'<footer class="foot">{nf_foot}</footer>'
     # 없는 쪽 하나(GitHub Pages는 맨 위 404.html 하나만 씀) — 한국어와 영어를 함께 · 11/1부터 일본어 두 줄도(일본어 글이 있을 때만)
     # ja=False는 한국어 · 영어 글꼴에 담을 글자를 모을 때(일본어 글자는 일본어판 글꼴에만)
     ui = load("ui.json")
@@ -3134,7 +3154,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main>{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
+{five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
 """
 
 
@@ -3191,6 +3211,7 @@ SCALE_LH = {"1", "1.05", "1.2", "1.3", "1.5", "1.6", "1.7", "1.9", "2"}
 SCALE_FS = {11, 12.5, 13, 14, 15}
 SCALE_LS = {"0", "normal", "inherit", "-.05em", "-.04em", "-.035em", "-.02em", "-.01em", ".04em", ".12em", ".3em"}  # 자간 다섯 단(11/3 UX 점검 ⑦ → 목업 자간정리시안_v1 'A 다섯 단 (권장)') — 큰 제목 보정(음수) · 0 · 작은 머리 · 메뉴 · 라벨 0.04 · 대문자 · 영어 머리 0.12 · 표장 0.3  # 16px 아래 작은 글자 — 고딕 11 · 12.5 · 14 · 명조 13 · 14 · 15
 SCALE_ALLOW = {
+    (".ff-nm", "letter-spacing"): "푸터 F 표장 NAMDONGWON.COM — 시안 실측 자간(휴대폰 .16em · 넓은 창 .2em · 12/8 동원 '일단 F로')",
     (".colo .mot input", "margin"): "스위치 누르는 자리 24px의 줄 높이 되돌림(11/3)", (".colo .mot input::before", "top"): "스위치 틀 자리", (".colo .mot input::after", "left"): "스위치 손잡이 자리", (".colo .mot input:checked::after", "left"): "스위치 손잡이 자리(켬)",
     (".ptr", "margin-left"): "26px 당겨서 새로 고침 표시 가운데(11/14)", (".skip", "left"): "화면 밖에 숨김", (".hp", "left"): "방명록 빈칸 함정 — 화면 밖",
     (".top nav a::before", "inset"): "누르는 자리 44px", (".tk-w", "font"): "첫 화면 큰 영어 이름 — 두 줄 간격 .86(시안 그대로)", (".pbook .bk .sh", "bottom"): "책 그림자 자리",

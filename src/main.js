@@ -3290,6 +3290,29 @@
   }
 
 
+  // 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐") — 이름이 화면에 다 들어오면 자간이 모이며 한 번 나타남 · '설정 ∧'는 바닥 줄 위로 펼침(닫히면 inert) · 이름을 누르면 맨 위로
+  const ffc = document.querySelector(".foot .colo.ff");
+  if (ffc) {
+    const nm = ffc.querySelector(".ff-nm"), st = ffc.querySelector(".ff-st"), fold = ffc.querySelector(".ff-fold"), lsw = ffc.querySelector(".lsw");
+    const calmF = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calmF() || !("IntersectionObserver" in window)) ffc.classList.add("seen");
+    else { const io = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { ffc.classList.add("seen"); io.disconnect(); } }, { threshold: .9 }); io.observe(nm); }
+    const setSt = o => { st.setAttribute("aria-expanded", String(o)); fold.classList.toggle("open", o); fold.inert = !o; };
+    if (st && fold) {
+      setSt(false);
+      st.addEventListener("click", () => { const o = st.getAttribute("aria-expanded") !== "true"; setSt(o); if (o && lsw) lsw.open = false; });
+      if (lsw) lsw.addEventListener("toggle", () => { if (lsw.open) setSt(false); });
+      docOn("keydown", ev => { if (ev.key === "Escape" && st.getAttribute("aria-expanded") === "true" && ffc.contains(document.activeElement)) { setSt(false); st.focus(); } });
+    }
+    if (nm) nm.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calmF() ? "auto" : "smooth" }); });
+    // 화면 가장자리 흰 안개(.fog)는 먹 푸터 위에선 걷음 — 위 안개는 푸터가 화면 위까지 오면 · 아래 안개는 푸터가 보이면
+    let fp = false;
+    const fogs = () => { fp = false; if (dead) return; const r = ffc.getBoundingClientRect(); H.classList.toggle("ff-top", r.top < 120); H.classList.toggle("ff-vis", r.top < innerHeight); };
+    addEventListener("scroll", () => { if (!fp) { fp = true; requestAnimationFrame(fogs); } }, { passive: true });
+    fogs();
+  }
+
+
   // 누름 반응 하나로(10/28 ⑧ A) — 아이폰 Safari는 터치를 듣는 곳이 있어야 :active를 그림. 문서에 하나 두면 모든 링크 · 단추가 닿는 동안 옅어짐(style.css hover:none)
   docOn("touchstart", () => {}, { passive: true });
 
