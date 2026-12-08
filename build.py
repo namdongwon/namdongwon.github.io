@@ -2297,6 +2297,21 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<span class="mm-plr" aria-hidden="true">0:00<i></i>–:––</span></span></a>'
                 f'<p class="mm-n mm-xf"><span></span><a href="{mhref(pane["player"]["href"])}">{e(L["nav"][7])} <span aria-hidden="true">→</span></a></p></div></div>')
 
+    def mm_vid(k_, pane):
+        # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
+        # 최신 편 · 장면 모음 · '준비 중' 먹 칸 · 유튜브 네 칸 → 썸네일(next.jpg 366 × 206 · '공개 전 · 지금 편집 중') + 첫 편 줄(영상 페이지 첫 화면과 같은 말 vx_eyebrow · vx_who) ·
+        # 아래 줄 채널 한 줄 · '유튜브에서 구독하기 ↗'(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
+        u_ = V["upcoming"]
+        kinds_ = L["kinds"]
+        kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))
+        facts_ = " · ".join(e(x) for x in u_.get("facts", []))
+        yt_ = e(ch["url"] + "?sub_confirmation=1")
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{mtext(pane["solo"], "video solo")}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
+                f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt"><img data-src="{P}assets/img/next.jpg" alt="" width="366" height="206" decoding="async">'
+                f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
+                f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
+                f'<p class="mm-n mm-xf"><span>{mtext(pane["solo"], "video solo")}</span><a href="{yt_}" target="_blank" rel="noopener">{t("go_channel")} <span aria-hidden="true">↗</span></a></p></div></div>')
+
     def mm_pane(k_, pane):
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
@@ -2306,6 +2321,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return mm_rc(k_, pane)
         if pane.get("player"):
             return mm_mu(k_, pane)
+        if pane.get("hero") and not V["items"] and V["upcoming"].get("title"):
+            return mm_vid(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])

@@ -266,7 +266,10 @@
           "img": "img/stills/1.jpg",
           "fit": "img"
         }
-      ]
+      ],
+      "hero": {
+        "href": "~R~video/"
+      }
     },
     "music": {
       "solo": "ui:mm_d_music",
