@@ -36,7 +36,18 @@ ME_IMG = CONTENT / "img/me_back.png"  # 소개 첫 화면의 사람(11/1 TOKA식
 SRC = HERE / "src"
 DOCS = HERE / "docs"
 ASSETS = DOCS / "assets"
-POEM_DIR = Path.home() / "Downloads/남동원 시집"
+def _poem_dir():
+    # 시집 작업 폴더(본명조 원본 글꼴 자리) — 12/9 03:1x 시집 폴더가 ~/Downloads/남동원 시집 → ~/작업/시집(새 저장소)으로 옮겨져 글꼴을 못 찾던 것
+    # (어드민 세션 알림): 새 자리의 1집 폴더 → 새 자리 전체 → 옛 자리 차례로, 있는 곳을 씀
+    new = Path.home() / "작업/시집"
+    one = sorted(p for p in new.iterdir() if p.is_dir() and unicodedata.normalize("NFC", p.name).startswith("[1집]")) if new.is_dir() else []
+    for p in (*one, new, Path.home() / "Downloads/남동원 시집"):
+        if p.is_dir():
+            return p
+    return new
+
+
+POEM_DIR = _poem_dir()
 PTD_DIR = HERE.parent / "기준/폰트"
 
 # 원본 글꼴 → 사이트에서 쓰는 줄인 판(woff2). 라이선스(OFL)상 이름이 예약된 글꼴(Pretendard)은 줄인 판에 다른 이름(NDW …)을 붙인다.
