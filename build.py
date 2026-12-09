@@ -1640,15 +1640,8 @@ def render(site, poem, videos, photos, lang="ko"):
     # 글자 팔레트(10/28 동원 'B 첫 화면 바로 아래' — 10/26 동원 제안 '색의 팔레트가 아닌 글자의 팔레트'): 시집 본문에 쓴 글자를 많이 쓴 글자부터 한 번씩(content/palette.json).
     # 먹색은 쓴 횟수의 로그를 열 단으로(g0 한 번 → g9 가장 많이) — 같은 단은 한 span이라 칸 612개를 요소로 만들지 않음. 사진은 10/28 동원 "일단 팔레트 아래에 내 사진은 빼자"로 뺌(글자 견본만)
     pl = load("palette.json")
-    pg, pn = pl["glyphs"], pl["counts"]
+    pg = pl["glyphs"]
     ptotal = num_txt(pl["total"], lang)
-    pal = "".join(f'<span class="g{k}">{"".join(g for g, _ in grp)}</span>'
-                  for k, grp in itertools.groupby(zip(pg, (round(9 * math.log(n) / math.log(pn[0])) for n in pn)), key=lambda x: x[1]))
-    ptop = (", ".join(f"{g} ({n})" for g, n in zip(pg[:3], pn[:3])) if lat or ru else " · ".join(f"{g} {n}{'回' if tr_ else '번'}" for g, n in zip(pg[:3], pn[:3])))  # 일본어판은 '回'(11/1)
-    palette = (f'<section id="palette" class="rd-extra" aria-labelledby="palette-t">\n    <p class="label">{t("label_palette")}</p>\n'
-               f'    <div class="l"><h2 class="h2" id="palette-t">{t("pal_title", n=len(pg))}</h2><p class="lead">{t("pal_lead", total=ptotal, n=len(pg))}</p></div>\n'
-               f'    <div class="r"><p class="pal" aria-hidden="true" data-n="{",".join(map(str, pn))}">{pal}</p><p class="pk">{t("pal_key", top=ptop, ones=pn.count(1))}</p></div>\n  </section>\n  ')  # 사진은 뺌(10/28 동원 "일단 팔레트 아래에 내 사진은 빼자")
-    # 칸 끝 길 '「탁본」 읽기 ↓'(10/28 A)는 10/29 '시집 칸 통째로 앞으로'(시가 팔레트 위로 감)와 함께 뺌 — 팔레트는 차례 뒤 '이 시집의 재료'
     medium = keep(L["ex_medium_v"].format(n=len(pg), total=ptotal))  # 12/9 동원 "이것도 없애줘" — 팔레트 칸을 빼서 '팔레트 보기 ↓' 길도 뺌 · 재료(10/28 — 미술관 라벨의 재료 칸, 팔레트로 가는 길) — 첫 화면 라벨 · 책 카드 라벨이 같이 씀
     exl = (f'<dl><div><dt>{t("ex_object")}</dt><dd>{work}</dd></div>'
            f'<div><dt>{t("ex_author")}</dt><dd>{e(S["name"])}</dd></div>'  # 지은이는 이름만(10/25 동원)
@@ -3561,7 +3554,7 @@ def main():
     no_ja = lambda h: re.sub(r'<a class="(?:lang|oth)"[^>]*\blang="ja"[^>]*>[^<]*</a>', "", h)  # noqa: E731
     page404_koen = page_404(site, ja=False)
     text = used_text([*(no_ja(no_pal(h)) for lg in ("ko", "en", "es", "fr") for h in pages[lg].values()), page404_koen, *(no_ja(priv[lg]) for lg in ("ko", "en", "es", "fr") if priv.get(lg)), *(no_ja(h) for lg in ("ko", "en", "es", "fr") for h in priv_old.get(lg, {}).values())])  # 스페인어 · 프랑스어판(11/10)도 같은 글꼴
-    pal_text = load("palette.json")["glyphs"]
+    pal_text = load("palette.json")["glyphs"]  # 시 본문 글자 — 쪽 HTML에 없는 글자가 있어 PAL_FONT에 따로 담음(12/9 지워 보니 본명조에서 109자 빠져 되돌림)
     srcs = {}
     title_text = unicodedata.normalize("NFC", "".join(site["book"]["display"]["big"]) + " " + ALWAYS[95:])  # 굵기 300 판에 담을 글자(큰 제목 + 빈칸 · 부호 — 영문 · 숫자는 빼고 가볍게)
     for name, root, must, out, rename in FONTS:
