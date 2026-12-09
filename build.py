@@ -2460,7 +2460,6 @@ def render(site, poem, videos, photos, lang="ko"):
 
     tn = [0]
     month_row = [""]  # 첫 화면 라벨의 '이달의 한 줄' 줄 — 그달 줄이 열렸을 때만(toc_li가 채움)
-    stage = [""]  # 이달의 한 줄 무대(11/4 동원 'A 가운데 무대' — 3차 조사 ① · Chanel 문학 질문지 인용): 차례 바로 위 · 차례 안에는 월 꼬리표만(같은 글 두 번 금지)
 
     def toc_li(row, ko_row, part=None):
         tn[0] += 1  # 차례 줄마다 id(t1, t2 …) — 찾기 결과가 그 줄로 감
@@ -2473,23 +2472,6 @@ def render(site, poem, videos, photos, lang="ko"):
         if m:
             mm = int(m["month"][5:])
             tag = f'<span class="mt">{MONTHS[mm - 1][:3] if en else MONTHS_ES_SHORT[mm - 1] if es else MONTHS_FR_SHORT[mm - 1] if fr else MONTHS_RU_SHORT[mm - 1] if ru else f"{mm}月" if tr_ else str(mm) + "월"}</span>'
-            if ko_row["title"] == cur:
-                orig = f'<small{ko_tag}>{" / ".join(e(x) for x in month_ko[ko_row["title"]]["lines"])}</small>' if tr_ else ""
-                lines = "<br>".join(e(x) for x in m["lines"])
-                if tr_ and not m["lines"]:  # 일본어 행이 아직 없으면(11/1 — 번역을 넣기 전) 한국어 행을 그대로 · 원문 줄은 겹치지 않게 뺌
-                    lines, orig = f'<span{ko_tag}>{"<br>".join(e(x) for x in month_ko[ko_row["title"]]["lines"])}</span>', ""
-                # 다음 날짜(10/27 동원 "A 꼬리표에 붙임" — 레퍼런스 제안 ⑦, 本屋 Title의 '매일 8시'처럼): 예약된 다음 달 줄이 있을 때만 '· 다음은 12월 1일'.
-                # 그날 아침 예약 올리기(site-release-MMDD)가 있어야 지키는 약속 — 다음 달 줄을 넣을 때 예약도 함께(README)
-                nx = min((x["month"] for x in mk if x["month"] > day.strftime("%Y-%m")), default=None)
-                nxt = t("month_next_stage", m=f"{MONTHS[int(nx[5:]) - 1]}{NB}1" if en else NB.join(["1", "de", MONTHS_ES[int(nx[5:]) - 1]]) if es else f"1er{NB}{MONTHS_FR[int(nx[5:]) - 1]}" if fr else f"1{NB}{MONTHS_RU[int(nx[5:]) - 1]}" if ru else f"{int(nx[5:])}月1日" if tr_ else f"{int(nx[5:])}월{NB}1일") if nx else ""
-                # 찾기 — 다시 온 사람이 '이달 · 11월 · 한 줄'로 그달 줄을 찾게(10/28 사용 편의 점검 ④ — 제목 줄만 있어 0건이었음)
-                mname = MONTHS[mm - 1] if en else MONTHS_ES[mm - 1].capitalize() if es else MONTHS_FR[mm - 1].capitalize() if fr else MONTHS_RU_NOM[mm - 1].capitalize() if ru else mm
-                stage[0] = (f'<section class="mline rd-extra" id="mline" aria-labelledby="mline-k"><p class="k" id="mline-k">{keep(L["search_month_where"].format(m=mname, title=row["title"], page=row["page"]))}</p>'
-                            f'<p class="t">{lines}</p>' + (f'<p class="o"{ko_tag}>{" / ".join(e(x) for x in month_ko[ko_row["title"]]["lines"])}</p>' if orig else "")
-                            + (f'<p class="nx">{nxt}</p>' if nxt else "") + '</section>')
-                month_row[0] = (f'<div><dt>{t("ex_month")}</dt><dd>{keep(L["ex_month_v"].format(m=mname, title=row["title"], page=row["page"]))} — '
-                                f'<a class="go" href="#mline">{t("ex_month_go")} ↓</a></dd></div>')
-                # 12/9 이달의 한 줄 무대를 빼서 찾기 줄('이달 · 12월 · 한 줄' → #mline)도 뺌 — 갈 곳이 없음
         attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "") + f' style="--r:{rn[0]}"'
         rn[0] += 1
         # 12/8 시집 A+D(동원 "맨 위에는 A … 그 아래는 전부 D") — 차례 줄은 D 카드의 한 줄: 제목 · 점선 이음줄 · 쪽(고딕 tabular)
@@ -3310,7 +3292,7 @@ def page_404(site, ja=True):
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
-<body><main class="nf" style="min-height:100vh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
+<body><main class="nf" style="min-height:60svh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
 <p class="label" style="justify-content:center">404</p>
 <h1 class="h2" style="margin-top:0">{k("nf_title")}</h1>
 <p class="lead">{k("nf_lead")}</p>
