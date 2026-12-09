@@ -2128,7 +2128,7 @@ def render(site, poem, videos, photos, lang="ko"):
     deck = ('<div class="gx-deckwrap" id="all" role="region" aria-label="' + t("gb_deck") + '">'
             '<div class="gx-deck" id="recent"><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-sheets" aria-live="polite"></div></div>'
             f'<div class="gx-ctrl"><button type="button" class="gx-arw gx-prev" aria-label="{t("gb_prev")}">{arw("M43 7H1.5M7.5 1 1.5 7l6 6")}</button>'
-            f'<div class="gx-mid"><p class="gx-count"><b>1</b> / <span>{len(gbook)}</span></p><div class="gx-segs" role="group" aria-label="{t("gb_jump")}"></div>'
+            f'<div class="gx-mid"><p class="gx-count"><b>{len(gbook)}</b> / <span>{len(gbook)}</span></p><div class="gx-segs" role="group" aria-label="{t("gb_jump")}"></div>'
             f'<p class="gx-hint"><span class="gx-kb">{t("gb_hint_kb")} · </span>{t("gb_hint_swipe")}</p></div>'
             f'<button type="button" class="gx-arw gx-next" aria-label="{t("gb_next")}">{arw("M1 7h41.5M36.5 1l6 6-6 6")}</button></div>'
             f'<button type="button" class="gx-skip">{t("mm_write")} <span aria-hidden="true">→</span></button></div>') if gbook else ""

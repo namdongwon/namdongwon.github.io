@@ -2286,7 +2286,7 @@
       const parts = textParts(li), len = parts.join("").length;
       s.className = "gx-sheet" + (dir > 0 ? " in-up" : dir < 0 ? " in-down" : "");
       s.dataset.len = len > 300 ? "xl" : len > 140 ? "l" : len > 60 ? "m" : "s";
-      s.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (i + 1).toLocaleString(H.lang) }) + " / " + N.toLocaleString(H.lang));
+      s.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (N - i).toLocaleString(H.lang) }) + " / " + N.toLocaleString(H.lang));  // 12/10 번호는 No.와 같은 기준 — 실린 차례(오래된 글이 1번째)
       const no = document.createElement("span"); no.className = "gx-no"; no.textContent = "No. " + (li.dataset.no || String(N - i).padStart(2, "0"));
       s.append(no);
       const mine = li.querySelector(".mine");  // 이 기기에서 보낸 글이 실렸으면 '내가 남긴 글'(11/18 · gbMine)
@@ -2310,7 +2310,7 @@
     const paint = () => {
       const rem = N > 1 ? N - 1 - idx : 0;
       unders.forEach((u, k) => u.classList.toggle("on", k < Math.min(rem, 4)));
-      if (nowEl) nowEl.textContent = (idx + 1).toLocaleString(H.lang);
+      if (nowEl) nowEl.textContent = (N - idx).toLocaleString(H.lang);  // 12/10 동원 "바꿔 줘" — 카드 No.와 같은 기준(최근 글 6 / 6 → 다음으로 갈수록 줄어듦)
       if (segs) [...segs.children].forEach((b, k) => { b.classList.toggle("on", k <= idx); b.setAttribute("aria-current", k === idx ? "true" : "false"); });
       if (prevB) prevB.disabled = idx === 0;
       if (nextB) nextB.setAttribute("aria-label", idx === N - 1 ? uiText("gb_next_end", "다 읽음 — 남기기로") : uiText("gb_next", "다음 글"));
@@ -2361,7 +2361,7 @@
       if (segs && N > 1 && N <= 12) {  // 칸 선은 12편까지(그보다 많으면 n / N만)
         for (let k = 0; k < N; k++) {
           const b = document.createElement("button");
-          b.type = "button"; b.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (k + 1).toLocaleString(H.lang) }));
+          b.type = "button"; b.setAttribute("aria-label", uiText("gb_nth", "{n}번째 글", { n: (N - k).toLocaleString(H.lang) }));
           b.addEventListener("click", () => { if (mode === "read" && k !== idx) show(k, k > idx ? 1 : -1); });
           segs.append(b);
         }
