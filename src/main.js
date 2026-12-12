@@ -339,6 +339,21 @@
       replay(yrs, "-45% 0px -45% 0px");
       replay(gates, "0px 0px -55% 0px");
     }
+    // 12/13 동원 "걸어온 길 눌렀는데 왜 이게 처음에 나와" — #y1은 1995 줄 글자를 화면 맨 위에 붙여 2013이 먼저 보였음. 연도 링크(메뉴 · 찾기 · 주소)는 그 연도 칸이 화면 가운데에 오게
+    const toYear = (id, soft) => {
+      const el = document.getElementById(id), yr = el && el.closest(".hub .yr");
+      if (!yr) return false;
+      scrollTo({ top: yr.getBoundingClientRect().top + scrollY + yr.offsetHeight / 2 - innerHeight / 2, behavior: soft && motion ? "smooth" : "auto" });
+      return true;
+    };
+    docOn("click", ev => {
+      const a = ev.target.closest && ev.target.closest('a[href*="#y"]');
+      if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const u = new URL(a.href, location.href), m = /^#(y\d+)$/.exec(u.hash);
+      if (m && u.origin === location.origin && u.pathname === location.pathname && toYear(m[1], true)) ev.preventDefault();
+    });
+    const h0 = /^#(y\d+)$/.exec(location.hash);
+    if (h0) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => { if (!dead) toYear(h0[1], false); }));
     // 12/13 다섯 칸이 화면 위쪽에 있는 동안은 메뉴 아래 흰 안개(.fog.t 96px)를 걷음 — 칸 윗부분(사진 · 출처 · 준비 중)이 하얗게 가려졌음(동원 캡처)
     const fogOff = new IntersectionObserver(es => H.classList.toggle("gps-top", es[es.length - 1].isIntersecting), { rootMargin: "0px 0px -75% 0px" });
     fogOff.observe(g1);
