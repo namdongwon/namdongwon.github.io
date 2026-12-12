@@ -3524,5 +3524,45 @@
     "ru": "Закрыть",
     "es": "Cerrar",
     "fr": "Fermer"
+  },
+  "gp_book": {
+    "ko": "첫 시집, 예순 편",
+    "en": "A first collection, sixty poems",
+    "ja": "第一詩集、六十篇",
+    "ru": "Первый сборник, шестьдесят стихотворений",
+    "es": "Primer poemario, sesenta poemas",
+    "fr": "Premier recueil, soixante poèmes"
+  },
+  "gp_photo": {
+    "ko": "걷다가 멈춘 자리",
+    "en": "Where a walk paused",
+    "ja": "歩いていて立ち止まった場所",
+    "ru": "Остановки на прогулке",
+    "es": "Las paradas de un paseo",
+    "fr": "Les haltes d’une promenade"
+  },
+  "gp_video": {
+    "ko": "겪고 나서 하는 말",
+    "en": "What there is to say afterwards",
+    "ja": "経験したあとに語ること",
+    "ru": "Слова после пережитого",
+    "es": "Lo que se dice después de vivirlo",
+    "fr": "Ce qu’on dit après l’avoir vécu"
+  },
+  "gp_music": {
+    "ko": "겹친 진동",
+    "en": "Overlapping vibrations",
+    "ja": "重なる振動",
+    "ru": "Наложенные колебания",
+    "es": "Vibraciones superpuestas",
+    "fr": "Vibrations superposées"
+  },
+  "gp_rococo": {
+    "ko": "작품 앞에서의 나를 남겨요",
+    "en": "Keep who you were in front of the work",
+    "ja": "作品の前にいた自分を残します",
+    "ru": "Сохраните себя перед произведением",
+    "es": "Guarda quién eras ante la obra",
+    "fr": "Gardez qui vous étiez devant l’œuvre"
   }
 }

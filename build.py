@@ -2784,7 +2784,7 @@ def render(site, poem, videos, photos, lang="ko"):
         cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
         doors_html += (f'<a class="gp gp-{pg_}{" on" if pg_ == "photo" else ""}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
                        f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'
-                       f'<span class="gp-st"><span class="gp-big">{e(navname[key_])}</span><span class="gp-more"><span class="gp-t">{h_}</span>'
+                       f'<span class="gp-st"><span class="gp-big">{e(navname[key_])}</span><span class="gp-more"><span class="gp-t">{t("gp_" + pg_)}</span>'
                        f'<span class="gp-go">{go_ or t("door_go", page=e(navname[key_]))}<i aria-hidden="true">→</i></span></span></span></span></a>')
 
     def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
