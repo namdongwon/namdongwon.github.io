@@ -2063,10 +2063,10 @@ def render(site, poem, videos, photos, lang="ko"):
         dot = '<span class="ct-dt" aria-hidden="true"></span>' if closed_dot else '<span class="ct-dt f" aria-hidden="true"></span>'
         return (f'<div class="ct-path" data-k="{k}" style="--n:{n - 1}"><svg class="ct-edge" aria-hidden="true"><rect class="b" pathLength="1"/><rect class="k" pathLength="1"/></svg>{ic}'
                 f'<button type="button" class="ct-ph" aria-expanded="false" aria-controls="ct-gd-{k}"><span class="ct-hd"><span class="ct-no">{n:02d}</span>'
-                f'<span class="ct-nm">{name}</span><span class="ct-sn">{sn}</span><span class="ct-st">{dot}{st}</span></span></button>'
+                f'<span class="ct-nm">{name}</span><span class="ct-sn">{sn}</span></span></button>'
                 f'<div class="ct-gd" id="ct-gd-{k}"><div><div class="ct-gi">{gd}</div></div></div></div>')
     ct_mail = (f'<span class="ct-gk">{t("mail")}</span><div class="ct-mrow"><a class="ml ct-addr" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
-               f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></div><p class="ct-fail" hidden></p><p class="ct-gt">{t("ct_mail_g")}</p>') if em.get("user") and em.get("domain") else f'<p class="ct-gt">{t("ct_mail_g")}</p>'
+               f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></div><p class="ct-fail" hidden></p>') if em.get("user") and em.get("domain") else ''
     ct_paths_html = (f'<div class="ct-paths" role="group" aria-label="{t("ct_paths")}">'
              + ct_path(1, "ig", t("ct_ig_n"), t("ct_ig_s"), t("ct_st_ig"), False,
                        f'<span class="ct-gk">{e(L["ficon_names"].split("|")[0])}</span><span class="ct-big">{e(ig_h)}</span><a class="ct-go" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener">{t("ask_off")} ↗</a>')

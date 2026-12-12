@@ -1415,7 +1415,7 @@
       },
       {
         "q": "강연, 협업, 번역, 인터뷰 문의는 어디로 하나요?",
-        "a": "위의 메일로 보내 주세요. 제목에 [강연], [협업]처럼 문의 종류를 적어 주시면 먼저 확인하고, 사흘 안에 답장드릴게요."
+        "a": "위의 메일로 보내 주세요."
       },
       {
         "q": "제 시를 읽고 조언해 주실 수 있나요?",
@@ -1612,7 +1612,7 @@
         },
         {
           "q": "Where should I send talk, collaboration, translation or interview requests?",
-          "a": "Please use the email above. Put the kind of request in the subject, like [Talk] or [Collaboration], and I will reply within three days."
+          "a": "Please use the email above."
         },
         {
           "q": "Could you read my poems and give me advice?",
@@ -1715,7 +1715,7 @@
         },
         {
           "q": "講演・コラボ・翻訳・取材のご依頼はどちらへ？",
-          "a": "上のメールにお送りください。件名に［講演］［コラボ］のように種類を書いていただければ先に確認し、三日以内にお返事します。"
+          "a": "上のメールにお送りください。"
         },
         {
           "q": "私の詩を読んで、アドバイスをいただけますか？",
@@ -1818,7 +1818,7 @@
         },
         {
           "q": "Куда писать с предложениями о выступлениях, сотрудничестве, переводе или интервью?",
-          "a": "Пожалуйста, на почту выше. Укажите в теме вид запроса, например [Выступление] или [Сотрудничество], — я отвечу в течение трёх дней."
+          "a": "Пожалуйста, на почту выше."
         },
         {
           "q": "Не могли бы вы прочитать мои стихи и что-нибудь посоветовать?",
@@ -1921,7 +1921,7 @@
         },
         {
           "q": "¿Adónde envío solicitudes de charlas, colaboraciones, traducciones o entrevistas?",
-          "a": "Escríbeme al correo de arriba. Indica el tipo de solicitud en el asunto, como [Charla] o [Colaboración], y te responderé en un plazo de tres días."
+          "a": "Escríbeme al correo de arriba."
         },
         {
           "q": "¿Podrías leer mis poemas y darme algún consejo?",
@@ -2024,7 +2024,7 @@
         },
         {
           "q": "À qui adresser les demandes de conférence, de collaboration, de traduction ou d’entretien ?",
-          "a": "Écrivez-moi à l’adresse e-mail ci-dessus. Indiquez le type de demande dans l’objet, par exemple [Conférence] ou [Collaboration], et je vous répondrai sous trois jours."
+          "a": "Écrivez-moi à l’adresse e-mail ci-dessus."
         },
         {
           "q": "Pourriez-vous lire mes poèmes et me donner des conseils ?",
