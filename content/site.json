@@ -1420,10 +1420,6 @@
       {
         "q": "제 시를 읽고 조언해 주실 수 있나요?",
         "a": "마음은 감사해요. 다만 보내 주시는 원고를 따로 읽고 평해 드리지는 못해요."
-      },
-      {
-        "q": "회사 다니면서 시는 언제 쓰시나요?",
-        "a": "출퇴근길이나 점심시간에 떠오른 줄을 휴대폰 메모장에 적어 둬요. 시는 그 메모들 사이에서 천천히 자라요."
       }
     ]
   },
@@ -1621,10 +1617,6 @@
         {
           "q": "Could you read my poems and give me advice?",
           "a": "Thank you for thinking of me. I’m sorry, but I can’t read or comment on manuscripts individually."
-        },
-        {
-          "q": "When do you write, with a day job?",
-          "a": "I jot down lines that come to me on the commute or at lunch in the notes app on my phone. The poems grow slowly among those notes."
         }
       ]
     },
@@ -1728,10 +1720,6 @@
         {
           "q": "私の詩を読んで、アドバイスをいただけますか？",
           "a": "お気持ちはありがたく受け取ります。ただ、お送りいただく原稿を個別に読んで講評することはできません。"
-        },
-        {
-          "q": "会社に勤めながら、いつ詩を書いていますか？",
-          "a": "通勤の道や昼休みに浮かんだ一行を、スマートフォンのメモに書き留めています。詩はそのメモのあいだで、ゆっくり育っていきます。"
         }
       ]
     },
@@ -1835,10 +1823,6 @@
         {
           "q": "Не могли бы вы прочитать мои стихи и что-нибудь посоветовать?",
           "a": "Спасибо, что подумали обо мне. К сожалению, я не могу читать и разбирать присланные рукописи."
-        },
-        {
-          "q": "Когда вы пишете, если работаете в офисе?",
-          "a": "Строки, которые приходят по дороге на работу или в обед, я записываю в заметки на телефоне. Стихи понемногу вырастают среди этих заметок."
         }
       ]
     },
@@ -1942,10 +1926,6 @@
         {
           "q": "¿Podrías leer mis poemas y darme algún consejo?",
           "a": "Gracias por pensar en mí. Lo siento, pero no puedo leer ni comentar manuscritos de forma individual."
-        },
-        {
-          "q": "Con un trabajo de oficina, ¿cuándo escribes?",
-          "a": "Apunto en las notas del teléfono los versos que se me ocurren de camino al trabajo o a la hora del almuerzo. Los poemas crecen despacio entre esas notas."
         }
       ]
     },
@@ -2049,10 +2029,6 @@
         {
           "q": "Pourriez-vous lire mes poèmes et me donner des conseils ?",
           "a": "Merci d’avoir pensé à moi. Je suis désolé, mais je ne peux ni lire ni commenter les manuscrits au cas par cas."
-        },
-        {
-          "q": "Avec un emploi de bureau, quand écrivez-vous ?",
-          "a": "Je note dans le bloc-notes de mon téléphone les vers qui me viennent sur le trajet du travail ou à la pause déjeuner. Les poèmes grandissent lentement parmi ces notes."
         }
       ]
     },

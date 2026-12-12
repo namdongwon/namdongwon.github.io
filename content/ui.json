@@ -1051,12 +1051,12 @@
     "fr": "Contact"
   },
   "contact_title": {
-    "ko": "남동원에게",
-    "en": "Dear Dongwon",
-    "ja": "ナム・ドンウォンへ",
-    "ru": "Нам Донвону",
-    "es": "Querido Dongwon",
-    "fr": "Cher Dongwon"
+    "ko": "Contact",
+    "en": "Contact",
+    "ja": "Contact",
+    "ru": "Contact",
+    "es": "Contact",
+    "fr": "Contact"
   },
   "form_name": {
     "ko": "이름 (선택)",

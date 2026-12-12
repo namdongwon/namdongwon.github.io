@@ -2025,7 +2025,6 @@ def render(site, poem, videos, photos, lang="ko"):
     if c["formspree_id"]:
         raise SystemExit("문의 폼(contact.formspree_id)은 10/27 B로 쓰지 않기로 함 — 다시 켜려면 동의 두 칸(시안 A)과 처리방침 1 · 2절을 먼저 맞출 것")
     endpoint = ""
-    lead = "<br>".join(e(x) for x in c["lead_lines"])
     # 자주 묻는 질문(11/5 동원 "FAQ를 넣는다고 한다면" → 원고 기준/웹사이트 FAQ 원고_v1.md · 목업 FAQ시안_v1 'A 접힘 (권장)' — 프라다 · 고야드 고객 서비스 꼴):
     # 연락 칸 오른쪽 메일 · 링크 아래 · 브라우저 접힘 칸(details — 자바스크립트 없이도 열림) · 첫 질문만 펼침 · 찾기(⌘K)로 오면 그 질문이 펼쳐진 채(main.js 깊은 링크)
     fq = c.get("faq") or []
@@ -2954,7 +2953,7 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "contact": f"""  <section id="contact" class="ct" aria-labelledby="contact-t">
     <p class="label">{t("label_contact")}</p>
-    <div class="l"><h2 class="h2" id="contact-t">{t("contact_title")}</h2><p class="lead">{lead}</p><span class="ct-rule" aria-hidden="true"></span><p class="sns">{sns}</p></div>
+    <div class="l"><h2 class="h2" id="contact-t" lang="en">{t("contact_title")}</h2></div>
     <div class="r">{ct_paths_html}{faq}</div>
   </section>
 """,
