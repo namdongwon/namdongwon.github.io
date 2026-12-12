@@ -2213,7 +2213,7 @@ def render(site, poem, videos, photos, lang="ko"):
 
     def mlines(v):
         if v == "@years":
-            return list(dict.fromkeys(r["year"] for r in row_lang(tb["years"]["items"], lang) if r["text"]))[:6]  # 같은 해는 한 번
+            return list(dict.fromkeys(r["year"] for r in row_lang(tb["years"]["items"], lang) if r["text"]))  # 같은 해는 한 번 · 모두(12/13 — 앞 여섯만 읽어 '1995 — 2024'로 보였음)
         if v == "@faq":
             return [plain(x["q"]) for x in (S["contact"].get("faq") or [])][:4]
         if v == "@toc6":
@@ -2337,8 +2337,8 @@ def render(site, poem, videos, photos, lang="ko"):
         cs = pane["cards"]
         vis = [c_ for c_ in cs if c_.get("show", True)]
         sep = ", " if lang == "ko" else "、" if lang == "ja" else " "
-        kick = sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
-        yrs = mlines("@years")
+        kick = mtext(pane["kick"], "소개 멘트") if pane.get("kick") else sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
+        yrs = sorted(mlines("@years"))  # 첫 해 — 끝 해
         nfaq = len(S["contact"].get("faq") or [])
         arr = '<span aria-hidden="true">→</span>'
         rows = [(vis[1], arr), (vis[2], f"{yrs[0]} — {yrs[-1]}" if yrs else arr), (vis[3], str(nfaq) if nfaq else arr)] + [(c_, arr) for c_ in cs if c_.get("n") == "ui:nav_cta"][:1]

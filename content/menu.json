@@ -108,6 +108,14 @@
       ],
       "about": {
         "photo": "img/me.webp"
+      },
+      "kick": {
+        "ko": "AAA",
+        "en": "AAA",
+        "ja": "AAA",
+        "ru": "AAA",
+        "es": "AAA",
+        "fr": "AAA"
       }
     },
     "book": {
