@@ -269,7 +269,14 @@
     if (!hub) return;
     const yrs = [...hub.querySelectorAll(".yr")], rail = hub.querySelector(".rail"), chron = hub.querySelector(".chron"), flow = hub.querySelector(".hflow");
     const thread = hub.querySelector(".thread"), ink = thread && thread.firstElementChild, odo = hub.querySelector(".odo"), ticks = [...hub.querySelectorAll(".ticks button")];
-    const g1 = hub.querySelector(".gate.first"), gates = [...hub.querySelectorAll(".gate")];
+    const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
+    // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어지고, 벗어나도 마지막 칸이 열린 채(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
+    const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
+    cells.forEach(a => {
+      const open_ = () => cells.forEach(x => x.classList.toggle("on", x === a));
+      a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });
+      a.addEventListener("focus", open_);
+    });
     if (!yrs.length || !g1 || !thread) return;  // 연도 롤(.rail · .odo)은 11/24 뺌 — 있으면 쓰고 없으면 건너뜀
     if (motion) hub.classList.add("mo");
     else { yrs.forEach(y => y.classList.add("in")); gates.forEach(g => g.classList.add("in")); }
@@ -3875,8 +3882,8 @@
       if (me.classList.contains("hub")) {
         me.querySelectorAll(".yr").forEach(n => s.push([at(n) + n.offsetHeight / 2 - (innerHeight + th) / 2, "y"]));  // 12/13 D안 — 연도 칸 하나가 화면 가운데(올릴 땐 띠 아래 남은 화면의 가운데)
         // 넓은 창(1024~)은 문 하나 = 화면 한 장(style.css · 칸 높이 = 화면) — 문 칸 맨 위가 화면 맨 위(내릴 때 띠 숨음) · 띠 바로 아래(올릴 때) → 이웃 문은 안 보임 · 좁은 창은 위 선이 띠 아래 + 44
-        const one = innerWidth >= 1024;
-        me.querySelectorAll(".gate").forEach(g => s.push([at(g) - th - (one ? 0 : GAP), ""]));
+        const one = innerWidth >= 768;
+        me.querySelectorAll(".gps").forEach(g => s.push([at(g) - th - (one ? 0 : GAP), ""]));
       }
       let n = me.nextElementSibling;
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
@@ -4076,7 +4083,7 @@
     // 연혁 구간은 왼쪽 연도 롤(.rail)이 같은 몫이라 롤이 떠 있는 동안만 물러남(아래 hide)
     const items = hub
       ? [[names[0], null], [names[1], me], [(me.querySelector(".rail .rk") || {}).textContent || uiText("si_years", "연표"), me.querySelector(".chron")],
-         ...[...me.querySelectorAll(".gate")].map(g => [(g.querySelector(".g-lab span:nth-child(3)") || {}).textContent || "", g])].filter(([n, el], i) => i === 0 || (n && el))
+         ...[...me.querySelectorAll(".gps")].map(g => [g.dataset.si || "", g])].filter(([n, el], i) => i === 0 || (n && el))
       : names.map((n, i) => [n, [null, me, me.querySelector(".now"), me.querySelector(".rec"), document.querySelector(".nxp")][i]]).filter(([, el], i) => i === 0 || el);
     if (items.length < 3) return;
     const nav = document.createElement("nav");

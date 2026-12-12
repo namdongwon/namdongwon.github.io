@@ -2722,13 +2722,6 @@ def render(site, poem, videos, photos, lang="ko"):
     chron = "".join(yrow(i, y, rows) for i, (y, rows) in enumerate(yg))
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 갈래 문 — 원고에서: 시집(site.json book) · 인스타그램(사진 피드 — 동원이 설명을 단 사진 가운데 맨 앞) · 유튜브(videos.json 다음 편 · 공식 스틸) · 방명록(실린 글 수 · 엽서 꼴 글 칸)
-    def gate(n, key, side, frame, cap_l, cap_r, mt, title, lines, go_href, go_txt, tcls=""):
-        lab = f'<p class="g-lab" style="--i:0"><span class="g-no">{n:02d}</span><span class="g-dash"></span><span>{e(navname[key])}</span>' + (f'<span class="g-mt">{mt}</span>' if mt else "") + "</p>"
-        lns = "".join(f'<p class="g-l{" g-st" if j else ""}" style="--i:{j + 2}">{x}</p>' for j, x in enumerate(lines) if x)
-        return (f'<article class="gate{" g-rt" if side else ""}{" first" if n == 1 else ""}" id="g{n}" aria-labelledby="g{n}-t">' + ('<i class="knot" aria-hidden="true"></i>' if n == 1 else "")
-                + f'<div class="g-ph"><a class="g-fr" href="{go_href}" tabindex="-1" aria-hidden="true"><span class="g-zm">{frame}</span></a>'
-                + (f'<p class="g-cap"><span>{cap_l}</span><span class="g-k">{cap_r}</span></p>' if cap_l or cap_r else "") + "</div>"
-                + f'<div class="g-tx"><div class="g-hd">{lab}<h3 id="g{n}-t" class="{tcls}" style="--i:1">{title}</h3></div><div class="g-bd">{lns}<p style="--i:{len(lines) + 2}"><a class="g-go" href="{go_href}">{go_txt}<i aria-hidden="true">→</i></a></p></div></div></article>')
     # 11/23 밤 동원 "지금 로코코라던가 다른 것들도 많이 생겼잖아" — 문은 맨 위 메뉴 차례(NAV_PG, 소개 빼고): 시집 · 인스타그램 · 유튜브 · 음악 · 로코코 · 방명록.
     # 문마다 제목은 그 페이지 한 줄(next_d_* — 다음 페이지 카드와 같은 글 · 이 페이지엔 카드가 없음), 둘째 줄은 원고의 지금 상태(출간일 · 게시물 수 · 첫 편 · 앨범 · 앱 · 실린 글) · 그림은 메뉴 펼침 판(sr_th)과 같은 그림
     # 연표(2026 시집 · 유튜브 줄)와 같은 말이 겹치지 않게 시집 제목 · 채널 이름은 문 제목에 쓰지 않음
@@ -2768,11 +2761,9 @@ def render(site, poem, videos, photos, lang="ko"):
         pre_ = RC.get("status") == "preparing"
         return (f'<span class="g-pic g-app"><img src="{P}assets/img/rococo-icon.png" alt="" loading="lazy" decoding="async">{SOON_B if pre_ else ""}</span>',
                 "", "", "", rc_t("oneliner"), [rc_t("soon_web") if pre_ else ""], None)
-    def g_gb():
-        card_ = (f'<span class="g-pic g-post"><span class="g-card"><span class="g-to">{t("gb_to")}</span><span class="g-fl">{t("gb_text")}<i>{t("gb_text_hint")}</i></span>'
-                 f'<span class="g-ruled"><span class="g-caret"></span></span><span class="g-ft"><span class="g-cnt">0 / {gb_max_txt(lang)}</span><span class="g-send">{t("gb_send")}</span></span></span></span>')
-        return (card_, t("gb_when"), "", "", t("next_d_guestbook"), [t("door_gb_n", n=num_txt(len(gbook), lang)) if gbook else t("gb_empty")], t("mm_write"))
-    GATE = {"book": ("poem", g_book), "photo": ("photo", g_photo), "video": ("video", g_video), "music": ("music", g_music), "rococo": ("rococo", g_rococo), "guestbook": ("guestbook", g_gb)}
+    # 12/13 동원 "밑에는 이거로 바꾸자 스크롤이 길어서" · "방명록까지는 있을 필요없어 5개로" — 갈래 문 여섯(화면 여섯 장)을 한 화면 다섯 칸으로(시안 랜딩장면 C_한눈에).
+    # 칸 전체가 그 페이지 링크 · 올리거나 초점을 받은 칸이 넓어짐(main.js .gps) · 처음엔 사진 칸이 열림 · 영상 스틸은 출처를 칸 위에 늘 보임
+    GATE = {"book": ("poem", g_book), "photo": ("photo", g_photo), "video": ("video", g_video), "music": ("music", g_music), "rococo": ("rococo", g_rococo)}
     doors_html, gn = "", 0
     for pg_ in NAV_PG:
         if pg_ not in GATE:
@@ -2783,7 +2774,11 @@ def render(site, poem, videos, photos, lang="ko"):
             continue
         fr_, cl_, cr_, mt_, h_, ls_, go_ = got
         gn += 1
-        doors_html += gate(gn, key_, (gn + 1) % 2, fr_, cl_, cr_, mt_, h_, ls_, f"~R~{pg_}/", go_ or t("door_go", page=e(navname[key_])))
+        cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
+        doors_html += (f'<a class="gp gp-{pg_}{" on" if pg_ == "photo" else ""}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
+                       f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'
+                       f'<span class="gp-st"><span class="gp-big">{e(navname[key_])}</span><span class="gp-more"><span class="gp-t">{h_}</span>'
+                       f'<span class="gp-go">{go_ or t("door_go", page=e(navname[key_]))}<i aria-hidden="true">→</i></span></span></span></span></a>')
 
     def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
         # 첫 화면(아이콘 · 슬로건 두 줄 · 한 줄 · 홈 폰 떠오름) → 넓은 창은 폰이 붙고 왼쪽 기능 ①~⑤ 진행(지금 것만 먹 · 나머지 .2 · 폰 화면 겹쳐 바뀜 · 01/05 · 눈금 · 폰 밖 카드) → 믿음 두 줄 → 끝 칸
@@ -2931,7 +2926,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p><i class="hi-line" aria-hidden="true"></i></div>
     <div class="hflow"><div class="thread" aria-hidden="true"><i></i></div>
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
-      <div class="gates">{doors_html}</div></div>
+      <div class="gps" data-si="{t("foot_pages")}"><div class="gps-row">{doors_html}</div></div></div>
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
