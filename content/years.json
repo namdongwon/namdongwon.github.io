@@ -106,33 +106,6 @@
     {
       "year": "2023",
       "month": "",
-      "text": "전시 기획 독학",
-      "note": "",
-      "url": "",
-      "en": {
-        "text": "Self-study in exhibition curating",
-        "note": ""
-      },
-      "ja": {
-        "text": "展示企画を独学",
-        "note": ""
-      },
-      "ru": {
-        "text": "Самостоятельное изучение выставочного кураторства",
-        "note": ""
-      },
-      "es": {
-        "text": "Estudia comisariado de exposiciones de forma autodidacta",
-        "note": ""
-      },
-      "fr": {
-        "text": "Étudie le commissariat d’exposition en autodidacte",
-        "note": ""
-      }
-    },
-    {
-      "year": "2023",
-      "month": "",
       "text": "미술학 독학",
       "note": "",
       "url": "",
@@ -154,6 +127,33 @@
       },
       "fr": {
         "text": "Étudie la théorie de l’art en autodidacte",
+        "note": ""
+      }
+    },
+    {
+      "year": "2024",
+      "month": "",
+      "text": "전시 기획 독학",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "Self-study in exhibition curating",
+        "note": ""
+      },
+      "ja": {
+        "text": "展示企画を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение выставочного кураторства",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia comisariado de exposiciones de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie le commissariat d’exposition en autodidacte",
         "note": ""
       }
     },
