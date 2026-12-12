@@ -57,7 +57,7 @@
     {
       "year": "2019",
       "month": "",
-      "text": "사진 공부 시작",
+      "text": "사진 독학",
       "note": "",
       "url": "",
       "en": {
@@ -84,7 +84,7 @@
     {
       "year": "2023",
       "month": "",
-      "text": "전시 기록 시작",
+      "text": "전시 기획 독학",
       "note": "",
       "url": "",
       "en": {
@@ -109,9 +109,9 @@
       }
     },
     {
-      "year": "2024",
+      "year": "2023",
       "month": "",
-      "text": "미술 공부 시작",
+      "text": "미술 독학",
       "note": "",
       "url": "",
       "en": {
@@ -138,7 +138,18 @@
     {
       "year": "2026",
       "month": "",
-      "text": "시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』",
+      "text": "시 독학",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "",
+        "note": ""
+      }
+    },
+    {
+      "year": "2026",
+      "month": "",
+      "text": "시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』 출간",
       "note": "",
       "url": "",
       "en": {
@@ -165,34 +176,7 @@
     {
       "year": "2026",
       "month": "",
-      "text": "유튜브 ‘아름다울 남’",
-      "note": "",
-      "url": "",
-      "en": {
-        "text": "YouTube channel Beautiful Nam",
-        "note": ""
-      },
-      "ja": {
-        "text": "YouTube「美しいナム」",
-        "note": ""
-      },
-      "ru": {
-        "text": "YouTube-канал «Прекрасный Нам»",
-        "note": ""
-      },
-      "es": {
-        "text": "Canal de YouTube «Bello Nam»",
-        "note": ""
-      },
-      "fr": {
-        "text": "Chaîne YouTube « Beau Nam »",
-        "note": ""
-      }
-    },
-    {
-      "year": "2026",
-      "month": "",
-      "text": "웹사이트 ‘namdongwon.com’",
+      "text": "웹사이트 ‘namdongwon.com’ 제작",
       "note": "",
       "url": "",
       "en": {
@@ -217,9 +201,36 @@
       }
     },
     {
-      "year": "2026",
+      "year": "2027",
       "month": "",
-      "text": "앱 ‘로코코’",
+      "text": "유튜브 ‘아름다울 남’ 운영 시작",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "YouTube channel Beautiful Nam",
+        "note": ""
+      },
+      "ja": {
+        "text": "YouTube「美しいナム」",
+        "note": ""
+      },
+      "ru": {
+        "text": "YouTube-канал «Прекрасный Нам»",
+        "note": ""
+      },
+      "es": {
+        "text": "Canal de YouTube «Bello Nam»",
+        "note": ""
+      },
+      "fr": {
+        "text": "Chaîne YouTube « Beau Nam »",
+        "note": ""
+      }
+    },
+    {
+      "year": "2027",
+      "month": "",
+      "text": "웹앱 ‘로코코’ 론칭",
       "note": "",
       "url": "",
       "en": {
