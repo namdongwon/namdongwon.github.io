@@ -34,23 +34,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Began keeping a film log",
+        "text": "Self-study in film studies",
         "note": ""
       },
       "ja": {
-        "text": "映画の記録を始める",
+        "text": "映画学を独学",
         "note": ""
       },
       "ru": {
-        "text": "Начал вести дневник фильмов",
+        "text": "Самостоятельное изучение киноведения",
         "note": ""
       },
       "es": {
-        "text": "Empieza a llevar un diario de cine",
+        "text": "Estudia cine de forma autodidacta",
         "note": ""
       },
       "fr": {
-        "text": "Commence à tenir un journal de cinéma",
+        "text": "Étudie le cinéma en autodidacte",
         "note": ""
       }
     },
@@ -61,23 +61,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Began studying photography",
+        "text": "Self-study in photography",
         "note": ""
       },
       "ja": {
-        "text": "写真を学び始める",
+        "text": "写真学を独学",
         "note": ""
       },
       "ru": {
-        "text": "Начал изучать фотографию",
+        "text": "Самостоятельное изучение фотографии",
         "note": ""
       },
       "es": {
-        "text": "Empieza a estudiar fotografía",
+        "text": "Estudia fotografía de forma autodidacta",
         "note": ""
       },
       "fr": {
-        "text": "Commence à étudier la photographie",
+        "text": "Étudie la photographie en autodidacte",
         "note": ""
       }
     },
@@ -88,23 +88,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Began keeping an exhibition log",
+        "text": "Self-study in exhibition curating",
         "note": ""
       },
       "ja": {
-        "text": "展示の記録を始める",
+        "text": "展示企画を独学",
         "note": ""
       },
       "ru": {
-        "text": "Начал вести дневник выставок",
+        "text": "Самостоятельное изучение выставочного кураторства",
         "note": ""
       },
       "es": {
-        "text": "Empieza a llevar un diario de exposiciones",
+        "text": "Estudia comisariado de exposiciones de forma autodidacta",
         "note": ""
       },
       "fr": {
-        "text": "Commence à tenir un journal d’expositions",
+        "text": "Étudie le commissariat d’exposition en autodidacte",
         "note": ""
       }
     },
@@ -115,23 +115,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Began studying art",
+        "text": "Self-study in art studies",
         "note": ""
       },
       "ja": {
-        "text": "美術を学び始める",
+        "text": "美術学を独学",
         "note": ""
       },
       "ru": {
-        "text": "Начал изучать искусство",
+        "text": "Самостоятельное изучение искусствоведения",
         "note": ""
       },
       "es": {
-        "text": "Empieza a estudiar arte",
+        "text": "Estudia teoría del arte de forma autodidacta",
         "note": ""
       },
       "fr": {
-        "text": "Commence à étudier l’art",
+        "text": "Étudie la théorie de l’art en autodidacte",
         "note": ""
       }
     },
@@ -142,7 +142,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "",
+        "text": "Self-study in poetics",
+        "note": ""
+      },
+      "ja": {
+        "text": "詩学を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение поэтики",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia poética de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie la poétique en autodidacte",
         "note": ""
       }
     },
@@ -153,23 +169,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Poetry collection *Open the Door, Step Out, and It Is Full of Living Things*",
+        "text": "Poetry collection *Open the Door, Step Out, and It Is Full of Living Things* published",
         "note": ""
       },
       "ja": {
-        "text": "詩集『扉をあけて出ると、生きているものたちで満ちている』",
+        "text": "詩集『扉をあけて出ると、生きているものたちで満ちている』刊行",
         "note": ""
       },
       "ru": {
-        "text": "Сборник стихов «Открой дверь и выйди — всё полно живого»",
+        "text": "Выход сборника стихов «Открой дверь и выйди — всё полно живого»",
         "note": ""
       },
       "es": {
-        "text": "Poemario *Abre la puerta, sal, y todo está lleno de seres vivos*",
+        "text": "Publica el poemario *Abre la puerta, sal, y todo está lleno de seres vivos*",
         "note": ""
       },
       "fr": {
-        "text": "Recueil *Ouvre la porte, sors, et tout est plein d’êtres vivants*",
+        "text": "Publie le recueil *Ouvre la porte, sors, et tout est plein d’êtres vivants*",
         "note": ""
       }
     },
@@ -180,23 +196,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "Website namdongwon.com",
+        "text": "Website namdongwon.com built",
         "note": ""
       },
       "ja": {
-        "text": "ウェブサイト「namdongwon.com」",
+        "text": "ウェブサイト「namdongwon.com」制作",
         "note": ""
       },
       "ru": {
-        "text": "Сайт «namdongwon.com»",
+        "text": "Создание сайта «namdongwon.com»",
         "note": ""
       },
       "es": {
-        "text": "Sitio web namdongwon.com",
+        "text": "Crea el sitio web namdongwon.com",
         "note": ""
       },
       "fr": {
-        "text": "Site web namdongwon.com",
+        "text": "Crée le site web namdongwon.com",
         "note": ""
       }
     },
@@ -207,23 +223,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "YouTube channel Beautiful Nam",
+        "text": "Launch of the YouTube channel Beautiful Nam",
         "note": ""
       },
       "ja": {
-        "text": "YouTube「美しいナム」",
+        "text": "YouTube「美しいナム」運営開始",
         "note": ""
       },
       "ru": {
-        "text": "YouTube-канал «Прекрасный Нам»",
+        "text": "Запуск YouTube-канала «Прекрасный Нам»",
         "note": ""
       },
       "es": {
-        "text": "Canal de YouTube «Bello Nam»",
+        "text": "Pone en marcha el canal de YouTube «Bello Nam»",
         "note": ""
       },
       "fr": {
-        "text": "Chaîne YouTube « Beau Nam »",
+        "text": "Lance la chaîne YouTube « Beau Nam »",
         "note": ""
       }
     },
@@ -234,23 +250,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "App Rococo",
+        "text": "Launch of the web app Rococo",
         "note": ""
       },
       "ja": {
-        "text": "アプリ「ロココ」",
+        "text": "ウェブアプリ「ロココ」リリース",
         "note": ""
       },
       "ru": {
-        "text": "Приложение «Rococo»",
+        "text": "Запуск веб-приложения «Rococo»",
         "note": ""
       },
       "es": {
-        "text": "Aplicación «Rococo»",
+        "text": "Lanza la aplicación web «Rococo»",
         "note": ""
       },
       "fr": {
-        "text": "Application « Rococo »",
+        "text": "Lance l’application web « Rococo »",
         "note": ""
       }
     }
