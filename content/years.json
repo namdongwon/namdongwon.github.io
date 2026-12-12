@@ -55,6 +55,28 @@
       }
     },
     {
+      "year": "2018",
+      "month": "",
+      "text": "철학 독학",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "",
+        "note": ""
+      }
+    },
+    {
+      "year": "2018",
+      "month": "",
+      "text": "인문학 독학",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "",
+        "note": ""
+      }
+    },
+    {
       "year": "2019",
       "month": "",
       "text": "사진학 독학",
@@ -84,6 +106,33 @@
     {
       "year": "2023",
       "month": "",
+      "text": "미술학 독학",
+      "note": "",
+      "url": "",
+      "en": {
+        "text": "Self-study in art studies",
+        "note": ""
+      },
+      "ja": {
+        "text": "美術学を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение искусствоведения",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia teoría del arte de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie la théorie de l’art en autodidacte",
+        "note": ""
+      }
+    },
+    {
+      "year": "2024",
+      "month": "",
       "text": "전시 기획 독학",
       "note": "",
       "url": "",
@@ -109,29 +158,13 @@
       }
     },
     {
-      "year": "2023",
+      "year": "2025",
       "month": "",
-      "text": "미술학 독학",
+      "text": "공간학 독학",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in art studies",
-        "note": ""
-      },
-      "ja": {
-        "text": "美術学を独学",
-        "note": ""
-      },
-      "ru": {
-        "text": "Самостоятельное изучение искусствоведения",
-        "note": ""
-      },
-      "es": {
-        "text": "Estudia teoría del arte de forma autodidacta",
-        "note": ""
-      },
-      "fr": {
-        "text": "Étudie la théorie de l’art en autodidacte",
+        "text": "",
         "note": ""
       }
     },
