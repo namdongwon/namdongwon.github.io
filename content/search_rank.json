@@ -75,21 +75,21 @@
       }
     },
     {
-      "term": "인스타그램",
+      "term": "사진",
       "en": {
-        "term": "Instagram"
+        "term": "Photos"
       },
       "ja": {
-        "term": "Instagram"
+        "term": "写真"
       },
       "ru": {
-        "term": "Instagram"
+        "term": "Фото"
       },
       "es": {
-        "term": "Instagram"
+        "term": "Fotos"
       },
       "fr": {
-        "term": "Instagram"
+        "term": "Photos"
       }
     },
     {

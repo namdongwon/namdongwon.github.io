@@ -95,32 +95,32 @@
     },
     {
       "label": "전시",
-      "note": "인스타그램",
+      "note": "사진",
       "go": "",
       "q": "전시",
       "en": {
         "label": "Exhibitions",
-        "note": "Instagram",
+        "note": "Photos",
         "q": "exhibition"
       },
       "ja": {
         "label": "展示",
-        "note": "Instagram",
+        "note": "写真",
         "q": "展示"
       },
       "ru": {
         "label": "Выставки",
-        "note": "Instagram",
+        "note": "Фото",
         "q": "выстав"
       },
       "es": {
         "label": "Exposiciones",
-        "note": "Instagram",
+        "note": "Fotos",
         "q": "exposici"
       },
       "fr": {
         "label": "Expositions",
-        "note": "Instagram",
+        "note": "Photos",
         "q": "expos"
       }
     },

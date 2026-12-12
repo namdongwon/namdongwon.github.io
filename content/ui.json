@@ -36,7 +36,7 @@
     "ko": [
       "소개",
       "시집",
-      "인스타그램",
+      "사진",
       "유튜브",
       "연락",
       "방명록",
@@ -46,7 +46,7 @@
     "en": [
       "About",
       "Poetry",
-      "Instagram",
+      "Photos",
       "YouTube",
       "Contact",
       "Guestbook",
@@ -56,7 +56,7 @@
     "ja": [
       "紹介",
       "詩集",
-      "Instagram",
+      "写真",
       "YouTube",
       "お問い合わせ",
       "芳名録",
@@ -66,7 +66,7 @@
     "ru": [
       "Обо мне",
       "Стихи",
-      "Instagram",
+      "Фото",
       "YouTube",
       "Контакты",
       "Гостевая книга",
@@ -76,7 +76,7 @@
     "es": [
       "Sobre mí",
       "Poemario",
-      "Instagram",
+      "Fotos",
       "YouTube",
       "Contacto",
       "Libro de visitas",
@@ -86,7 +86,7 @@
     "fr": [
       "À propos",
       "Poésie",
-      "Instagram",
+      "Photos",
       "YouTube",
       "Contact",
       "Livre d’or",
@@ -520,12 +520,12 @@
     "fr": " · {n} cette année"
   },
   "label_photo": {
-    "ko": "인스타그램",
-    "en": "Instagram",
-    "ja": "Instagram",
-    "ru": "Instagram",
-    "es": "Instagram",
-    "fr": "Instagram"
+    "ko": "사진",
+    "en": "Photos",
+    "ja": "写真",
+    "ru": "Фото",
+    "es": "Fotos",
+    "fr": "Photos"
   },
   "strip": {
     "ko": "사진 {n}장, 옆으로 넘겨 보기",

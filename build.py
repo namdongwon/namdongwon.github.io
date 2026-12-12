@@ -2070,7 +2070,7 @@ def render(site, poem, videos, photos, lang="ko"):
                f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></div><p class="ct-fail" hidden></p><p class="ct-gt">{t("ct_mail_g")}</p>') if em.get("user") and em.get("domain") else f'<p class="ct-gt">{t("ct_mail_g")}</p>'
     ct_paths_html = (f'<div class="ct-paths" role="group" aria-label="{t("ct_paths")}">'
              + ct_path(1, "ig", t("ct_ig_n"), t("ct_ig_s"), t("ct_st_ig"), False,
-                       f'<span class="ct-gk">{L["nav"][2]}</span><span class="ct-big">{e(ig_h)}</span><a class="ct-go" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener">{t("ask_off")} ↗</a>')
+                       f'<span class="ct-gk">{e(L["ficon_names"].split("|")[0])}</span><span class="ct-big">{e(ig_h)}</span><a class="ct-go" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener">{t("ask_off")} ↗</a>')
              + ct_path(2, "mail", t("mail"), t("ct_mail_s"), t("ct_st_mail"), False, ct_mail)
              + ct_path(3, "gb", t("gb_title"), t("ct_gb_s"), t("ct_st_gb"), True,
                        f'<span class="ct-gk">{t("gb_title")}</span><span class="ct-big">{t("next_d_guestbook")}</span><p class="ct-gt">{t("gb_when")}</p><a class="ct-go r" href="~R~guestbook/">{t("gb_title")} <i aria-hidden="true">→</i></a>')
@@ -2399,7 +2399,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
     # main.js · 시험이 읽는 이름 그대로 두고 자리만 옮김 — 설정은 '설정 ∧'를 누르면 바닥 줄 위로 펼침
     icons = "".join(f'<li><a href="{h}" aria-label="{a}"{x}>{FOOT_ICONS[k]}<span class="fnm" aria-hidden="true">{e(fnm[k])}</span></a></li>' for k, h, a, x in (
-        ("ig", e(iu), e(L["nav"][2]), ext), ("yt", e(ch.get("url", "")), e(L["nav"][3]), ext), ("mail", "~R~contact/", L["nav_cta"], "")))
+        ("ig", e(iu), e(L["ficon_names"].split("|")[0]), ext), ("yt", e(ch.get("url", "")), e(L["nav"][3]), ext), ("mail", "~R~contact/", L["nav_cta"], "")))
     dom = e(urlparse(base).netloc or base).upper()
     dom_html = dom.replace(".", '<span class="dot">.</span>')
     colo = (f'<div class="colo ff"><div class="ff-nmw"><a class="ff-nm" href="#" aria-label="{dom} — {t("totop")}">{dom_html}</a></div>'
