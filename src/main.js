@@ -317,7 +317,6 @@
       if (rail) rail.classList.toggle("on", y0 < vh * .6 && gt > vh * .6);  // 실이 첫 문에 넘겨주기 전에 물러남 — 문 그림(x 64)과 겹치지 않게
       const tr = thread.getBoundingClientRect(), h = Math.max(0, Math.min(tr.height, vh * .8 - tr.top));  // 실은 읽는 선보다 앞서 화면 80%까지 — 첫 문이 화면 아래쪽에서 하얗게 기다리지 않게
       ink.style.transform = `scaleY(${tr.height ? (h / tr.height).toFixed(4) : 0})`;
-      if (tr.height && h >= tr.height - .5) g1.classList.add("in");
     };
     const layout = () => { thread.style.height = Math.max(0, g1.getBoundingClientRect().top - flow.getBoundingClientRect().top) + "px"; tick(); };
     addEventListener("scroll", tick, { passive: true });
@@ -329,9 +328,21 @@
       scrollTo({ top: y, behavior: motion ? "smooth" : "auto" });
     }));
     if (motion) {
-      once(yrs, y => y.classList.add("in"), { rootMargin: "0px 0px 0px 0px" });  // 큰 연도가 화면 밑에서 반쯤 잘린 채 기다리지 않게 — 들어오자마자 0.45초
-      once(gates.filter(g => g !== g1), g => g.classList.add("in"), { rootMargin: "0px 0px -40% 0px" });  // 11/24 동원 "아래 것들은 이미 펼쳐져 있어서 뭔가 느낌이 안 살아" — 문 하나 = 화면 한 장(이웃 문은 안 보임)이라 미리 열 까닭이 없어져, 휠로 들어설 때 문 머리가 화면 60% 선을 지나면 그때 열림(시집 문처럼)
+      // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.
+      // 이제 가운데(연도) · 위쪽 45%(다섯 칸)에 올 때 켜고, 화면에 35% 아래만 남으면 꺼서 다시 올 때 또 움직임
+      const replay = (els, band) => {
+        const on_ = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) x.target.classList.add("in"); }), { rootMargin: band });
+        const off_ = new IntersectionObserver(es => es.forEach(x => { if (x.intersectionRatio < .35) x.target.classList.remove("in"); }), { threshold: [0, .35] });
+        els.forEach(el => { on_.observe(el); off_.observe(el); });
+        OFF.push(() => { on_.disconnect(); off_.disconnect(); });
+      };
+      replay(yrs, "-45% 0px -45% 0px");
+      replay(gates, "0px 0px -55% 0px");
     }
+    // 12/13 다섯 칸이 화면 위쪽에 있는 동안은 메뉴 아래 흰 안개(.fog.t 96px)를 걷음 — 칸 윗부분(사진 · 출처 · 준비 중)이 하얗게 가려졌음(동원 캡처)
+    const fogOff = new IntersectionObserver(es => H.classList.toggle("gps-top", es[es.length - 1].isIntersecting), { rootMargin: "0px 0px -75% 0px" });
+    fogOff.observe(g1);
+    OFF.push(() => { fogOff.disconnect(); H.classList.remove("gps-top"); });
     layout();
   })();
 

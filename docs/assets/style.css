@@ -3,11 +3,11 @@
 
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=b847ee9024") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=81e0fa43fb") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=86dbff1caa") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=6ff353a4d4") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=7546e48ba7") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=fed0e2a163") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=abdb5aa784") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=c1f5dcfd4c") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=ee41f89d77") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=e2a43ae095") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=85adf8ad3d") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -3126,7 +3126,7 @@ html:not(.js) .ff-st{display:none}
   .ff-l{order:1;flex:1 1 0;min-width:0;width:auto}
   .ff-r{order:2;width:auto}
 }
-html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
+html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 @media (max-width:767px){.foot .colo.ff .ctl{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;row-gap:12px}}  
 :root[data-motion="reduce"] .foot .colo.ff *,:root[data-motion="reduce"] .foot .colo.ff *::before,:root[data-motion="reduce"] .foot .colo.ff *::after{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] .colo.ff .ff-nm{opacity:1!important}
