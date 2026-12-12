@@ -3873,7 +3873,7 @@
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
       const s = [[0, ""], [me.offsetTop - th, ""]];
       if (me.classList.contains("hub")) {
-        me.querySelectorAll(".yr-n").forEach(n => s.push([at(n) - th - GAP, "y"]));
+        me.querySelectorAll(".yr").forEach(n => s.push([at(n) + n.offsetHeight / 2 - (innerHeight + th) / 2, "y"]));  // 12/13 D안 — 연도 칸 하나가 화면 가운데(올릴 땐 띠 아래 남은 화면의 가운데)
         // 넓은 창(1024~)은 문 하나 = 화면 한 장(style.css · 칸 높이 = 화면) — 문 칸 맨 위가 화면 맨 위(내릴 때 띠 숨음) · 띠 바로 아래(올릴 때) → 이웃 문은 안 보임 · 좁은 창은 위 선이 띠 아래 + 44
         const one = innerWidth >= 1024;
         me.querySelectorAll(".gate").forEach(g => s.push([at(g) - th - (one ? 0 : GAP), ""]));

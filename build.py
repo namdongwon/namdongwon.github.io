@@ -2706,9 +2706,19 @@ def render(site, poem, videos, photos, lang="ko"):
             yg.append([r["year"], []])
         yg[-1][1].append((f"y{yn}", rich(r["text"])))
     def yrow(i, y, rows):  # 11/23 밤 동원 "지금 원고 그대로" — 해마다 줄을 다 보임(전엔 마지막 해를 '네 갈래로 시작' 한 마디로 줄였음)
+        # 12/13 동원 "D로 하자"(시안 기준/브랜드 시안/소개디벨롭시안_v1 D — 플로리스): 옅은 큰 연도를 뒤에 깔고 배운 것을 앞에.
+        # ' 독학'(일본어 'を独学')으로 끝나는 줄은 큰 낱말로 — 같은 해의 낱말은 한 줄에 '·'로 잇고 '독학'은 그 밑에 한 번. 글은 원고 그대로(뒤 꼬리는 눈에만 숨김)
         digits = "".join(f'<span class="yd"><i>{e(c)}</i></span>' for c in str(y))
-        subs = "".join(f'<p class="yr-s" id="{k}">{x}</p>' for k, x in rows)
-        return (f'<article class="yr" data-y="{e(y)}"><h3 class="yr-n" aria-label="{e(y)}"><span class="yw" aria-hidden="true">{digits}</span></h3>{subs}</article>')
+        tail = {"ko": " 독학", "ja": "を独学"}.get(lang)
+        words = [(k, x[: -len(tail)]) for k, x in rows if tail and x.endswith(tail)]
+        big = ""
+        if words:
+            big = ('<div class="yr-ws">' + "".join(f'<p class="yr-s yr-w" id="{k}">{w_}<span class="sr">{tail}</span></p>' for k, w_ in words)
+                   + f'</div><p class="yr-k" aria-hidden="true">{e(tail.lstrip(" を"))}</p>')
+        done = {k for k, _ in words}
+        subs = big + "".join(f'<p class="yr-s yr-l" id="{k}">{x}</p>' for k, x in rows if k not in done)
+        return (f'<article class="yr" data-y="{e(y)}"><h3 class="yr-n" aria-label="{e(y)}"><span class="yw" aria-hidden="true">{digits}</span></h3>'
+                f'<p class="yr-y" aria-hidden="true">{e(y)}</p>{subs}</article>')
     chron = "".join(yrow(i, y, rows) for i, (y, rows) in enumerate(yg))
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 갈래 문 — 원고에서: 시집(site.json book) · 인스타그램(사진 피드 — 동원이 설명을 단 사진 가운데 맨 앞) · 유튜브(videos.json 다음 편 · 공식 스틸) · 방명록(실린 글 수 · 엽서 꼴 글 칸)
@@ -2918,7 +2928,7 @@ def render(site, poem, videos, photos, lang="ko"):
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
         # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
-    <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p></div>
+    <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p><i class="hi-line" aria-hidden="true"></i></div>
     <div class="hflow"><div class="thread" aria-hidden="true"><i></i></div>
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
       <div class="gates">{doors_html}</div></div>
