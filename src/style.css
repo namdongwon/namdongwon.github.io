@@ -1974,6 +1974,8 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp:hover .g-disc .g-vy{animation:maspin 1.8s linear infinite}
 @media (min-width:768px) and (max-width:1199px){.gp-tx{left:12px;right:12px}}
 @media (min-width:1024px){.hub .gps{padding-left:64px;padding-right:64px}}
+/* 12/13 동원 "스크롤 내릴 때 아래 좀 보이잖아 이거 안 보이게" — 마지막 해에 멈췄을 때 다섯 칸이 화면 밑에 비치지 않게 화면 반만큼 띄움(실은 그대로 이어짐) */
+@media (min-width:768px){.hub .yr:last-child{margin-bottom:50svh}}
 .js .hub.mo .gp{opacity:0;translate:0 16px;transition:flex-grow .6s ease-in-out,opacity .45s ease-in-out,translate .45s ease-in-out}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:0s,calc(var(--i) * .06s),calc(var(--i) * .06s)}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}
