@@ -2716,9 +2716,10 @@ def render(site, poem, videos, photos, lang="ko"):
             big = ('<div class="yr-ws">' + "".join(f'<p class="yr-s yr-w" id="{k}">{w_}<span class="sr">{tail}</span></p>' for k, w_ in words)
                    + f'</div><p class="yr-k" aria-hidden="true">{e(tail.lstrip(" を"))}</p>')
         done = {k for k, _ in words}
-        subs = big + "".join(f'<p class="yr-s yr-l" id="{k}">{x}</p>' for k, x in rows if k not in done)
-        return (f'<article class="yr" data-y="{e(y)}"><h3 class="yr-n" aria-label="{e(y)}"><span class="yw" aria-hidden="true">{digits}</span></h3>'
-                f'<p class="yr-y" aria-hidden="true">{e(y)}</p>{subs}</article>')
+        rest = "".join(f'<p class="yr-s yr-l" id="{k}">{x}</p>' for k, x in rows if k not in done)
+        # 12/13 동원 "2026년은 2개로 나눠도 될 거 같다 — 그래야 각각이 각광받지": 배운 것과 그 밖의 일이 같은 해에 있으면 칸을 둘로(배운 것 먼저)
+        return "".join(f'<article class="yr" data-y="{e(y)}"><h3 class="yr-n" aria-label="{e(y)}"><span class="yw" aria-hidden="true">{digits}</span></h3>'
+                       f'<p class="yr-y" aria-hidden="true">{e(y)}</p>{part}</article>' for part in (big, rest) if part)
     chron = "".join(yrow(i, y, rows) for i, (y, rows) in enumerate(yg))
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 갈래 문 — 원고에서: 시집(site.json book) · 인스타그램(사진 피드 — 동원이 설명을 단 사진 가운데 맨 앞) · 유튜브(videos.json 다음 편 · 공식 스틸) · 방명록(실린 글 수 · 엽서 꼴 글 칸)
@@ -2937,10 +2938,10 @@ def render(site, poem, videos, photos, lang="ko"):
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
-    <div class="wall xs"><div class="wl"><p class="label">{t("label_photo")}</p><h2 id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}
+    <div class="wall xs"><div class="wl"><p class="label">{t("label_photo")}</p><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}
       <a class="go" href="{e(acc["url"])}" target="_blank" rel="noopener">{t("more_ig")} ↗</a></div>
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
-      <p class="xs-cap" aria-hidden="true"><span>{t("wall_label", n=len(xs))}</span><span class="out"></span></p></div>
+      <p class="xs-cap" aria-hidden="true"><span>{t("xs_cap")}</span><span class="out"></span></p></div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
 """,

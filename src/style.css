@@ -187,6 +187,7 @@ html.mnu-on{overflow:hidden}  /* 여는 동안 쪽은 멈춤 */
 }
 /* 음악 쪽(11/17 동원 "GNB에 음악 페이지도 하나 넣자 나 수노를 통해서 음악도 만들어볼 거야" → 목업 기준/브랜드 시안/음악페이지시안_v1 'A 목록 + 재생 줄'):
    왼쪽 표지(곡을 고르면 그 곡 표지) · 오른쪽 머리 · 곡 목록 · 고른 곡 가사 · 처음 누르면 화면 아래 재생 줄 — 재생은 main.js */
+#photo{min-height:calc(100svh - var(--top))}  /* 12/13 계정 이름을 빼며 올라온 '다음 페이지' 칸이 첫 화면에 비치지 않게(음악과 같은 규칙) */
 #music{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - var(--top));padding-bottom:72px}  /* 12/13 동원 "저 아래 검은색이랑 다음 페이지 보이지 않게 … 시집페이지처럼" — 첫 화면은 음악만 */
 #music>*{width:100%;box-sizing:border-box}
 .ma{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:64px;align-items:start;max-width:1120px;margin:0 auto;padding-top:44px}
@@ -3319,7 +3320,8 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
   .wall.xs .wl .label{grid-column:1/-1}
   .wall.xs .wl h2{grid-column:1;font-size:clamp(30px,3vw,46px)}
   .wall.xs .wl .wd{grid-column:1}
-  .wall.xs .wl .go{grid-column:2;grid-row:2;justify-self:end}
+  .wall.xs .wl .go{grid-column:2;grid-row:1;justify-self:end}
+  .wall.xs .wl .label{grid-column:1;align-self:center}  /* 12/13 동원 'nam_dong_won_ 빼도 될 거 같아' — 큰 계정 이름 없이 라벨과 단추 한 줄 */
   .xs-bar{height:60vh;height:60svh;margin-top:30px}
   .xs-cap{width:100%}
 }
