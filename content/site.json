@@ -44,7 +44,7 @@
     ],
     "credit": "지은이 남동원",
     "published": "2026-11-01",
-    "store_label": "교보문고에서 사기",
+    "store_label": "책장에 꽂기",
     "store": "교보문고 퍼플",
     "card_until": "2027-01-01",
     "spine": "img/spine.jpg",
@@ -1576,7 +1576,7 @@
         }
       ],
       "credit": "by Dongwon Nam",
-      "store_label": "Buy at Kyobo Book Centre",
+      "store_label": "Add to your shelf",
       "store": "Kyobo PubPle",
       "intro": {
         "lead": [
@@ -1683,7 +1683,7 @@
         }
       ],
       "credit": "ナム・ドンウォン 著",
-      "store_label": "教保文庫で購入",
+      "store_label": "本棚に並べる",
       "store": "教保文庫 PubPle",
       "intro": {
         "lead": [
@@ -1790,7 +1790,7 @@
         }
       ],
       "credit": "Автор — Нам Донвон",
-      "store_label": "Купить в Kyobo Book Centre",
+      "store_label": "Поставить на полку",
       "store": "Kyobo PubPle",
       "intro": {
         "lead": [
@@ -1897,7 +1897,7 @@
         }
       ],
       "credit": "de Dongwon Nam",
-      "store_label": "Comprar en Kyobo Book Centre",
+      "store_label": "Añadir a tu estantería",
       "store": "Kyobo PubPle",
       "intro": {
         "lead": [
@@ -2004,7 +2004,7 @@
         }
       ],
       "credit": "de Dongwon Nam",
-      "store_label": "Acheter chez Kyobo Book Centre",
+      "store_label": "Ajouter à votre bibliothèque",
       "store": "Kyobo PubPle",
       "intro": {
         "lead": [

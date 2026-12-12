@@ -157,12 +157,12 @@
         },
         {
           "k": {
-            "ko": "{name}의 첫 시집",
-            "en": "{name}’s first collection",
-            "ja": "{name}の第一詩集",
+            "ko": "첫 시집",
+            "en": "First collection",
+            "ja": "第一詩集",
             "ru": "первый сборник стихов",
-            "es": "el primer poemario de {name}",
-            "fr": "le premier recueil de {name}"
+            "es": "Primer poemario",
+            "fr": "Premier recueil"
           },
           "n": "@toc_label",
           "href": "~R~book/#toc",
