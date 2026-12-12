@@ -151,5 +151,6 @@
   const after = (vt) => { if (vt && vt.finished) vt.finished.then(kick, kick); };
   after(document.activeViewTransition);  // 이 스크립트(defer)가 돌 때 이미 넘김 중이면
   addEventListener("pagereveal", (e) => after(e.viewTransition));
+  document.addEventListener("turbo:load", kick);  // 12/12 Turbo 갈아 끼우기 뒤(넘김 효과 끝)에도 커서를 다시 정함 — 마우스를 안 움직여도 기본 화살표가 남지 않게
   addEventListener("pageshow", (e) => { if (e.persisted) { if (document.activeViewTransition) after(document.activeViewTransition); else kick(); } });
 })();

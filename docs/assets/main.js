@@ -4330,7 +4330,9 @@
   const ok = url => {
     let to; try { to = new URL(url, location.href); } catch (x) { return false; }
     if (to.origin !== location.origin || !PG.test(to.pathname) || !document.querySelector('meta[name="ndw-build"]')) return false;  // 지금 페이지도 갈아 끼울 수 있는 꼴(머리 표시 — 404 포함)
-    if (to.pathname === location.pathname) return false;  // 같은 페이지 안(#)은 브라우저대로
+    // 같은 페이지 안(# · ?)은 브라우저대로 · 지금 페이지를 가리키는 맨 링크(첫 화면에서 로고 · 지금 메뉴)는 갈아 끼움 — 12/12 동원 "로고 누르면 마우스가 원복" · "홈 화면 랜딩페이지가 나오게 해야지"
+    // (전에는 새로 받아 마우스를 움직이기 전까지 점 대신 기본 화살표가 남았음)
+    if (to.pathname === location.pathname && (to.search || to.href.includes("#"))) return false;
     if (history.state && history.state.layer) return false;  // 찾기 · 사진 창이 쌓은 기록 위에서는 새로 받음
     if (/\/book\/$/.test(to.pathname) && !H.classList.contains("seen")) { try { if (!localStorage.getItem("door")) return false; } catch (x) { return false; } }  // 시집 첫 방문의 문 장면은 새로 받아야 나옴
     return true;
