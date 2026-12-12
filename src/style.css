@@ -1931,12 +1931,6 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-photo,.gp-video{color:#fff}
 .gp-photo::after,.gp-video::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.66));pointer-events:none}
 .gp-video::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:1;background:linear-gradient(rgba(0,0,0,.5),transparent);pointer-events:none}
-.gp .g-cover>img{left:auto;right:22px;top:12%;height:76%;transform:none}
-.gp .g-disc{background:none;justify-items:end;padding-right:22px}
-.gp .g-vy{width:88px}
-.gp .g-app{justify-items:end;padding-right:22px}
-.gp .g-app>img{width:64px}
-.gp .g-soon{right:auto;left:20px}
 .gp-cr{position:absolute;left:12px;right:12px;top:12px;z-index:1;text-align:right;font:300 11px/1.5 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .gp-tx{position:absolute;left:20px;right:20px;bottom:16px;z-index:1;display:block}
 .gp-lab{display:flex;align-items:center;gap:8px;font:600 11px/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -1949,12 +1943,6 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gps-row{flex-direction:row;width:100%;max-width:1792px;margin:0 auto;height:clamp(420px,calc(100svh - 128px),720px)}
   .gp{flex:1 1 0;height:auto;min-width:0;transition:flex-grow .6s ease-in-out}
   .gp.on{flex-grow:2.9}
-  .gp .g-cover>img{left:50%;right:auto;top:28%;width:min(150px,74%);height:auto;transform:translateX(-50%)}
-  .gp .g-disc{justify-items:center;padding:0}
-  .gp .g-vy{width:min(150px,64%)}
-  .gp .g-app{justify-items:center;padding:0}
-  .gp .g-app>img{width:min(110px,72%)}
-  .gp .g-soon{right:12px;left:auto}
   .gp-tx{left:22px;right:22px;bottom:30px}
   .gp-nm{display:block;opacity:0;white-space:nowrap;transition:opacity .35s ease-in-out}
   .gp-st{display:grid;margin-top:16px}
@@ -1969,13 +1957,36 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-go i{margin-left:8px;font-style:normal;display:inline-block;transition:transform .3s ease-in-out}
   .gp:hover .gp-go i{transform:translateX(4px)}
 }
+/* 12/13 칸 채우기 1번 — 다섯 칸이 모두 가득 찬 면. 시집은 책 뒷표지 그대로(흰 바탕 · 검은 띠 · 세로선 — 어두운 화면에서도 책은 흼), 음악 · 로코코는 짙은 면 */
+.gp-book{background:#fff;color:#111;box-shadow:inset 0 0 0 1px var(--rule)}
+.gp-back{position:absolute;inset:0}
+.gp-back::before{content:"";position:absolute;left:0;right:0;top:0;height:18%;background:#050505}
+.gp-back i{position:absolute;right:22%;top:12%;width:12px;height:56%;background:linear-gradient(#fff 0 10.7%,#050505 10.7% 100%)}
+.gp-music,.gp-rococo{background:#111;color:#fff}
+.gp-music::after,.gp-rococo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.8));pointer-events:none}
+.gp-disc{position:absolute;left:78%;top:50%;height:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#111 0 1.4%,#e9e4da 1.6% 17%,transparent 17.2%),conic-gradient(from 15deg,transparent 0,rgba(255,255,255,.2) 10%,transparent 22%,transparent 50%,rgba(255,255,255,.2) 60%,transparent 72%),repeating-radial-gradient(circle,#141414 0 3px,#2e2e2e 3px 4px)}
+.gp:hover .gp-disc{animation:gpspin 3.6s linear infinite}
+@keyframes gpspin{to{rotate:360deg}}
+.gp-roco{position:absolute;inset:0;overflow:hidden}
+.gp-roco i{position:absolute;aspect-ratio:1;border-radius:50%}
+.gp-roco i:nth-child(1){height:120%;right:-44px;top:-64%;background:#7fc6d3}
+.gp-roco i:nth-child(2){height:52%;right:22%;top:44%;background:#e98ba4}
+.gp-roco i:nth-child(3){height:22%;right:12px;top:66%;background:#f1d27a}
+.gp-roco b{position:absolute;right:44px;top:12%;font:600 22px/1 var(--sans);letter-spacing:-.01em;color:#fff}
+@media (max-width:767px){.gp-rococo::after{content:none}}
+@media (min-width:768px){
+  .gp-disc{left:50%;top:42%;height:104%}
+  .gp-roco i:nth-child(1){height:42%;right:0;top:-11%;transform:translateX(30%)}
+  .gp-roco i:nth-child(2){height:21%;right:auto;left:16%;top:25%}
+  .gp-roco i:nth-child(3){height:9%;right:18%;top:45%}
+  .gp-roco b{left:0;right:0;top:56%;text-align:center;font-size:clamp(20px,2.4vw,40px)}
+}
 .gp-bg .g-pic>img{transition:transform .9s ease-in-out}
 .gp:hover .gp-bg .g-pic:not(.g-cover):not(.g-app)>img{transform:scale(1.03)}
-.gp:hover .g-disc .g-vy{animation:maspin 1.8s linear infinite}
 @media (min-width:768px) and (max-width:1199px){.gp-tx{left:12px;right:12px}}
 @media (min-width:1024px){.hub .gps{padding-left:64px;padding-right:64px}}
 /* 12/13 동원 "스크롤 내릴 때 아래 좀 보이잖아 이거 안 보이게" — 마지막 해에 멈췄을 때 다섯 칸이 화면 밑에 비치지 않게 화면 반만큼 띄움(실은 그대로 이어짐) */
-@media (min-width:768px){.hub .yr:last-child{margin-bottom:50svh}}
+@media (min-width:768px){.hub .yr:last-child{margin-bottom:24svh}}  /* 다음 칸 윗선이 화면 바로 밑 — 더 벌리면 휠 한 번이 빈 화면에 멈춤 */
 .js .hub.mo .gp{opacity:0;translate:0 16px;transition:flex-grow .6s ease-in-out,opacity .45s ease-in-out,translate .45s ease-in-out}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:0s,calc(var(--i) * .06s),calc(var(--i) * .06s)}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}

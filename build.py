@@ -2774,6 +2774,13 @@ def render(site, poem, videos, photos, lang="ko"):
             continue
         fr_, cl_, cr_, mt_, h_, ls_, go_ = got
         gn += 1
+        # 12/13 동원 "시집 음악 로코코가 사진 유튜브처럼 꽉 찼으면" → 시안 '칸_채우기' 1번: 시집 = 뒷표지(검은 띠 + 세로선) · 음악 = 칸 가득 음반(앨범 표지가 생기면 표지) · 로코코 = 공유 카드 색 동그라미
+        if pg_ == "book":
+            fr_ = '<span class="gp-back"><i></i></span>'
+        elif pg_ == "music" and not mu_cover:
+            fr_ = '<span class="gp-disc"></span>'
+        elif pg_ == "rococo":
+            fr_ = '<span class="gp-roco"><i></i><i></i><i></i><b lang="en">Rococo</b></span>'
         cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
         doors_html += (f'<a class="gp gp-{pg_}{" on" if pg_ == "photo" else ""}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
                        f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'
