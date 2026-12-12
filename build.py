@@ -2254,7 +2254,7 @@ def render(site, poem, videos, photos, lang="ko"):
     def mm_xs(k_, x):
         # 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나" — 시안 기준/브랜드 시안/인스타메뉴시안_v1/B): 페이지와 같은 색 차례 띠(사진 전부)를 메뉴 폭 한 줄로 ·
         # 처음엔 가장 최근 게시물 첫 장이 펼쳐 있고 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
-        # 아래 줄 왼쪽 '색 띠로 보기' · 오른쪽 '인스타그램에서 더 보기 ↗' — 띠 자체도 누르면 페이지로(마우스 몫 · 키보드 · 읽기 도구는 아래 두 링크)
+        # 아래 줄 오른쪽 '인스타그램에서 더 보기 ↗' — 띠 자체도 누르면 페이지로(마우스 몫 · 키보드 · 읽기 도구는 아래 두 링크)
         kick = mtext(x["k"], "photo xs 멘트")
         cells = []
         for key_, i_, kk_, hx, f in xs_menu:
@@ -2265,8 +2265,8 @@ def render(site, poem, videos, photos, lang="ko"):
         tgt_ = ' target="_blank" rel="noopener"' if more.startswith("http") else ""
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
                 f'<a class="mm-c mm-xc" href="{mhref(x["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-k">{kick}</span><span class="mm-ph mm-xs">{"".join(cells)}</span></a>'
-                f'<p class="mm-n mm-xf"><a href="{mhref(x["href"])}">{mtext(x["n"], "photo xs 이름")}</a>'
-                f'<a href="{more}"{tgt_}>{mtext(x["more"], "photo xs 더 보기")} <span aria-hidden="true">↗</span></a></p></div></div>')
+                f'<p class="mm-n mm-xf"><span></span>'  # 12/13 동원 "색 띠로 보기 지워"
+                f'<a class="mm-mut" href="{more}"{tgt_}>{mtext(x["more"], "photo xs 더 보기")} <span aria-hidden="true">↗</span></a></p></div></div>')
 
     def mm_write(k_, pane):
         # 12/8 방명록 메뉴 A '쓰기 칸'(동원 "A 쓰기 칸" — 시안 기준/브랜드 시안/방명록메뉴시안_v1/A): 빈 줄 칸 둘 + '준비 중' 먹 칸 → 방명록 글 칸과 같은 꼴의 둥근 칸 하나(890 폭) ·
@@ -2277,7 +2277,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
                 f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}"><span class="mm-k" aria-hidden="true">{kick}</span>'
                 f'<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i>{mtext(w_["ph"], "guestbook 쓰기 칸")}</span><b aria-hidden="true">{arrow}</b></span></a>'
-                f'<p class="mm-n mm-xf"><span>{e(L["gb_when"])}</span><a href="{mhref(w_["go"])}">{e(L["nav"][5])} <span aria-hidden="true">→</span></a></p></div></div>')
+                f'<p class="mm-n mm-xf"><span></span><a href="{mhref(w_["go"])}">{e(L["nav"][5])} <span aria-hidden="true">→</span></a></p></div></div>')
 
     def mm_rc(k_, pane):
         # 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
@@ -2318,17 +2318,17 @@ def render(site, poem, videos, photos, lang="ko"):
     def mm_vid(k_, pane):
         # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
         # 최신 편 · 장면 모음 · '준비 중' 먹 칸 · 유튜브 네 칸 → 썸네일(next.jpg 366 × 206 · '공개 전 · 지금 편집 중') + 첫 편 줄(영상 페이지 첫 화면과 같은 말 vx_eyebrow · vx_who) ·
-        # 아래 줄 채널 한 줄 · '유튜브에서 구독하기 ↗'(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
+        # 아래 줄 '유튜브에서 구독하기 ↗'(채널 한 줄은 12/13 뺌)(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
         u_ = V["upcoming"]
         kinds_ = L["kinds"]
         kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))
         facts_ = " · ".join(e(x) for x in u_.get("facts", []))
         yt_ = e(ch["url"] + "?sub_confirmation=1")
-        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{mtext(pane["solo"], "video solo")}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{e(ch["name"])}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
                 f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt"><img data-src="{P}assets/img/next.jpg" alt="" width="366" height="206" decoding="async">'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
                 f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
-                f'<p class="mm-n mm-xf"><span>{mtext(pane["solo"], "video solo")}</span><a href="{yt_}" target="_blank" rel="noopener">{t("go_channel")} <span aria-hidden="true">↗</span></a></p></div></div>')
+                f'<p class="mm-n mm-xf"><span></span><a href="{yt_}" target="_blank" rel="noopener">{t("go_channel")} <span aria-hidden="true">↗</span></a></p></div></div>')
 
     def mm_me(k_, pane):
         # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
