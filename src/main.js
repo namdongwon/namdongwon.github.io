@@ -4117,7 +4117,7 @@
     const topOf = el => el.getBoundingClientRect().top + scrollY;
     const go = el => {
       if (el === pm && bxs && bxs.openReader) { bxs.openReader(as[els.indexOf(pm)]); return; }  // 「탁본」은 읽기 판으로
-      const t0 = topOf(el), up = t0 < scrollY;  // 위로 가면 GNB가 다시 나오므로 그 높이도 비움
+      const t0 = topOf(el), up = t0 < scrollY && !(document.querySelector(".bx-stage") && matchMedia("(hover: hover) and (pointer: fine)").matches);  // 위로 가면 GNB가 다시 나오므로 그 높이도 비움 — 마우스 기기 시집은 올릴 때도 띠를 숨김(12/13)
       const y = el === hm ? 0 : Math.max(0, t0 - bar.offsetHeight - (el === tc ? 0 : 16) - (up ? hd.offsetHeight : 0));  // 차례는 판이 붙는 자리 그대로(첫 부)
       scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
     };

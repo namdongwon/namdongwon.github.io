@@ -134,26 +134,26 @@
       "page": "연락 — /contact/",
       "path": "/contact/",
       "title": "",
-      "desc": "남동원에게 연락하기. 메일 주소와 자주 묻는 질문 — 시 인용과 출처, 답장 시기 등.",
+      "desc": "남동원에게 연락하기. 메일 주소 — 시 인용과 출처 문의 등.",
       "en": {
         "title": "",
-        "desc": "Contact Dongwon Nam — email address and answers to frequent questions, such as quoting the poems and when to expect a reply."
+        "desc": "Contact Dongwon Nam — email address for quoting the poems, credits and other enquiries."
       },
       "ja": {
         "title": "",
-        "desc": "ナム・ドンウォンへの連絡。メールアドレスと、よくある質問 — 詩の引用と出典、返信の目安など。"
+        "desc": "ナム・ドンウォンへの連絡。メールアドレス — 詩の引用や出典などのお問い合わせ。"
       },
       "ru": {
         "title": "",
-        "desc": "Связаться с Нам Донвоном: адрес почты и ответы на частые вопросы — о цитировании стихов и сроках ответа."
+        "desc": "Связаться с Нам Донвоном: адрес почты — цитирование стихов, источник и другие вопросы."
       },
       "es": {
         "title": "",
-        "desc": "Contacto con Dongwon Nam: dirección de correo y respuestas a preguntas frecuentes, como citar los poemas o cuándo esperar respuesta."
+        "desc": "Contacto con Dongwon Nam: dirección de correo para citar los poemas, la fuente y otras consultas."
       },
       "fr": {
         "title": "",
-        "desc": "Contacter Dongwon Nam : adresse e-mail et réponses aux questions fréquentes, comme la citation des poèmes ou le délai de réponse."
+        "desc": "Contacter Dongwon Nam : adresse e-mail pour la citation des poèmes, la source et autres demandes."
       }
     },
     {
