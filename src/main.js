@@ -4167,7 +4167,9 @@
         e.preventDefault();
         if (e.detail) a.blur();  // 마우스로 누르면 초점을 풀어 둠(키보드 Enter는 detail 0 — 초점 그대로)
         const el = items[i][1], up = topOf(el) < scrollY;
-        const to = el ? Math.max(0, topOf(el) - (up ? ((document.querySelector("header.top") || {}).offsetHeight || 0) : 0)) : 0;
+        // 12/13 동원 "연표 누르면 이상하게 뜨잖아" — 소개 허브의 칸 표시는 휠 한 번과 같은 자리로(연표 한 장은 화면 가운데 · 전엔 연표 윗선을 화면 맨 위에 붙여 머리 줄이 안개에 가렸음)
+        const fine = hub && matchMedia("(hover: hover) and (pointer: fine)").matches, yt = fine && el && el.matches(".chron") && el.querySelector(".yt");
+        const to = !el ? 0 : Math.max(0, yt ? topOf(yt) - Math.max(0, (innerHeight - yt.offsetHeight) / 2) : topOf(el) - (up && !fine ? ((document.querySelector("header.top") || {}).offsetHeight || 0) : 0));
         scrollTo({ top: to, behavior: reduce ? "auto" : "smooth" });
       });
     });
