@@ -4103,7 +4103,8 @@
       pend = false;
       bar.style.setProperty("--bt-y", hd.offsetHeight + "px");
       bar.classList.toggle("up", hd.classList.contains("hide"));
-      const vis = tc.getBoundingClientRect().top < (hd.classList.contains("hide") ? 0 : hd.offsetHeight) + 48;
+      const ft = document.querySelector("footer.foot, .colo");  // 12/13 동원 "푸터로 내리면 저 위에 바는 사라져야지" — 바닥글이 화면 절반을 넘으면 감춤
+      const vis = tc.getBoundingClientRect().top < (hd.classList.contains("hide") ? 0 : hd.offsetHeight) + 48 && (!ft || ft.getBoundingClientRect().top > innerHeight * .5);
       bar.classList.toggle("on", vis);
       if (vis) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
       // 「탁본」 읽기 진행 줄(.rbar — 맨 위 띠 바로 아래)을 탭 줄이 보이는 동안은 탭 줄 아래 선으로(가려지거나 탭 줄과 띠 사이에 끼지 않게)
