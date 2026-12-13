@@ -2711,7 +2711,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if not RC:
             return ""
         tr = lambda d: e((d or {}).get(lang) or (d or {}).get("en") or (d or {}).get("ko", ""))  # noqa: E731
-        icon = f"{P}assets/img/rococo-icon.png"
+        icon = f"{P}assets/img/rococo-app.png"  # 12/14 동원 "로코코 로고도 로코코 페이지에" — 12/11 새 앱 아이콘(이 페이지만)
         shot = lambda f: f"{P}assets/img/rococo/{e(f)}" if f and (CONTENT / "img/rococo" / f).exists() else ""  # noqa: E731
         feats = RC.get("features", [])
         N = len(feats)
@@ -3555,6 +3555,7 @@ def main():
     if (CONTENT / "img/rococo-icon.png").exists():  # 로코코 앱 아이콘(11/15 — 메뉴 펼침 칸 · 원본 ~/작업/로코코/artrococo/brand · content/img/rococo-출처.txt)
         (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-icon.png", ASSETS / "img/rococo-icon.png")
     (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-mark.svg", ASSETS / "img/rococo-mark.svg")  # 12/14 새 심볼
+    shutil.copy2(CONTENT / "img/rococo-app.png", ASSETS / "img/rococo-app.png")  # 12/14 새 앱 아이콘(로코코 페이지)
     for src_, dst_ in ((CONTENT / "music", ASSETS / "music"), (CONTENT / "img/music", ASSETS / "img/music")):  # 음악(11/17) — 소리 파일 · 표지
         if src_.is_dir():
             shutil.copytree(src_, dst_, dirs_exist_ok=True)

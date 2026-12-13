@@ -1,2 +1,3 @@
 로코코(Rococo) 브랜드 파일 사본 — 원본 ~/작업/로코코/artrococo/brand/ (11/15 복사 · png/ios-1024.png를 512px · 모서리 22.5% 둥글게 / wordmark.svg 그대로). 원본이 바뀌면 다시 복사
 rococo-mark.svg — 로코코 12/11 확정 심볼(49번 '전시장 한 바퀴') · 원본 ~/작업/로코코/artrococo/apps/web/public/icons/exhibition-loop.svg (12/14 복사 · 첫 화면 로코코 칸)
+rococo-app.png — 12/11 새 앱 아이콘 · 원본 ~/작업/로코코/artrococo/brand/png/ios-1024.png (12/14 복사 · 512px · 모서리 22.5% 둥글게 · 로코코 페이지)
