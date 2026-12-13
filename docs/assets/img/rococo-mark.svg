@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="face" x1="14" y1="8" x2="93" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#649fff"/>
+      <stop offset="1" stop-color="#2059e5"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="14" y1="8" x2="93" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4277e9"/>
+      <stop offset="1" stop-color="#192f9a"/>
+    </linearGradient>
+    <linearGradient id="light" x1="14" y1="8" x2="93" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#92c5ff"/>
+      <stop offset="1" stop-color="#3b7eec"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 39 L45 17 Q51 13 56 15 L93 30 Q98 32 98 37 V63 Q98 68 93 71 L79 80 L68 71 L82 61 V44 L55 34 L26 50 V66 L53 78 L60 74 L71 85 L60 93 Q56 96 51 94 L16 78 Q10 76 10 70Z" fill="url(#deep)" fill-rule="evenodd"/>
+  <path d="M10 39 L45 17 Q51 13 56 15 L93 30 Q98 32 98 37 L82 44 L55 34 L26 50 L10 56Z M10 56 L26 50 V66 L53 78 L51 94 L16 78 Q10 76 10 70Z" fill="url(#face)" fill-rule="evenodd"/>
+  <path d="M60 47 A8 8 0 1 1 60 63 A8 8 0 1 1 60 47Z" fill="url(#light)" fill-rule="evenodd"/>
+</svg>

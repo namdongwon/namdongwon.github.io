@@ -2698,7 +2698,8 @@ def render(site, poem, videos, photos, lang="ko"):
         elif pg_ == "music" and not mu_cover:
             fr_ = '<span class="gp-disc"></span>'
         elif pg_ == "rococo":
-            fr_ = '<span class="gp-roco"><i></i><i></i><i></i><b lang="en">Rococo</b></span>'
+            fr_ = (f'<span class="gp-roco"><span class="gp-rl"><img src="{P}assets/img/rococo-mark.svg" alt="" width="108" height="108" loading="lazy" decoding="async">'
+                   f'<b>{e(navname[key_])}</b></span></span>')  # 12/14 동원 "로코코 로고 정한거로" — 로코코 12/11 확정(49번 심볼 + 이름)
         cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
         doors_html += (f'<a class="gp gp-{pg_}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
                        f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'
@@ -3554,6 +3555,7 @@ def main():
 
     if (CONTENT / "img/rococo-icon.png").exists():  # 로코코 앱 아이콘(11/15 — 메뉴 펼침 칸 · 원본 ~/작업/로코코/artrococo/brand · content/img/rococo-출처.txt)
         (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-icon.png", ASSETS / "img/rococo-icon.png")
+    (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-mark.svg", ASSETS / "img/rococo-mark.svg")  # 12/14 새 심볼
     for src_, dst_ in ((CONTENT / "music", ASSETS / "music"), (CONTENT / "img/music", ASSETS / "img/music")):  # 음악(11/17) — 소리 파일 · 표지
         if src_.is_dir():
             shutil.copytree(src_, dst_, dirs_exist_ok=True)
