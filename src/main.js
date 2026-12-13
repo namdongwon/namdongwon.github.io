@@ -1995,7 +1995,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #rococo.rca, #music, #guestbook")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     docOn("pointermove", ev => {
       if (ev.pointerType !== "mouse" || scrollY <= 120 || !homeStep()) return;
       const want = ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
@@ -3239,7 +3239,7 @@
       const loop = now => {
         if (dead) return;
         const dt = Math.min(64, now - (lastT || now)); lastT = now;
-        const tg = target(), k = 1 - Math.pow(1 - .05, dt / 16.67);
+        const tg = target(), k = matchMedia("(hover: hover) and (pointer: fine)").matches ? 1 : 1 - Math.pow(1 - .05, dt / 16.67);  // 12/13 마우스 기기는 휠 넘김의 가속 하나만(뒤따라 끌림 없음)
         cur += (tg - cur) * k;
         if (Math.abs(tg - cur) < .05) cur = tg;
         if (cur !== last) {
@@ -3283,10 +3283,29 @@
         goE(clamp(idx + (ev.key === "ArrowRight" ? 1 : -1), 0, N - 1));
       });
       if (calm()) strip.addEventListener("scroll", () => { const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      // 12/13 동원 "유튜브 음악 로코코 방명록 소개 페이지처럼 … 한칸씩" — 필름 띠는 한 화면에 보이는 편 수만큼씩 넘김
+      vx.reelStops = () => {
+        if (!travel) return [];
+        const k = Math.max(1, Math.floor((vw - pad * 2) / ((W[0] || 320) + 12))), out = [];
+        for (let i = 0; i < N; i += k) out.push(reelTop() - ptOf() + P[i] * travel);
+        out.push(reelTop() - ptOf() + travel);
+        return out;
+      };
       layout(); setCount(0); idx = 0;
       addEventListener("resize", () => { layout(); reelFrame(); goS(si); }, { passive: true });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) { layout(); reelFrame(); } });
     }
+    // 한 칸씩 멈출 자리 — 칸마다 장 줄(sticky) 아래 화면 가운데 · 화면보다 긴 칸은 끝자락 한 번 더 · 다음 편 띠는 reelStops
+    vx.stops = () => {
+      const top = chap ? chap.offsetHeight : 0, av = innerHeight - top, out = [];
+      qa(".vx-cp").forEach(c => {
+        if (c.querySelector(".vx-reel") && vx.reelStops) return;
+        const t = c.getBoundingClientRect().top + scrollY, h = c.offsetHeight;
+        out.push(t - top - Math.max(0, (av - h) / 2));
+        if (h > av + 40) out.push(t - top + h - av);
+      });
+      return out.concat(vx.reelStops ? vx.reelStops() : []);
+    };
     let pend = false;
     const frame = () => { pend = false; if (dead) return; if (chap) chapFrame(); reelFrame(); };
     const ask = () => { if (!pend) { pend = true; requestAnimationFrame(frame); } };
@@ -3344,6 +3363,14 @@
     const ask = () => { if (!pend) { pend = true; requestAnimationFrame(frame); } };
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", () => { active = -1; ask(); }, { passive: true });
+    // 12/13 한 칸씩 멈출 자리 — 고정 폰 구간은 기능마다 · 믿음 칸은 가운데 · 끝 칸
+    rca.stops = () => {
+      const at = el => el.getBoundingClientRect().top + scrollY, out = [];
+      if (wide() && pin) { const t = at(pin), seg = (pin.offsetHeight - innerHeight) / N; for (let k = 0; k < N; k++) out.push(t + (k ? (k + .35) * seg : 0)); }
+      else if (pin) out.push(at(pin));
+      qa(".rca-trust, .rca-end").forEach(el => out.push(at(el) - Math.max(0, (innerHeight - el.offsetHeight) / 2)));
+      return out;
+    };
     // 기능 제목 → 그 기능 자리(넓은 창)
     feats.forEach((f, k) => f.querySelector(".rca-fh").addEventListener("click", () => {
       if (!wide() || !pin) return;
@@ -3912,7 +3939,8 @@
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
-    if (!home && !(book && book.stops) && !document.querySelector("#photo.wallp")) return;  // 소개(첫 화면) · 시집 · 사진(12/13 동원 "사진도 소개페이지처럼 … 한 번에")
+    const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook");
+    if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -3926,7 +3954,7 @@
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
       const s = [[0, ""]];
-      if (!home) ((book && book.stops && book.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 쪽은 첫 화면 → 바닥글
+      if (!home) ((book && book.stops && book.stops()) || (page && page.stops && page.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 · 음악 · 방명록은 첫 화면 → 바닥글
       else {
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
