@@ -3291,7 +3291,7 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
   .wall.xs .wl .wd{grid-column:1}
   .wall.xs .wl .go{grid-column:2;grid-row:1;justify-self:end}
   .wall.xs .wl .label{grid-column:1;align-self:center}  /* 12/13 동원 'nam_dong_won_ 빼도 될 거 같아' — 큰 계정 이름 없이 라벨과 단추 한 줄 */
-  .xs-bar{height:60vh;height:60svh;margin-top:30px}
+  .xs-bar{height:calc(100vh - var(--top) - 160px);height:calc(100svh - var(--top) - 160px);min-height:360px;margin-top:30px}  /* 12/13 동원 "아래 흰색이 너무 많이 보이는 느낌" — 화면 높이 60%에서, 머리 줄 · 날짜 줄을 뺀 남은 높이를 다 채우게 */
   .xs-cap{width:100%}
 }
 :root[data-motion="reduce"] .wall.xs .xs-st,:root[data-motion="reduce"] .wall.xs .xs-st img,:root[data-motion="reduce"] .xs-cap span{transition:none!important}

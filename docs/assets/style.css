@@ -3140,7 +3140,7 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}
   .wall.xs .wl .wd{grid-column:1}
   .wall.xs .wl .go{grid-column:2;grid-row:1;justify-self:end}
   .wall.xs .wl .label{grid-column:1;align-self:center}  
-  .xs-bar{height:60vh;height:60svh;margin-top:30px}
+  .xs-bar{height:calc(100vh - var(--top) - 160px);height:calc(100svh - var(--top) - 160px);min-height:360px;margin-top:30px}  
   .xs-cap{width:100%}
 }
 :root[data-motion="reduce"] .wall.xs .xs-st,:root[data-motion="reduce"] .wall.xs .xs-st img,:root[data-motion="reduce"] .xs-cap span{transition:none!important}
