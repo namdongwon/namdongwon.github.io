@@ -1949,7 +1949,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-st{display:grid;margin-top:16px}
   .gp-big,.gp-more{grid-area:1/1;align-self:end;transition:opacity .35s ease-in-out}
   .gp-big{font-size:clamp(17px,1.7vw,24px);white-space:nowrap}
-  .gp-more{display:block;width:min(560px,34vw);opacity:0;pointer-events:none}
+  .gp-more{display:block;width:min(640px,34vw);opacity:0;pointer-events:none}
   .gp.on .gp-nm{opacity:1;transition-delay:.25s}
   .gp.on .gp-big{opacity:0}
   .gp.on .gp-more{opacity:1;transition-delay:.25s}

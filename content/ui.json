@@ -3526,44 +3526,44 @@
     "fr": "Fermer"
   },
   "gp_book": {
-    "ko": "첫 시집, 예순 편",
-    "en": "A first collection, sixty poems",
-    "ja": "第一詩集、六十篇",
-    "ru": "Первый сборник, шестьдесят стихотворений",
-    "es": "Primer poemario, sesenta poemas",
-    "fr": "Premier recueil, soixante poèmes"
+    "ko": "문을 열고 나오면 살아 있는 것들로 가득 차 있다",
+    "en": "Open the Door, Step Out, and It Is Full of Living Things",
+    "ja": "扉をあけて出ると、生きているものたちで満ちている",
+    "ru": "Открой дверь и выйди — всё полно живого",
+    "es": "Abre la puerta, sal, y todo está lleno de seres vivos",
+    "fr": "Ouvre la porte, sors, et tout est plein d’êtres vivants"
   },
   "gp_photo": {
-    "ko": "걷다가 멈춘 자리",
-    "en": "Where a walk paused",
-    "ja": "歩いていて立ち止まった場所",
-    "ru": "Остановки на прогулке",
-    "es": "Las paradas de un paseo",
-    "fr": "Les haltes d’une promenade"
+    "ko": "nam_dong_won_",
+    "en": "nam_dong_won_",
+    "ja": "nam_dong_won_",
+    "ru": "nam_dong_won_",
+    "es": "nam_dong_won_",
+    "fr": "nam_dong_won_"
   },
   "gp_video": {
-    "ko": "겪고 나서 하는 말",
-    "en": "What there is to say afterwards",
-    "ja": "経験したあとに語ること",
-    "ru": "Слова после пережитого",
-    "es": "Lo que se dice después de vivirlo",
-    "fr": "Ce qu’on dit après l’avoir vécu"
+    "ko": "아름다울 남",
+    "en": "Beautiful Nam",
+    "ja": "美しいナム",
+    "ru": "Прекрасный Нам",
+    "es": "Bello Nam",
+    "fr": "Beau Nam"
   },
   "gp_music": {
-    "ko": "겹친 진동",
-    "en": "Overlapping vibrations",
-    "ja": "重なる振動",
-    "ru": "Наложенные колебания",
-    "es": "Vibraciones superpuestas",
-    "fr": "Vibrations superposées"
+    "ko": "음악 앨범 발매 대기 중",
+    "en": "Music album awaiting release",
+    "ja": "音楽アルバム、発売準備中",
+    "ru": "Музыкальный альбом ждёт выхода",
+    "es": "Álbum de música a la espera de publicación",
+    "fr": "Album de musique en attente de sortie"
   },
   "gp_rococo": {
-    "ko": "작품 앞에서의 나를 남겨요",
-    "en": "Keep who you were in front of the work",
-    "ja": "作品の前にいた自分を残します",
-    "ru": "Сохраните себя перед произведением",
-    "es": "Guarda quién eras ante la obra",
-    "fr": "Gardez qui vous étiez devant l’œuvre"
+    "ko": "웹앱 ‘로코코’ 론칭",
+    "en": "Launch of the web app ‘Rococo’",
+    "ja": "ウェブアプリ「ロココ」ローンチ",
+    "ru": "Запуск веб-приложения «Rococo»",
+    "es": "Lanzamiento de la aplicación web «Rococo»",
+    "fr": "Lancement de l’application web « Rococo »"
   },
   "xs_cap": {
     "ko": "색 띠.",
