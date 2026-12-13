@@ -3864,12 +3864,15 @@
       const s = [[0, ""]];
       if (!home) ((book && book.stops && book.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 쪽은 첫 화면 → 바닥글
       else {
-      s.push([me.offsetTop - th, ""]);
+      s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
-        me.querySelectorAll(".yt").forEach(n => s.push([at(n) - th + Math.min(0, (n.offsetHeight - innerHeight + th) / 2), ""]));  // 12/13 연표 한 장이 화면 가운데(화면보다 길면 머리를 맨 위에)
+        me.querySelectorAll(".yt").forEach(n => s.push([at(n) - Math.max(th, (innerHeight - n.offsetHeight) / 2, 0), ""]));  // 12/13 연표 한 장이 화면 가운데 — 위 여백이 띠보다 좁은 낮은 창만 올릴 때 띠 아래로
         // 넓은 창(1024~)은 문 하나 = 화면 한 장(style.css · 칸 높이 = 화면) — 문 칸 맨 위가 화면 맨 위(내릴 때 띠 숨음) · 띠 바로 아래(올릴 때) → 이웃 문은 안 보임 · 좁은 창은 위 선이 띠 아래 + 44
         const one = innerWidth >= 768;
-        me.querySelectorAll(".gps").forEach(g => s.push([at(g) - th - (one ? 0 : GAP), ""]));
+        me.querySelectorAll(".gps").forEach(g => {
+          const r = g.querySelector(".gps-row"), off = r && one ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
+          s.push([at(g) - Math.max(0, th - off) - (one ? 0 : GAP), ""]);
+        });
       }
       let n = me.nextElementSibling;
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
