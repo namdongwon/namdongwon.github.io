@@ -2910,8 +2910,7 @@ def render(site, poem, videos, photos, lang="ko"):
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
     <div class="wall xs"><div class="wl"><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}</div>
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
-      <div class="xs-foot">
-      <a class="go" href="{e(acc["url"])}" target="_blank" rel="noopener">{t("more_ig")} ↗</a></div></div>
+      </div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
 """,
