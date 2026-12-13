@@ -3341,6 +3341,12 @@
   // 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자") — 마우스가 가로지르면 그 자리 띠가 사진 한 장 너비로 넓어짐(나머지는 고르게 좁아짐 ·
   // 고르는 자리는 처음 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 아래 캡션 크로스페이드(날짜 · 캡션만) · 휴대폰은 첫 탭 펼침 · 둘째 탭 열기(옆으로 쓸면 훑어 봄) ·
   // 키보드 초점도 펼침 · 여는 것은 지금 게시물 창(.pop — 누른 띠 자리에서 커지며 누른 장부터)
+  // 첫 화면 '사진' 칸을 눌렀다는 표시 — 사진 페이지가 한 번 읽고 지움(맨 위 메뉴로 들어오면 없음)
+  docOn("click", ev => {
+    const im = ev.target.closest && ev.target.closest("a.gp-photo") && ev.target.closest("a.gp-photo").querySelector("img");
+    if (!im) return;
+    try { sessionStorage.setItem("xs-peek", `${Date.now()}|${(im.getAttribute("src") || "").split("/").pop().split(".")[0]}`); } catch (x) { /* 저장소가 막힌 창 */ }
+  }, true);
   const xbar = document.querySelector("#photo .xs-bar");
   if (xbar) {
     const strips = [...xbar.querySelectorAll(".xs-st")], capEl = document.querySelector("#photo .xs-cap"), cs = capEl ? [...capEl.children] : [];
@@ -3360,20 +3366,52 @@
       b.classList.remove("out"); a.classList.add("out"); cur = 1 - cur;
     };
     // 12/8 동원 "들어오면 왼쪽에서부터 조금씩 사진들이 보이거든? 이거 왼쪽에서부터 오른쪽 끝까지 해줘" — 전엔 쪽 열림(위 10개 차례로 또렷)에 앞 띠 몇 장만 우연히 끼어 왼쪽만 비쳤음
-    // → 띠 전용 쪽 열림: 막대가 처음 보일 때 띠 사진이 왼쪽 끝부터 오른쪽 끝까지 물결처럼 비쳤다 사라짐(띠마다 0.7초 · 0.02초 차례 — 끝까지 약 2초) · 한 번만 ·
+    // → 띠 전용 쪽 열림: 막대가 처음 보일 때 띠 사진이 왼쪽 끝부터 오른쪽 끝까지 물결처럼 비쳤다 사라짐(띠마다 0.7초 · 0.02초 차례 — 끝까지 약 2초) ·
     // 움직임 줄이기 · 문 장면이면 안 함 · 그 사이 마우스로 펼친 띠는 물결에서 빼서 바로 펼친 모습
-    const sweep = [];
+    // 12/13 밤 동원 "마우스 오버 하지 않으면 한 5초 뒤에 똑같이" — 쉬는 동안 되풀이. 띠를 펼쳤거나(마우스 · 손가락 · 초점) 사진 창이 열렸거나
+    // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
+    const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
+    let again = 0;
+    const play = () => strips.forEach((s, j) => {
+      const im = s.querySelector("img");
+      if (!im || j === on) return;
+      sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * step, easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });  // 12/13 100장 — 끝까지 2초 안팎은 그대로
+    });
+    const later = ms => {
+      clearTimeout(again);
+      again = setTimeout(() => {
+        if (!xbar.isConnected) return;  // 다른 쪽으로 넘어가면 그만
+        const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
+        const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || xbar.matches(":focus-within") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));
+        const go = seen && !busy;
+        if (go) play();
+        later(go ? WAVE + REST : REST);
+      }, ms);
+    };
+    // 12/13 밤 동원 "소개 페이지를 누른 사람들은 … 반짝이가 지나간 뒤에 이게 한 번 3초 나왔다가 다시 덮이게" — 첫 화면 '사진' 칸으로 들어온 때만,
+    // 첫 물결 뒤에 그 칸에 실린 사진의 띠를 3초 펼쳤다 덮음. 그 사이 띠를 건드리면 손에 맡김
+    let waves = false, peek = -1, peeking = false;
+    try {
+      const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
+      sessionStorage.removeItem("xs-peek");
+      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => { const im = s.querySelector("img"); return !!im && (im.getAttribute("src") || "").split("/").pop().split(".")[0] === stem; });
+    } catch (x) { /* 저장소가 막힌 창 */ }
+    const show = () => {
+      if (!xbar.isConnected || on >= 0) { later(REST); return; }  // 이미 보고 있으면 건너뜀
+      peeking = true;
+      grow(peek);
+      again = setTimeout(() => { peeking = false; if (on === peek) grow(-1); later(REST); }, 3000);
+    };
     if (motion && !H.classList.contains("intro")) {
       const io = new IntersectionObserver(es => {
         if (!es.some(e => e.isIntersecting)) return;
         io.disconnect();
-        strips.forEach((s, j) => {
-          const im = s.querySelector("img");
-          if (!im || j === on) return;
-          sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * Math.min(20, 1440 / (strips.length - 1)), easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });  // 12/13 100장 — 끝까지 2초 안팎은 그대로
-        });
+        waves = true;
+        play();
+        if (peek >= 0) again = setTimeout(show, WAVE); else later(WAVE + REST);
       }, { threshold: .3 });
       io.observe(xbar);
+      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, () => { peeking = false; if (waves) later(REST); }, { passive: true }));
     }
     const grow = (k, force) => {
       if (k === on && !force) return;
@@ -3414,7 +3452,7 @@
     xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t) grow(strips.indexOf(t)); });
     xbar.addEventListener("focusout", ev => { if (!xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
     // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
-    docOn("pointermove", ev => { if (on >= 0 && ev.pointerType === "mouse" && !xbar.contains(ev.target) && !H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
+    docOn("pointermove", ev => { if (on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
     addEventListener("resize", () => { if (on >= 0) grow(on, true); }, { passive: true });
   }
   // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
