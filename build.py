@@ -27,8 +27,6 @@ from zoneinfo import ZoneInfo
 from fontTools import subset as ftsubset
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # instagram.py는 이 파일 옆 — 다른 스크립트가 build를 불러 써도 찾게
-import instagram  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CONTENT = HERE / "content"
@@ -1043,14 +1041,14 @@ def save_jpg(src, dst, maxw, quality=80):
 
 
 def psrc(p):
-    # 사진 원본 자리 — 인스타에서 받아 온 것은 .cache/instagram, 나머지는 content/photos
-    return Path(p["src"]) if p.get("src") else CONTENT / "photos" / p["file"]
+    # 사진 원본 자리 — content/photos(12/13 인스타그램 연동 끊음 · 사진 속 정보를 지운 폭 1080 JPEG만 둠 — 공개 저장소)
+    return CONTENT / "photos" / p["file"]
 
 
 _PHOTO = {}  # 원본 자리 → (확장자, 바이트) — 한 번 굽고 세 판이 같이 씀
 
 
-_XSC = {}  # 한 번의 빌드 안 — 원본 자리 → 색(쪽마다 메뉴에서 73장을 다시 재지 않게)
+_XSC = {}  # 한 번의 빌드 안 — 원본 자리 → 색(쪽마다 메뉴에서 다시 재지 않게)
 
 
 def strip_color(src):
@@ -1088,14 +1086,21 @@ def strip_key(c):  # 차례 — 채도가 낮은(무채색에 가까운) 사진�
     return (0, ((c["hue"] + 20) % 360) // 30, c["lum"])
 
 
-def photo_pick(src, keep=False):
-    # 인스타 사진 꼴(11/2 동원 버튼 'WebP 80 (권장)' — 비교 기준/브랜드 시안/사진압축시안_v1.png · 73장 14.4 → 약 10.2MB): 같은 1080px에서
-    # WebP 80과 JPEG 80 가운데 작은 쪽(결이 아주 촘촘한 몇 장은 WebP가 더 커서 JPEG 그대로). keep이면 JPEG는 받아 온 파일 그대로(게시물 속 사진 — 다시 굽지 않음)
+def item_color(p, k, src):
+    # 띠의 색 — 12/13 새 사진 100장은 동원이 시안(사진색띠시안_v1 I안)에서 본 막대 색 bar와 차례를 정한 평균 색 avg를 photos.json에 저장해 둔 값 그대로 · 값이 없는 사진만 지금 평균 색
+    stored = p if k == 0 else {}
+    c = stored.get("avg") or strip_color(src)
+    return {**c, "hex": stored["bar"]} if re.fullmatch(r"#[0-9a-fA-F]{6}", str(stored.get("bar") or "")) else c  # 색 꼴만 받음(style 칸에 그대로 들어감)
+
+
+def photo_pick(src):
+    # 사진 꼴(11/2 동원 버튼 'WebP 80 (권장)' — 비교 기준/브랜드 시안/사진압축시안_v1.png): 같은 1080px에서
+    # WebP 80과 JPEG 80 가운데 작은 쪽(결이 아주 촘촘한 몇 장은 WebP가 더 커서 JPEG). 늘 다시 구움 — 받은 파일을 그대로 싣는 길은 없음(사진 속 정보)
     k = str(src)
     if k not in _PHOTO:
-        # 디스크 저장(11/2 QA — 빌드마다 73장을 새로 구워 관리 화면 미리 보기가 3초 → 13초로 늘었음): 원본 내용의 지문으로 .cache/photo_pick에 두고 같으면 꺼내 씀
+        # 디스크 저장(11/2 QA — 빌드마다 사진을 새로 구워 관리 화면 미리 보기가 3초 → 13초로 늘었음): 원본 내용의 지문으로 .cache/photo_pick에 두고 같으면 꺼내 씀
         raw = Path(src).read_bytes()
-        key = hashlib.sha1(raw + (b"|keep" if keep else b"") + b"|webp80-v1").hexdigest()[:20]
+        key = hashlib.sha1(raw + b"|webp80-v1").hexdigest()[:20]
         pc = HERE / ".cache/photo_pick"
         hit = next((f for f in (pc / f"{key}.webp", pc / f"{key}.jpg") if f.exists()), None)
         if hit:
@@ -1104,11 +1109,9 @@ def photo_pick(src, keep=False):
         im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
         if im.width > 1080:
             im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
-        jb = raw if keep else None
-        if jb is None:
-            b = io.BytesIO()
-            im.save(b, "JPEG", quality=80, optimize=True, progressive=True)
-            jb = b.getvalue()
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=80, optimize=True, progressive=True)
+        jb = b.getvalue()
         b = io.BytesIO()
         im.save(b, "WEBP", quality=80, method=6)
         wb = b.getvalue()
@@ -1116,41 +1119,6 @@ def photo_pick(src, keep=False):
         pc.mkdir(parents=True, exist_ok=True)
         (pc / f"{key}.{_PHOTO[k][0]}").write_bytes(_PHOTO[k][1])
     return _PHOTO[k]
-
-
-# 그림 글자(이모지) — 캡션에서 뺌(10/24, 무채색 사이트에서 색 그림으로 튐). 피부색 · 이음표(ZWJ) · 꾸밈 표시까지
-EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬅-⬇⬛⬜⭐⭕⌚⌛"
-                   "⏩-⏳⏸-⏺︎️‍⃣]")
-
-
-def first_line(caption, limit=60):
-    # 인스타 글의 첫 줄(10/24 사진 칸 A) — 해시태그 · 그림 글자는 빼고(그러고 나서 빈 줄이면 다음 줄), 길면 낱말 끝에서 줄임
-    clean = (re.sub(r"\s{2,}", " ", re.sub(r"\s*#\S+", "", EMOJI.sub("", x))).strip() for x in caption.splitlines())
-    line = next((x for x in clean if x), "")
-    if len(line) > limit:
-        cut = line[:limit]
-        line = (cut.rsplit(" ", 1)[0] if " " in cut else cut).rstrip(" ,.·") + "…"
-    return line
-
-
-def ig_items(feed, overrides):
-    # 받아 온 게시물 → 사진 칸 한 장(photos.json의 items와 같은 꼴). 날짜는 서울 기준.
-    # 캡션 · 전시 작품 정보를 덧씌울 때는 게시물 주소 끝 글자로(photo_art.json 줄의 post — …/p/ABC123/ → "ABC123")
-    out = []
-    for f in feed:
-        d = datetime.strptime(f["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(ZoneInfo("Asia/Seoul"))
-        code = f["permalink"].rstrip("/").rsplit("/", 1)[-1]
-        it = {"file": f"ig_{f['id']}.jpg", "src": f["src"], "kids": [k for k in f.get("kids", []) if Path(k).exists()], "where": first_line(f["caption"]), "full": f["caption"], "when": "", "credit": "",
-              "date": f"{d.year}년 {d.month}월 {d.day}일", "link": f["permalink"], "en": {"date": f"{MONTHS[d.month - 1]} {d.day}, {d.year}"}, "ja": {"date": jday(d)}, "ru": {"date": rday(d)}, "es": {"date": esday(d)}, "fr": {"date": frday(d)}}
-        over = overrides.get(code, {})  # photo_art.json의 그 게시물 줄(10/25 원고 옮기기 — 전에는 photos.json instagram.overrides)
-        ko = {k: v for k, v in over.items() if k not in (*TR, "post") and v not in ("", None)}
-        if "art" in ko and not is_art(ko):
-            del ko["art"]
-        # 영어가 빈 칸은 덮지 않음 — 이름 · 캡션 첫 줄은 한국어 그대로(설계서 5절) · 일본어(11/1)도 같은 규칙
-        tr = {lg: {k: ({kk: vv for kk, vv in v.items() if vv not in ("", None)} if isinstance(v, dict) else v)
-                   for k, v in (over.get(lg) or {}).items() if v not in ("", None)} for lg in TR}
-        out.append({**it, **ko, **{lg: {**it[lg], **{k: v for k, v in tr[lg].items() if v != {}}} for lg in TR}})
-    return out
 
 
 def out_size(src, maxw):
@@ -1761,16 +1729,16 @@ def render(site, poem, videos, photos, lang="ko"):
     shots, caps, alts = [], [], []
     for i, p in enumerate(PH["items"]):
         # 전시 작품 사진("art")은 자르지 않음(10/24 ⑫ A 흰 벽 — style.css의 .art) · 캡션은 작품 틀
-        # 대체 글은 사진 설명(photo_art.json의 alt · en.alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 인스타 글 첫 줄
+        # 대체 글은 사진 설명(photos.json의 alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
         a = p["art"] if is_art(p) else None
         alt = p.get("alt") or (", ".join(x for x in (a.get("artist"), (a["title"] if lat else f'«{a["title"]}»' if ru else f'「{a["title"]}」' if tr_ else f'〈{a["title"]}〉') if a.get("title") else "", a.get("year")) if x)
-                               if a else (p["where"] or L["photo_alt"]))
+                               if a else (p["where"] or L["photo_alt"].format(n=i + 1)))
         art = ' class="art"' if a else ""
         w, h = out_size(psrc(p), 1080)
         # 띠의 둘째 장부터는 data-src — main.js가 보는 장 + 다음 한 장만 받음(10/27 점검: 가까이 오면 큰 사진 3–5장을 한꺼번에 받아 첫 장이 늦었음)
         sa, lz = ("src", ' loading="lazy"') if i == 0 else ("data-src", "")
         alts.append(alt)
-        ko_alt = ' lang="ko"' if tr_ and re.search("[가-힣]", alt) else ""  # 영어판 · 일본어판에서 한국어 대체 글(인스타 글 첫 줄)은 한국어로 읽히게(10/27 점검 a11y 9)
+        ko_alt = ' lang="ko"' if tr_ and re.search("[가-힣]", alt) else ""  # 영어판 · 일본어판에서 한국어 대체 글은 한국어로 읽히게(10/27 점검 a11y 9)
         img = f'<img {sa}="{P}assets/img/photos/{e(Path(p["file"]).stem)}.{photo_pick(psrc(p))[0]}" alt="{e(alt)}"{ko_alt}{lz} width="{w}" height="{h}">'
         if p.get("kids"):  # 여러 장짜리 게시물(10/25 ⑤ A): 누르면 그 게시물 안 사진을 넘겨 보는 창 · 오른쪽 위 'N장'
             k = 1 + len(p["kids"])
@@ -1792,20 +1760,14 @@ def render(site, poem, videos, photos, lang="ko"):
             det = (f'<details class="cd"><summary>{t("cap_more")}</summary><dl>' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl></details>")
         small = "" if deep else (NB + "· ").join(x for x in (tail, keep(p["credit"]) if p["credit"] else "") if x)
         wtxt = keep(words)
-        if p.get("link"):  # 인스타에서 받아 온 사진(10/24 사진 칸 A): 글 첫 줄 아래 작은 줄에 날짜 · 게시물 ↗
-            post = f'<a href="{e(p["link"])}" target="_blank" rel="noopener">{t("ig_post")} ↗</a>'
-            small = (NB + "· ").join(x for x in (small, keep(p["date"]), post) if x)
-            if tr_ and re.search("[가-힣]", words):  # 영어판 · 일본어판에도 인스타 글은 쓴 말 그대로
-                wtxt = f'<span lang="ko">{wtxt}</span>'
-        cap_art = rich(L["cap_art"]) if lat else keep(L["cap_art"])
-        line = (f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
-                if words or small or aw else f'<p class="ph">{keep(L["cap_where"])}<small>{cap_art}</small></p>')
-        caps.append(f'<div class="cap"{"" if i == 0 else " hidden"}>{line}</div>')
+        # 글이 있는 사진만 캡션 줄(12/13 — 새 사진엔 글이 없어 빈 칸 · 지어낸 글이나 자리표시를 싣지 않음) · data-pid는 사진 한 장 링크의 이름(파일 이름)
+        line = f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det if words or small or aw else ""  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
+        caps.append(f'<div class="cap" data-pid="{e(Path(p["file"]).stem)}"{"" if i == 0 else " hidden"}>{line}</div>')
     n = len(PH["items"])
     iu = link_url(site, PH["account"].get("link", "instagram"))
     acc = {**PH["account"], "url": iu, "handle": iu.rstrip("/").rsplit("/", 1)[-1]}  # 계정 이름은 links 인스타 주소 끝(설계서 ③)
     # 게시물 열어 보기(10/25 ⑤ A) — 게시물마다 띠의 사진 + 게시물 안 사진 주소(창은 main.js가 열 때 채움). 한 장짜리 게시물은 빈 목록
-    posts = [[f'{P}assets/img/photos/{Path(p["file"]).stem}.{photo_pick(psrc(p))[0]}'] + [f'{P}assets/img/photos/post/{Path(k).stem}.{photo_pick(k, keep=True)[0]}' for k in p.get("kids", [])]
+    posts = [[f'{P}assets/img/photos/{Path(p["file"]).stem}.{photo_pick(psrc(p))[0]}'] + [f'{P}assets/img/photos/post/{Path(k).stem}.{photo_pick(k)[0]}' for k in p.get("kids", [])]
              for p in PH["items"]]  # 12/8 한 장짜리 게시물도 창으로 열림(전엔 여러 장 게시물만 목록 — 한 장은 빈 목록이라 눌러도 안 열렸음)
     posts_js = json.dumps(posts).replace("</", "<\\/")
     # 11/23 동원 버튼 "B 흰 바탕 + 오른쪽 글 칸" · "B로 하는 건 좋은데 디자인 어느정도 맞춰야해"(인스타그램 게시물 창 캡처 — 시안 기준/브랜드 시안/인스타창시안_v1):
@@ -1833,7 +1795,7 @@ def render(site, poem, videos, photos, lang="ko"):
         hd = re.sub("<[^>]+>", "", art_parts(p["art"], lang)[0]) if is_art(p) else ""
         first = (hd or (p.get("where") or "").split("\n")[0]).strip()
         for k, f in enumerate(files):
-            c = strip_color(f)
+            c = item_color(p, k, f)
             lab = f'{alts[i]} — {k + 1} / {len(files)}' if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
             lang_ = ' lang="ko"' if tr_ and re.search("[가-힣]", lab) else ""
             ww, wh = out_size(f, 480)
@@ -2181,7 +2143,7 @@ def render(site, poem, videos, photos, lang="ko"):
         img_focus[f"{P}assets/img/next.jpg"] = up_raw["thumb_focus"]
     if mu_cover and mu_alb and mu_alb[0].get("cover_focus") and mu_cover.endswith(str(mu_alb[0].get("cover") or "~")):
         img_focus[mu_cover] = mu_alb[0]["cover_focus"]
-    xs_menu = sorted((strip_key(c_), i_, k_, c_["hex"], f_) for i_, p_ in enumerate(PH["items"]) for k_, f_ in enumerate([psrc(p_), *p_.get("kids", [])]) for c_ in [strip_color(f_)])
+    xs_menu = sorted((strip_key(c_), i_, k_, c_["hex"], f_) for i_, p_ in enumerate(PH["items"]) for k_, f_ in enumerate([psrc(p_), *p_.get("kids", [])]) for c_ in [item_color(p_, k_, f_)])
     fmt = dict(name=e(S["name"]), ch=e(ch_nm), poem=poem_t, xs_n=len(xs_menu))
 
     def mtext(v, where):
@@ -3434,24 +3396,6 @@ def feeds(site, base):
 
 def main():
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
-    # 사진 칸(10/24 A): 인스타그램 최근 게시물을 받아 옴 — 토큰이 없거나 실패하면 지난번 받아 둔 것, 그것도 없으면 photos.json의 사진
-    ig = photos.get("instagram", {})
-    # 고른 게시물만(11/1 동원 "내 인스타에서 너가 보고 저작권이 없어 보이는 것들의 포스팅을 가져오면 되잖아") — photo_pick.json의 show만 싣고 새 게시물은 고른 뒤에
-    # 시험이 가짜 서버로 돌 때는 PHOTO_PICK=off(고르기 없이 예전처럼)
-    pick_env = os.environ.get("PHOTO_PICK")
-    pick_file = None if pick_env == "off" else Path(pick_env) if pick_env else CONTENT / "photo_pick.json"
-    pick = json.loads(pick_file.read_text(encoding="utf-8")) if pick_file and pick_file.exists() else None
-    feed = instagram.fetch(ig, {r["post"] for r in pick["show"]} if pick else None)
-    if feed:
-        art = {r["post"]: r for r in load("photo_art.json").get("items", [])}  # 작품 정보(10/25 원고 옮기기 — 게시물 주소 끝 글자로)
-        for r in art.values():  # 사진 설명 길이(정의 v1 — 한국어 60자 · 영어 120자 안) — 넘으면 알림만
-            for lg, s, lim in (("한국어", r.get("alt") or "", 60), ("영어", (r.get("en") or {}).get("alt") or "", 120)):
-                if len(s) > lim:
-                    print(f"알림: photo_art.json 게시물 {r['post']}의 사진 설명({lg})이 {len(s)}자 — {lim}자 안을 권함")
-        codes = {f["permalink"].rstrip("/").rsplit("/", 1)[-1] for f in feed} | {r["post"] for r in (pick or {}).get("hide", [])}  # 일부러 뺀 게시물은 알리지 않음
-        for c in sorted(set(art) - codes):
-            print(f"알림: photo_art.json의 게시물 {c}이 받아 온 {len(feed)}장 밖 — 덧씌울 사진이 없음")
-        photos = {**photos, "items": ig_items(feed, art)}
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
@@ -3688,9 +3632,9 @@ def main():
                 wc.mkdir(parents=True, exist_ok=True)
                 hit.write_bytes(b.getvalue())
                 out.write_bytes(b.getvalue())
-        for k in p.get("kids", []):  # 게시물 안 사진(10/25 ⑤ A) — instagram.py가 1080px로 줄여 받아 둔 JPEG, WebP 80이 더 작으면 WebP로(11/2)
+        for k in p.get("kids", []):  # 한 칸에 여러 장(10/25 ⑤ A)
             (ASSETS / "img/photos/post").mkdir(parents=True, exist_ok=True)
-            x, data = photo_pick(k, keep=True)
+            x, data = photo_pick(k)
             (ASSETS / "img/photos/post" / f"{Path(k).stem}.{x}").write_bytes(data)
 
     if all(k in srcs for k in ("BonMyeongjoKR-Bold.ttf", "BonMyeongjoKR-Regular.ttf", "Pretendard-Light.otf")):

@@ -979,7 +979,7 @@
     const wide = () => !!side && getComputedStyle(side).display !== "none";
     const room = () => { const bs = getComputedStyle(body); return body.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight) - side.offsetWidth; };
     let from = null, n = 0, cur = 0;
-    const pid = i => { const a = pcaps[i] && pcaps[i].querySelector('a[href*="instagram.com/p/"]'), m = a && /\/p\/([\w-]+)/.exec(a.href); return m ? m[1] : String(i); };
+    const pid = i => (pcaps[i] && pcaps[i].dataset.pid) || String(i);  // 사진 한 장 링크의 이름 — 사진 파일 이름(12/13 — 전엔 인스타그램 게시물 주소 끝 조각)
     const others = on => [...document.body.children].forEach(el => { if (el !== pv && el.tagName !== "SCRIPT") el.inert = on; });
     // 11/4 동원 "화살표가 너무 먼 거 같아 … 바로 화살표 옆에 두고, 정확히 몇장 남았는지 표현하지말고 … 아래에 동그라미로" (인스타그램 사진 보기 그대로):
     // 넘기기 단추는 보이는 사진 안쪽 가장자리에, 몇째 장은 숫자 칩 대신 사진 아래 가운데 점(옅은 점 · 지금 장만 흰 점) — 화면 읽기는 맨 위 '2 / 20' 그대로
@@ -1050,7 +1050,7 @@
       cur = i;
       // ⑬ 사진 한 장 링크(11/5 동원 'B 아래 줄 링크 복사 (권장)' — 목업 사진한장링크시안_v1): '게시물 ↗' 옆 글 단추 · 주소는 photo/#v{게시물}-{장}
       // 휴대폰은 공유 시트, 없으면 복사하고 2초 동안 '링크를 복사했습니다'(쪽 공유 단추와 같은 손) · 받은 사람은 그 사진이 열린 채로 ·
-      // 게시물은 차례 번호가 아니라 인스타그램 게시물 주소의 끝 조각(/p/…/)으로 — 새 게시물이 앞에 붙어도 나눈 링크가 같은 사진을 엶(없으면 차례 번호)
+      // 사진은 차례 번호가 아니라 파일 이름(.cap의 data-pid)으로 — 사진이 늘거나 차례가 바뀌어도 나눈 링크가 같은 사진을 엶(없으면 차례 번호)
       const linkBtn = (cls, lab) => {  // '링크 복사' 단추 — 아래 글 줄 · 오른쪽 글 칸 둘 다(lab: 글자가 들어갈 자리 — 칸은 그림 옆 span)
         const lk = document.createElement("button");
         lk.type = "button";
@@ -1079,6 +1079,12 @@
       };
       const fa = [...foot.querySelectorAll("a")].pop();
       if (fa) fa.after(document.createTextNode(" · "), linkBtn("pvl"));
+      else {  // 12/13 글 없는 사진 — 아래 글 줄에도 '링크 복사'는 그대로
+        const line = document.createElement("p"), small = document.createElement("small");
+        small.append(linkBtn("pvl"));
+        line.append(small);
+        foot.append(line);
+      }
       if (side) {  // 오른쪽 글 칸 채우기 — 원문(줄바꿈 그대로) · 해시태그 줄 · 작품 정보 · 아래 칸(인스타그램에서 보기 · 링크 복사 · 날짜)
         const inf = info[i] || {}, cap = pcaps[i], ko = document.documentElement.lang !== "ko";
         sideB.textContent = "";
@@ -3360,7 +3366,7 @@
         strips.forEach((s, j) => {
           const im = s.querySelector("img");
           if (!im || j === on) return;
-          sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * 20, easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });
+          sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * Math.min(20, 1440 / (strips.length - 1)), easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });  // 12/13 100장 — 끝까지 2초 안팎은 그대로
         });
       }, { threshold: .3 });
       io.observe(xbar);

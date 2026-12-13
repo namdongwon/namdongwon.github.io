@@ -11,7 +11,6 @@
 | `content/` | 내용 — 글(`site.json` · `ui.json` · `seo.json`) · 「탁본」 원고(`poem*.txt`) · 영상 목록(`videos.json`) · 사진 목록(`photos.json` · `photo_art.json`) · 표지와 사진 원본 · 글꼴 라이선스 |
 | `src/` | 모양(`style.css`)과 움직임(`main.js` 외) |
 | `build.py` | `content/`와 `src/`를 읽어 `docs/`를 새로 만듭니다 |
-| `instagram.py` | 빌드할 때 사진 칸에 넣을 인스타그램 최근 게시물을 받아 옵니다(받은 사진은 `.cache/`에 두고 저장소에 올리지 않음) |
 | `docs/` | 결과물 — GitHub Pages가 이 폴더를 그대로 보여 줍니다. 직접 고치지 않습니다(다시 만들면 덮어씀) |
 
 ## 만들어 보기
@@ -22,13 +21,13 @@ Python 3와 Pillow, fontTools · brotli(글꼴을 쓰는 글자만 남겨 woff2�
 python3 build.py
 ```
 
-`docs/index.html`을 브라우저로 열거나 `docs/`를 정적 서버로 띄워 휴대폰 · 컴퓨터 크기로 확인합니다. 인스타그램 사진은 접근 토큰이 있어야 새로 받아 오고, 없으면 지난번 받아 둔 것이나 `content/photos.json`의 사진을 씁니다. 토큰 · 열쇠 같은 비밀은 저장소에 두지 않습니다(`.gitignore`가 흔한 꼴을 막아 둡니다).
+`docs/index.html`을 브라우저로 열거나 `docs/`를 정적 서버로 띄워 휴대폰 · 컴퓨터 크기로 확인합니다. 토큰 · 열쇠 같은 비밀은 저장소에 두지 않습니다(`.gitignore`가 흔한 꼴을 막아 둡니다).
 
 ## 짜임 한눈에
 
 - 글은 `content/`의 JSON · 텍스트가 원본이고, 빌드가 쪽 여섯(소개 · 시집 · 인스타그램 · 유튜브 · 방명록 · 연락) × 판 여섯과 처리방침 · 404 · 사이트맵 · 피드를 `docs/`에 만듭니다.
 - 판(언어)마다 글은 `ui.json` · `site.json`의 같은 칸에 말별로 둡니다. 번역이 없는 칸은 한국어 그대로 나옵니다.
-- 사진 칸은 인스타그램 게시물을 받아 오고, 전시 작품 정보 · 대체 글 · 번역은 `photo_art.json`에서 게시물 주소 끝 글자로 덧씌웁니다.
+- 사진 칸은 `content/photos.json`의 목록과 `content/photos/`의 사진을 씁니다(폭 1080 · 사진 속 정보(EXIF · 위치)를 지운 것만 넣습니다). 띠의 색과 차례는 목록의 `bar` · `avg`입니다.
 - 쿠키를 쓰는 방문 통계(GA4 · Clarity)는 동의한 방문에서만 불러옵니다. 처리방침에 적은 쿠키 없는 방문 셈(Cloudflare 웹 분석)만 늘 켜져 있습니다.
 - 보안 덧막이: GitHub Pages는 응답 머리줄을 바꿀 수 없어 쪽마다 `<meta>` CSP를 넣습니다(스크립트는 해시로만 허락).
 
