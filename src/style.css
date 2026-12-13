@@ -2630,10 +2630,17 @@ html:not(.js) .bx-row{opacity:1;transform:none}
   .bx-rd .face{flex-basis:min(64%,560px);padding-left:48px}
   .bx-rd .poem:has(.pair) .face{flex-basis:min(82%,860px)}  /* 옮긴 판 — 원문 | 번역 두 단이라 면을 넓게 */
   .bx-rd .poem:has(.pair) .face>p.st{font-size:22px}
-  main>section.bx-buy{display:block;padding:64px var(--bx-side) 72px}
+  main>section.bx-buy{display:flex;flex-direction:column;justify-content:center;padding:30px var(--bx-side)}  /* 12/13 동원 "좀 아래로 기운 거 같은데" — 위아래 같은 여백으로 화면 가운데 */
   .bx-bx{grid-template-columns:1fr 1fr;grid-template-areas:"cap cap" "obj info";column-gap:56px;align-content:center}
-  .bx-buy .obj{--bw:min(26vw,300px);margin:48px 0}
+  .bx-buy .obj{--bw:min(26vw,300px);margin:30px 0}
   .bx-buy .info{align-self:center;max-width:460px}
+}
+@media (min-width:1024px) and (max-height:780px){  /* 낮은 창 — 한 화면에 다 들도록 줄 간격만 좁힘 */
+  .bx-buy .obj{--bw:min(26vw,270px);margin:22px 0}
+  .bx-buy .bx-tx{margin-top:12px;line-height:1.7}
+  .bx-buy .plab{margin-top:16px}
+  .bx-buy .plab>div{padding:6px 0}
+  .bx-buy .cta{margin-top:16px;height:50px}
 }
 /* 움직임 줄이기 — 같은 내용을 정지로: 첫 화면은 물러나지 않음 · 고정 구간을 풀고 카드 줄을 손으로 옆 넘김(스냅) · 읽기 화면은 바로 열림 */
 :root[data-motion="reduce"] .bx-stage>#toc.bx-toc{height:auto}
