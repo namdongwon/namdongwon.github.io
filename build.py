@@ -2519,13 +2519,14 @@ def render(site, poem, videos, photos, lang="ko"):
     # 12/8 시집 A+D — 사기(D 맨 끝): 뒤표지는 아래에서 · 책등은 위에서 엇갈려 맞물림 → 제목 · 소개 · 판 정보(판권면 칸) · '책장에 꽂기' 단추 · 소식.
     # 같은 그림 두 번 금지 — 앞표지는 첫 화면에만, 여기는 뒤표지 + 책등. 메뉴 '시집 뒷면'(book/#back) · 찾기의 책 제목(#bookcard)이 여기로
     bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
-              f'<p class="bcap"><span>({t("ex_kick")})</span><span>{t("bx_backcap")}</span></p>'
+              f'<p class="bcap"><span>{t("bx_backcap")}</span></p>'  # 12/13 동원 "뒤표지 책등은 왼쪽 위에 … (시집)은 빼도 되지"
+              
               f'<div class="obj" aria-hidden="true"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
               f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></div>'
-              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2><p class="bx-ld rv2">{"<br>".join(e(x) for x in bi["lead"])}</p>'
+              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
-              f'<span class="cts">{kyobo_mark(t("buy_where"), mono=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
+              f'<span class="cts"><span class="kchip">{kyobo_mark(t("buy_where"))}</span><span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
     ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js

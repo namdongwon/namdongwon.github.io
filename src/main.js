@@ -2687,7 +2687,7 @@
     const cards = track ? [...track.querySelectorAll(".bx-card")] : [];
     const roll = toc && toc.querySelector(".roll"), prog = toc && toc.querySelector(".prog i");
     const hd = document.querySelector("header.top");
-    const N = cards.filter(c => !c.classList.contains("tail")).length;
+    const N = cards.length, P = cards.filter(c => !c.classList.contains("tail")).length;  // 12/13 동원 "4부 다음에 시인의 말 이런 페이지도 확대 해야지" — 덧 카드도 한 칸(쪽 번호는 부 수까지)
     if (hi && pin && N > 1) {
       const HOLD = .5, MOVE = 1, UNITS = N * HOLD + (N - 1) * MOVE;
       const posOf = p => {
@@ -2700,6 +2700,16 @@
         return N - 1;
       };
       const ptOf = () => parseFloat(getComputedStyle(pin).top) || 0;
+      // 12/13 동원 "스크롤 내릴 때 뭔가 자연스럽지 않아" — 실측: 굴린 뒤 0.4초 멈췄다 0.2초에 확 밀리고 끌렸음(휠의 가속 위에 멈춤 구간 · 둘째 가속 · 뒤따라오기가 겹침)
+      // 마우스 기기는 부 자리 사이를 곧게 잇고 휠 넘김의 가속 하나만 씀 · 손가락 기기는 그대로(부마다 머묾)
+      const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const unitOf = i => (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2);
+      const posLine = y => {
+        const t = tocTop(), k = span() / UNITS;
+        if (y <= t) return 0;
+        for (let i = 0; i < N - 1; i++) { const a = t + unitOf(i) * k, b = t + unitOf(i + 1) * k; if (y < b) return i + (y - a) / (b - a); }
+        return N - 1;
+      };
       const tocTop = () => toc.getBoundingClientRect().top + scrollY;
       const span = () => Math.max(1, toc.offsetHeight - pin.offsetHeight);
       const yOfPart = i => tocTop() - ptOf() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS;
@@ -2724,13 +2734,13 @@
         if (on !== lastOn) {
           lastOn = on;
           cards.forEach((c, i) => c.classList.toggle("on", i === on));
-          if (roll) roll.style.setProperty("--k", on);
+          if (roll) roll.style.setProperty("--k", Math.min(on, P - 1));
         }
         if (prog) prog.style.transform = `translate3d(${(clamp(pos, 0, N - 1) / (N - 1) * 300).toFixed(1)}%,0,0)`;
       };
       const loop = () => {
         if (dead) return;
-        cur += (target - cur) * .14;
+        cur += (target - cur) * (FINE ? 1 : .14);
         if (Math.abs(target - cur) < .0008) cur = target;
         apply(cur);
         raf = cur !== target ? requestAnimationFrame(loop) : 0;
@@ -2739,7 +2749,7 @@
         // 판이 붙는 자리 — 맨 위 띠 · 탭 줄 아래(띠가 숨으면 같이 올라감 · CSS가 0.35초로 옮김)
         const bt = document.querySelector("nav.bt"), hdH = hd && !hd.classList.contains("hide") ? hd.offsetHeight : 0;
         if (bt && !btSeen) { btSeen = true; new MutationObserver(ask).observe(bt, { attributes: true, attributeFilter: ["class"] }); }  // 탭 줄이 나타나고 숨는 때에도 붙는 자리를 다시
-        const want = hdH + (bt && bt.classList.contains("on") ? bt.offsetHeight : 0);
+        const want = hdH + (bt && (FINE || bt.classList.contains("on")) ? bt.offsetHeight : 0);  // 마우스 기기는 탭 줄 자리를 처음부터 — 올라선 뒤 48px 다시 내려앉던 것
         if (want !== ptv) { ptv = want; H.style.setProperty("--bx-pt", (hd ? want : 0) + "px"); }
         const pt = ptOf(), tr = toc.getBoundingClientRect().top, peek = parseFloat(getComputedStyle(bxs).getPropertyValue("--bx-show")) || 0;  /* 12/9 첫 화면에 보이는 차례 판 높이(0 — 처음엔 안 보임) */
         const pc = clamp(1 - (tr - pt) / Math.max(1, innerHeight - peek - pt), 0, 1);
@@ -2750,7 +2760,7 @@
         hero.classList.toggle("bx-gone", tr <= pt + 1);
         pin.style.setProperty("--bx-a", (.62 + .38 * clamp((pc - .55) / .45, 0, 1)).toFixed(3));
         if (!calm()) {
-          target = posOf(clamp((scrollY - (tocTop() - pt)) / span(), 0, 1));
+          target = FINE ? posLine(scrollY) : posOf(clamp((scrollY - (tocTop() - pt)) / span(), 0, 1));
           if (!raf) raf = requestAnimationFrame(loop);
         }
       };
@@ -2791,7 +2801,7 @@
       bxs.stops = () => {
         // 12/13 동원 "시집 내렸을 때 이상하게 나오잖아" — yOfPart는 지금 보이는 띠 높이를 빼는데, 내려가면 띠가 숨어 판이 붙는 자리가 바뀌어 첫 부가 64px 덜 올라갔음 → 띠 높이를 빼지 않음(띠가 있어도 판은 붙은 채)
         const out = Array.from({ length: N }, (_, i) => tocTop() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS), bc = document.getElementById("bookcard");
-        if (bc) out.push(bc.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - bc.offsetHeight) / 2));
+        if (bc) { const bt = document.querySelector("nav.bt"); out.push(bc.getBoundingClientRect().top + scrollY - (bt ? bt.offsetHeight : 0)); }  // 책 칸은 탭 줄 아래를 한 화면으로(바닥글이 안 올라오게)
         return out;
       };
       measure(); frame();
