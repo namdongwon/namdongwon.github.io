@@ -1969,7 +1969,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 @media (max-width:767px){.gp-rococo::after{content:none}}
 @media (min-width:768px){
   .gp-disc{left:50%;top:42%;height:104%}
-  .gp-rl{left:0;right:0;top:42%;justify-content:center}.gp-rl img{width:clamp(72px,7vw,136px);height:auto}
+  .gp-rl{inset:0;transform:none;display:block}.gp-rl img{position:absolute;left:50%;top:42%;width:auto;height:25%;transform:translate(-50%,-50%)}  /* 12/14 동원 "D 음반 원과 같게" — 음반 가운데 원 지름 = 칸 높이의 25%(104% × 0.24) · 가운데 높이도 같은 42% */
   /* 12/14 동원 "이정도의 비율로 다른 4개도 똑같이 커지게" — --gz는 사진 칸 그림이 커지는 비율(main.js) · 폭과 같은 0.6초 */
   /* 시집 뒷표지는 키우지 않음 — 띠 · 선이 두꺼워져 표지 비율이 깨짐(12/14 동원 "이거 뭔가 이상한데") */
   .gp-disc{transition:height .6s ease-in-out}

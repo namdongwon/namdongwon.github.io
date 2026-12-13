@@ -1847,7 +1847,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 @media (max-width:767px){.gp-rococo::after{content:none}}
 @media (min-width:768px){
   .gp-disc{left:50%;top:42%;height:104%}
-  .gp-rl{left:0;right:0;top:42%;justify-content:center}.gp-rl img{width:clamp(72px,7vw,136px);height:auto}
+  .gp-rl{inset:0;transform:none;display:block}.gp-rl img{position:absolute;left:50%;top:42%;width:auto;height:25%;transform:translate(-50%,-50%)}  
   
   
   .gp-disc{transition:height .6s ease-in-out}
