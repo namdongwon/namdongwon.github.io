@@ -1950,6 +1950,46 @@
     hd.after(bar);
   })();
 
+  // 얇은 스크롤 막대(12/13 동원 "이 스크롤바도 최대한 얇게 … 대신에 마우스 대려고 하면 커지고") — 마우스가 있는 기기만: 브라우저 막대를 감추고 2px 막대를 그림 ·
+  // 마우스가 오른쪽 끝 28px 안에 오면 8px로(0.2초에 이음) · 끌 수 있음 · 휠 · 키보드 넘김은 브라우저 그대로 · 창이 쪽을 묶으면(overflow hidden) 감춤
+  (() => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const old = document.querySelector(".osb-bar");
+    if (old) old.remove();
+    const bar = document.createElement("div"), th = document.createElement("i");
+    bar.className = "osb-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.append(th);
+    document.body.append(bar);
+    H.classList.add("osb");
+    let drag = null, h = 40;
+    const room = () => document.documentElement.scrollHeight - innerHeight;
+    const place = () => {
+      const off = room() <= 1 || getComputedStyle(H).overflowY === "hidden" || getComputedStyle(document.body).overflowY === "hidden";
+      bar.classList.toggle("off", off);
+      if (off) return;
+      h = Math.max(40, innerHeight * innerHeight / document.documentElement.scrollHeight);
+      th.style.height = h + "px";
+      th.style.transform = `translateY(${(scrollY / room() * (innerHeight - h)).toFixed(1)}px)`;
+    };
+    addEventListener("scroll", place, { passive: true });
+    addEventListener("resize", place, { passive: true });
+    docOn("pointermove", ev => {
+      if (drag) { scrollTo(0, drag.y + (ev.clientY - drag.my) / Math.max(1, innerHeight - h) * room()); return; }
+      if (ev.pointerType === "mouse") bar.classList.toggle("near", ev.clientX > document.documentElement.clientWidth - 28);
+    }, { passive: true });
+    th.addEventListener("pointerdown", ev => { drag = { my: ev.clientY, y: scrollY }; th.setPointerCapture(ev.pointerId); bar.classList.add("drag"); ev.preventDefault(); });
+    const end = () => { drag = null; bar.classList.remove("drag"); };
+    th.addEventListener("pointerup", end);
+    th.addEventListener("pointercancel", end);
+    const ro = new ResizeObserver(place), mo = new MutationObserver(place);
+    ro.observe(document.body);
+    mo.observe(H, { attributes: true, attributeFilter: ["class", "style"] });
+    mo.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+    OFF.push(() => { ro.disconnect(); mo.disconnect(); });
+    place();
+  })();
+
   // 맨 위 띠: 넘기면 아래 선이 생기고 뒤가 흐리게 비침
   const top = document.querySelector(".top");
   if (top) {

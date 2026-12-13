@@ -83,6 +83,13 @@ html:lang(ja) :lang(ja){word-break:normal;line-break:strict}html:lang(ja) :lang(
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}  /* 칸 맞춤(scroll-snap)은 10/25 끔 — 스크롤은 멈춘 자리에 그대로(셔터를 뺀 뒤 남은 '찰칵' · 동원 "① 칸 맞춤 끄기부터 하자"). 사진 띠의 한 장씩 넘기기만 남김 */
 html{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent;scrollbar-gutter:stable}:root[data-theme="dark"]{scrollbar-color:rgba(255,255,255,.18) transparent}@media (prefers-color-scheme:dark){:root[data-theme="system"]{scrollbar-color:rgba(255,255,255,.18) transparent}}  /* 11/19 UX 7차 ② 동원 버튼 "스크롤바 A 18%" — 마우스를 붙인 맥 · 윈도 · 1920 모니터에서 늘 보이는 기본 막대(약 15px 회색 홈 띠)를 얇은 먹 18%로(toss.tech 실측 rgba(0,29,58,.18)과 같은 농도 · 무채색). 사파리는 기본 그대로 */
+/* 12/13 동원 "이 스크롤바도 최대한 얇게 … 대신에 마우스 대려고 하면 커지고" — main.js가 막대를 그릴 때(.osb)만 브라우저 막대를 감춤(스크립트가 없으면 위의 얇은 막대 그대로) */
+@media (hover:hover) and (pointer:fine){html.osb{scrollbar-width:none;scrollbar-gutter:auto}html.osb::-webkit-scrollbar{display:none}}
+.osb-bar{position:fixed;top:0;bottom:0;right:0;width:12px;z-index:60;pointer-events:none}
+.osb-bar i{position:absolute;top:0;right:2px;width:2px;border-radius:8px;background:rgb(128,128,128);opacity:.55;transition:width .2s ease,opacity .2s ease}
+.osb-bar.near i,.osb-bar.drag i{width:8px;opacity:.85;pointer-events:auto;cursor:default}
+.osb-bar.off{display:none}
+@media print{.osb-bar{display:none}}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
