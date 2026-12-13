@@ -1077,10 +1077,14 @@
         });
         return lk;
       };
+      // 12/13 밤 동원 "인스타그램에서 보기 다시 넣어줘 대신에 그 사진 페이지가 아니라 내 인스타그램 주소만" — 사진마다의 게시물이 아니라 계정 주소(links의 인스타그램 = 글 칸 머리 아이디의 주소)
+      const prof = side && side.querySelector(".pvi-n");
+      const igLink = () => { const a = document.createElement("a"); a.href = prof.href; a.target = "_blank"; a.rel = "noopener"; return a; };
       const fa = [...foot.querySelectorAll("a")].pop();
       if (fa) fa.after(document.createTextNode(" · "), linkBtn("pvl"));
-      else {  // 12/13 글 없는 사진 — 아래 글 줄에도 '링크 복사'는 그대로
+      else {  // 12/13 글 없는 사진 — 아래 글 줄에도 '인스타그램에서 보기' · '링크 복사'는 그대로
         const line = document.createElement("p"), small = document.createElement("small");
+        if (prof) { const a = igLink(); a.textContent = `${uiText("pv_ig", "인스타그램에서 보기")} ↗`; small.append(a, document.createTextNode(" · ")); }
         small.append(linkBtn("pvl"));
         line.append(small);
         foot.append(line);
@@ -1100,12 +1104,12 @@
         if (cap) cap.querySelectorAll(".aw, details.cd").forEach(el => tx.append(el.cloneNode(true)));
         row.append(av, tx);
         if ((inf.t || "").trim() || tx.children.length > 1) sideB.append(row);  // 11/23 동원 "아무것도 말 없는 게시물은 저 아래 nam_dong_won_ 빼도" — 글 · 해시태그 · 작품 정보가 다 없으면 본문 줄을 그리지 않음(머리의 아이디와 같은 말 두 번)
-        const ig = cap && cap.querySelector('a[href*="instagram.com"]'), dt = cap && cap.querySelector("small");
+        const dt = cap && cap.querySelector("small");
         const acts = document.createElement("div");
         acts.className = "pvi-x";
-        if (ig) {
-          const a = document.createElement("a");
-          a.href = ig.href; a.target = "_blank"; a.rel = "noopener"; a.className = "pvi-go";  // 11/23 동원 캡처 '게시물 홍보하기' "이런식으로 느낌" — 오른쪽 둥근 버튼(먹 — 공개 사이트 무채색)
+        if (prof) {
+          const a = igLink();
+          a.className = "pvi-go";  // 11/23 동원 캡처 '게시물 홍보하기' "이런식으로 느낌" — 오른쪽 둥근 버튼(먹 — 공개 사이트 무채색)
           a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg><span></span>';
           a.querySelector("span").textContent = uiText("pv_ig", "인스타그램에서 보기");  // 동원 "인스타그램에서 보기가 왼쪽 … 링크 복사는 바로 옆 … 인스타그램 이모지는" — 아이콘 + 글자 버튼을 왼쪽, 링크 복사는 바로 옆
           acts.append(a);

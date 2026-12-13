@@ -18,6 +18,10 @@
       "desc": ""
     }
   },
+  "door": {
+    "file": "ph_0411.jpg",
+    "pos": "30% 50%"
+  },
   "items": [
     {
       "file": "ph_4753.jpg",

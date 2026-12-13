@@ -2645,11 +2645,15 @@ def render(site, poem, videos, photos, lang="ko"):
                 e(book.get("credit", "")), keep(" · ".join(e(x) for x in bspec[:2] if x)), e(book.get("store", "")), t("next_d_book"),
                 [(keep(dfmt(pub)) + " · " if pub else "") + (t("book_on") if pub and pub <= day else t("book_soon"))], t("tk_cta"))
     def g_photo():
-        pk = next((p for p in PH["items"] if p.get("alt") and not is_art(p)), PH["items"][0] if PH["items"] else None)
+        # 12/13 밤 동원 "랜딩페이지의 소개에서 사진 페이지 … 물고기에서 저 거로" — 문 그림은 photos.json의 door(file · pos)가 먼저, 그 파일이 없으면 설명 있는 첫 사진 → 첫 사진
+        door = PH.get("door") or {}
+        pk = next((p for p in PH["items"] if p["file"] == door.get("file")), None)
+        pos = door.get("pos") if pk and re.fullmatch(r"\d{1,3}% \d{1,3}%", door.get("pos") or "") else "50% 58%"
+        pk = pk or next((p for p in PH["items"] if p.get("alt") and not is_art(p)), PH["items"][0] if PH["items"] else None)
         if not pk:
             return None
         n_ph = sum(1 + len(p.get("kids") or []) for p in PH["items"])
-        return (f'<span class="g-pic"><img src="{P}assets/img/photos/{e(Path(pk["file"]).stem)}.{photo_pick(psrc(pk))[0]}" alt="" loading="lazy" decoding="async" style="object-position:50% 58%"></span>',
+        return (f'<span class="g-pic"><img src="{P}assets/img/photos/{e(Path(pk["file"]).stem)}.{photo_pick(psrc(pk))[0]}" alt="" loading="lazy" decoding="async" style="object-position:{pos}"></span>',
                 e(pk.get("alt") or ""), keep(e(pk.get("date") or "")), f'<span lang="en">@{e(acc["handle"])}</span>', t("next_d_photo"),
                 [t("door_ig_n", n=num_txt(len(PH["items"]), lang), m=num_txt(n_ph, lang))], None)
     def g_video():
