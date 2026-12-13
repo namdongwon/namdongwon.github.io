@@ -1890,6 +1890,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-l p{display:inline}
 .hub .yt-l p+p::before{content:"·";margin:0 .45em}
 .hub .yt .tt{display:inline;white-space:normal}
+.hub .yt .tt .tt{display:inline-block}  /* 12/13 동원 "시집 『문을 열고 나오면 / 살아 있는 것들로 가득 차 있다』 출간 이렇게" — 한 줄에 안 들어가면 제목의 정한 자리에서 꺾음 */
 .js .hub.mo .yt-h,.js .hub.mo .yt-r{opacity:0;transform:translateY(6px);transition:opacity .45s ease-in-out,transform .45s ease-in-out;transition-delay:calc(var(--i,0) * 60ms)}
 .js .hub.mo .yt.in .yt-h,.js .hub.mo .yt.in .yt-r{opacity:1;transform:none}
 #contact{min-height:calc(100svh - var(--top))}  /* 12/13 첫 화면에 바닥글 안 비치게(음악 · 사진과 같은 결) */

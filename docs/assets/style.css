@@ -1768,6 +1768,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-l p{display:inline}
 .hub .yt-l p+p::before{content:"·";margin:0 .45em}
 .hub .yt .tt{display:inline;white-space:normal}
+.hub .yt .tt .tt{display:inline-block}  
 .js .hub.mo .yt-h,.js .hub.mo .yt-r{opacity:0;transform:translateY(6px);transition:opacity .45s ease-in-out,transform .45s ease-in-out;transition-delay:calc(var(--i,0) * 60ms)}
 .js .hub.mo .yt.in .yt-h,.js .hub.mo .yt.in .yt-r{opacity:1;transform:none}
 #contact{min-height:calc(100svh - var(--top))}  
