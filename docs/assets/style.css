@@ -1792,7 +1792,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yr-s.yr-w{display:block;margin:0;padding:0;background:none;font:inherit;color:var(--ink)}
 .hub .yr-w+.yr-w::before{content:"·";margin-right:.45em}
 .hub .yr-k{margin:16px 0 0;font:400 calc(15px * var(--fs))/1 var(--sans);letter-spacing:.3em;text-indent:.3em;color:var(--muted)}
-.hub .yr-s.yr-l{display:block;max-width:22em;margin:0 auto;padding:0;background:none;font:400 clamp(20px,1.9vw,32px)/1.6 var(--serif);color:var(--ink);text-wrap:balance}
+.hub .yr-s.yr-l{display:block;max-width:100%;margin:0 auto;padding:0;background:none;font:400 clamp(20px,1.9vw,32px)/1.6 var(--serif);color:var(--ink);text-wrap:balance}
 .hub .yr-ws~.yr-l{margin-top:30px;max-width:34em;font-size:clamp(18px,1.3vw,22px);text-wrap:pretty}
 .hub .yr-l>.tt{display:inline}
 @media (max-width:767px){.hub .hi-yrs{margin-bottom:calc(-.5em - 64px)}}
