@@ -4,10 +4,10 @@
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=e301792322") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=35975abc6d") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=77d032e6bd") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=c0e6d4346d") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=0af68b3052") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=ce5a5b39ff") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=52ec7359c6") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=77bcff64cb") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=ace32ce5d3") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=85adf8ad3d") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -1796,7 +1796,9 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-cr{position:absolute;left:12px;right:12px;top:12px;z-index:1;text-align:right;font:300 calc(11px * var(--fs))/1.5 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .gp-tx{position:absolute;left:20px;right:20px;bottom:16px;z-index:1;display:block}
 .gp-lab{display:flex;align-items:center;gap:8px;font:600 calc(11px * var(--fs))/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.gp-lab i{width:16px;height:1px;background:currentColor;opacity:.35}
+.gp-lab i{width:16px;height:1px;background:currentColor;opacity:0;transition:opacity .35s ease-in-out}  
+.gp.on .gp-lab i,.gp:focus-visible .gp-lab i{opacity:.35}
+@media (hover:hover){.gp:hover .gp-lab i{opacity:.35}}
 .gp-st{display:block;margin-top:12px}
 .gp-big{display:block;font:400 22px/1.3 var(--serif)}
 .gp-nm,.gp-more{display:none}

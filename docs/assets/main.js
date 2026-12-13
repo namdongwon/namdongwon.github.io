@@ -298,14 +298,18 @@
     if (motion) {
       // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.
       // 이제 가운데(연도) · 위쪽 45%(다섯 칸)에 올 때 켜고, 화면에 35% 아래만 남으면 꺼서 다시 올 때 또 움직임
-      const replay = (els, band) => {
-        const on_ = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) x.target.classList.add("in"); }), { rootMargin: band });
-        const off_ = new IntersectionObserver(es => es.forEach(x => { if (x.intersectionRatio < .35) x.target.classList.remove("in"); }), { threshold: [0, .35] });
-        els.forEach(el => { on_.observe(el); off_.observe(el); });
-        OFF.push(() => { on_.disconnect(); off_.disconnect(); });
+      // 12/13 동원 "푸터 갔다가 위로 올리면 빈칸이야" — 켜는 눈(위 45%)과 끄는 눈(화면 35%)을 따로 두었는데, 바닥글에서 다섯 칸 아랫선이 화면 맨 위에 딱 닿으면
+      // 켜는 눈은 '아직 보이는 중'으로 남아 돌아와도 다시 켜지 않았음 → 눈 하나로: 칸의 30% 넘게 보이면 켜고 20% 아래면 끔
+      const replay = els => {
+        const io = new IntersectionObserver(es => es.forEach(x => {
+          if (x.intersectionRatio > .3) x.target.classList.add("in");
+          else if (x.intersectionRatio < .2) x.target.classList.remove("in");
+        }), { threshold: [0, .2, .31, .5] });
+        els.forEach(el => io.observe(el));
+        OFF.push(() => io.disconnect());
       };
-      replay([yt], "-45% 0px -45% 0px");
-      replay(gates, "0px 0px -55% 0px");
+      replay([yt]);
+      replay(gates);
     }
     // 12/13 동원 "걸어온 길 눌렀는데 왜 이게 처음에 나와" — #y1은 1995 줄 글자를 화면 맨 위에 붙여 2013이 먼저 보였음. 연도 링크(메뉴 · 찾기 · 주소)는 연표 한 장이 화면 가운데에 오게
     const toYear = (id, soft) => {
