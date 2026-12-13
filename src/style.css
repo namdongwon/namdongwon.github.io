@@ -2470,7 +2470,7 @@ html:lang(ja) #home.bx-hero .ht{font-size:40px}
 .bx-card.peek{cursor:pointer}
 @media (hover:hover){.bx-card.peek:hover{border-color:var(--line)}}
 .bx-card.peek:active{border-color:var(--ink)}
-.bx-card .ch{display:flex;justify-content:space-between;font:400 11px/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
+.bx-card .ch{display:flex;justify-content:flex-end;font:400 11px/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
 .bx-card .cname{margin:clamp(8px,2.2svh,22px) 0 0;font:400 clamp(40px,11vw,58px)/1 var(--serif);letter-spacing:-.035em}
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .bx-card .cname{font-size:clamp(34px,9vw,48px)}
 .bx-card .cc{margin:12px 0 0;font:400 11px/1.5 var(--sans);color:var(--faint)}

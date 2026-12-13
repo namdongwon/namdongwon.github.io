@@ -2473,7 +2473,7 @@ def render(site, poem, videos, photos, lang="ko"):
 
     def card(i, name, first, lis, n=None, tail=False):  # D 카드 하나 — (01) · n쪽부터 · 큰 부 이름 · n편 · 줄들
         rn[0] = 0
-        return (f'<article class="bx-card{" tail" if tail else ""}" data-i="{i}" aria-label="{e(name)}"><header class="ch"><span class="cn">({"+" if tail else f"{i + 1:02d}"})</span>'
+        return (f'<article class="bx-card{" tail" if tail else ""}" data-i="{i}" aria-label="{e(name)}"><header class="ch">'  # 12/13 동원 "1부 이미 있는데 (01) 있는 거 좀 이상한 거 같아" — 카드 번호를 뺌
                 f'<span class="cp">{t("bx_from", page=first)}</span></header>'
                 + (f'<p class="cc tc">{t("bx_after", part=e(toc["parts"][-1]["name"]))}</p>' if tail else f'<h3 class="cname">{e(name)}</h3><p class="cc">{t("toc_part_n", n=n)}</p>')
                 + f'<ol class="rows{" short" if tail else ""}">{lis}</ol></article>')
