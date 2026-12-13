@@ -2503,7 +2503,7 @@ def render(site, poem, videos, photos, lang="ko"):
     rail = "".join(f'<li><button type="button" data-part="{i}"><span>{e(p["name"])}</span></button></li>' for i, p in enumerate(toc["parts"]))
     # A의 덮는 판(손잡이 선 · 「차례」 · 4부 · 60편) = D 고정 구간의 머리 — 첫 화면 아래에 살짝 보이다가 올라와 덮고, 그대로 붙어 가로 넘김(세로 스크롤 → 부마다 머묾 + 넘김)
     bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><div class="bx-pin">'
-              f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2><p class="meta">{t("bx_meta", p=len(toc["parts"]), n=n_poems, pp=pp_total)}</p></div>'
+              f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2></div>'
               f'<div class="bx-tb">'  # 12/13 동원 "이거는 지우자" — 왼쪽 'INDEX · 1부~4부' 세로 표시 뺌
               f'<div class="bx-vp"><div class="bx-track">{parts}</div></div></div>'
               f'<div class="bx-tf" aria-hidden="true"></div></div></section>')  # 12/13 동원 "이거 없애자" — 쪽번호(04 / 04)와 진행 줄을 뺌(아래 여백만 남김)
