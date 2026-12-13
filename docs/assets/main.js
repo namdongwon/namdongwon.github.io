@@ -1954,11 +1954,23 @@
   const top = document.querySelector(".top");
   if (top) {
     let ly = scrollY;
+    let near = false;
+    const homeStep = () => !!document.querySelector("#me.hub") && !!document.querySelector(".tk") && matchMedia("(hover: hover) and (pointer: fine)").matches;
+    docOn("pointermove", ev => {
+      if (ev.pointerType !== "mouse" || scrollY <= 120 || !homeStep()) return;
+      const want = ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
+      if (want === near) return;
+      near = want; top.classList.toggle("hide", !near);
+    }, { passive: true });
     const sc = () => {
       if (H.classList.contains("sr-on")) return;  // 찾기 창이 쪽을 묶은 동안(scrollY 0)은 띠를 건드리지 않음(11/16)
       const y = scrollY;
       if (H.dataset.srBack) { delete H.dataset.srBack; ly = y; top.classList.toggle("sc", y > 8); return; }  // 찾기 창을 닫고 제자리로 돌아온 한 번 — 숨기지 않음
       top.classList.toggle("sc", y > 8);
+      if (homeStep()) {  // 12/13 동원 "스크롤 내려서 나올때랑 올려서 나올때 달라" — 소개(첫 화면)는 올릴 때도 띠를 숨긴 채(내려올 때와 같은 화면) · 맨 위 120px 안 · 마우스가 화면 위 끝에 오면 나타남
+        if (y <= 120) top.classList.remove("hide"); else if (!near && !top.contains(document.activeElement)) top.classList.add("hide");
+        ly = y; return;
+      }
       // ⑥ 아래로 내리면 띠가 숨고 조금이라도 올리면 나타남(11/4 동원 '넣기' — 손반응열_v1 06) · 맨 위 120px 안 · 띠 안에 초점이 있으면 늘 보임
       if (y > ly + 4 && y > 120 && !top.contains(document.activeElement)) top.classList.add("hide");
       else if (y < ly - 4 || y <= 120) top.classList.remove("hide");
