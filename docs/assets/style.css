@@ -2415,14 +2415,13 @@ html.bx-lock{overflow:hidden}
 .bx-rd .nav button:disabled{opacity:.28;cursor:default;border-color:var(--rule)}
 
 
-.bx-buy .cta,.bx-rd .cta{position:relative;display:flex;align-items:center;justify-content:space-between;height:54px;margin:22px 0 0;padding:0 20px;overflow:hidden;background:var(--ink);color:var(--bg);font:400 calc(14px * var(--fs))/1 var(--sans);text-decoration:none;transition:transform .2s var(--bx-o),opacity .2s}
+.bx-buy .cta,.bx-rd .cta{position:relative;display:flex;align-items:center;justify-content:space-between;height:54px;margin:22px 0 0;padding:0 20px;overflow:hidden;background:var(--ink);color:var(--bg);font:400 calc(14px * var(--fs))/1 var(--sans);text-decoration:none;transition:transform .2s var(--bx-o),opacity .2s,background-color .25s ease}  
 .bx-rd .cta{max-width:420px;margin-top:30px}
-.bx-buy .cta::after,.bx-rd .cta::after{content:"";position:absolute;left:20px;right:20px;bottom:12px;height:1px;background:color-mix(in srgb,var(--bg) 55%,transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--bx-o)}
 .bx-buy .cts,.bx-rd .cts{font:400 calc(11px * var(--fs))/1.5 var(--sans);color:color-mix(in srgb,var(--bg) 72%,transparent)}
 .bx-buy .cts{display:inline-flex;align-items:center}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  
 .bx-buy .cta .ar,.bx-rd .cta .ar{display:inline-block;margin-left:4px;transition:transform .45s var(--bx-o)}
-@media (hover:hover){.bx-buy .cta:hover::after,.bx-rd .cta:hover::after{transform:scaleX(1)}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
+@media (hover:hover){.bx-buy .cta:hover,.bx-rd .cta:hover{background:#2e2e2e}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
 .js .bx-buy .cta:active,.js .bx-rd .cta:active{transform:scale(.985);opacity:.82}
 .bx-buy .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .bx-buy .cta ::selection,.bx-rd .cta ::selection{background:var(--bg);color:var(--ink)}  
@@ -2476,8 +2475,10 @@ html:not(.js) .bx-row{opacity:1;transform:none}
   :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) #home.bx-hero .ht{font-size:clamp(44px,4.6vw,60px)}
   html:lang(ja) #home.bx-hero .ht{font-size:clamp(52px,5.4vw,72px)}
   .bx-th h2{font-size:26px}
-  .bx-vp{left:calc(var(--bx-side) - 16px)}
-  .bx-track{gap:20px;padding-left:16px}
+  
+  .bx-vp{left:0;-webkit-mask-image:none;mask-image:none}
+  .bx-track{gap:20px;padding-left:calc(50% - 220px)}
+  .bx-card{transform-origin:50% 50%}
   .bx-card{padding:22px 22px 16px}
   .bx-rd .face{flex-basis:min(64%,560px);padding-left:48px}
   .bx-rd .poem:has(.pair) .face{flex-basis:min(82%,860px)}  

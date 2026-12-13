@@ -1995,7 +1995,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => !!document.querySelector("#me.hub") && !!document.querySelector(".tk") && matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     docOn("pointermove", ev => {
       if (ev.pointerType !== "mouse" || scrollY <= 120 || !homeStep()) return;
       const want = ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
@@ -2705,7 +2705,7 @@
       const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
       const unitOf = i => (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2);
       const posLine = y => {
-        const t = tocTop(), k = span() / UNITS;
+        const t = tocTop(), k = Math.max(1, toc.offsetHeight - innerHeight) / UNITS;  // 판 높이(띠에 따라 바뀜)가 아니라 화면 높이로 — 띠가 나타나도 같은 자리
         if (y <= t) return 0;
         for (let i = 0; i < N - 1; i++) { const a = t + unitOf(i) * k, b = t + unitOf(i + 1) * k; if (y < b) return i + (y - a) / (b - a); }
         return N - 1;
@@ -2724,9 +2724,8 @@
           c.style.setProperty("--a", (1 - d).toFixed(3));
           if (!still) {
             c.style.transform = `scale(${(1 - d * .035).toFixed(4)})`;
-            const x = (i - pos) * step + 12, fo = clamp(1 + x / (c.offsetWidth * .28), 0, 1);
-            c.style.opacity = x < 0 ? fo.toFixed(3) : "";
-            c.style.visibility = fo === 0 ? "hidden" : "";
+            c.style.opacity = (1 - Math.min(.55, Math.abs(i - pos) * .38)).toFixed(3);  // 12/13 지금 부는 또렷이 · 앞뒤 부는 흐리게(전엔 지난 부를 지웠음)
+            c.style.visibility = "";
           } else { c.style.transform = c.style.opacity = c.style.visibility = ""; }
           c.classList.toggle("peek", i !== Math.round(pos) && i < N);
         });
@@ -2761,6 +2760,7 @@
         pin.style.setProperty("--bx-a", (.62 + .38 * clamp((pc - .55) / .45, 0, 1)).toFixed(3));
         if (!calm()) {
           target = FINE ? posLine(scrollY) : posOf(clamp((scrollY - (tocTop() - pt)) / span(), 0, 1));
+          if (FINE && Math.abs(target - Math.round(target)) < .03) target = Math.round(target);  // 몇 px 어긋난 위선 조각(3부 위)이 남지 않게
           if (!raf) raf = requestAnimationFrame(loop);
         }
       };
@@ -2800,7 +2800,8 @@
       // 12/13 동원 "시집도 소개페이지처럼 한칸 한칸씩 내려가면 좋겠다" — 멈출 자리: 차례 부마다 · 책 칸(화면 가운데). 아래 '한 화면씩 넘김'이 읽음
       bxs.stops = () => {
         // 12/13 동원 "시집 내렸을 때 이상하게 나오잖아" — yOfPart는 지금 보이는 띠 높이를 빼는데, 내려가면 띠가 숨어 판이 붙는 자리가 바뀌어 첫 부가 64px 덜 올라갔음 → 띠 높이를 빼지 않음(띠가 있어도 판은 붙은 채)
-        const out = Array.from({ length: N }, (_, i) => tocTop() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS), bc = document.getElementById("bookcard");
+        const k = FINE ? Math.max(1, toc.offsetHeight - innerHeight) : span();
+        const out = Array.from({ length: N }, (_, i) => tocTop() + k * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS), bc = document.getElementById("bookcard");
         if (bc) { const bt = document.querySelector("nav.bt"); out.push(bc.getBoundingClientRect().top + scrollY - (bt ? bt.offsetHeight : 0)); }  // 책 칸은 탭 줄 아래를 한 화면으로(바닥글이 안 올라오게)
         return out;
       };
