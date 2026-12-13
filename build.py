@@ -2720,7 +2720,7 @@ def render(site, poem, videos, photos, lang="ko"):
             vst = ((e(uu["title"]) if lat else marked(uu.get("kind", ""), uu["title"], lang)) + " · " if uu.get("title") else "") + t("first_soon")
             vimg = f"{P}assets/img/stills/1.jpg" if uu.get("stills") else (f"{P}assets/img/next.jpg" if uu.get("thumb") else "")
         yh = ch["url"].rstrip("/").rsplit("/", 1)[-1]
-        return ((f'<span class="g-pic"><img src="{vimg}" alt="" loading="lazy" decoding="async" style="object-position:38% 50%"></span>' if vimg else '<span class="g-pic"></span>'),
+        return ((f'<span class="g-pic"><img src="{vimg}" alt="" loading="lazy" decoding="async" style="object-position:49% 50%"></span>' if vimg else '<span class="g-pic"></span>'),
                 keep(e(uu.get("credit", ""))) if not V["items"] else "", keep(" · ".join(e(x) for x in uu.get("facts", []))) if not V["items"] else "",
                 f'<span lang="en">{e(yh)}</span>' if yh.startswith("@") else "", t("next_d_video"), [vst], None)
     def g_music():  # 곡이 생기면 첫 앨범 표지 · 없으면 음악 페이지의 레코드판 꼴(그림 없음 · CSS) + '준비 중'
