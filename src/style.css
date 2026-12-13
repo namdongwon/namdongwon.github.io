@@ -1974,7 +1974,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:0s,calc(var(--i) * .06s),calc(var(--i) * .06s)}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}
 /* 12/13 동원 "딱 처음은 … 아까처럼 점 찍어줘" — 첫 화면 선 끝에만 검은 점(연표 사이 동그라미는 그대로 없음) */
-.hub .hi-line::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.hub .hi-line::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
 @media print{.rail,.thread,.knot{display:none!important}.hub .g-fr{clip-path:none!important}}
 
 /* ── 음악 v3(11/23 동원 "음악은 a랑 d랑 합치면" → 시안 기준/브랜드 시안/음악페이지시안_v3/AD_합침 · "둘 다 넣어"): 곡을 누르면 표지 뒤에서 판이 나와 돌고(A · Erased Tapes)

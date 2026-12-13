@@ -1852,7 +1852,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:0s,calc(var(--i) * .06s),calc(var(--i) * .06s)}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}
 
-.hub .hi-line::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.hub .hi-line::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
 @media print{.rail,.thread,.knot{display:none!important}.hub .g-fr{clip-path:none!important}}
 
 
