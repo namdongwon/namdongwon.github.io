@@ -86,20 +86,6 @@
             "es": "{name}, oficinista",
             "fr": "{name}, employé de bureau"
           },
-          "n": "ui:faq_title",
-          "href": "~R~contact/#fq1",
-          "fit": "tc",
-          "lines": "@faq"
-        },
-        {
-          "k": {
-            "ko": "회사원 {name}",
-            "en": "{name}, office worker",
-            "ja": "会社員 {name}",
-            "ru": "{name}, офисный работник",
-            "es": "{name}, oficinista",
-            "fr": "{name}, employé de bureau"
-          },
           "n": "ui:nav_cta",
           "href": "~R~contact/",
           "fit": "pc",

@@ -883,7 +883,6 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 # · 버튼 '같은 도메인 아래 주소 (권장)' · "지금 구조 만들어"): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
-NEXT_PAGE = {"": "book", "book": "photo", "photo": "video", "video": "music", "music": "rococo", "rococo": "guestbook", "guestbook": "", "contact": "guestbook"}  # 11/15 로코코(유튜브 다음)  # 쪽 끝 다음 쪽 카드 — 메뉴 차례대로 한 칸씩 · 방명록 다음은 처음(소개) · 연락 다음은 방명록(11/3)
 PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
@@ -2252,13 +2251,13 @@ def render(site, poem, videos, photos, lang="ko"):
 
     def mm_xs(k_, x):
         # 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나" — 시안 기준/브랜드 시안/인스타메뉴시안_v1/B): 페이지와 같은 색 차례 띠(사진 전부)를 메뉴 폭 한 줄로 ·
-        # 처음엔 가장 최근 게시물 첫 장이 펼쳐 있고 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
+        # 처음엔 늘 첫 색(맨 왼쪽) 사진이 펼쳐 있고(12/13 동원) · 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
         # 아래 줄 오른쪽 '인스타그램에서 더 보기 ↗' — 띠 자체도 누르면 페이지로(마우스 몫 · 키보드 · 읽기 도구는 아래 두 링크)
         kick = mtext(x["k"], "photo xs 멘트")
         cells = []
         for key_, i_, kk_, hx, f in xs_menu:
             im = f'{P}assets/img/photos/wall/{e(Path(f).stem)}-360.webp'
-            cells.append(f'<i class="o" style="--c:{hx}"><img data-src="{im}" alt="" width="150" height="206" decoding="async"></i>' if (i_, kk_) == (0, 0)
+            cells.append(f'<i class="o" style="--c:{hx}"><img data-src="{im}" alt="" width="150" height="206" decoding="async"></i>' if not cells
                          else f'<i style="--c:{hx}" data-im="{im}"></i>')
         more = mhref(x["more_href"])
         tgt_ = ' target="_blank" rel="noopener"' if more.startswith("http") else ""
@@ -2331,16 +2330,15 @@ def render(site, poem, videos, photos, lang="ko"):
 
     def mm_me(k_, pane):
         # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
-        # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 넷(About Me → · 걸어온 길 첫 해 — 끝 해 · 자주 묻는 질문 수 · 연락하기 →) · 위 멘트는 옛 앞 세 칸 멘트를 이음
+        # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 셋(About Me → · 걸어온 길 첫 해 — 끝 해 · 연락하기 →) · 자주 묻는 질문은 12/13 뺌 · 위 멘트는 옛 앞 세 칸 멘트를 이음
         # (이름 아래 '크리에이티브 스튜디오'는 넣지 않음 — 아래 한 줄 끝과 같은 말이라)
         cs = pane["cards"]
         vis = [c_ for c_ in cs if c_.get("show", True)]
         sep = ", " if lang == "ko" else "、" if lang == "ja" else " "
         kick = mtext(pane["kick"], "소개 멘트") if pane.get("kick") else sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
         yrs = sorted(mlines("@years"))  # 첫 해 — 끝 해
-        nfaq = len(S["contact"].get("faq") or [])
         arr = '<span aria-hidden="true">→</span>'
-        rows = [(vis[1], arr), (vis[2], f"{yrs[0]} — {yrs[-1]}" if yrs else arr), (vis[3], str(nfaq) if nfaq else arr)] + [(c_, arr) for c_ in cs if c_.get("n") == "ui:nav_cta"][:1]
+        rows = [(vis[1], arr), (vis[2], f"{yrs[0]} — {yrs[-1]}" if yrs else arr)] + [(c_, arr) for c_ in cs if c_.get("n") == "ui:nav_cta"][:1]
         lis = "".join(f'<li><a href="{mhref(c_["href"])}">{mtext(c_["n"], "소개 목록")}<span>{m_}</span></a></li>' for c_, m_ in rows)
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{kick}</span><div class="mm-ab">'
                 f'<a class="mm-c mm-abp" href="{mhref(vis[1]["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-ph"><img data-src="{mimg(pane["about"]["photo"])}" alt="" width="190" height="260" decoding="async"></span></a>'
@@ -2474,10 +2472,10 @@ def render(site, poem, videos, photos, lang="ko"):
         attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "") + f' style="--r:{rn[0]}"'
         rn[0] += 1
         # 12/8 시집 A+D(동원 "맨 위에는 A … 그 아래는 전부 D") — 차례 줄은 D 카드의 한 줄: 제목 · 점선 이음줄 · 쪽(고딕 tabular)
-        # 먹 줄(사이트에 올린 시)은 줄 전체가 「탁본」 펼쳐 읽기 단추(링크 #poem — 스크립트가 없으면 아래 시 칸으로 내려감) + 화면 읽기용 '— 여기서 읽기'
+        # 먹 줄(사이트에 올린 시)은 줄 전체가 「탁본」 읽기 판을 여는 링크(#poem — 스크립트가 없으면 아래 시 칸) · 12/13 동원 "펼쳐 읽기 빼자" — 줄 끝 글씨는 빼고 다른 줄처럼 점선
         if cls == "on":
             return (f'<li{attr}><a class="bx-row bx-read" href="#poem" aria-haspopup="dialog"><span class="rt">{e(row["title"])}{ko}</span>'
-                    f'<span class="sr"> {t("toc_here")}</span><span class="tag" aria-hidden="true">{t("bx_open")}<span class="ar">→</span></span><span class="rp">{row["page"]}</span></a></li>')
+                    f'<span class="sr"> {t("toc_here")}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></a></li>')
         return f'<li{attr}><span class="bx-row"><span class="rt">{e(row["title"])}{ko}{tag}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></span>{line}</li>'
     rn = [0]
 
@@ -2514,7 +2512,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # A의 덮는 판(손잡이 선 · 「차례」 · 4부 · 60편) = D 고정 구간의 머리 — 첫 화면 아래에 살짝 보이다가 올라와 덮고, 그대로 붙어 가로 넘김(세로 스크롤 → 부마다 머묾 + 넘김)
     bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><div class="bx-pin">'
               f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2><p class="meta">{t("bx_meta", p=len(toc["parts"]), n=n_poems, pp=pp_total)}</p></div>'
-              f'<div class="bx-tb"><nav class="bx-rail" aria-label="{t("bx_rail")}"><span class="bx-vt" aria-hidden="true">INDEX</span><ol>{rail}</ol><i class="mkr" aria-hidden="true"></i></nav>'
+              f'<div class="bx-tb">'  # 12/13 동원 "이거는 지우자" — 왼쪽 'INDEX · 1부~4부' 세로 표시 뺌
               f'<div class="bx-vp"><div class="bx-track">{parts}</div></div></div>'
               f'<div class="bx-tf"><p class="cnt" aria-hidden="true"><span class="roll">{"".join(f"<span>{i + 1:02d}</span>" for i in range(len(toc["parts"])))}</span><span class="of">/ {len(toc["parts"]):02d}</span></p>'
               f'<div class="prog" aria-hidden="true"><i></i></div></div></div></section>')
@@ -2525,12 +2523,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # 소식은 책에 일어난 일(판권면 '고친 날'은 사이트에 일어난 일) — 날짜가 지난 것만, 최근 세 줄 + 나머지는 '지난 소식'으로 접음
     on_sale = day >= date.fromisoformat(book["published"])  # 12/9 '판매 중'이면 점에 초록 불(.on — 동원 "초록 불 들어와야 하는 거 아닌가?" → 교보마크시안_v1 B)
     state = f'<p class="bstate{" on" if on_sale else ""}"><i aria-hidden="true"></i>{t("book_on" if on_sale else "book_soon")}</p>'
-    news = sorted((x for x in row_lang(tb["news"]["items"], lang) if x["text"] and date.fromisoformat(x["date"]) <= day), key=lambda x: x["date"], reverse=True)
-
-    def news_li(k, x):  # 소식 줄마다 id(n1 = 가장 최근) — 찾기 결과가 그 줄로 감(10/27 점검: 시집 칸 맨 위로 가서 소식이 1.6–2.3화면 아래였음)
-        return f'<li id="n{k}"><time datetime="{x["date"]}">{dtxt(x["date"])}</time><span>{row_link(x.get("url"), keep(x["text"]))}</span></li>'
-    more = f'<details><summary>{t("news_more")}</summary><ol>{"".join(news_li(k, x) for k, x in enumerate(news[3:], 4))}</ol></details>' if len(news) > 3 else ""
-    bnews = f'<div class="bnews"><h3>{t("news")}</h3><ol>{"".join(news_li(k, x) for k, x in enumerate(news[:3], 1))}</ol>{more}</div>' if news else ""
+    # 12/13 동원 "이것도 빼자" — 시집 쪽 '시집 소식' 칸을 뺌(글 news.json과 RSS 피드는 그대로 · 화면 · 찾기 · 메뉴 '새' 점에는 안 씀)
     # 12/8 시집 A+D — 사기(D 맨 끝): 뒤표지는 아래에서 · 책등은 위에서 엇갈려 맞물림 → 제목 · 소개 · 판 정보(판권면 칸) · '책장에 꽂기' 단추 · 소식.
     # 같은 그림 두 번 금지 — 앞표지는 첫 화면에만, 여기는 뒤표지 + 책등. 메뉴 '시집 뒷면'(book/#back) · 찾기의 책 제목(#bookcard)이 여기로
     bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
@@ -2540,7 +2533,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2><p class="bx-ld rv2">{"<br>".join(e(x) for x in bi["lead"])}</p>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
-              f'<span class="cts">{kyobo_mark(t("buy_where"), mono=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}{bnews}</div></div></section>')
+              f'<span class="cts">{kyobo_mark(t("buy_where"), mono=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
     ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
@@ -2556,7 +2549,6 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")] + [
         (tg["me"], x, "", "#me") for x in (re.split(r"(?<=。)", plain(S["bio"])) if lang == "ja" else re.split(r"(?<=[.!?다])\s+", plain(S["bio"]))) if x]  # 일본어 문장은 '。'에서
     ix["me"] += [(tg["me"], f'{x["label"]} · {plain(x["text"])}', "", "#me") for x in nw.get("items", []) if x.get("text")]  # 이름표와 글 사이는 가운뎃점(10/28 점검 10 — 글 안의 줄표와 겹쳤음)
-    ix["news"] += [(tg["news"], plain(x["text"]), dtxt(x["date"]), f"#n{k}", L["search_news_keys"]) for k, x in enumerate(news, 1)]  # 소식 줄도 '소식 · 새로'로(10/28 사용 편의 점검 ④)
     ix["contact"] += [(tg["contact"], L["label_contact"] if endpoint else L["ask_off"], "", "#contact")] + [(tg["contact"], l["name"], "", l["url"]) for l in links]
     ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
     # 11/18 다른 이름으로도 찾기(동원 — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑨): 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
@@ -2696,30 +2688,22 @@ def render(site, poem, videos, photos, lang="ko"):
     # 첫 화면 → 약력(가운데 인용 단락) → 연혁(연표 years.json을 해마다 묶어 큰 연도 · 왼쪽 고정 연도 롤 · 가운데 실) → 마지막 해 실 끝에서 갈래 문 넷(시집 · 인스타그램 · 유튜브 · 방명록 —
     # 큰 그림 + 글 좌우 번갈아). 전의 연표 목록 · '지금' 칸 · 기록 점 그림 · 다음 페이지 카드는 시안대로 뺌(문이 그 몫). 움직임은 main.js(hub)
     dfmt = lambda d: (f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d) if tr_ else f"{d.year}년{NB}{d.month}월{NB}{d.day}일")  # noqa: E731 — '지금' 고친 날과 같은 꼴
-    yg, yn = [], 0  # 해마다 [해, [(id, 글), …]] — id는 전처럼 줄마다 y1 · y2 …(찾기 결과가 그 줄로)
-    for r in row_lang(tb["years"]["items"], lang):
+    # 12/13 동원 "1번으로 … 이 페이지들(About Me · 다섯 칸)은 둘 다 계속 있어야 돼 … 그 사이의 것을 1번으로 채워" — 해마다 한 칸(11/23~)을 접고 연표 한 장:
+    # 왼쪽 배운 것(원고가 ' 독학'으로 끝나는 줄) · 가운데 연도(검은 실이 지나감) · 오른쪽 낸 것 · 만든 것(시안 기준/브랜드 시안/연표기획시안_v1 1번)
+    yg, yn = [], 0  # 해마다 [해, [(id, 글, 배운 것인가), …]] — id는 전처럼 줄마다 y1 · y2 …(찾기 · '걸어온 길'이 그 줄로)
+    for r, k in zip(row_lang(tb["years"]["items"], lang), row_lang(tb["years"]["items"], "ko")):
         if not r["text"]:
             continue
         yn += 1
         if not yg or yg[-1][0] != r["year"]:
             yg.append([r["year"], []])
-        yg[-1][1].append((f"y{yn}", rich(r["text"])))
-    def yrow(i, y, rows):  # 11/23 밤 동원 "지금 원고 그대로" — 해마다 줄을 다 보임(전엔 마지막 해를 '네 갈래로 시작' 한 마디로 줄였음)
-        # 12/13 동원 "D로 하자"(시안 기준/브랜드 시안/소개디벨롭시안_v1 D — 플로리스): 옅은 큰 연도를 뒤에 깔고 배운 것을 앞에.
-        # ' 독학'(일본어 'を独学')으로 끝나는 줄은 큰 낱말로 — 같은 해의 낱말은 한 줄에 '·'로 잇고 '독학'은 그 밑에 한 번. 글은 원고 그대로(뒤 꼬리는 눈에만 숨김)
-        digits = "".join(f'<span class="yd"><i>{e(c)}</i></span>' for c in str(y))
-        tail = {"ko": " 독학", "ja": "を独学"}.get(lang)
-        words = [(k, x[: -len(tail)]) for k, x in rows if tail and x.endswith(tail)]
-        big = ""
-        if words:
-            big = ('<div class="yr-ws">' + "".join(f'<p class="yr-s yr-w" id="{k}">{w_}<span class="sr">{tail}</span></p>' for k, w_ in words)
-                   + f'</div><p class="yr-k" aria-hidden="true">{e(tail.lstrip(" を"))}</p>')
-        done = {k for k, _ in words}
-        rest = "".join(f'<p class="yr-s yr-l" id="{k}">{x}</p>' for k, x in rows if k not in done)
-        # 12/13 동원 "2026년은 2개로 나눠도 될 거 같다 — 그래야 각각이 각광받지": 배운 것과 그 밖의 일이 같은 해에 있으면 칸을 둘로(배운 것 먼저)
-        return "".join(f'<article class="yr" data-y="{e(y)}"><h3 class="yr-n" aria-label="{e(y)}"><span class="yw" aria-hidden="true">{digits}</span></h3>'
-                       f'<p class="yr-y" aria-hidden="true">{e(y)}</p>{part}</article>' for part in (big, rest) if part)
-    chron = "".join(yrow(i, y, rows) for i, (y, rows) in enumerate(yg))
+        yg[-1][1].append((f"y{yn}", rich(r["text"]), k["text"].strip().endswith(" 독학")))
+    def ytrow(i, y, rows):
+        cell = lambda study: "".join(f'<p id="{k}">{x}</p>' for k, x, st in rows if st is study)  # noqa: E731
+        return (f'<div class="yt-r" style="--i:{i + 1}"><h3 class="yt-y">{e(y)}</h3>'
+                f'<div class="yt-l">{cell(True)}</div><div class="yt-m">{cell(False)}</div></div>')
+    chron = (f'<div class="yt"><div class="yt-h" style="--i:0"><span>{t("tl_learned")}</span><span>{t("tl_made")}</span></div>'
+             + "".join(ytrow(i, y, rows) for i, (y, rows) in enumerate(yg)) + '</div>')
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 갈래 문 — 원고에서: 시집(site.json book) · 인스타그램(사진 피드 — 동원이 설명을 단 사진 가운데 맨 앞) · 유튜브(videos.json 다음 편 · 공식 스틸) · 방명록(실린 글 수 · 엽서 꼴 글 칸)
     # 11/23 밤 동원 "지금 로코코라던가 다른 것들도 많이 생겼잖아" — 문은 맨 위 메뉴 차례(NAV_PG, 소개 빼고): 시집 · 인스타그램 · 유튜브 · 음악 · 로코코 · 방명록.
@@ -2973,7 +2957,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return hashlib.sha1("\n".join(map(str, keys)).encode("utf-8")).hexdigest()[:8]
     open_months = [m["month"] for m in mk if m["month"] <= day.strftime("%Y-%m")]
     nwm = {"": mark(tb["now"].get("updated", ""), len(tb["years"].get("items", []))),
-           "book": mark(*[x["date"] + x["text"] for x in tb["news"]["items"] if x.get("text") and date.fromisoformat(x["date"]) <= day], *sorted(open_months)[-1:],
+           "book": mark(*sorted(open_months)[-1:],
                         *([pin["date"] + pin["text"][:20]] if pin else [])),  # 읽은 사람의 한 줄(11/3)이 바뀌면 시집 쪽에 점
            "photo": mark(*[x.get("file", "") for x in photos.get("items", [])]),
            "video": mark((videos.get("upcoming") or {}).get("title", ""), *[x.get("youtube_id", "") for x in videos.get("items", [])]),
@@ -3075,11 +3059,7 @@ def render(site, poem, videos, photos, lang="ko"):
             otitle, odesc = stitle or otitle, sdesc or odesc
         sidx = json.dumps([[*x[:3], go(x[3]), *x[4:]] for x in items], ensure_ascii=False).replace("</", "<\\/")
         body = "".join(sec[s] for s in PAGES[k])
-        # 쪽 끝 다음 쪽 카드(11/3 동원 '다정한 UX 7가지' ② → 목업 쪽끝다음걸음시안_v1 'B 다음 쪽 카드' → "글자 크기를 손봐야" v2 → "크기가 좀 큰 거 같아" v3 'C1 명조 18 (권장)'):
-        # 바닥글 '둘러보기'에 쪽 다섯이 있으므로 목록이 아니라 이어질 한 곳 + 그곳으로 가는 까닭 한 줄(머물게 하는 40곳 원리 8 '끝 = 다음 걸음 하나')
-        nx = NEXT_PAGE[k]
-        nxp = "" if not k else (f'<nav class="nxp" aria-label="{t("next_k")}"><a href="{link(nx)}"><span class="k">{t("next_k")}</span>'
-               f'<span class="n">{e(navname[top_of[nx]])}<i aria-hidden="true">→</i></span><span class="d">{t("next_d_" + (nx or "me"))}</span></a></nav>\n')
+        # 12/13 동원 "이 다음 페이지 이것도 빼도 될 거 같아" — 쪽 끝 다음 쪽 카드(11/3~)를 모든 쪽에서 뺌
         ld_js = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")  # '</'는 '<\/'로(11/16 보안 점검) — 파이썬 3.9는 f-string 안에 \\를 못 씀
         html_ = f"""<!doctype html>
 <html lang="{lang}">
@@ -3128,7 +3108,7 @@ def render(site, poem, videos, photos, lang="ko"):
   <nav aria-label="{t("nav_label")}">{nav}</nav><div class="act">{act}</div></header>
 <nav class="mnu" id="mnu" aria-label="{t("nav_label")}" hidden><ol>{mnu}</ol>{mlang}</nav>{mega}
 <main id="main">
-{h1}{body}{nxp}</main>
+{h1}{body}</main>
 <footer class="foot">{colo}</footer>
 <button type="button" class="totop" aria-label="{t("totop")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button><button type="button" class="totop tobot" aria-label="{t("tobot")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button>
 {sheet if bpg else ""}
@@ -3377,7 +3357,6 @@ SCALE_ALLOW = {
     (".lsw .cr", "top"): "바닥글 언어 고르개 화살표를 대문자 가운데에 — 토스 실측 맞춤(11/17 동원 \"바로 글자 중간에\")", (".lsw .cr", "margin-left"): "화살표를 글자에 붙임 — 토스 실측(11/17 동원 \"좀 더 붙어있는 거 같지 않아?\")", (".top .lsw-top .cr", "top"): "맨 위 줄 언어 화살표를 글자 가운데(32)에 — 실측(11/18 동원 \"kor 자체가 지금 크기나 위치가 안 맞잖아\")",
     (".vplay .play", "margin"): "58px 동그라미 가운데", (".touch", "margin"): "58px 동그라미 가운데",
     (".vplay .play::after", "left"): "재생 세모 자리", (".vplay .play::after", "top"): "재생 세모 자리",
-    (".yr-n", "letter-spacing"): "소개 허브 큰 연도 자간 .2em — Goyard 역사 페이지 실측(11/23 시안 B · 숫자 4자 폭 233px)",
     ("#poem>.l", "top"): "띠 아래 제목 자리", ("#me>.l", "top"): "띠 아래 제목 자리",
     ("#contact>.l", "top"): "띠 아래 제목 자리", ("#palette>.l", "top"): "띠 아래 제목 자리",
     (".gx>.l", "top"): "방명록 E — 라벨 아래 캡션 자리(30 + 라벨 19 + 12)", (".gx-prev", "left"): "방명록 E — 종이 밖 화살표 자리(시안 136px)", (".gx-next", "right"): "방명록 E — 종이 밖 화살표 자리(시안 136px)",

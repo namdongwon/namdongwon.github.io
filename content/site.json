@@ -1400,28 +1400,7 @@
       "user": "namdonwon",
       "domain": "gmail.com"
     },
-    "faq": [
-      {
-        "q": "시를 SNS나 블로그에 옮겨 적어도 되나요?",
-        "a": "한두 연까지는 출처를 함께 적어 주시면 자유롭게 옮기셔도 돼요. 출처는 '남동원, 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』'처럼 적어 주세요. 시 전문을 옮기거나 상업적으로 쓰실 때는 먼저 메일로 연락해 주세요."
-      },
-      {
-        "q": "시를 낭독해 영상으로 올려도 되나요?",
-        "a": "광고나 판매가 없는 낭독이라면 출처를 밝혀 올려 주셔도 돼요. 결혼식이나 낭독 모임에서 읽으시는 것도 괜찮아요. 광고나 판매에 쓰이는 영상은 먼저 연락해 주세요."
-      },
-      {
-        "q": "시집은 어디서 살 수 있나요?",
-        "a": "교보문고 퍼플에서 구하실 수 있어요."
-      },
-      {
-        "q": "강연, 협업, 번역, 인터뷰 문의는 어디로 하나요?",
-        "a": "위의 메일로 보내 주세요."
-      },
-      {
-        "q": "제 시를 읽고 조언해 주실 수 있나요?",
-        "a": "마음은 감사해요. 다만 보내 주시는 원고를 따로 읽고 평해 드리지는 못해요."
-      }
-    ]
+    "faq": []
   },
   "analytics": {
     "goatcounter": "",
@@ -1597,28 +1576,7 @@
         "send a message or an email."
       ],
       "privacy": "Your name and email will be used only to reply.",
-      "faq": [
-        {
-          "q": "May I share the poems on social media or a blog?",
-          "a": "Yes — a stanza or two is fine, as long as you credit the source, e.g. ‘Dongwon Nam, *Open the Door, Step Out, and It Is Full of Living Things*.’ For a full poem or any commercial use, please email me first."
-        },
-        {
-          "q": "May I read a poem aloud and post the video?",
-          "a": "Readings with no advertising or sales are welcome, with the source credited. Reading one at a wedding or a poetry gathering is fine too. For videos used in ads or sales, please get in touch first."
-        },
-        {
-          "q": "Where can I buy the book?",
-          "a": "It is available from Kyobo PubPle."
-        },
-        {
-          "q": "Where should I send talk, collaboration, translation or interview requests?",
-          "a": "Please use the email above."
-        },
-        {
-          "q": "Could you read my poems and give me advice?",
-          "a": "Thank you for thinking of me. I’m sorry, but I can’t read or comment on manuscripts individually."
-        }
-      ]
+      "faq": []
     },
     "copyright": "Copyright © 2026 Dongwon Nam. All rights reserved",
     "colophon": {
@@ -1700,28 +1658,7 @@
         "メッセージかメールでお寄せください。"
       ],
       "privacy": "お送りいただいたお名前とメールアドレスは、返信にのみ使います。",
-      "faq": [
-        {
-          "q": "詩をSNSやブログに書き写してもいいですか？",
-          "a": "一、二連までなら、出典を添えていただければ自由に書き写していただけます。出典は「ナム・ドンウォン『扉をあけて出ると、生きているものたちで満ちている』」のようにお書きください。全文や商業的な利用は、先にメールでご連絡ください。"
-        },
-        {
-          "q": "詩を朗読して動画で公開してもいいですか？",
-          "a": "広告や販売のない朗読であれば、出典を明記して公開していただいて構いません。結婚式や朗読会で読んでいただくのも大丈夫です。広告・販売に使われる動画は、先にご連絡ください。"
-        },
-        {
-          "q": "詩集はどこで買えますか？",
-          "a": "教保文庫 PubPleでお求めいただけます。"
-        },
-        {
-          "q": "講演・コラボ・翻訳・取材のご依頼はどちらへ？",
-          "a": "上のメールにお送りください。"
-        },
-        {
-          "q": "私の詩を読んで、アドバイスをいただけますか？",
-          "a": "お気持ちはありがたく受け取ります。ただ、お送りいただく原稿を個別に読んで講評することはできません。"
-        }
-      ]
+      "faq": []
     },
     "copyright": "Copyright © 2026 ナム・ドンウォン. All rights reserved",
     "colophon": {
@@ -1803,28 +1740,7 @@
         "пишите в сообщения или на почту."
       ],
       "privacy": "Ваше имя и адрес почты используются только для ответа.",
-      "faq": [
-        {
-          "q": "Можно ли переписывать стихи в соцсети или блог?",
-          "a": "Да, одну-две строфы можно приводить свободно, если указан источник, например: «Нам Донвон, „Открой дверь и выйди — всё полно живого“». Для стихотворения целиком или любого коммерческого использования, пожалуйста, сначала напишите мне на почту."
-        },
-        {
-          "q": "Можно ли прочитать стихотворение вслух и выложить видео?",
-          "a": "Чтение без рекламы и продаж — пожалуйста, с указанием источника. Читать стихи на свадьбе или поэтическом вечере тоже можно. Если видео будет использоваться в рекламе или для продаж, сначала свяжитесь со мной."
-        },
-        {
-          "q": "Где купить книгу?",
-          "a": "Её можно приобрести в Kyobo PubPle."
-        },
-        {
-          "q": "Куда писать с предложениями о выступлениях, сотрудничестве, переводе или интервью?",
-          "a": "Пожалуйста, на почту выше."
-        },
-        {
-          "q": "Не могли бы вы прочитать мои стихи и что-нибудь посоветовать?",
-          "a": "Спасибо, что подумали обо мне. К сожалению, я не могу читать и разбирать присланные рукописи."
-        }
-      ]
+      "faq": []
     },
     "copyright": "Copyright © 2026 Нам Донвон. Все права защищены",
     "colophon": {
@@ -1906,28 +1822,7 @@
         "escríbeme un mensaje o un correo."
       ],
       "privacy": "Tu nombre y tu correo solo se usarán para responderte.",
-      "faq": [
-        {
-          "q": "¿Puedo compartir los poemas en redes sociales o en un blog?",
-          "a": "Sí: una o dos estrofas, siempre que cites la fuente, por ejemplo: «Dongwon Nam, *Abre la puerta, sal, y todo está lleno de seres vivos*». Para un poema completo o cualquier uso comercial, escríbeme antes por correo."
-        },
-        {
-          "q": "¿Puedo leer un poema en voz alta y publicar el vídeo?",
-          "a": "Las lecturas sin publicidad ni ventas son bienvenidas, siempre que cites la fuente. También puedes leerlo en una boda o en un encuentro de poesía. Si el vídeo se va a usar en publicidad o ventas, escríbeme antes."
-        },
-        {
-          "q": "¿Dónde puedo comprar el libro?",
-          "a": "Está disponible en Kyobo PubPle."
-        },
-        {
-          "q": "¿Adónde envío solicitudes de charlas, colaboraciones, traducciones o entrevistas?",
-          "a": "Escríbeme al correo de arriba."
-        },
-        {
-          "q": "¿Podrías leer mis poemas y darme algún consejo?",
-          "a": "Gracias por pensar en mí. Lo siento, pero no puedo leer ni comentar manuscritos de forma individual."
-        }
-      ]
+      "faq": []
     },
     "copyright": "Copyright © 2026 Dongwon Nam. Todos los derechos reservados",
     "colophon": {
@@ -2009,28 +1904,7 @@
         "envoyez-moi un message ou un e-mail."
       ],
       "privacy": "Votre nom et votre adresse e-mail ne serviront qu’à vous répondre.",
-      "faq": [
-        {
-          "q": "Puis-je partager les poèmes sur les réseaux sociaux ou sur un blog ?",
-          "a": "Oui, une ou deux strophes, à condition d’en citer la source, par exemple : « Dongwon Nam, *Ouvre la porte, sors, et tout est plein d’êtres vivants* ». Pour un poème entier ou tout usage commercial, merci de m’écrire d’abord par e-mail."
-        },
-        {
-          "q": "Puis-je lire un poème à voix haute et publier la vidéo ?",
-          "a": "Les lectures sans publicité ni vente sont les bienvenues, à condition d’en citer la source. Vous pouvez aussi le lire lors d’un mariage ou d’une rencontre de poésie. Si la vidéo doit servir à de la publicité ou à la vente, contactez-moi d’abord."
-        },
-        {
-          "q": "Où puis-je acheter le recueil ?",
-          "a": "Il est disponible chez Kyobo PubPle."
-        },
-        {
-          "q": "À qui adresser les demandes de conférence, de collaboration, de traduction ou d’entretien ?",
-          "a": "Écrivez-moi à l’adresse e-mail ci-dessus."
-        },
-        {
-          "q": "Pourriez-vous lire mes poèmes et me donner des conseils ?",
-          "a": "Merci d’avoir pensé à moi. Je suis désolé, mais je ne peux ni lire ni commenter les manuscrits au cas par cas."
-        }
-      ]
+      "faq": []
     },
     "copyright": "Copyright © 2026 Dongwon Nam. Tous droits réservés",
     "colophon": {

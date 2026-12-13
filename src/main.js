@@ -267,8 +267,7 @@
   (() => {
     const hub = document.querySelector("#me.hub");
     if (!hub) return;
-    const yrs = [...hub.querySelectorAll(".yr")], rail = hub.querySelector(".rail"), chron = hub.querySelector(".chron"), flow = hub.querySelector(".hflow");
-    const thread = hub.querySelector(".thread"), ink = thread && thread.firstElementChild, odo = hub.querySelector(".odo"), ticks = [...hub.querySelectorAll(".ticks button")];
+    const yt = hub.querySelector(".yt"), flow = hub.querySelector(".hflow"), thread = hub.querySelector(".thread");  // 12/13 연표 한 장(.yt)
     const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
     // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어지고, 벗어나도 마지막 칸이 열린 채(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
     const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
@@ -277,56 +276,13 @@
       a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });
       a.addEventListener("focus", open_);
     });
-    if (!yrs.length || !g1 || !thread) return;  // 연도 롤(.rail · .odo)은 11/24 뺌 — 있으면 쓰고 없으면 건너뜀
+    if (!yt || !g1 || !thread) return;
     if (motion) hub.classList.add("mo");
-    else { yrs.forEach(y => y.classList.add("in")); gates.forEach(g => g.classList.add("in")); }
-    let cur = -1;
-    const setYear = (str, dir) => {
-      if (!odo) return;
-      [...str].forEach((d, i) => {
-        const c = odo.children[i];
-        if (!c) return;
-        const old = c.lastElementChild;
-        if (old && old.textContent === d) return;
-        const n = document.createElement("span");
-        n.textContent = d;
-        if (!old || !motion || !n.animate) { c.textContent = ""; c.append(n); return; }
-        n.className = "nx";
-        c.append(n);
-        const o = { duration: 400, delay: i * 45, easing: "cubic-bezier(.3,.6,.1,1)", fill: "both" };
-        old.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-100 * dir}%)` }], o);
-        n.animate([{ transform: `translateY(${100 * dir}%)` }, { transform: "translateY(0)" }], o).onfinish = () => {
-          if (c.lastElementChild !== n) return;
-          [...c.children].forEach(x => x !== n && x.remove());
-          n.className = "";
-        };
-      });
-    };
-    const tick = () => {
-      const vh = innerHeight;
-      let k = 0;
-      yrs.forEach((y, i) => { if (y.querySelector(".yr-n").getBoundingClientRect().top < vh * .5) k = i; });  // 왼쪽 롤은 화면 가운데에 걸린 연도  // 롤 · 띠 · 실이 같은 선(화면 60%)에서 바뀜(11/23 밤 "롤이 늦거나 빠른")
-      if (k !== cur) {
-        const dir = k > cur ? 1 : -1;
-        cur = k;
-        setYear(yrs[k].dataset.y, dir);
-        ticks.forEach((b, i) => { b.classList.toggle("yc", i === k); if (i === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-      }
-      const cr = chron.getBoundingClientRect(), gt = g1.getBoundingClientRect().top;
-      const y0 = yrs[0].querySelector(".yr-n").getBoundingClientRect().top;
-      if (rail) rail.classList.toggle("on", y0 < vh * .6 && gt > vh * .6);  // 실이 첫 문에 넘겨주기 전에 물러남 — 문 그림(x 64)과 겹치지 않게
-      const tr = thread.getBoundingClientRect(), h = Math.max(0, Math.min(tr.height, vh * .8 - tr.top));  // 실은 읽는 선보다 앞서 화면 80%까지 — 첫 문이 화면 아래쪽에서 하얗게 기다리지 않게
-      ink.style.transform = `scaleY(${tr.height ? (h / tr.height).toFixed(4) : 0})`;
-    };
-    const layout = () => { thread.style.height = Math.max(0, g1.getBoundingClientRect().top - flow.getBoundingClientRect().top) + "px"; tick(); };
-    addEventListener("scroll", tick, { passive: true });
+    else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
+    const layout = () => { thread.style.height = Math.max(0, g1.getBoundingClientRect().top - flow.getBoundingClientRect().top) + "px"; };
     addEventListener("resize", layout);
     if (window.ResizeObserver) new ResizeObserver(layout).observe(hub);
     if (document.fonts) document.fonts.ready.then(() => { if (!dead) layout(); });
-    ticks.forEach((b, i) => on(b, "click", () => {
-      const y = yrs[i].getBoundingClientRect().top + scrollY - (innerWidth < 768 ? 48 : 64);
-      scrollTo({ top: y, behavior: motion ? "smooth" : "auto" });
-    }));
     if (motion) {
       // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.
       // 이제 가운데(연도) · 위쪽 45%(다섯 칸)에 올 때 켜고, 화면에 35% 아래만 남으면 꺼서 다시 올 때 또 움직임
@@ -336,12 +292,12 @@
         els.forEach(el => { on_.observe(el); off_.observe(el); });
         OFF.push(() => { on_.disconnect(); off_.disconnect(); });
       };
-      replay(yrs, "-45% 0px -45% 0px");
+      replay([yt], "-45% 0px -45% 0px");
       replay(gates, "0px 0px -55% 0px");
     }
-    // 12/13 동원 "걸어온 길 눌렀는데 왜 이게 처음에 나와" — #y1은 1995 줄 글자를 화면 맨 위에 붙여 2013이 먼저 보였음. 연도 링크(메뉴 · 찾기 · 주소)는 그 연도 칸이 화면 가운데에 오게
+    // 12/13 동원 "걸어온 길 눌렀는데 왜 이게 처음에 나와" — #y1은 1995 줄 글자를 화면 맨 위에 붙여 2013이 먼저 보였음. 연도 링크(메뉴 · 찾기 · 주소)는 연표 한 장이 화면 가운데에 오게
     const toYear = (id, soft) => {
-      const el = document.getElementById(id), yr = el && el.closest(".hub .yr");
+      const el = document.getElementById(id), yr = el && el.closest(".hub .yt");
       if (!yr) return false;
       scrollTo({ top: yr.getBoundingClientRect().top + scrollY + yr.offsetHeight / 2 - innerHeight / 2, behavior: soft && motion ? "smooth" : "auto" });
       return true;
@@ -550,20 +506,11 @@
   // 메뉴 펼침(11/15 동원 무인양품 캡처 → 메뉴펼침시안_v1 'B 사진 카드' — 빌드의 #mm): 넓은 창(1024~) · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 그 쪽 칸이 열림
   // (지나가기만 하면 안 열림) · 열린 채 다른 메뉴로 옮기면 칸은 두고 안만 바뀜 · 띠와 칸 밖으로 나가면 0.2초 뒤 닫힘 · 이름 · 찾기 · 연락하기 위로 가도 닫힘 · Esc · 스크롤 · 키보드 초점이면 닫힘
   // 닫혀 있을 땐 inert + aria-hidden(키보드 · 읽기 도구는 메뉴 링크 그대로 — 같은 링크는 바닥글에도 있음) · 사진은 처음 열 때 받음(data-src)
-  // 12/9 동원 "인스타그램 마우스 오버시 항상 내가 지금 보이는 부분 먼저 나오게" — 메뉴 색 띠(mm-xs)는 처음 펼친 띠가 늘 가장 최근 게시물 첫 장이었음 →
-  // 페이지 색 띠에서 마지막으로 펼친 사진(이 탭 sessionStorage 'xs-seen')을 메뉴를 열 때 먼저 펼침(숨은 채 바꿔서 열릴 때 이미 그 자리) · 없으면 그대로 최근 게시물
-  const xsKey = u => { const m = /([^/]+?)(?:-\d+)?\.(?:webp|jpe?g|png)(?:$|\?)/.exec(u || ""); return m ? m[1] : ""; };
-  const xsSync = root => {
-    let st = "";
-    try { st = sessionStorage.getItem("xs-seen") || ""; } catch (e) {}
-    if (!st || !root) return;
-    root.querySelectorAll(".mm-xs").forEach(b => {
-      const s = [...b.children];
-      const t = s.find(x => xsKey(x.dataset.im || (x.firstElementChild && (x.firstElementChild.dataset.src || x.firstElementChild.getAttribute("src")))) === st);
-      if (!t || t.classList.contains("o")) return;
-      if (!t.firstChild && t.dataset.im) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = t.dataset.im; t.append(im); }
-      s.forEach(x => x.classList.toggle("o", x === t));
-    });
+  // 12/13 동원 "사진 gnb 마우스 오버하면 처음에는 항상 저 첫 색의 물고기가 나오게" — 메뉴 색 띠(mm-xs)는 열 때마다 첫 색(맨 왼쪽) 사진이 펼쳐진 채
+  // (12/9 '페이지에서 마지막에 본 사진 먼저'(sessionStorage xs-seen)는 이 지시로 접음) · 숨은 채 바꿔서 열릴 때 이미 그 자리
+  const xsFirst = root => {
+    if (!root) return;
+    root.querySelectorAll(".mm-xs").forEach(b => [...b.children].forEach((x, i) => x.classList.toggle("o", !i)));
   };
   const mm = document.getElementById("mm"), mmTop = document.querySelector("header.top");
   if (mm && mmTop && matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -575,7 +522,7 @@
     const show = k => {
       const p = panes.find(x => x.dataset.pg === k);
       if (!p) return null;
-      xsSync(p);
+      xsFirst(p);
       p.querySelectorAll("img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
       panes.forEach(x => { x.hidden = x !== p; x.classList.remove("go"); });
       return p;
@@ -702,7 +649,7 @@
             r.querySelectorAll("img[data-src]").forEach(m => { m.src = m.dataset.src; m.removeAttribute("data-src"); m.loading = "lazy"; });
             box.append(r);
           }
-          if (on) xsSync(box);
+          if (on) xsFirst(box);
           box.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false");
         };
         xs.push(set);
@@ -2670,7 +2617,6 @@
     const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc"), pin = toc && toc.querySelector(".bx-pin");
     const track = toc && toc.querySelector(".bx-track"), vp = toc && toc.querySelector(".bx-vp");
     const cards = track ? [...track.querySelectorAll(".bx-card")] : [];
-    const railB = toc ? [...toc.querySelectorAll(".bx-rail button")] : [], rail = toc && toc.querySelector(".bx-rail"), mkr = rail && rail.querySelector(".mkr");
     const roll = toc && toc.querySelector(".roll"), prog = toc && toc.querySelector(".prog i");
     const hd = document.querySelector("header.top");
     const N = cards.filter(c => !c.classList.contains("tail")).length;
@@ -2691,13 +2637,6 @@
       const yOfPart = i => tocTop() - ptOf() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS;
       let step = 0, cur = 0, target = 0, raf = 0, lastOn = -1, ptv = -1, btSeen = false;
       const stepW = () => (cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) || cards[0].offsetWidth + 12;
-      const markerTo = pos => {
-        const i = Math.floor(pos), f = pos - i, a = railB[i], b = railB[Math.min(i + 1, N - 1)];
-        if (!a || !b || !mkr) return;
-        const R = rail.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-        mkr.style.transform = `translate3d(0,${(ra.top - R.top + (rb.top - ra.top) * f + 8).toFixed(1)}px,0)`;
-        mkr.style.height = Math.max(4, ra.height + (rb.height - ra.height) * f - 16) + "px";
-      };
       const apply = pos => {
         const still = calm();
         if (!still) track.style.transform = `translate3d(${(-pos * step).toFixed(1)}px,0,0)`;
@@ -2717,11 +2656,9 @@
         if (on !== lastOn) {
           lastOn = on;
           cards.forEach((c, i) => c.classList.toggle("on", i === on));
-          railB.forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
           if (roll) roll.style.setProperty("--k", on);
         }
         if (prog) prog.style.transform = `translate3d(${(clamp(pos, 0, N - 1) / (N - 1) * 300).toFixed(1)}%,0,0)`;
-        markerTo(clamp(pos, 0, N - 1));
       };
       const loop = () => {
         if (dead) return;
@@ -2768,7 +2705,6 @@
         const y = yOfPart(i);
         if (instant) { scrollTo(0, y); cur = target = i; apply(cur); } else smooth(y, 900);
       };
-      railB.forEach((b, i) => b.addEventListener("click", () => goPart(i)));
       cards.forEach((c, i) => c.addEventListener("click", ev => {
         if (ev.target.closest("a, button")) return;
         if (c.classList.contains("peek")) goPart(Math.min(i, N - 1));
@@ -2783,6 +2719,12 @@
         setTimeout(() => li.classList.remove("hit"), 1600);
       };
       bxs.goRow = goRow;
+      // 12/13 동원 "시집도 소개페이지처럼 한칸 한칸씩 내려가면 좋겠다" — 멈출 자리: 차례 부마다 · 책 칸(화면 가운데). 아래 '한 화면씩 넘김'이 읽음
+      bxs.stops = () => {
+        const out = Array.from({ length: N }, (_, i) => yOfPart(i)), bc = document.getElementById("bookcard");
+        if (bc) out.push(bc.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - bc.offsetHeight) / 2));
+        return out;
+      };
       measure(); frame();
       const h0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (h0 && h0.closest(".bx-card")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더(높이가 바뀌면 같은 스크롤이 다른 부가 됨)
@@ -3404,7 +3346,6 @@
       if (k === on && !force) return;
       on = k;
       if (k >= 0 && sweep[k]) { sweep[k].cancel(); sweep[k] = null; }
-      if (k >= 0) { const im = strips[k].querySelector("img"), st = xsKey(im && im.getAttribute("src")); if (st) try { sessionStorage.setItem("xs-seen", st); } catch (e) {} }  // 메뉴 띠가 이 사진부터(위 xsSync)
       const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
       const want = Math.min(Hh * .75, W * .62);
       const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
@@ -3886,12 +3827,12 @@
     addEventListener("touchend", end, { passive: true });
     addEventListener("touchcancel", () => { y0 = null; set(0, null); }, { passive: true });
   }
-  // 소개 페이지 한 화면씩 넘김(11/11 동원 hasy.co.kr "스크롤 내릴때 참고해서" → 시안 스크롤시안_v1 → "A 좋긴 한데 근데 먹반전은 하지마"):
+  // 소개 · 시집(12/13) 페이지 한 화면씩 넘김(11/11 동원 hasy.co.kr "스크롤 내릴때 참고해서" → 시안 스크롤시안_v1 → "A 좋긴 한데 근데 먹반전은 하지마"):
   // 휠 한 번(또는 ↓ · PageDown · Space)이면 다음 칸 머리로 0.8초(ease-in-out — hasy fullPage scrollingSpeed 800 실측) · 칸이 한 화면보다 길면 한 화면씩 ·
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
-    const me = document.getElementById("me");
-    if (!me || !document.querySelector(".tk")) return;
+    const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
+    if (!home && !(book && book.stops)) return;  // 소개(첫 화면) · 시집(12/13)
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -3904,15 +3845,19 @@
     let YS = new Set();  // 그중 연도 머리 자리
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
-      const s = [[0, ""], [me.offsetTop - th, ""]];
+      const s = [[0, ""]];
+      if (!home) book.stops().forEach(v => s.push([v, ""]));
+      else {
+      s.push([me.offsetTop - th, ""]);
       if (me.classList.contains("hub")) {
-        me.querySelectorAll(".yr").forEach(n => s.push([at(n) + n.offsetHeight / 2 - (innerHeight + th) / 2, "y"]));  // 12/13 D안 — 연도 칸 하나가 화면 가운데(올릴 땐 띠 아래 남은 화면의 가운데)
+        me.querySelectorAll(".yt").forEach(n => s.push([at(n) - th + Math.min(0, (n.offsetHeight - innerHeight + th) / 2), ""]));  // 12/13 연표 한 장이 화면 가운데(화면보다 길면 머리를 맨 위에)
         // 넓은 창(1024~)은 문 하나 = 화면 한 장(style.css · 칸 높이 = 화면) — 문 칸 맨 위가 화면 맨 위(내릴 때 띠 숨음) · 띠 바로 아래(올릴 때) → 이웃 문은 안 보임 · 좁은 창은 위 선이 띠 아래 + 44
         const one = innerWidth >= 768;
         me.querySelectorAll(".gps").forEach(g => s.push([at(g) - th - (one ? 0 : GAP), ""]));
       }
       let n = me.nextElementSibling;
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
+      }
       const f = document.querySelector("footer.foot, .colo"); if (f) s.push([f.getBoundingClientRect().top + scrollY - th, ""]);
       const max = document.documentElement.scrollHeight - innerHeight;
       s.push([max, ""]);
@@ -3940,7 +3885,7 @@
       const s = stops(d), tol = topH() + 4;  // 띠 높이만큼 차이 나는 두 자리(900 · 836)는 같은 칸 — 띠 높이만큼만 꿈틀 움직이지 않게
       // 페이지 끝은 거리와 상관없이 갈 수 있게(11/15 동원 "맨 아래 까지 안 내려가는 느낌" — 실측: 끝에 닿은 뒤 글꼴 · 그림이 늦게 와 18px 길어지면 띠 높이 안이라 '같은 칸'으로 버려졌음)
       const end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      const span = innerHeight * .78, reach = innerHeight + topH() + 4;  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
+      const span = innerHeight * .78, reach = home ? innerHeight + topH() + 4 : Infinity;  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
       if (d > 0) {
         let i = s.findIndex(v => v > y + tol);
         if (i < 0) return end > y + 1 ? Math.min(end, y + reach) : y;
@@ -3965,7 +3910,7 @@
       const to = next(scrollY, d);
       if (Math.abs(to - scrollY) > 1) go(to, ease, dur(to));
     };
-    const blocked = t => still() || H.style.overflow === "hidden" || [...document.querySelectorAll('[aria-modal="true"]')].some(d => !d.hidden && d.offsetParent !== null)
+    const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(d => !d.hidden && d.offsetParent !== null)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;

@@ -3565,6 +3565,22 @@
     "es": "Lanzamiento de la aplicación web «Rococo»",
     "fr": "Lancement de l’application web « Rococo »"
   },
+  "tl_learned": {
+    "ko": "배운 것",
+    "en": "Studied",
+    "ja": "学んだこと",
+    "ru": "Изучено",
+    "es": "Estudios",
+    "fr": "Appris"
+  },
+  "tl_made": {
+    "ko": "낸 것 · 만든 것",
+    "en": "Published and made",
+    "ja": "出したもの・つくったもの",
+    "ru": "Издано и сделано",
+    "es": "Publicado y creado",
+    "fr": "Publié et créé"
+  },
   "xs_cap": {
     "ko": "색 띠.",
     "en": "Color strips.",
