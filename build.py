@@ -1998,31 +1998,19 @@ def render(site, poem, videos, photos, lang="ko"):
     em = c.get("email") or {}
     mail = (f'<p class="mail"><span>{t("mail")}</span><a class="buy ml" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
             f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></p>') if em.get("user") and em.get("domain") else ""
-    # 12/8 동원 '연락하기는 B로 하자'(11/9 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기 — 레퍼런스 Prada 연락 · Ada Limón · Celine FAQ · Rauno · Claudia Rankine):
-    # 길 세 칸(인스타그램 메시지 · 메일 · 방명록 — 올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 맨 아래 상태 줄) · 닫힌 길 '원고 읽고 평하기' 칸은 12/14 동원 '이거 지워' ·
-    # 자주 묻는 질문은 칩(main.js가 아래 details 여섯을 칩으로 바꿈 — 스크립트가 없으면 details 그대로 · #fq1~6 깊은 링크 그대로). 메일 주소는 전처럼 뒤집은 조각(data-u · data-d)만
+    # 12/14 동원 'C로 가자'(시안 기준/브랜드 시안/연락쪽시안_v2/C_큰제목한줄 — 레퍼런스 Caroline Polachek · 한강): 큰 'Contact' 아래 낱말 셋(인스타그램 ↗ · 메일 · 방명록 →)만.
+    # 올리거나 초점이 오면 그 낱말에 밑줄 + 아래 값 한 줄(아이디 · 주소 · 한 줄)이 떠오름 · 손가락 화면 · 스크립트 없이는 값이 늘 보임. 전의 B 길 고르기(12/8)는 걷음.
+    # 메일 주소는 전처럼 뒤집은 조각(data-u · data-d)만 — '메일' · '눌러서 복사'를 누르면 복사, 주소를 누르면 메일 앱(main.js)
     ig_u = link_url(site, "instagram")
     ig_h = "@" + ig_u.rstrip("/").rsplit("/", 1)[-1] if ig_u else ""
-    ct_ic = {"ig": '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>',
-             "mail": '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2 12 13l8.4-5.8"/>',
-             "gb": '<rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M8 9h8M8 12.5h8M8 16h4.5"/>'}
-
-    def ct_path(n, k, name, sn, st, closed_dot, gd):
-        ic = f'<span class="ct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{ct_ic[k]}</svg></span>'
-        dot = '<span class="ct-dt" aria-hidden="true"></span>' if closed_dot else '<span class="ct-dt f" aria-hidden="true"></span>'
-        return (f'<div class="ct-path" data-k="{k}" style="--n:{n - 1}"><svg class="ct-edge" aria-hidden="true"><rect class="b" pathLength="1"/><rect class="k" pathLength="1"/></svg>{ic}'
-                f'<button type="button" class="ct-ph" aria-expanded="false" aria-controls="ct-gd-{k}"><span class="ct-hd"><span class="ct-no">{n:02d}</span>'
-                f'<span class="ct-nm">{name}</span><span class="ct-sn">{sn}</span></span></button>'
-                f'<div class="ct-gd" id="ct-gd-{k}"><div><div class="ct-gi">{gd}</div></div></div></div>')
-    ct_mail = (f'<span class="ct-gk">{t("mail")}</span><div class="ct-mrow"><a class="ml ct-addr" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
-               f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></div><p class="ct-fail" hidden></p>') if em.get("user") and em.get("domain") else ''
-    ct_paths_html = (f'<div class="ct-paths" role="group" aria-label="{t("ct_paths")}">'
-             + ct_path(1, "ig", t("ct_ig_n"), t("ct_ig_s"), t("ct_st_ig"), False,
-                       f'<span class="ct-gk">{e(L["ficon_names"].split("|")[0])}</span><span class="ct-big">{e(ig_h)}</span><a class="ct-go" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener">{t("ask_off")} ↗</a>')
-             + ct_path(2, "mail", t("mail"), t("ct_mail_s"), t("ct_st_mail"), False, ct_mail)
-             + ct_path(3, "gb", t("gb_title"), t("ct_gb_s"), t("ct_st_gb"), True,
-                       f'<span class="ct-gk">{t("gb_title")}</span><span class="ct-big">{t("next_d_guestbook")}</span><p class="ct-gt">{t("gb_when")}</p><a class="ct-go r" href="~R~guestbook/">{t("gb_title")} <i aria-hidden="true">→</i></a>')
-             + '</div>')
+    ct_mail = (f'<li class="ct-i" data-k="mail"><button type="button" class="ct-w ct-copy"><span class="ct-n">{t("mail")}</span></button>'
+               f'<span class="ct-v"><a class="ml ct-addr" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">{e(em["user"])}<span>@</span>{e(em["domain"])}</a>'
+               f'<button type="button" class="ct-hint ct-copy">{t("ct_copy_hint")}</button></span><span class="sr ct-said" role="status"></span></li>') if em.get("user") and em.get("domain") else ''
+    ct_words = (f'<ul class="ct-ln" aria-label="{t("ct_paths")}">'
+                f'<li class="ct-i" data-k="ig"><a class="ct-w" href="{e(ig_dm(ig_u))}" target="_blank" rel="noopener"><span class="ct-n">{t("ct_ig_n")}</span> <i aria-hidden="true">↗</i></a><span class="ct-v">{e(ig_h)}</span></li>'
+                + ct_mail
+                + f'<li class="ct-i" data-k="gb"><a class="ct-w" href="~R~guestbook/"><span class="ct-n">{t("gb_title")}</span> <i aria-hidden="true">→</i></a><span class="ct-v">{t("next_d_guestbook")}</span></li>'
+                + '</ul>')
     # 방명록(10/26 동원 "방명록은 A 같은 글자 목록으로 하자" — 설계 `기준/웹사이트 방명록 설계_v2.md`) — 11/2부터 제 쪽(/guestbook/ · #guestbook 칸 — 관리 화면 미리 보기 자리, 전엔 연락 칸 안).
     # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
@@ -2855,9 +2843,8 @@ def render(site, poem, videos, photos, lang="ko"):
   </section>
 """,
         "contact": f"""  <section id="contact" class="ct" aria-labelledby="contact-t">
-    <p class="label">{t("label_contact")}</p>
-    <div class="l"><h2 class="h2" id="contact-t" lang="en">{t("contact_title")}</h2></div>
-    <div class="r">{ct_paths_html}{faq}</div>
+    <h2 class="ct-h" id="contact-t" lang="en">{t("contact_title")}</h2>
+    {ct_words}
   </section>
 """,
         "rococo": rococo_sec(),
@@ -3279,6 +3266,7 @@ SCALE_ALLOW = {
     (".vplay .play::after", "left"): "재생 세모 자리", (".vplay .play::after", "top"): "재생 세모 자리",
     ("#poem>.l", "top"): "띠 아래 제목 자리", ("#me>.l", "top"): "띠 아래 제목 자리",
     ("#contact>.l", "top"): "띠 아래 제목 자리", ("#palette>.l", "top"): "띠 아래 제목 자리",
+    (".ct-ln", "margin"): "연락 C — 큰 'Contact'와 낱말 셋 사이 150px(12/14 동원 'C로 가자' · 시안 그대로)",
     (".gx>.l", "top"): "방명록 E — 라벨 아래 캡션 자리(30 + 라벨 19 + 12)", (".gx-prev", "left"): "방명록 E — 종이 밖 화살표 자리(시안 136px)", (".gx-next", "right"): "방명록 E — 종이 밖 화살표 자리(시안 136px)",
     (".gx-go", "right"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데", (".gx-go", "top"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데",
     # 표장(11/3 동원 '이름 표기 여덟' → "2 자간 넓게 가늘게" · 실측 겹침으로 좁은 폭 한 단계 작게)
