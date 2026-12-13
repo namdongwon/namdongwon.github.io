@@ -2762,7 +2762,7 @@ def render(site, poem, videos, photos, lang="ko"):
         elif pg_ == "rococo":
             fr_ = '<span class="gp-roco"><i></i><i></i><i></i><b lang="en">Rococo</b></span>'
         cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
-        doors_html += (f'<a class="gp gp-{pg_}{" on" if pg_ == "photo" else ""}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
+        doors_html += (f'<a class="gp gp-{pg_}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
                        f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'
                        f'<span class="gp-st"><span class="gp-big">{e(navname[key_])}</span><span class="gp-more"><span class="gp-t">{t("gp_" + pg_)}</span>'
                        f'<span class="gp-go">{go_ or t("door_go", page=e(navname[key_]))}<i aria-hidden="true">→</i></span></span></span></span></a>')
@@ -2920,7 +2920,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="wall xs"><div class="wl"><p class="label">{t("label_photo")}</p><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}
       <a class="go" href="{e(acc["url"])}" target="_blank" rel="noopener">{t("more_ig")} ↗</a></div>
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
-      <p class="xs-cap" aria-hidden="true"><span>{t("xs_cap")}</span><span class="out"></span></p></div>
+      <p class="xs-cap" aria-hidden="true"><span></span><span class="out"></span></p></div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
 """,

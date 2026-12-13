@@ -269,13 +269,19 @@
     if (!hub) return;
     const yt = hub.querySelector(".yt"), flow = hub.querySelector(".hflow"), thread = hub.querySelector(".thread");  // 12/13 연표 한 장(.yt)
     const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
-    // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어지고, 벗어나도 마지막 칸이 열린 채(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
+    // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어짐(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
     const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
     cells.forEach(a => {
       const open_ = () => cells.forEach(x => x.classList.toggle("on", x === a));
       a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });
       a.addEventListener("focus", open_);
     });
+    // 12/13 동원 "마우스를 띄면 저 아름다울 남도 다른 것들 크기처럼 돌아가야할 거 같은데" — 마우스(초점)가 다섯 칸을 벗어나면 모두 같은 폭으로(처음에도 같은 폭 · 넓이는 CSS가 0.6초에 이음)
+    const row_ = g1 && g1.querySelector(".gps-row"), rest_ = () => cells.forEach(x => x.classList.remove("on"));
+    if (row_) {
+      row_.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse" && !row_.querySelector(":focus-visible")) rest_(); });
+      row_.addEventListener("focusout", ev => { if (!row_.contains(ev.relatedTarget)) rest_(); });
+    }
     if (!yt || !g1 || !thread) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
@@ -3838,7 +3844,7 @@
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
-    if (!home && !(book && book.stops)) return;  // 소개(첫 화면) · 시집(12/13)
+    if (!home && !(book && book.stops) && !document.querySelector("#photo.wallp")) return;  // 소개(첫 화면) · 시집 · 사진(12/13 동원 "사진도 소개페이지처럼 … 한 번에")
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -3852,7 +3858,7 @@
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
       const s = [[0, ""]];
-      if (!home) book.stops().forEach(v => s.push([v, ""]));
+      if (!home) ((book && book.stops && book.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 쪽은 첫 화면 → 바닥글
       else {
       s.push([me.offsetTop - th, ""]);
       if (me.classList.contains("hub")) {
