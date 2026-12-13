@@ -2181,8 +2181,6 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 .ct-st{display:flex;align-items:center;gap:6px;margin-top:16px;font:400 calc(11px * var(--fs))/1.3 var(--sans);letter-spacing:.04em;color:var(--faint);transition:color .35s ease}
 .ct-dt{width:5px;height:5px;border-radius:50%;border:1px solid currentColor;flex:none}
 .ct-dt.f{background:currentColor}
-.ct-dt.x{position:relative}
-.ct-dt.x::after{content:"";position:absolute;left:-2px;top:1px;width:7px;height:1px;background:currentColor;transform:rotate(-45deg)}
 .ct-ic{position:absolute;top:20px;right:20px;width:20px;height:20px;color:var(--faint);pointer-events:none;transition:color .25s ease,transform .45s var(--ct-e)}
 .ct-ic svg{display:block;width:20px;height:20px}
 .ct-path.open :is(.ct-ic,.ct-no){color:var(--ink)}
@@ -2228,13 +2226,6 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 .ct .ct-go:hover{opacity:.85}
 .ct .ct-go.r:hover i{transform:translateX(4px)}
 .ct .ct-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-
-.ct-off{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:0 22px;margin-top:12px;padding:16px 22px;border:1px solid var(--rule);color:var(--line)}
-.js .ct-off{animation:ct-fade .7s ease .8s both}
-@keyframes ct-fade{from{opacity:0}}
-.ct-nm2{font:400 calc(15px * var(--fs))/1.5 var(--serif);color:var(--line);white-space:nowrap}
-.ct-tx{font:400 calc(13px * var(--fs))/1.6 var(--serif);color:var(--faint);word-break:keep-all}
-.ct-off .ct-st{margin:0;color:var(--faint);white-space:nowrap}
 
 .ct .faq{margin-top:72px}
 .ct .fqh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--rule);font:400 calc(11px * var(--fs))/1.5 var(--sans);letter-spacing:.04em;color:var(--ink)}
@@ -2289,8 +2280,6 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   .ct-paths.has-open .ct-path:not(.open) .ct-ph{-webkit-mask-image:none;mask-image:none}
   .ct-gi{width:auto;max-width:none;margin:0 16px}
   .ct .ct-addr,.ct-big{font-size:calc(19px * var(--fs))}
-  .ct-off{grid-template-columns:1fr auto;gap:6px 12px;padding:16px}
-  .ct-tx{grid-column:1/-1;grid-row:2}
   .ct .faq{margin-top:64px}
   .ct .ct-chip{padding:12px 12px 12px 16px}
   main>#contact.ct>.r{margin-top:36px}

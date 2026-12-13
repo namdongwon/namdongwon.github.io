@@ -3125,30 +3125,6 @@
     "es": "Público · se lee los lunes",
     "fr": "Public · lu le lundi"
   },
-  "ct_off_n": {
-    "ko": "원고 읽고 평하기",
-    "en": "Manuscript reviews",
-    "ja": "原稿の講評",
-    "ru": "Разбор рукописей",
-    "es": "Lectura de manuscritos",
-    "fr": "Lecture de manuscrits"
-  },
-  "ct_off_t": {
-    "ko": "보내 주시는 원고를 따로 읽고 평해 드리지는 못해요.",
-    "en": "I can’t read or comment on manuscripts individually.",
-    "ja": "お送りいただく原稿を個別に読んで講評することはできません。",
-    "ru": "Я не могу читать и разбирать присланные рукописи.",
-    "es": "No puedo leer ni comentar manuscritos de forma individual.",
-    "fr": "Je ne peux ni lire ni commenter les manuscrits au cas par cas."
-  },
-  "ct_st_off": {
-    "ko": "받지 않음",
-    "en": "Not accepted",
-    "ja": "受け付けていません",
-    "ru": "Не принимаю",
-    "es": "No se aceptan",
-    "fr": "Non accepté"
-  },
   "ct_mail_g": {
     "ko": "제목에 [강연], [협업]처럼 문의 종류를 적어 주시면 먼저 확인하고, 사흘 안에 답장드릴게요.",
     "en": "Put the kind of request in the subject, like [Talk] or [Collaboration], and I will reply within three days.",

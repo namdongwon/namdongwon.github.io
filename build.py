@@ -1999,7 +1999,7 @@ def render(site, poem, videos, photos, lang="ko"):
     mail = (f'<p class="mail"><span>{t("mail")}</span><a class="buy ml" href="#contact" data-u="{e(em["user"][::-1])}" data-d="{e(em["domain"][::-1])}">'
             f'{e(em["user"])}<span>@</span>{e(em["domain"])}</a></p>') if em.get("user") and em.get("domain") else ""
     # 12/8 동원 '연락하기는 B로 하자'(11/9 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기 — 레퍼런스 Prada 연락 · Ada Limón · Celine FAQ · Rauno · Claudia Rankine):
-    # 길 세 칸(인스타그램 메시지 · 메일 · 방명록 — 올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 맨 아래 상태 줄) · 닫힌 길 '원고 읽고 평하기' ·
+    # 길 세 칸(인스타그램 메시지 · 메일 · 방명록 — 올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 맨 아래 상태 줄) · 닫힌 길 '원고 읽고 평하기' 칸은 12/14 동원 '이거 지워' ·
     # 자주 묻는 질문은 칩(main.js가 아래 details 여섯을 칩으로 바꿈 — 스크립트가 없으면 details 그대로 · #fq1~6 깊은 링크 그대로). 메일 주소는 전처럼 뒤집은 조각(data-u · data-d)만
     ig_u = link_url(site, "instagram")
     ig_h = "@" + ig_u.rstrip("/").rsplit("/", 1)[-1] if ig_u else ""
@@ -2022,8 +2022,7 @@ def render(site, poem, videos, photos, lang="ko"):
              + ct_path(2, "mail", t("mail"), t("ct_mail_s"), t("ct_st_mail"), False, ct_mail)
              + ct_path(3, "gb", t("gb_title"), t("ct_gb_s"), t("ct_st_gb"), True,
                        f'<span class="ct-gk">{t("gb_title")}</span><span class="ct-big">{t("next_d_guestbook")}</span><p class="ct-gt">{t("gb_when")}</p><a class="ct-go r" href="~R~guestbook/">{t("gb_title")} <i aria-hidden="true">→</i></a>')
-             + '</div>'
-             + f'<div class="ct-off" aria-disabled="true"><span class="ct-nm2">{t("ct_off_n")}</span><span class="ct-tx">{t("ct_off_t")}</span><span class="ct-st"><span class="ct-dt x" aria-hidden="true"></span>{t("ct_st_off")}</span></div>')
+             + '</div>')
     # 방명록(10/26 동원 "방명록은 A 같은 글자 목록으로 하자" — 설계 `기준/웹사이트 방명록 설계_v2.md`) — 11/2부터 제 쪽(/guestbook/ · #guestbook 칸 — 관리 화면 미리 보기 자리, 전엔 연락 칸 안).
     # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
