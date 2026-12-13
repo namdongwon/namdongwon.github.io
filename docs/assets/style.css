@@ -2311,7 +2311,6 @@ html:lang(ja) #home.bx-hero .ht{font-size:40px}
 
 .bx-stage>#toc.bx-toc{position:relative;z-index:2;height:500vh;margin:calc(-1 * var(--bx-show)) 0 0;padding:0}
 .bx-pin{--bx-a:.62;position:sticky;top:var(--bx-pt,var(--top));display:flex;flex-direction:column;height:calc(100vh - var(--bx-pt,var(--top)));height:calc(100svh - var(--bx-pt,var(--top)));overflow:hidden;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--bg) calc(var(--bx-a) * 100%),transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:top .35s var(--e2),height .35s var(--e2)}
-.bx-pin::before{content:"";position:absolute;top:8px;left:calc(50% - 15px);width:30px;height:2px;border-radius:1px;background:var(--line)}
 .bx-th{flex:none;display:flex;align-items:baseline;justify-content:space-between;height:var(--bx-peek);padding:30px var(--bx-side) 0}
 .bx-th h2{margin:0;font:400 22px/1.2 var(--serif);letter-spacing:-.01em}
 .bx-th .meta{margin:0;font:400 calc(11px * var(--fs))/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
