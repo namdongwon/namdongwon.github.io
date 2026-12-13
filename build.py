@@ -2506,8 +2506,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2><p class="meta">{t("bx_meta", p=len(toc["parts"]), n=n_poems, pp=pp_total)}</p></div>'
               f'<div class="bx-tb">'  # 12/13 동원 "이거는 지우자" — 왼쪽 'INDEX · 1부~4부' 세로 표시 뺌
               f'<div class="bx-vp"><div class="bx-track">{parts}</div></div></div>'
-              f'<div class="bx-tf"><p class="cnt" aria-hidden="true"><span class="roll">{"".join(f"<span>{i + 1:02d}</span>" for i in range(len(toc["parts"])))}</span><span class="of">/ {len(toc["parts"]):02d}</span></p>'
-              f'<div class="prog" aria-hidden="true"><i></i></div></div></div></section>')
+              f'<div class="bx-tf" aria-hidden="true"></div></div></section>')  # 12/13 동원 "이거 없애자" — 쪽번호(04 / 04)와 진행 줄을 뺌(아래 여백만 남김)
     month_row[0] = ""  # 12/9 이달의 한 줄 무대를 빼서 라벨의 '이달의 한 줄 — 읽기 ↓' 줄도 뺌(갈 곳 #mline이 없음)
     exl, plab = (x.replace("\x00MONTH\x00", month_row[0]) for x in (exl, plab))
     exl = exl.replace("<dl>", f'<dl class="n{6 if month_row[0] else 5}">', 1)  # 라벨 칸 수 — 컴퓨터 한 줄 짜임이 '이달의 한 줄'이 든 달(여섯 칸)에도 맞게(10/29 고침 2)  # 첫 화면 라벨의 '이달의 한 줄' — 차례에서 그달 줄을 찾은 뒤(열린 줄이 없으면 빈 칸)
