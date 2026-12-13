@@ -3285,15 +3285,18 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 .xs-cap span.out{opacity:0;transform:translateY(3px)}
 .xs-cap b{margin-right:12px;font-weight:400;color:var(--ink)}
 @media (min-width:768px){
-  main>#photo.wallp{display:block}
-  .wall.xs{align-items:center;max-width:1200px;margin:0 auto}
+  /* 12/13 동원 'E' — 색 띠를 화면 끝에서 끝까지(시안 기준/브랜드 시안/사진띠크기시안_v1 E) · 머리 줄 + 띠를 메뉴 아래 화면 가운데에 */
+  main:has(>#photo.wallp){max-width:none;padding-left:0;padding-right:0}
+  main>#photo.wallp{display:flex;flex-direction:column;justify-content:center;padding-left:0;padding-right:0}
+  .wall.xs{align-items:center;width:100%;max-width:none;margin:0;padding:0}
   .wall.xs .wl{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:30px;row-gap:12px;width:100%}
   .wall.xs .wl .label{grid-column:1/-1}
   .wall.xs .wl h2{grid-column:1;font-size:clamp(30px,3vw,46px)}
   .wall.xs .wl .wd{grid-column:1}
   .wall.xs .wl .go{grid-column:2;grid-row:1;justify-self:end}
   .wall.xs .wl .label{grid-column:1;align-self:center}  /* 12/13 동원 'nam_dong_won_ 빼도 될 거 같아' — 큰 계정 이름 없이 라벨과 단추 한 줄 */
-  .xs-bar{height:calc(100vh - var(--top) - 160px);height:calc(100svh - var(--top) - 160px);min-height:360px;margin-top:30px}  /* 12/13 동원 "아래 흰색이 너무 많이 보이는 느낌" — 화면 높이 60%에서, 머리 줄 · 날짜 줄을 뺀 남은 높이를 다 채우게 */
+  .xs-bar{height:48vh;height:48svh;min-height:300px;margin-top:30px}
+  .wall.xs .wl,.xs-cap{padding:0 64px}
   .xs-cap{width:100%}
 }
 :root[data-motion="reduce"] .wall.xs .xs-st,:root[data-motion="reduce"] .wall.xs .xs-st img,:root[data-motion="reduce"] .xs-cap span{transition:none!important}
