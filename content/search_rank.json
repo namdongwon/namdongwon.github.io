@@ -3,24 +3,6 @@
   "curated": true,
   "items": [
     {
-      "term": "탁본",
-      "en": {
-        "term": "Rubbing"
-      },
-      "ja": {
-        "term": "拓本"
-      },
-      "ru": {
-        "term": "Оттиск"
-      },
-      "es": {
-        "term": "Calco"
-      },
-      "fr": {
-        "term": "Estampage"
-      }
-    },
-    {
       "term": "릴리 슈슈의 모든 것",
       "en": {
         "term": "Lily Chou-Chou"
@@ -54,24 +36,6 @@
       },
       "fr": {
         "term": "Poésie"
-      }
-    },
-    {
-      "term": "전시",
-      "en": {
-        "term": "Exhibition"
-      },
-      "ja": {
-        "term": "展示"
-      },
-      "ru": {
-        "term": "Выставка"
-      },
-      "es": {
-        "term": "Exposición"
-      },
-      "fr": {
-        "term": "Exposition"
       }
     },
     {

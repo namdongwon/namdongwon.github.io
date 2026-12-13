@@ -1801,11 +1801,6 @@ def render(site, poem, videos, photos, lang="ko"):
         line = (f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
                 if words or small or aw else f'<p class="ph">{keep(L["cap_where"])}<small>{cap_art}</small></p>')
         caps.append(f'<div class="cap"{"" if i == 0 else " hidden"}>{line}</div>')
-    for i, p in enumerate(PH["items"]):  # 찾기: 캡션 첫 줄 · 작가 · 작품 → 그 사진으로(#p번호 — main.js가 띠를 넘김)
-        a = p["art"] if is_art(p) else {}
-        txt = " · ".join(x for x in (p["where"], a.get("artist", ""), a.get("title", "")) if x)
-        if txt:
-            ix["photo"].append((tg["photo"], txt, p.get("date") or "", f"#p{i}"))
     n = len(PH["items"])
     iu = link_url(site, PH["account"].get("link", "instagram"))
     acc = {**PH["account"], "url": iu, "handle": iu.rstrip("/").rsplit("/", 1)[-1]}  # 계정 이름은 links 인스타 주소 끝(설계서 ③)
@@ -2538,9 +2533,8 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
-    ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")] + [
-        (tg["me"], x, "", "#me") for x in (re.split(r"(?<=。)", plain(S["bio"])) if lang == "ja" else re.split(r"(?<=[.!?다])\s+", plain(S["bio"]))) if x]  # 일본어 문장은 '。'에서
-    ix["me"] += [(tg["me"], f'{x["label"]} · {plain(x["text"])}', "", "#me") for x in nw.get("items", []) if x.get("text")]  # 이름표와 글 사이는 가운뎃점(10/28 점검 10 — 글 안의 줄표와 겹쳤음)
+    # 12/13 동원 "없는 데이터가 있는 거 같은데" — 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
+    ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
     ix["contact"] += [(tg["contact"], L["label_contact"] if endpoint else L["ask_off"], "", "#contact")] + [(tg["contact"], l["name"], "", l["url"]) for l in links]
     ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
     # 11/18 다른 이름으로도 찾기(동원 — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑨): 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
