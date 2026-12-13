@@ -2913,7 +2913,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p><i class="hi-line" aria-hidden="true"></i></div>
     <div class="hflow"><div class="thread" aria-hidden="true"><i></i></div>
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
-      <div class="gps" data-si="{t("foot_pages")}"><div class="gps-row">{doors_html}</div></div></div>
+      <div class="gps" data-si="{t("si_work")}"><div class="gps-row">{doors_html}</div></div></div>
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
