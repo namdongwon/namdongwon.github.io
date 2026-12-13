@@ -1882,6 +1882,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .hi .label{margin-bottom:0}
 .hub .hi-line{display:block;position:relative;width:1px;height:clamp(80px,20svh,220px);margin-top:48px;background:var(--ink)}
 @media (max-width:767px){.hub .hi-yrs{margin-bottom:calc(-.5em - 64px)}}
+@media (max-width:359px){.hub .hi-yrs{font-size:15.2vw}}  /* 320 · 340 — 58px 바닥이면 '2016—2026'이 화면 밖으로 밀어 옆으로 흔들렸음(12/14) · 360부터는 그대로 */
 @media (min-width:1024px){.hub .hi{min-height:100svh}}
 /* 12/13 연표 두 기둥 한 장(시안 연표기획시안_v1 1번) — 왼쪽 배운 것 · 가운데 연도(검은 실이 지나감) · 오른쪽 낸 것 · 만든 것. 좌우 칸 폭이 같아 연도가 실 위에 섬 */
 .hub .years.chron{max-width:1360px;padding:0 20px}
@@ -2541,6 +2542,8 @@ html.bx-lock{overflow:hidden}
 .bx-buy .cts,.bx-rd .cts{font:400 11px/1.5 var(--sans);color:color-mix(in srgb,var(--bg) 72%,transparent)}
 .bx-buy .cts{display:inline-flex;align-items:center}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  /* 12/13 색 교보 마크 — 먹 단추 안 흰 바탕 */
+.bx-buy .cta{gap:12px}.bx-buy .kchip{flex:none}  /* '· in Korean' 꼬리는 흰 칸 밖 먹 바탕 위(build.py) · 320에서 왼쪽 글이 흰 칸에 붙지 않게(12/14) */
+@media (max-width:359px){.bx-buy .cta{gap:8px;padding:0 12px}}  /* 긴 꼬리(러 · 프)는 두 줄로 접혀 단추 안에 */
 .bx-buy .cta .ar,.bx-rd .cta .ar{display:inline-block;margin-left:4px;transition:transform .45s var(--bx-o)}
 @media (hover:hover){.bx-buy .cta:hover,.bx-rd .cta:hover{background:#2e2e2e}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
 .js .bx-buy .cta:active,.js .bx-rd .cta:active{transform:scale(.985);opacity:.82}

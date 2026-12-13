@@ -71,7 +71,7 @@ FOOT_ICONS = {k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 KYOBO_SVG = re.sub(r'\s*(width|height)="\d+"', "", (Path(__file__).parent / "content/img/kyobo.svg").read_text(encoding="utf-8").strip(), count=2)
 
 
-def kyobo_mark(where, mono=False):
+def kyobo_mark(where, mono=False, chip=False):
     # 12/9 동원 "교보문고 표현할 때 약간 마크라던가 좀 더 특색있게" → 시안 기준/브랜드 시안/교보마크시안_v1 → 버튼 "B 교보 색 + 초록 불":
     # 사는 곳 글 '교보문고'(다른 판은 'Kyobo Book Centre · in Korean')의 이름 몫을 교보 공식 로고로(content/img/kyobo-출처.txt) · ' · 한국어판' 꼬리는 글 그대로 ·
     # 먹 단추 안은 mono(글자색 한 색) · 읽기 도구는 aria-label로 이름을 읽음
@@ -79,6 +79,8 @@ def kyobo_mark(where, mono=False):
     svg = KYOBO_SVG.replace("<svg ", f'<svg class="kbm" role="img" aria-label="{e(brand)}" focusable="false" ', 1)
     if mono:
         svg = svg.replace("#081D58", "currentColor").replace("#6DB329", "currentColor")
+    if chip:  # 흰 칸에는 로고만 — 꼬리 글은 칸 밖(단추 바탕 위)이라야 읽힘(12/14 흰 바탕 흰 글씨)
+        svg = f'<span class="kchip">{svg}</span>'
     return svg + (f'<span class="kbr"> · {rest}</span>' if rest else "")
 
 
@@ -2462,7 +2464,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
-              f'<span class="cts"><span class="kchip">{kyobo_mark(t("buy_where"))}</span><span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
+              f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
     ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js

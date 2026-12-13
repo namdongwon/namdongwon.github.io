@@ -4,10 +4,10 @@
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=13a74feceb") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=2fe1ad4994") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=ee18571ed6") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=d4ff7b506c") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=333bf381cf") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=b9418a3544") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=365758cb46") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=aa687db752") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=0e82a144d1") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=85adf8ad3d") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -1760,6 +1760,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .hi .label{margin-bottom:0}
 .hub .hi-line{display:block;position:relative;width:1px;height:clamp(80px,20svh,220px);margin-top:48px;background:var(--ink)}
 @media (max-width:767px){.hub .hi-yrs{margin-bottom:calc(-.5em - 64px)}}
+@media (max-width:359px){.hub .hi-yrs{font-size:15.2vw}}  
 @media (min-width:1024px){.hub .hi{min-height:100svh}}
 
 .hub .years.chron{max-width:1360px;padding:0 20px}
@@ -2394,6 +2395,8 @@ html.bx-lock{overflow:hidden}
 .bx-buy .cts,.bx-rd .cts{font:400 calc(11px * var(--fs))/1.5 var(--sans);color:color-mix(in srgb,var(--bg) 72%,transparent)}
 .bx-buy .cts{display:inline-flex;align-items:center}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  
+.bx-buy .cta{gap:12px}.bx-buy .kchip{flex:none}  
+@media (max-width:359px){.bx-buy .cta{gap:8px;padding:0 12px}}  
 .bx-buy .cta .ar,.bx-rd .cta .ar{display:inline-block;margin-left:4px;transition:transform .45s var(--bx-o)}
 @media (hover:hover){.bx-buy .cta:hover,.bx-rd .cta:hover{background:#2e2e2e}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
 .js .bx-buy .cta:active,.js .bx-rd .cta:active{transform:scale(.985);opacity:.82}

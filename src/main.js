@@ -1026,9 +1026,12 @@
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
       [k, k + 1].forEach(j => { const im = view.children[j] && view.children[j].querySelector("img"); if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
     }, { passive: true });
+    let shutT = 0;  // 닫기 끝손질 타이머
+    const gone = () => { clearTimeout(shutT); shutT = 0; pv.hidden = true; view.textContent = ""; zm.img = null; zm.z = 1; pv.classList.remove("zoom", "zg"); };
     const open = (i, btn, start = 0) => {  // start: 흐르는 벽(11/3)에서 누른 그 사진부터
       const list = posts[i] || [];
       if (!list.length) return;  // 12/8 한 장짜리 게시물도 엶(전엔 2장 미만이면 돌아감)
+      if (shutT) gone();  // 닫는 0.3초 사이에 다시 열면 끝손질을 먼저 마침 — 늦게 온 타이머가 새 창을 숨겨 쪽이 inert로 굳었음(12/14)
       n = list.length;
       from = btn;
       const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);  // 첫 장 설명 — 벽의 첫 사진 단추 이름에서 ' — 1 / n'을 뺀 것
@@ -1146,7 +1149,8 @@
       pv.classList.remove("on");
       others(false);
       H.classList.remove("pv-on");
-      setTimeout(() => { pv.hidden = true; view.textContent = ""; zm.img = null; zm.z = 1; pv.classList.remove("zoom", "zg"); }, reduce ? 0 : 300);
+      clearTimeout(shutT);
+      shutT = setTimeout(gone, reduce ? 0 : 300);
       if (from) from.focus();
     };
     document.querySelectorAll("#photo .pop").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
@@ -1694,7 +1698,9 @@
       fitOver = over();
       if (!was) sheet.classList.remove("done");
     };
-    const show = () => { sheet.hidden = false; H.style.overflow = "hidden"; fit(); };
+    let shutT = 0;  // 닫는 0.72초 타이머 — 그 사이에 다시 열면 먼저 마저 닫음(늦게 온 타이머가 새 종이를 숨겨 쪽이 inert로 굳었음, 12/14)
+    const gone = () => { clearTimeout(shutT); shutT = 0; sheet.style.transition = ""; hide(); };
+    const show = () => { if (shutT) gone(); sheet.hidden = false; H.style.overflow = "hidden"; fit(); };
     addEventListener("resize", () => { if (!sheet.hidden) fit(); }, { passive: true });  // 돌리거나 주소창이 접히면 다시 맞춤
     const hide = () => {
       sheet.hidden = true;
@@ -1816,7 +1822,7 @@
       else {
         sheet.style.transition = "transform .7s cubic-bezier(.65,0,.35,1)";
         sheet.style.transform = "translateY(102%)";
-        setTimeout(() => { sheet.style.transition = ""; hide(); }, 720);
+        shutT = setTimeout(gone, 720);
       }
       if (viaKey) back.focus();
       else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -3389,7 +3395,7 @@
           peek = -1;
           peeking = true;
           grow(k);
-          again = setTimeout(() => { peeking = false; if (on === k) grow(-1); later(REST); }, 3000);
+          cover = setTimeout(() => { peeking = false; if (on === k) grow(-1); later(REST); }, 3000);  // 덮는 타이머는 따로 — 스침 · 세로 스크롤이 5초를 다시 세도 안 지워짐
           return;
         }
         if (go) play();
@@ -3399,7 +3405,8 @@
     // 12/13 밤 동원 "소개 페이지를 누른 사람들은 … 반짝이가 지나간 뒤에 이게 한 번 3초 나왔다가 다시 덮이게" — 첫 화면 '사진' 칸으로 들어온 때만,
     // 첫 물결 뒤에 그 칸에 실린 사진의 띠를 3초 펼쳤다 덮음. 이어서 "다른 게 열려도 5초동안 마우스 오버 안 하면 저 천장이 열리게 … 딱 한 번만" —
     // 누른 자리 때문에 다른 사진이 먼저 열려도 버리지 않고 기다렸다가, 띠에서 손을 뗀 지 5초 뒤에 한 번 펼침(보는 동안에는 끼어들지 않음)
-    let waves = false, peek = -1, peeking = false;
+    let waves = false, peek = -1, peeking = false, cover = 0;
+    const hand = () => { clearTimeout(cover); peeking = false; };  // 일부러 띠를 펼친 때만 손에 맡김(마우스가 띠 위에서 움직임 · 손가락 탭 · 옆으로 쓸기 · 키보드 초점)
     try {
       const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
       sessionStorage.removeItem("xs-peek");
@@ -3414,7 +3421,7 @@
         later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
       }, { threshold: .3 });
       io.observe(xbar);
-      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, () => { peeking = false; if (waves) later(REST); }, { passive: true }));
+      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => { if (ev.pointerType && ev.pointerType !== "touch") hand(); if (waves) later(REST); }, { passive: true }));
     }
     const grow = (k, force) => {
       if (k === on && !force) return;
@@ -3431,28 +3438,51 @@
       setCap(k < 0 ? null : strips[k], k < 0 ? "idle" : k);
     };
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
-    xbar.addEventListener("pointermove", ev => {
-      if (ev.pointerType !== "touch") { grow(pick(ev.clientX)); return; }
-      if (down && Math.abs(ev.clientX - down.x) > 8) { down.moved = true; grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄
+    // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
+    let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
+    docOn("keydown", ev => {
+      if (on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      const el = ev.target instanceof Element ? ev.target : null;
+      if (el && el.closest("input, textarea, select, [contenteditable=true], .srch")) return;
+      const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+      if (d) {
+        ev.preventDefault();
+        hand();
+        byKey = true;
+        grow(Math.max(0, Math.min(strips.length - 1, on + d)));
+        if (xbar.contains(document.activeElement)) strips[on].focus({ preventScroll: true });  // 초점이 띠에 있으면 함께 — Enter가 펼친 사진을 열게
+      } else if (ev.key === "Enter" && byKey && !(el && el.closest("a, button, summary"))) { ev.preventDefault(); strips[on].click(); }
     });
-    xbar.addEventListener("pointerdown", ev => { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, moved: false } : null; });
+    xbar.addEventListener("pointermove", ev => {
+      if (ev.pointerType !== "touch") {
+        if (byKey && Math.abs(ev.clientX - mx) < 6) return;  // 키를 누르는 사이의 작은 떨림은 그대로 둠
+        byKey = false; mx = ev.clientX;
+        grow(pick(ev.clientX)); return;
+      }
+      const dx = down ? Math.abs(ev.clientX - down.x) : 0;
+      if (down && (down.moved || (dx > 8 && dx > Math.abs(ev.clientY - down.y)))) { down.moved = true; hand(); grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄(세로 스크롤은 아님)
+    });
+    xbar.addEventListener("pointerdown", ev => { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; });
     xbar.addEventListener("pointerup", () => { setTimeout(() => { down = null; }, 0); });
     xbar.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
     xbar.addEventListener("click", ev => {  // 게시물 창(.pop 단추마다 붙은 열기)보다 먼저 받음(잡는 차례)
       if (pass) return;
       const t = ev.target.closest(".xs-st");
       if (!t) return;
+      hand();
       let k = strips.indexOf(t);
       if (ev.detail === 0) { grow(k); return; }  // 키보드 Enter · Space — 그 띠를 그대로 엶
       if (ptype === "touch") {
         if ((down && down.moved) || k !== on) { ev.stopPropagation(); ev.preventDefault(); if (!(down && down.moved)) grow(k); return; }  // 첫 탭은 펼치기 · 쓸고 뗀 것은 열지 않음
         return;
       }
+      if (byKey && k === on) return;  // 키보드로 옮겨 펼친 사진을 누르면 그 사진(마우스 자리로 다시 고르지 않음)
       k = pick(ev.clientX);
       grow(k);
       if (strips[k] !== t) { ev.stopPropagation(); ev.preventDefault(); pass = true; strips[k].click(); pass = false; }  // 마우스 밑(고른 자리)의 띠를 엶
     }, true);
-    xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t) grow(strips.indexOf(t)); });
+    // 초점 펼침은 키보드 초점만 — 손가락 탭의 초점이 click보다 먼저 펼쳐 첫 탭에 바로 사진 창이 열렸음(12/14)
+    xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t && t.matches(":focus-visible")) { hand(); grow(strips.indexOf(t)); } });
     xbar.addEventListener("focusout", ev => { if (!xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
     // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
     docOn("pointermove", ev => { if (on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
@@ -3548,17 +3578,19 @@
 
   // 뒤로 가기로 창 닫기(10/28 사용 편의 점검 ① — 찾기 · 「탁본」 한 장 · 게시물 사진 창을 연 채 뒤로 가면 사이트를 떠났음).
   // 창이 열리면 기록 한 칸을 쌓고, 뒤로 가기면 그 창의 닫기를 누름 · 닫기 · Esc · 찾기 결과로 닫히면 쌓은 칸을 걷음(옮긴 자리는 되돌리지 않게)
-  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"]].forEach(([w, x]) => {
+  // 12/14 유튜브 재생 패널도 같은 길 — 패널은 닫는 0.8초 동안 hidden이 아니라서 .open(class)으로 열림을 봄
+  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"], [".vx-pnl", ".vx-pnl .x", "class"]].forEach(([w, x, by = "hidden"]) => {
     const el = document.querySelector(w), btn = document.querySelector(x);
     if (!el || !btn) return;
+    const isOpen = () => (by === "class" ? el.classList.contains("open") : !el.hidden);
     let mine = false, popping = false;
     new MutationObserver(() => {
-      if (!el.hidden && !mine) { mine = true; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); }
-      else if (el.hidden && mine) { mine = false; if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
-    }).observe(el, { attributes: true, attributeFilter: ["hidden"] });
+      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
+      else if (!isOpen() && mine) { mine = false; if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
+    }).observe(el, { attributes: true, attributeFilter: [by] });
     addEventListener("popstate", () => {
       setTimeout(() => { history.scrollRestoration = "auto"; }, 0);  // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
-      if (mine && !el.hidden) { popping = true; btn.click(); }
+      if (mine && isOpen()) { popping = true; btn.click(); }
     });
   });
   // ── 마우스 반응 열(11/1 동원 버튼 '권하는 묶음으로 (권장)' — 패스트캠퍼스 강의 쪽에서 고른 열, 시안 `기준/브랜드 시안/고른열시안_v1.mp4`)
@@ -3988,7 +4020,9 @@
       const to = next(scrollY, d);
       if (Math.abs(to - scrollY) > 1) go(to, ease, dur(to));
     };
-    const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(d => !d.hidden && d.offsetParent !== null)
+    // 열린 창은 화면에 실제로 그려지는지로 봄 — 고정(fixed) 창은 offsetParent가 늘 null이라 뒤 페이지가 넘어갔음(12/14)
+    const shown = d => !d.hidden && d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden";
+    const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(shown)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
@@ -4234,6 +4268,7 @@
     const fmt = t => (t = Math.max(0, Math.floor(t || 0)), Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"));
     const name = r => r.querySelector(".ma-ti").firstChild.textContent.trim();
     let k = -1, dragging = false;
+    if (!dock.hidden) document.documentElement.classList.add("mu-on");  // 뒤로 와서 Turbo가 적어 둔 화면(재생 줄이 올라온 채)을 되살린 때 — 떠날 때 뗀 표시를 다시
     const paint = () => {
       const on = !au.paused;
       rows.forEach((r, i) => { const b = r.querySelector(".mu-pl"), p = on && i === k; b.innerHTML = p ? IC.s : IC.p; b.classList.toggle("on", p); b.setAttribute("aria-label", (p ? LB.s : LB.p) + ": " + name(r)); });
@@ -4376,7 +4411,7 @@
   return () => {  // 떼기 — Turbo가 다음 페이지 body를 넣기 바로 앞(turbo:before-render)
     dead = true; AC.abort(); IV.forEach(i => clearInterval(i)); OB.forEach(o => o.disconnect());
     OFF.forEach(f => { try { f(); } catch (x) { /* 하나가 못 떼도 나머지는 뗌 */ } });
-    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "intro", "opened");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
+    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "intro", "opened", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
     H.style.overflow = ""; H.style.removeProperty("--rbar-y"); delete H.dataset.srBack;
   };
   };
