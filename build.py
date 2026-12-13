@@ -2259,12 +2259,9 @@ def render(site, poem, videos, photos, lang="ko"):
             im = f'{P}assets/img/photos/wall/{e(Path(f).stem)}-360.webp'
             cells.append(f'<i class="o" style="--c:{hx}"><img data-src="{im}" alt="" width="150" height="206" decoding="async"></i>' if not cells
                          else f'<i style="--c:{hx}" data-im="{im}"></i>')
-        more = mhref(x["more_href"])
-        tgt_ = ' target="_blank" rel="noopener"' if more.startswith("http") else ""
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
-                f'<a class="mm-c mm-xc" href="{mhref(x["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-k">{kick}</span><span class="mm-ph mm-xs">{"".join(cells)}</span></a>'
-                f'<p class="mm-n mm-xf"><span></span>'  # 12/13 동원 "색 띠로 보기 지워"
-                f'<a class="mm-mut" href="{more}"{tgt_}>{mtext(x["more"], "photo xs 더 보기")} <span aria-hidden="true">↗</span></a></p></div></div>')
+                # 12/13 동원 "인스타그램에서 더보기도 없애고 사진 73장을 색 차례로 늘어놓았어요 이거도 없애" — 위 문장(눈에 보이는 것만 · 읽기 도구용 p.sr는 둠)과 아래 링크를 뺌
+                f'<a class="mm-c mm-xc" href="{mhref(x["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-ph mm-xs">{"".join(cells)}</span></a></div></div>')
 
     def mm_write(k_, pane):
         # 12/8 방명록 메뉴 A '쓰기 칸'(동원 "A 쓰기 칸" — 시안 기준/브랜드 시안/방명록메뉴시안_v1/A): 빈 줄 칸 둘 + '준비 중' 먹 칸 → 방명록 글 칸과 같은 꼴의 둥근 칸 하나(890 폭) ·
@@ -2275,7 +2272,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
                 f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}"><span class="mm-k" aria-hidden="true">{kick}</span>'
                 f'<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i>{mtext(w_["ph"], "guestbook 쓰기 칸")}</span><b aria-hidden="true">{arrow}</b></span></a>'
-                f'<p class="mm-n mm-xf"><span></span><a href="{mhref(w_["go"])}">{e(L["nav"][5])} <span aria-hidden="true">→</span></a></p></div></div>')
+                f'</div></div>')  # 12/13 동원 "방명록 화살표도 없애"
 
     def mm_rc(k_, pane):
         # 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
@@ -2293,7 +2290,7 @@ def render(site, poem, videos, photos, lang="ko"):
         st_ = rc_t("soon_web") if RC.get("status", "preparing") == "preparing" else rc_t("cta")
         kick = mtext(pane["solo"], "rococo solo")
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k mm-rk" aria-hidden="true">{kick}</span><div class="mm-r5">{"".join(out)}</div>'
-                f'<p class="mm-n mm-xf"><span>{st_}</span><a href="{mhref(s_["go"])}">{e(L["nav"][6])} <span aria-hidden="true">→</span></a></p></div></div>')
+                f'<p class="mm-n mm-xf"><span>{st_}</span></p></div></div>')  # 12/13 동원 "로코코 화살표도 없애"
 
     def mm_mu(k_, pane):
         # 12/9 음악 메뉴 C '재생 줄'(동원 "C 재생 줄" — 시안 기준/브랜드 시안/음악메뉴시안_v1/C): '준비 중' 먹 칸 둘 + 빈 줄 칸 → 음악 페이지 재생 줄 꼴 한 줄(890 폭) ·
@@ -2311,7 +2308,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<a class="mm-c mm-pw{on}" href="{mhref(pane["player"]["href"])}"><span class="mm-ph mm-pl"><span class="mm-pcv">{cov}</span>'
                 f'<span class="mm-plt"><b>{title}</b><small>{sub}</small></span><i class="mm-plb" aria-hidden="true"></i>'
                 f'<span class="mm-plr" aria-hidden="true">0:00<i></i>–:––</span></span></a>'
-                f'<p class="mm-n mm-xf"><span></span><a href="{mhref(pane["player"]["href"])}">{e(L["nav"][7])} <span aria-hidden="true">→</span></a></p></div></div>')
+                '</div></div>')  # 12/13 동원 "음악 화살표도 없애"
 
     def mm_vid(k_, pane):
         # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
@@ -2321,12 +2318,11 @@ def render(site, poem, videos, photos, lang="ko"):
         kinds_ = L["kinds"]
         kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))
         facts_ = " · ".join(e(x) for x in u_.get("facts", []))
-        yt_ = e(ch["url"] + "?sub_confirmation=1")
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{e(ch["name"])}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
                 f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt"><img data-src="{P}assets/img/next.jpg" alt="" width="366" height="206" decoding="async">'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
                 f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
-                f'<p class="mm-n mm-xf"><span></span><a href="{yt_}" target="_blank" rel="noopener">{t("go_channel")} <span aria-hidden="true">↗</span></a></p></div></div>')
+                '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
 
     def mm_me(k_, pane):
         # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →

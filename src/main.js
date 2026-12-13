@@ -3891,7 +3891,7 @@
       const s = stops(d), tol = topH() + 4;  // 띠 높이만큼 차이 나는 두 자리(900 · 836)는 같은 칸 — 띠 높이만큼만 꿈틀 움직이지 않게
       // 페이지 끝은 거리와 상관없이 갈 수 있게(11/15 동원 "맨 아래 까지 안 내려가는 느낌" — 실측: 끝에 닿은 뒤 글꼴 · 그림이 늦게 와 18px 길어지면 띠 높이 안이라 '같은 칸'으로 버려졌음)
       const end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      const span = innerHeight * .78, reach = home ? innerHeight + topH() + 4 : Infinity;  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
+      const span = innerHeight * .78, reach = home ? innerHeight * 1.25 + topH() : Infinity;  /* 12/13 동원 "스크롤 내리면 바로 가득차야하는데 흰색" — 연표 한 장 ↔ 다섯 칸 사이(985px)가 화면+띠(938)보다 멀어 45px 덜 가 멈췄음 → 다음 자리가 화면의 1.25배 안이면 끝까지 */  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
       if (d > 0) {
         let i = s.findIndex(v => v > y + tol);
         if (i < 0) return end > y + 1 ? Math.min(end, y + reach) : y;
