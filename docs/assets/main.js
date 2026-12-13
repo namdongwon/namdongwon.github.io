@@ -3382,33 +3382,36 @@
       again = setTimeout(() => {
         if (!xbar.isConnected) return;  // 다른 쪽으로 넘어가면 그만
         const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
-        const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || xbar.matches(":focus-within") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));
+        const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || !!xbar.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));  // 초점은 키보드로 잡은 것만 — 사진 창을 닫고 돌아온 초점까지 세면 다시 안 흐름
         const go = seen && !busy;
+        if (go && peek >= 0) {  // 첫 화면 '사진' 칸의 사진 — 딱 한 번 3초 펼쳤다 덮음
+          const k = peek;
+          peek = -1;
+          peeking = true;
+          grow(k);
+          again = setTimeout(() => { peeking = false; if (on === k) grow(-1); later(REST); }, 3000);
+          return;
+        }
         if (go) play();
         later(go ? WAVE + REST : REST);
       }, ms);
     };
     // 12/13 밤 동원 "소개 페이지를 누른 사람들은 … 반짝이가 지나간 뒤에 이게 한 번 3초 나왔다가 다시 덮이게" — 첫 화면 '사진' 칸으로 들어온 때만,
-    // 첫 물결 뒤에 그 칸에 실린 사진의 띠를 3초 펼쳤다 덮음. 그 사이 띠를 건드리면 손에 맡김
+    // 첫 물결 뒤에 그 칸에 실린 사진의 띠를 3초 펼쳤다 덮음. 이어서 "다른 게 열려도 5초동안 마우스 오버 안 하면 저 천장이 열리게 … 딱 한 번만" —
+    // 누른 자리 때문에 다른 사진이 먼저 열려도 버리지 않고 기다렸다가, 띠에서 손을 뗀 지 5초 뒤에 한 번 펼침(보는 동안에는 끼어들지 않음)
     let waves = false, peek = -1, peeking = false;
     try {
       const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
       sessionStorage.removeItem("xs-peek");
       if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => { const im = s.querySelector("img"); return !!im && (im.getAttribute("src") || "").split("/").pop().split(".")[0] === stem; });
     } catch (x) { /* 저장소가 막힌 창 */ }
-    const show = () => {
-      if (!xbar.isConnected || on >= 0) { later(REST); return; }  // 이미 보고 있으면 건너뜀
-      peeking = true;
-      grow(peek);
-      again = setTimeout(() => { peeking = false; if (on === peek) grow(-1); later(REST); }, 3000);
-    };
     if (motion && !H.classList.contains("intro")) {
       const io = new IntersectionObserver(es => {
         if (!es.some(e => e.isIntersecting)) return;
         io.disconnect();
         waves = true;
         play();
-        if (peek >= 0) again = setTimeout(show, WAVE); else later(WAVE + REST);
+        later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
       }, { threshold: .3 });
       io.observe(xbar);
       ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, () => { peeking = false; if (waves) later(REST); }, { passive: true }));
