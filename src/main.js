@@ -279,7 +279,13 @@
     if (!yt || !g1 || !thread) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
-    const layout = () => { thread.style.height = Math.max(0, g1.getBoundingClientRect().top - flow.getBoundingClientRect().top) + "px"; };
+    // 12/13 동원 "이거 위에 꼬다리 이 상자 위에까지 연결해줘" — 실은 다섯 칸 윗선(.gps-row)까지(전엔 칸을 감싼 자리 .gps 위에서 끊겨 칸과 사이가 빔)
+    // 12/13 동원 "이 선 끊지말고 계속 연결 해야지" — 첫 화면 선(.hi-line) 끝 점에서 바로 이어 다섯 칸 윗선까지 한 줄(전엔 점과 연표 사이가 비었음)
+    const layout = () => {
+      const ft = flow.getBoundingClientRect().top, hl = hub.querySelector(".hi-line"), up = hl ? Math.max(0, ft - hl.getBoundingClientRect().bottom) : 0;
+      thread.style.top = -up + "px";
+      thread.style.height = Math.max(0, (g1.querySelector(".gps-row") || g1).getBoundingClientRect().top - ft + up) + "px";
+    };
     addEventListener("resize", layout);
     if (window.ResizeObserver) new ResizeObserver(layout).observe(hub);
     if (document.fonts) document.fonts.ready.then(() => { if (!dead) layout(); });
