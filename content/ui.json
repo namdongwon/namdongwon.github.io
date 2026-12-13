@@ -1636,12 +1636,12 @@
     "fr": "Sommaire|« Estampage »|Livre|À propos|Actualités|Photo|Vidéo|Contact|Section|Musique"
   },
   "search_sec_where": {
-    "ko": "약력 · 연표 · 지금|「탁본」 · 책 · 차례|사진 · 게시물|영상 · 리뷰|메일 · 인스타그램 메시지|남긴 글 · 남기기|앱 · 전시 기록|노래 · 가사",
-    "en": "Bio · timeline · now|“Rubbing” · book · contents|Photos · posts|Videos · reviews|Email · Instagram message|Notes · leave a note|App · exhibition log|Songs · lyrics",
-    "ja": "略歴 · 年表 · いま|「拓本」 · 本 · 目次|写真 · 投稿|動画 · レビュー|メール · Instagramのメッセージ|メッセージ · 書き込み|アプリ · 展示の記録|歌 · 歌詞",
-    "ru": "Биография · хронология · сейчас|«Оттиск» · книга · содержание|Фото · посты|Видео · обзоры|Почта · сообщение в Instagram|Записи · оставить запись|Приложение · дневник выставок|Песни · тексты",
-    "es": "Biografía · cronología · ahora|«Calco» · libro · índice|Fotos · publicaciones|Vídeos · reseñas|Correo · mensaje de Instagram|Notas · dejar una nota|App · registro de exposiciones|Canciones · letras",
-    "fr": "Biographie · chronologie · maintenant|« Estampage » · livre · sommaire|Photos · publications|Vidéos · critiques|E-mail · message Instagram|Mots · laisser un mot|Appli · carnet d’expositions|Chansons · paroles"
+    "ko": "약력 · 연표 · 지금|책 · 차례|사진 · 게시물|영상 · 리뷰|메일 · 인스타그램 메시지|남긴 글 · 남기기|앱 · 전시 기록|노래 · 가사",
+    "en": "Bio · timeline · now|book · contents|Photos · posts|Videos · reviews|Email · Instagram message|Notes · leave a note|App · exhibition log|Songs · lyrics",
+    "ja": "略歴 · 年表 · いま|本 · 目次|写真 · 投稿|動画 · レビュー|メール · Instagramのメッセージ|メッセージ · 書き込み|アプリ · 展示の記録|歌 · 歌詞",
+    "ru": "Биография · хронология · сейчас|книга · содержание|Фото · посты|Видео · обзоры|Почта · сообщение в Instagram|Записи · оставить запись|Приложение · дневник выставок|Песни · тексты",
+    "es": "Biografía · cronología · ahora|libro · índice|Fotos · publicaciones|Vídeos · reseñas|Correo · mensaje de Instagram|Notas · dejar una nota|App · registro de exposiciones|Canciones · letras",
+    "fr": "Biographie · chronologie · maintenant|livre · sommaire|Photos · publications|Vidéos · critiques|E-mail · message Instagram|Mots · laisser un mot|Appli · carnet d’expositions|Chansons · paroles"
   },
   "search_month_tag": {
     "ko": "이달",

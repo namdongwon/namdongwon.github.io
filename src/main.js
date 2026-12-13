@@ -2789,7 +2789,8 @@
       bxs.goRow = goRow;
       // 12/13 동원 "시집도 소개페이지처럼 한칸 한칸씩 내려가면 좋겠다" — 멈출 자리: 차례 부마다 · 책 칸(화면 가운데). 아래 '한 화면씩 넘김'이 읽음
       bxs.stops = () => {
-        const out = Array.from({ length: N }, (_, i) => yOfPart(i)), bc = document.getElementById("bookcard");
+        // 12/13 동원 "시집 내렸을 때 이상하게 나오잖아" — yOfPart는 지금 보이는 띠 높이를 빼는데, 내려가면 띠가 숨어 판이 붙는 자리가 바뀌어 첫 부가 64px 덜 올라갔음 → 띠 높이를 빼지 않음(띠가 있어도 판은 붙은 채)
+        const out = Array.from({ length: N }, (_, i) => tocTop() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS), bc = document.getElementById("bookcard");
         if (bc) out.push(bc.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - bc.offsetHeight) / 2));
         return out;
       };
@@ -4060,8 +4061,8 @@
     // 12/8 시집 A+D — 탭 여섯: 처음 · 차례 · 시 「탁본」(읽기 판을 엶) · 이달의 한 줄 · 팔레트 · 사기 · 첫 화면이 붙어 있으니(sticky) 차례 판이 올라와 덮으면 나타남
     const hm = document.getElementById("home"), pm = document.getElementById("poem"), tc = document.getElementById("toc");
     const hd = document.querySelector("header.top"), bxs = document.querySelector(".bx-stage");
-    if (!hm || !pm || !hd || !tc) return;
-    const ph = pm.querySelector("h2");
+    if (!hm || !hd || !tc) return;
+    const ph = pm && pm.querySelector("h2");  // 12/13 시 칸이 없으면 '시 「탁본」' 탭은 안 만듦
     const pairs = uiText("bt_items", "처음|차례|시 {poem}|이달의 한 줄|팔레트|사기", { poem: ph ? ph.textContent.trim() : "" }).split("|")
       .map((n, i) => [n, [hm, tc, pm, document.getElementById("mline"), document.getElementById("palette"), document.getElementById("bookcard")][i]]).filter(x => x[1]);
     const names = pairs.map(x => x[0]), els = pairs.map(x => x[1]);

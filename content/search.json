@@ -1,37 +1,6 @@
 {
   "suggest": [
     {
-      "label": "「탁본」 읽기",
-      "note": "시집 칸",
-      "go": "#poem",
-      "q": "",
-      "en": {
-        "label": "Read “Rubbing”",
-        "note": "The poem",
-        "q": ""
-      },
-      "ja": {
-        "label": "「拓本」を読む",
-        "note": "詩集",
-        "q": ""
-      },
-      "ru": {
-        "label": "Читать «Оттиск»",
-        "note": "Стихотворение",
-        "q": ""
-      },
-      "es": {
-        "label": "Leer «Calco»",
-        "note": "El poema",
-        "q": ""
-      },
-      "fr": {
-        "label": "Lire « Estampage »",
-        "note": "Le poème",
-        "q": ""
-      }
-    },
-    {
       "label": "시집 차례",
       "note": "예순 편 · 네 부",
       "go": "#toc",

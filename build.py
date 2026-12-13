@@ -1720,10 +1720,9 @@ def render(site, poem, videos, photos, lang="ko"):
             ln_no += 1
             if pair:
                 spans.append(f'<span class="pair" id="l{ln_no}"><span class="ln" lang="ko">{e(a)}</span><br>{le(b, ln_no)}</span>')  # 11/18 원문 · 번역 사이 <br>도 읽기 모드용
-                ix["poem"] += [(tg["poem"], b, S["poem"]["pages"], f"#l{ln_no}"), (tg["poem"], a, S["poem"]["pages"], f"#l{ln_no}")]  # 어디 칸에 쪽수(10/27 출처 한 줄 — 레퍼런스 제안 ⑥)
+                pass  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 줄은 찾기에 넣지 않음  # 어디 칸에 쪽수(10/27 출처 한 줄 — 레퍼런스 제안 ⑥)
             else:
                 spans.append(f'<span class="ln" id="l{ln_no}"{ko_attr}>{e(a)}</span>')
-                ix["poem"].append((tg["poem"], a, S["poem"]["pages"], f"#l{ln_no}"))
         stz.append("<p>" + "<br>".join(spans) + "</p>")  # 11/18 행 사이 <br>(화면에선 .poem>p>br 숨김) — 읽기 모드(사파리 읽기 도우미 · 파이어폭스 리더)는 우리 CSS를 빼서 행이 '있다숨 쉬는'처럼 붙었음(Readability 실측)
     poem_html = "".join(stz)
 
@@ -2154,7 +2153,7 @@ def render(site, poem, videos, photos, lang="ko"):
     nav_li = "".join(fli(f"~R~{p}", e(x)) for p, x in (("", L["nav"][0]), ("book/", L["nav"][1]), ("photo/", L["nav"][2]), ("video/", L["nav"][3]), ("music/", L["nav"][7]), ("rococo/", L["nav"][6]), ("guestbook/", L["nav"][5]), ("contact/", L["nav_cta"])))
     # 11/21 링크 쪽지 — 메가 메뉴에 칸이 없는 바닥글 링크(연락하기 · 처리방침 · 쿠키 설정 · 교보문고)는 data-lp 한 줄(ui.json lp_…)을 main.js가 읽음 · data-lp-pg면 그 메뉴 칸 그림(교보 → 시집 표지)
     nav_li = nav_li.replace('<a href="~R~contact/">', f'<a href="~R~contact/" data-lp="{t("lp_contact")}">', 1)
-    book_li = (fli("~R~book/#poem", t("read", poem=poem_t).replace(" ↓", "")) + fli("~R~book/#toc", e(book["toc"]["label"]))
+    book_li = (fli("~R~book/#toc", e(book["toc"]["label"]))
                + fli(e(book["buy_url"]), f'{e(book["store_label"])} ↗', f' target="_blank" rel="noopener"{gcc("판권면")} data-lp="{t("og_book_desc")}" data-lp-pg="book"'))
     info_li = ((fli("~R~privacy/", t("gb_privacy"), f' data-lp="{t("lp_privacy")}"') if (CONTENT / "privacy.json").exists() else "")
                + (f'<li><button type="button" data-lp="{t("lp_cookie")}" class="cz-open">{t("cz_open")}</button></li>' if ga else "")  # GA4를 켰을 때만 '쿠키 설정'(동의 관리 창 다시 열기 — consent.js)
@@ -2459,7 +2458,7 @@ def render(site, poem, videos, photos, lang="ko"):
         ix["toc"].append((tg["toc"], row["title"] + (f' · {ko_row["title"]}' if tr_ else ""),
                           L["search_toc_where"].format(part=part, page=row["page"]) if part else L["search_page"].format(page=row["page"]), f"#t{tn[0]}"))
         m = mo.get(ko_row["title"])
-        cls = "on" if ko_row["title"] == site["poem"]["title"] else ("mo" if m and ko_row["title"] == cur else ("mo past" if m else ""))
+        cls = "mo" if m and ko_row["title"] == cur else ("mo past" if m else "")
         ko = f' <small{ko_tag}>{e(ko_row["title"])}</small>' if tr_ else ""
         tag = line = ""
         if m:
@@ -2468,10 +2467,7 @@ def render(site, poem, videos, photos, lang="ko"):
         attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "") + f' style="--r:{rn[0]}"'
         rn[0] += 1
         # 12/8 시집 A+D(동원 "맨 위에는 A … 그 아래는 전부 D") — 차례 줄은 D 카드의 한 줄: 제목 · 점선 이음줄 · 쪽(고딕 tabular)
-        # 먹 줄(사이트에 올린 시)은 줄 전체가 「탁본」 읽기 판을 여는 링크(#poem — 스크립트가 없으면 아래 시 칸) · 12/13 동원 "펼쳐 읽기 빼자" — 줄 끝 글씨는 빼고 다른 줄처럼 점선
-        if cls == "on":
-            return (f'<li{attr}><a class="bx-row bx-read" href="#poem" aria-haspopup="dialog"><span class="rt">{e(row["title"])}{ko}</span>'
-                    f'<span class="sr"> {t("toc_here")}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></a></li>')
+        # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 「탁본」 줄도 다른 줄과 같은 보통 줄(읽기 판 · 읽기 칸 · 링크를 모두 뺌)
         return f'<li{attr}><span class="bx-row"><span class="rt">{e(row["title"])}{ko}{tag}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></span>{line}</li>'
     rn = [0]
 
@@ -2539,7 +2535,7 @@ def render(site, poem, videos, photos, lang="ko"):
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
              "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", t("mm_d_video")),
              "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-icon.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
-    ix["sec"] = [(tg["sec"], x, w, f"#{sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
+    ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")] + [
@@ -2901,12 +2897,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 11/18 시 칸은 <article>(따로 읽히는 한 편 — HTML 표준) — 읽기 모드 단추는 '긴 문단 · article' 글자 수로 뜨는데(Readability isProbablyReaderable) 한국어 시 행은 짧아 못 넘음 · 칸 전체로 899자(점수 27.5 > 20)
         # 「탁본」 — 스크립트가 있으면 D의 '펼쳐 읽기' 화면(차례 「탁본」 줄에서 clip-path로 펼쳐짐 · 한 면 = 한 연 · 끌어 넘김 · ← → · Esc) · 없으면 차례 아래 그대로 읽힘.
         # 길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 · 읽은 사람의 한 줄은 그대로(같은 .poem · .ln)
-        "poem": f"""  <article id="poem" aria-labelledby="poem-t" data-part="{e(poem_part)}" data-pages="{e(poem_pages)}" data-first="{e(poem_first)}" data-end1="{e(poem_end1)}" data-end2="{e(poem_end2)}" data-buy="{e(book["buy_label"])}" data-buy-url="{e(book["buy_url"])}" data-where="{t("buy_where")}" data-ga-end="{e("책장에 꽂기-읽기끝" + (f"-{lang}" if tr_ else ""))}">
-    <p class="label">{t("label_poem")}</p>
-    <div class="r"><h2 class="h2" id="poem-t">{poem_t if lat else f"«{poem_t}»" if ru else f"「{poem_t}」"}</h2><span class="rt">{t("read_time", n=read_n)}</span><button type="button" class="hint" aria-haspopup="dialog">{t("hint")}</button><div class="poem" data-cite="{e(cite)}">{poem_html}</div>{pnotes}{rdl}
-      <p class="pgno">{pgno}</p></div>
-  </article>
-""",
+        "poem": "",  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 칸을 내지 않음(글은 content/poem*.txt에 남음)
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
         # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
