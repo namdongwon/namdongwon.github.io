@@ -3558,12 +3558,12 @@
     "fr": "Album de musique en attente de sortie"
   },
   "gp_rococo": {
-    "ko": "웹앱 ‘로코코’ 론칭",
-    "en": "Launch of the web app ‘Rococo’",
-    "ja": "ウェブアプリ「ロココ」ローンチ",
-    "ru": "Запуск веб-приложения «Rococo»",
-    "es": "Lanzamiento de la aplicación web «Rococo»",
-    "fr": "Lancement de l’application web « Rococo »"
+    "ko": "웹앱 ‘로코코’ 론칭 대기 중",
+    "en": "Web app ‘Rococo’ awaiting launch",
+    "ja": "ウェブアプリ「ロココ」、公開準備中",
+    "ru": "Веб-приложение «Rococo» ждёт запуска",
+    "es": "La aplicación web «Rococo», a la espera de su lanzamiento",
+    "fr": "Application web « Rococo » en attente de lancement"
   },
   "tl_learned": {
     "ko": "배운 것",

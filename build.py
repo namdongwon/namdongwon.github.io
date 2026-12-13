@@ -1669,7 +1669,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # 시 행을 슬래시로 이어 설명에 씀 · 시안 UX일곱째시안_v1/1_공유미리보기). 13 ~ 15째 행 = 살아 있는 척할까 / 죽어 있는 척할까 / 손에 묻은 인주를 털어낸다
     # (연 · 행 수가 원문과 같음을 바로 위에서 확인하므로 판마다 같은 자리) · 제목 부호는 시 제목(h2)과 같은 판별 관행 · 검색 설명 meta는 그대로
     pt = S["poem"]["title"]
-    og_poem = f'{pt if lat else f"«{pt}»" if ru else f"「{pt}」"} — ' + " / ".join([x for st in tr for x in st][12:15])
+    og_poem = ""  # 12/14 동원 "권장" — 시 줄을 공유 설명에 싣지 않음(12/13 "탁본은 이제 읽을 수 없으니까") · 시집 페이지 공유 설명은 검색 설명과 같게
     stz, ln_no = [], 0
     # 번역판 각주(11/19 UX 7차 동원 버튼 '시 낱말 곁주' · 'B 시 끝 각주' — Tufte CSS · 시집 역주 관행): content/poem_notes.json의 줄(line = 몇째 행)마다
     # 그 판 번역 행 끝에 작은 숫자(누르면 시 아래 풀이로) · 풀이는 시 바로 아래 한 줄씩(되돌아가는 ↩). 그 판 풀이가 없으면 아무것도 안 붙음(한국어 · 일본어판)
@@ -1705,15 +1705,7 @@ def render(site, poem, videos, photos, lang="ko"):
     sheet_title = tt(e(book["title"]), not lat, q=RQ if ru else None)  # 출처의 시집 제목도 표지 줄 나눔 자리에서만 나뉘게(10/25 다듬기 가9 — '있다』'만 넘어가던 것)
     # 끝 화면(10/27 동원 "A 같은 먹 종이" · "① 나머지 쉰아홉 편" — 레퍼런스 제안 ①): 다 찍히면 판권면과 같은 인사 · 종이책으로 가는 다리 한 문장,
     # '간직하기'를 마치면 그 자리가 교보 단추로(main.js) — 나가는 길은 사기 · 닫기 둘. 화면 읽기는 종이의 설명(aria-describedby)으로 두 줄을 읽음
-    sheet = (f'<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" aria-describedby="sheet-e" hidden>'
-             f'<p class="st" id="sheet-t"{ko_attr}>「{e(site["poem"]["title"])}」</p><div class="sp"{ko_attr}>{ko_html}</div>'
-             f'<div class="sf"><div class="se" id="sheet-e"><p class="g">{t("colo_end")}</p>'
-             # 다리 한 줄이 곧 사는 길(10/29 동원 'B 다리가 곧 길' — 새 눈 비평 그 밖 4: 교보 단추는 간직한 뒤에만 나와, 읽고 닫는 손님은 정점에서 사는 길을 못 봤음)
-             f'<p class="bl"><a href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("탁본다리")}>{t("sheet_bridge").rstrip(".。")} ↗</a><small class="whr">{kyobo_mark(t("buy_where"))}</small></p></div>'  # 일본어 '。'도 뗌(11/1)
-             f'<span class="sbk">{t("sheet_book", name=e(S["name"]), pages=e(S["poem"]["pages"]))}<br>{sheet_title}</span>'
-             f'<span class="btns"><button type="button" class="keep">{t("keep")}</button>'
-             f'<a class="kb" href="{e(book["buy_url"])}" target="_blank" rel="noopener" hidden{gcc("탁본")}>{e(book["store_label"])} ↗</a>'
-             f'<button type="button" class="close">{t("close")}</button></span></div></div>')
+    sheet = ""  # 12/14 탁본 한 장(시 전문이 든 숨은 종이)을 싣지 않음 — 열 길이 없었는데 페이지 코드에 전문이 남아 있었음
     # 기록 — 본 영화·전시를 칸으로(그림은 main.js가 캔버스 하나에 그림, 숫자는 글자로 남김)
     # 숫자는 기록 칸과 같은 네모 점으로 찍고(dot-n), 글자 숫자(.n)는 화면 읽기 프로그램용으로 남김 — 자바스크립트가 없으면 글자 숫자가 보임
     # 올해 본 것(10/29 동원 'B 올해만 먹' — 새 눈 비평 고침 3): 칸 그림은 다 찬 뒤 옅어지고 끝의 year_n칸만 먹으로 남음 + 설명 줄 끝 '· 올해 24편'.
@@ -2981,6 +2973,7 @@ def render(site, poem, videos, photos, lang="ko"):
         so = seo.get(f"/{kp}", {})
         stitle, sdesc = (so.get("title") or "").strip(), (so.get("desc") or "").strip()
         desc = sdesc or S["description"]
+        odesc = odesc or desc
         if stitle:
             tab = stitle
         if not (card and k == "book"):
@@ -3690,10 +3683,7 @@ def main():
                 (ASSETS / out).write_bytes(keep[out])
             else:
                 raise SystemExit(f"출간일 책 카드({out})를 그릴 원본 글꼴을 찾지 못함")
-    if all(f[0] in srcs for f in FONTS):  # 원본 글꼴이 다 있으면(10/25 고침 — 영어 글꼴 NR · NRI가 srcs에 더해진 뒤로 '개수 같음'이 늘 거짓이라 옛 그림만 옮겨 쓰고 있었음)
-        make_takbon(site, poem, srcs)
-    elif "takbon.jpg" in keep:
-        (ASSETS / "img" / "takbon.jpg").write_bytes(keep["takbon.jpg"])
+    # 12/14 「탁본」 9:16 그림(assets/img/takbon.jpg — 시 전문)은 만들지 않음(make_takbon은 남겨 둠)
     make_icons()
     bind_ = lambda lg, h: ru_bind(h) if lg == "ru" else fr_bind(h) if lg == "fr" else h  # noqa: E731
     join_src = [bind_(lg, h) for lg, pg in pages.items() for k, h in pg.items() if k in TURBO_PG] + [page404]  # 갈아 끼우는 곳(메뉴 페이지 · 처리방침 · 404, 여섯 판)의 쪽 안 스크립트 해시를 먼저 모음 — 같은 CSP 한 벌
