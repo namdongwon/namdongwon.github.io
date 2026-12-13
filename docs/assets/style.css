@@ -1854,15 +1854,16 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-roco i:nth-child(3){height:9%;right:18%;top:45%}
   .gp-roco b{left:0;right:0;top:56%;text-align:center;font-size:clamp(20px,2.4vw,40px)}
   
-  .gp-back::before{transition:height .6s ease-in-out}
-  .gp-back i{transition:top .6s ease-in-out,height .6s ease-in-out,width .6s ease-in-out}
+  
   .gp-disc{transition:height .6s ease-in-out}
   .gp-roco{transform-origin:50% 40%;transition:transform .6s ease-in-out}
-  .gp.on .gp-back::before{height:calc(18% * var(--gz,1))}
-  .gp.on .gp-back i{top:calc(12% * var(--gz,1));height:calc(68% - 12% * var(--gz,1));width:calc(12px * var(--gz,1))}  
   .gp.on .gp-disc{height:calc(104% * var(--gz,1))}
   .gp.on .gp-roco{transform:scale(var(--gz,1))}
   .gp.on.gp-video .gp-bg .g-pic:not(.g-cover):not(.g-app)>img,.gp.on.gp-music .gp-bg .g-pic:not(.g-cover):not(.g-app)>img{transform:scale(var(--gz,1));transform-origin:50% 30%}
+  
+  .gps .gp .gp-bg .g-pic>img{transition:transform .6s ease-in-out}
+  .gps .gp.gp-photo .gp-bg .g-pic:not(.g-cover):not(.g-app)>img{position:absolute;top:0;left:var(--px,50%);width:auto;min-width:var(--rw,100%);max-width:none;height:100%;transform:translateX(calc(-1 * var(--px,50%))) scale(1);transform-origin:var(--px,50%) 50%}
+  .gps .gp.gp-photo.on .gp-bg .g-pic:not(.g-cover):not(.g-app)>img{transform:translateX(calc(-1 * var(--px,50%))) scale(var(--gz,1))}
 }
 .gp-bg .g-pic>img{transition:transform .9s ease-in-out}
 .gp:hover .gp-bg .g-pic:not(.g-cover):not(.g-app)>img{transform:scale(1.03)}

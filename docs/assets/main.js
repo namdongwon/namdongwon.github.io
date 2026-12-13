@@ -279,7 +279,9 @@
       const box = row.getBoundingClientRect(), free = box.width - (parseFloat(getComputedStyle(row).columnGap) || 0) * (n - 1);
       const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : .75, tall = w => Math.max(w / ar, box.height);
       row.style.setProperty("--gz", (tall(free * 2.9 / (1.9 + n)) / tall(free / n) * 1.03).toFixed(3));
+      row.style.setProperty("--rw", `${(free / n).toFixed(1)}px`);  // 쉬는 칸 폭 — 사진 그림의 가장 작은 폭(칸이 넓어져도 덮어 채우기가 따로 키우지 않게)
     };
+    if (g1) { zoom(); addEventListener("resize", zoom, { passive: true }); }
     cells.forEach(a => {
       const open_ = () => { zoom(); cells.forEach(x => x.classList.toggle("on", x === a)); };
       a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });

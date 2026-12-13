@@ -2655,7 +2655,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if not pk:
             return None
         n_ph = sum(1 + len(p.get("kids") or []) for p in PH["items"])
-        return (f'<span class="g-pic"><img src="{P}assets/img/photos/{e(Path(pk["file"]).stem)}.{photo_pick(psrc(pk))[0]}" alt="" loading="lazy" decoding="async" style="object-position:{pos}"></span>',
+        return (f'<span class="g-pic"><img src="{P}assets/img/photos/{e(Path(pk["file"]).stem)}.{photo_pick(psrc(pk))[0]}" alt="" loading="lazy" decoding="async" style="object-position:{pos};--px:{pos.split()[0]}"></span>',
                 e(pk.get("alt") or ""), keep(e(pk.get("date") or "")), f'<span lang="en">@{e(acc["handle"])}</span>', t("next_d_photo"),
                 [t("door_ig_n", n=num_txt(len(PH["items"]), lang), m=num_txt(n_ph, lang))], None)
     def g_video():
