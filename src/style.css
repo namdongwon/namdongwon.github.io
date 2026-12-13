@@ -1131,7 +1131,7 @@ html.sr-on{overflow:hidden}
   #poem>.l{position:sticky;top:110px}
   #me>.l,#me>.r{align-self:start;margin-top:36px}
   #me>.l{position:sticky;top:110px}  /* 소개도 이름을 위에 붙이고 연표를 읽는 동안 따라옴 — 가운데 서서 이름 위가 438px 비었음(10/25 다듬기 가3) */
-  #contact>.l{align-self:start;margin-top:36px;position:sticky;top:110px}  /* 연락 칸도 소개처럼 제목을 위에 붙이고 따라옴 — 방명록을 켜면 오른쪽이 길어져 제목이 꼬리표에서 440–650px 내려갔음(10/27 점검) */
+  #contact>.l{align-self:start;margin-top:36px}  /* 12/14 동원 "연락하기에서 따라내려오니까 무섭잖아" — 제목은 제자리(전엔 sticky로 따라와, 내용이 지나간 빈 바탕에 'Contact'만 남았음) */
   #video.solo>.l{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:30px;align-items:end}#video.solo>.l>.ch2{grid-column:1/-1;align-self:start}#video.solo>.l>.vside{grid-column:2}  /* 지난 편이 없을 때 첫 편을 두 단에 걸쳐 크게(2/3) · 글 · 링크 · 한 줄은 오른쪽 1/3 아랫선(10/29 그 밖 8 B) */
   #video>.r{align-self:start;margin-top:36px}  /* 유튜브 '지난 편'도 꼬리표 아래 36px 위 맞춤(10/28 모양 점검 ② — 가운데에 떠 1440에서 196px 아래) */
   #video>.l{margin-top:36px}  /* 사진 띠 · 채널 이름도 소개 · 시집처럼 꼬리표 아래 36px(10/27 점검 — 0px로 붙어 있었음) */

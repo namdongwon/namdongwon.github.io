@@ -1057,7 +1057,7 @@ html.sr-on{overflow:hidden}
   #poem>.l{position:sticky;top:110px}
   #me>.l,#me>.r{align-self:start;margin-top:36px}
   #me>.l{position:sticky;top:110px}  
-  #contact>.l{align-self:start;margin-top:36px;position:sticky;top:110px}  
+  #contact>.l{align-self:start;margin-top:36px}  
   #video.solo>.l{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:30px;align-items:end}#video.solo>.l>.ch2{grid-column:1/-1;align-self:start}#video.solo>.l>.vside{grid-column:2}  
   #video>.r{align-self:start;margin-top:36px}  
   #video>.l{margin-top:36px}  
