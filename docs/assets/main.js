@@ -1995,7 +1995,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #rococo.rca, #music, #guestbook")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     docOn("pointermove", ev => {
       if (ev.pointerType !== "mouse" || scrollY <= 120 || !homeStep()) return;
       const want = ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
@@ -3939,7 +3939,7 @@
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
-    const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook");
+    const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이")
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
