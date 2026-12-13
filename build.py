@@ -2455,32 +2455,15 @@ def render(site, poem, videos, photos, lang="ko"):
         m = mo.get(ko_row["title"])
         cls = "mo" if m and ko_row["title"] == cur else ("mo past" if m else "")
         ko = f' <small{ko_tag}>{e(ko_row["title"])}</small>' if tr_ else ""
-        tag = line = ""
-        if m:
-            mm = int(m["month"][5:])
-            tag = f'<span class="mt">{MONTHS[mm - 1][:3] if en else MONTHS_ES_SHORT[mm - 1] if es else MONTHS_FR_SHORT[mm - 1] if fr else MONTHS_RU_SHORT[mm - 1] if ru else f"{mm}月" if tr_ else str(mm) + "월"}</span>'
-        attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "") + f' style="--r:{rn[0]}"'
-        rn[0] += 1
-        # 12/8 시집 A+D(동원 "맨 위에는 A … 그 아래는 전부 D") — 차례 줄은 D 카드의 한 줄: 제목 · 점선 이음줄 · 쪽(고딕 tabular)
-        # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 「탁본」 줄도 다른 줄과 같은 보통 줄(읽기 판 · 읽기 칸 · 링크를 모두 뺌)
-        return f'<li{attr}><span class="bx-row"><span class="rt">{e(row["title"])}{ko}{tag}</span><span class="rl" aria-hidden="true"></span><span class="rp">{row["page"]}</span></span>{line}</li>'
-    rn = [0]
+        attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "")
+        # 12/13 동원 "그냥 시의 제목만 나열되면" → 'A안 네 단' — 제목만(쪽수 · 점선 · 달 표시 없음)
+        return f'<li{attr}><span class="bx-t">{e(row["title"])}{ko}</span></li>'
 
-    def card(i, name, first, lis, n=None, tail=False):  # D 카드 하나 — (01) · n쪽부터 · 큰 부 이름 · n편 · 줄들
-        rn[0] = 0
-        return (f'<article class="bx-card{" tail" if tail else ""}" data-i="{i}" aria-label="{e(name)}"><header class="ch">'  # 12/13 동원 "1부 이미 있는데 (01) 있는 거 좀 이상한 거 같아" — 카드 번호를 뺌
-                f'<span class="cp">{t("bx_from", page=first)}</span></header>'
-                + (f'<p class="cc tc">{t("bx_after", part=e(toc["parts"][-1]["name"]))}</p>' if tail else f'<h3 class="cname">{e(name)}</h3><p class="cc">{t("toc_part_n", n=n)}</p>')
-                + f'<ol class="rows{" short" if tail else ""}">{lis}</ol></article>')
-
-    def part(i, p, kp):
-        rn[0] = 0
+    def part(p, kp):
         lis = "".join(toc_li(r, k, p["name"]) for r, k in zip(p["items"], kp["items"]))
-        return card(i, p["name"], p["items"][0]["page"], lis, len(p["items"]))
-    parts = "".join(part(i, p, kp) for i, (p, kp) in enumerate(zip(toc["parts"], toc_ko["parts"])))
-    rn[0] = 0
+        return f'<section class="bx-part" aria-label="{e(p["name"])}"><h3>{e(p["name"])}</h3><ol>{lis}</ol></section>'
+    parts = "".join(part(p, kp) for p, kp in zip(toc["parts"], toc_ko["parts"]))
     tail_lis = "".join(toc_li(r, k) for r, k in zip(toc["tail"], toc_ko["tail"]))
-    parts += card(len(toc["parts"]), "+", toc["tail"][0]["page"], tail_lis, tail=True)
     n_poems = sum(len(p["items"]) for p in toc["parts"])
     pp_total = int(re.search(r"\d+", site["book"]["spec"]).group(0))  # 쪽 수는 한국어 사양 첫 숫자(110쪽)
     # 「탁본」 읽기 화면의 머리 · 첫 면 · 끝 면 글(D 메모 '진짜 데이터만' — 차례에서 셈): '3부 · 61–62쪽' · '3부의 첫 편' · 끝 면 두 문장
@@ -2497,11 +2480,8 @@ def render(site, poem, videos, photos, lang="ko"):
     poem_end2 = raw("bx_end2", part=poem_part, last=qt(last_["title"]), page=last_["page"], n=len(toc["parts"][pi_]["items"]), jo=jo(poem_part, "은", "는") if lang == "ko" else "")
     rail = "".join(f'<li><button type="button" data-part="{i}"><span>{e(p["name"])}</span></button></li>' for i, p in enumerate(toc["parts"]))
     # A의 덮는 판(손잡이 선 · 「차례」 · 4부 · 60편) = D 고정 구간의 머리 — 첫 화면 아래에 살짝 보이다가 올라와 덮고, 그대로 붙어 가로 넘김(세로 스크롤 → 부마다 머묾 + 넘김)
-    bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><div class="bx-pin">'
-              f'<div class="bx-th"><h2 id="toc-t">{e(toc["label"])}</h2></div>'
-              f'<div class="bx-tb">'  # 12/13 동원 "이거는 지우자" — 왼쪽 'INDEX · 1부~4부' 세로 표시 뺌
-              f'<div class="bx-vp"><div class="bx-track">{parts}</div></div></div>'
-              f'<div class="bx-tf" aria-hidden="true"></div></div></section>')  # 12/13 동원 "이거 없애자" — 쪽번호(04 / 04)와 진행 줄을 뺌(아래 여백만 남김)
+    bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><h2 id="toc-t" class="toc-h">{e(toc["label"])}</h2>'
+              f'<div class="toc4">{parts}</div><ul class="toc-tail">{tail_lis}</ul></section>')  # 12/13 'A안 네 단' — 네 부가 한 화면(옆 넘김 · 카드 없음)
     month_row[0] = ""  # 12/9 이달의 한 줄 무대를 빼서 라벨의 '이달의 한 줄 — 읽기 ↓' 줄도 뺌(갈 곳 #mline이 없음)
     exl, plab = (x.replace("\x00MONTH\x00", month_row[0]) for x in (exl, plab))
     exl = exl.replace("<dl>", f'<dl class="n{6 if month_row[0] else 5}">', 1)  # 라벨 칸 수 — 컴퓨터 한 줄 짜임이 '이달의 한 줄'이 든 달(여섯 칸)에도 맞게(10/29 고침 2)  # 첫 화면 라벨의 '이달의 한 줄' — 차례에서 그달 줄을 찾은 뒤(열린 줄이 없으면 빈 칸)

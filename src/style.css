@@ -2455,44 +2455,17 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) #home.bx-hero .ht{font-size:36px;letter-spacing:-.01em}
 html:lang(ja) #home.bx-hero .ht{font-size:40px}
 
-/* 차례 판(A 덮는 판 = D 고정 구간): 첫 화면 위로 올라와 덮고, 그대로 붙어 세로 스크롤이 가로 넘김이 됨(500vh) */
-.bx-stage>#toc.bx-toc{position:relative;z-index:2;height:500vh;margin:calc(-1 * var(--bx-show)) 0 0;padding:0}
-.bx-pin{--bx-a:.62;position:sticky;top:var(--bx-pt,var(--top));display:flex;flex-direction:column;height:calc(100vh - var(--bx-pt,var(--top)));height:calc(100svh - var(--bx-pt,var(--top)));overflow:hidden;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--bg) calc(var(--bx-a) * 100%),transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:top .35s var(--e2),height .35s var(--e2)}
-.bx-th{flex:none;display:flex;align-items:baseline;justify-content:space-between;height:var(--bx-peek);padding:30px var(--bx-side) 0}
-.bx-th h2{margin:0;font:400 22px/1.2 var(--serif);letter-spacing:-.01em}
-.bx-th .meta{margin:0;font:400 11px/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
-.bx-tb{flex:1;min-height:0;position:relative}
-.bx-vp{position:absolute;top:0;bottom:0;left:calc(var(--bx-side) - 12px);right:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px)}
-.bx-track{display:flex;gap:12px;height:100%;padding:0 0 0 12px;will-change:transform}
-.bx-card{--cw:min(calc(100vw - var(--bx-side) - 82px),440px);--a:0;position:relative;flex:0 0 var(--cw);display:flex;flex-direction:column;height:100%;margin:0;padding:16px 20px 12px;border:1px solid var(--rule);background:var(--bg);transform-origin:0 50%;transition:border-color .35s}
-.bx-card::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--ink);transform:scaleX(var(--a));transform-origin:left}
-.bx-card.peek{cursor:pointer}
-@media (hover:hover){.bx-card.peek:hover{border-color:var(--line)}}
-.bx-card.peek:active{border-color:var(--ink)}
-.bx-card .ch{display:flex;justify-content:flex-end;font:400 11px/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
-.bx-card .cname{margin:clamp(8px,2.2svh,22px) 0 0;font:400 clamp(40px,11vw,58px)/1 var(--serif);letter-spacing:-.035em}
-:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .bx-card .cname{font-size:clamp(34px,9vw,48px)}
-.bx-card .cc{margin:12px 0 0;font:400 11px/1.5 var(--sans);color:var(--faint)}
-.bx-card .cc.tc{margin-top:clamp(8px,2.2svh,22px);font-size:12.5px}
-.bx-card .rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;margin:clamp(8px,2svh,16px) 0 0;padding:clamp(6px,1.2svh,12px) 0 0;border-top:1px solid var(--rule);list-style:none}
-.bx-card .rows.short{flex:0 0 auto;gap:12px}
-.bx-card .rows li{margin:0;padding:0}
-.bx-row{display:flex;align-items:baseline;gap:8px;width:100%;font:400 clamp(13px,min(3.6vw,1.75svh),15px)/1.5 var(--serif);color:var(--ink);opacity:.38;transform:translateX(8px);transition:opacity .55s var(--bx-o),transform .7s var(--bx-o),background-color .25s;transition-delay:calc(var(--r,0) * 24ms)}
-.bx-card.on .bx-row,.bx-card .rows li.hit .bx-row{opacity:1;transform:none}
-.bx-row .rt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.bx-row .rt small{margin-left:6px;font:400 .8em/1 var(--serif);color:var(--faint)}
-.bx-row .mt{margin-left:6px;font:400 11px/1 var(--sans);color:var(--muted)}
-.bx-row .rl{flex:1;min-width:12px;border-bottom:1px dotted var(--line);transform:translateY(-.3em)}
-.bx-row .rp{min-width:2.2em;font:400 11px/1 var(--sans);color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
-.bx-card li.mo:not(.past) .rt{font-weight:700}
-.bx-card li.hit .bx-row{background-color:var(--hv)}
-.bx-read{position:relative;margin:0 -8px;width:calc(100% + 16px);padding:2px 8px;border-radius:2px;text-decoration:none}
-.bx-read .rt{font-weight:700}
-.bx-card.on .bx-read{background-color:color-mix(in srgb,var(--ink) 4%,transparent)}
-@media (hover:hover){.bx-read:hover{background-color:color-mix(in srgb,var(--ink) 7%,transparent)}}
-.js .bx-read:active{background-color:color-mix(in srgb,var(--ink) 13%,transparent);transform:scale(.985)}
-.bx-read:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.bx-tf{flex:none;height:22px}
+/* 차례 — 12/13 동원 'A안 네 단': 첫 화면 위로 올라와 덮는 한 화면 · 네 부 네 단(휴대폰 두 단) · 제목만 */
+.bx-stage>#toc.bx-toc{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);margin:0;padding:44px var(--bx-side) 30px;border-top:1px solid var(--rule);background:var(--bg)}
+.toc-h{margin:0 0 30px;font:400 22px/1.2 var(--serif);letter-spacing:-.01em}
+.toc4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}
+html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:minmax(0,1fr)}
+.bx-part h3{margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--ink);font:400 13px/1 var(--sans);color:var(--muted)}
+.bx-part ol,.toc-tail{margin:0;padding:0;list-style:none}
+.bx-part li{margin:0;padding:6px 0;font:400 15px/1.5 var(--serif);color:var(--ink);transition:background-color .25s}
+.bx-part li small,.toc-tail small{display:block;font:400 12.5px/1.5 var(--serif);color:var(--faint)}
+.bx-part li.hit,.toc-tail li.hit{background-color:var(--hv)}
+.toc-tail{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:30px;font:400 13px/1.6 var(--serif);color:var(--muted)}
 html:has(.bx-stage) .fog.b{opacity:0!important}  /* 12/13 진행 줄을 빼자 차례 카드 끝줄이 아래 흰 안개에 덮임 — 시집 페이지는 아래 안개 없음 */
 
 /* 「탁본」 펼쳐 읽기(D) — 스크립트가 있으면 #poem이 온 화면 읽기 판(한 면 = 한 연) · 차례 「탁본」 줄 크기에서 clip-path로 펼쳐짐 · 닫으면 그 줄로 접혀 돌아감 */
@@ -2604,11 +2577,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
 .bx-buy.in .bx-ld{--dl:.35s}.bx-buy.in .bx-tx{--dl:.45s}.bx-buy.in .cta{--dl:1s}
 .bx-buy.in .plab>div:nth-child(1){--dl:.55s}.bx-buy.in .plab>div:nth-child(2){--dl:.64s}.bx-buy.in .plab>div:nth-child(3){--dl:.73s}.bx-buy.in .plab>div:nth-child(4){--dl:.82s}.bx-buy.in .plab>div:nth-child(n+5){--dl:.9s}
 @keyframes bx-fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* 스크립트가 없으면 시 칸은 차례 아래 그대로(읽기 화면이 아님) · 고정 구간 없이 카드 줄을 옆으로 밀어 봄 */
-html:not(.js) .bx-stage>#toc.bx-toc{height:auto}
-html:not(.js) .bx-pin{position:relative;height:auto;min-height:560px}
-html:not(.js) .bx-vp{position:relative;left:auto;overflow-x:auto;height:520px;margin-left:calc(var(--bx-side) - 12px)}
-html:not(.js) .bx-row{opacity:1;transform:none}
+/* 스크립트가 없으면 시 칸은 차례 아래 그대로(읽기 화면이 아님) */
 
 @media (min-width:768px){
   .bx-stage,.bx-rd,.bx-buy{--bx-side:max(40px,calc((100vw - 1200px) / 2))}
@@ -2621,12 +2590,10 @@ html:not(.js) .bx-row{opacity:1;transform:none}
   #home.bx-hero .paths.pl{justify-content:flex-start;margin-top:30px}
   :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) #home.bx-hero .ht{font-size:clamp(44px,4.6vw,60px)}
   html:lang(ja) #home.bx-hero .ht{font-size:clamp(52px,5.4vw,72px)}
-  .bx-th h2{font-size:26px}
-  /* 12/13 동원 "2부 차례이면 1부 3부도 양 사이드로 보이게 대신에 흐리게" — 지금 부를 가운데 · 앞뒤 부는 양옆에 흐리게 */
-  .bx-vp{left:0;-webkit-mask-image:none;mask-image:none}
-  .bx-track{gap:20px;padding-left:calc(50% - 220px)}
-  .bx-card{transform-origin:50% 50%}
-  .bx-card{padding:22px 22px 16px}
+  .toc-h{font-size:26px}
+  .toc4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px}
+  html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bx-part li{padding-block:clamp(2px,calc((100svh - 570px) / 60),6px);font-size:17px}
   .bx-rd .face{flex-basis:min(64%,560px);padding-left:48px}
   .bx-rd .poem:has(.pair) .face{flex-basis:min(82%,860px)}  /* 옮긴 판 — 원문 | 번역 두 단이라 면을 넓게 */
   .bx-rd .poem:has(.pair) .face>p.st{font-size:22px}
@@ -2642,23 +2609,13 @@ html:not(.js) .bx-row{opacity:1;transform:none}
   .bx-buy .plab>div{padding:6px 0}
   .bx-buy .cta{margin-top:16px;height:50px}
 }
-/* 움직임 줄이기 — 같은 내용을 정지로: 첫 화면은 물러나지 않음 · 고정 구간을 풀고 카드 줄을 손으로 옆 넘김(스냅) · 읽기 화면은 바로 열림 */
-:root[data-motion="reduce"] .bx-stage>#toc.bx-toc{height:auto}
-:root[data-motion="reduce"] .bx-pin{position:relative;top:auto;height:calc(100svh - var(--top));min-height:520px}
-:root[data-motion="reduce"] .bx-vp{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
-:root[data-motion="reduce"] .bx-card{scroll-snap-align:start}
-:root[data-motion="reduce"] .bx-row{opacity:1;transform:none}
+/* 움직임 줄이기 — 같은 내용을 정지로: 첫 화면은 물러나지 않음 · 읽기 화면은 바로 열림 */
 :root[data-motion="reduce"] .bx-hi{transform:none!important;opacity:1!important}
 :root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy),:root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy) *{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy) *::before,:root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy) *::after{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] .bx-buy .obj :is(.bk,.sp),:root[data-motion="reduce"] .bx-buy .rv2,:root[data-motion="reduce"] .bx-buy .plab>div{clip-path:none!important;opacity:1!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){
   .bx-buy .obj :is(.bk,.sp),.bx-buy .rv2,.bx-buy .plab>div{clip-path:none!important;opacity:1!important;transform:none!important}
-  .bx-stage>#toc.bx-toc{height:auto}
-  .bx-pin{position:relative;top:auto;height:calc(100svh - var(--top));min-height:520px}
-  .bx-vp{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
-  .bx-card{scroll-snap-align:start}
-  .bx-row{opacity:1;transform:none}
   .bx-hi{transform:none!important;opacity:1!important}
   :is(.bx-stage,.bx-rd,.bx-buy),:is(.bx-stage,.bx-rd,.bx-buy) *{animation:none!important;transition:none!important}
   :is(.bx-stage,.bx-rd,.bx-buy) *::before,:is(.bx-stage,.bx-rd,.bx-buy) *::after{animation:none!important;transition:none!important}

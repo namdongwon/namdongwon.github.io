@@ -2682,134 +2682,50 @@
     const calm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc"), pin = toc && toc.querySelector(".bx-pin");
-    const track = toc && toc.querySelector(".bx-track"), vp = toc && toc.querySelector(".bx-vp");
-    const cards = track ? [...track.querySelectorAll(".bx-card")] : [];
-    const roll = toc && toc.querySelector(".roll"), prog = toc && toc.querySelector(".prog i");
-    const hd = document.querySelector("header.top");
-    const N = cards.length, P = cards.filter(c => !c.classList.contains("tail")).length;  // 12/13 동원 "4부 다음에 시인의 말 이런 페이지도 확대 해야지" — 덧 카드도 한 칸(쪽 번호는 부 수까지)
-    if (hi && pin && N > 1) {
-      const HOLD = .5, MOVE = 1, UNITS = N * HOLD + (N - 1) * MOVE;
-      const posOf = p => {
-        let u = p * UNITS;
-        for (let i = 0; i < N; i++) {
-          if (u <= HOLD) return i;
-          u -= HOLD;
-          if (i < N - 1) { if (u <= MOVE) return i + io3(u / MOVE); u -= MOVE; }
-        }
-        return N - 1;
-      };
-      const ptOf = () => parseFloat(getComputedStyle(pin).top) || 0;
-      // 12/13 동원 "스크롤 내릴 때 뭔가 자연스럽지 않아" — 실측: 굴린 뒤 0.4초 멈췄다 0.2초에 확 밀리고 끌렸음(휠의 가속 위에 멈춤 구간 · 둘째 가속 · 뒤따라오기가 겹침)
-      // 마우스 기기는 부 자리 사이를 곧게 잇고 휠 넘김의 가속 하나만 씀 · 손가락 기기는 그대로(부마다 머묾)
-      const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
-      const unitOf = i => (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2);
-      const posLine = y => {
-        const t = tocTop(), k = Math.max(1, toc.offsetHeight - innerHeight) / UNITS;  // 판 높이(띠에 따라 바뀜)가 아니라 화면 높이로 — 띠가 나타나도 같은 자리
-        if (y <= t) return 0;
-        for (let i = 0; i < N - 1; i++) { const a = t + unitOf(i) * k, b = t + unitOf(i + 1) * k; if (y < b) return i + (y - a) / (b - a); }
-        return N - 1;
-      };
+    const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc");
+    if (hi && toc) {  // 12/13 동원 'A안 네 단' — 차례는 네 단 한 화면(옆 넘김 · 고정 구간 없음) · 첫 화면은 차례가 올라오며 물러남
       const tocTop = () => toc.getBoundingClientRect().top + scrollY;
-      const span = () => Math.max(1, toc.offsetHeight - pin.offsetHeight);
-      const yOfPart = i => tocTop() - ptOf() + span() * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS;
-      let step = 0, cur = 0, target = 0, raf = 0, lastOn = -1, ptv = -1, btSeen = false;
-      const stepW = () => (cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) || cards[0].offsetWidth + 12;
-      const apply = pos => {
-        const still = calm();
-        if (!still) track.style.transform = `translate3d(${(-pos * step).toFixed(1)}px,0,0)`;
-        else track.style.transform = "";
-        cards.forEach((c, i) => {
-          const d = Math.min(1, Math.abs(i - pos));
-          c.style.setProperty("--a", (1 - d).toFixed(3));
-          if (!still) {
-            c.style.transform = `scale(${(1 - d * .035).toFixed(4)})`;
-            c.style.opacity = (1 - Math.min(.55, Math.abs(i - pos) * .38)).toFixed(3);  // 12/13 지금 부는 또렷이 · 앞뒤 부는 흐리게(전엔 지난 부를 지웠음)
-            c.style.visibility = "";
-          } else { c.style.transform = c.style.opacity = c.style.visibility = ""; }
-          c.classList.toggle("peek", i !== Math.round(pos) && i < N);
-        });
-        const on = Math.round(clamp(pos, 0, N - 1));
-        if (on !== lastOn) {
-          lastOn = on;
-          cards.forEach((c, i) => c.classList.toggle("on", i === on));
-          if (roll) roll.style.setProperty("--k", Math.min(on, P - 1));
-        }
-        if (prog) prog.style.transform = `translate3d(${(clamp(pos, 0, N - 1) / (N - 1) * 300).toFixed(1)}%,0,0)`;
-      };
-      const loop = () => {
-        if (dead) return;
-        cur += (target - cur) * (FINE ? 1 : .14);
-        if (Math.abs(target - cur) < .0008) cur = target;
-        apply(cur);
-        raf = cur !== target ? requestAnimationFrame(loop) : 0;
-      };
+      const barH = () => { const bt = document.querySelector("nav.bt"); return bt ? bt.offsetHeight : 0; };
       const frame = () => {
-        // 판이 붙는 자리 — 맨 위 띠 · 탭 줄 아래(띠가 숨으면 같이 올라감 · CSS가 0.35초로 옮김)
-        const bt = document.querySelector("nav.bt"), hdH = hd && !hd.classList.contains("hide") ? hd.offsetHeight : 0;
-        if (bt && !btSeen) { btSeen = true; new MutationObserver(ask).observe(bt, { attributes: true, attributeFilter: ["class"] }); }  // 탭 줄이 나타나고 숨는 때에도 붙는 자리를 다시
-        const want = hdH + (bt && (FINE || bt.classList.contains("on")) ? bt.offsetHeight : 0);  // 마우스 기기는 탭 줄 자리를 처음부터 — 올라선 뒤 48px 다시 내려앉던 것
-        if (want !== ptv) { ptv = want; H.style.setProperty("--bx-pt", (hd ? want : 0) + "px"); }
-        const pt = ptOf(), tr = toc.getBoundingClientRect().top, peek = parseFloat(getComputedStyle(bxs).getPropertyValue("--bx-show")) || 0;  /* 12/9 첫 화면에 보이는 차례 판 높이(0 — 처음엔 안 보임) */
-        const pc = clamp(1 - (tr - pt) / Math.max(1, innerHeight - peek - pt), 0, 1);
+        const tr = toc.getBoundingClientRect().top, pc = clamp(1 - tr / Math.max(1, innerHeight), 0, 1);
         if (!calm()) {
           hi.style.transform = `translate3d(0,${(-28 * pc).toFixed(2)}px,0) scale(${(1 - .055 * pc).toFixed(4)})`;
           hi.style.opacity = (1 - .6 * pc).toFixed(3);
-        } else { hi.style.transform = hi.style.opacity = ""; }
-        hero.classList.toggle("bx-gone", tr <= pt + 1);
-        pin.style.setProperty("--bx-a", (.62 + .38 * clamp((pc - .55) / .45, 0, 1)).toFixed(3));
-        if (!calm()) {
-          target = FINE ? posLine(scrollY) : posOf(clamp((scrollY - (tocTop() - pt)) / span(), 0, 1));
-          if (FINE && Math.abs(target - Math.round(target)) < .03) target = Math.round(target);  // 몇 px 어긋난 위선 조각(3부 위)이 남지 않게
-          if (!raf) raf = requestAnimationFrame(loop);
-        }
+        } else hi.style.transform = hi.style.opacity = "";
+        hero.classList.toggle("bx-gone", tr <= barH() + 1);
       };
       let pend = false;
       const ask = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; if (!dead) frame(); }); } };
-      const measure = () => { step = stepW(); apply(cur); };
       addEventListener("scroll", ask, { passive: true });
-      addEventListener("resize", () => { measure(); ask(); }, { passive: true });
-      if (hd) new MutationObserver(ask).observe(hd, { attributes: true, attributeFilter: ["class"] });
-      vp.addEventListener("scroll", () => { if (calm()) apply(clamp(vp.scrollLeft / step, 0, N - 1)); }, { passive: true });
-      const smooth = (y, ms) => {
-        if (calm()) { scrollTo(0, y); return; }
-        const y0 = scrollY, t0 = performance.now();
-        const f = now => { if (dead) return; const k = Math.min(1, (now - t0) / ms); scrollTo(0, y0 + (y - y0) * io3(k)); if (k < 1) requestAnimationFrame(f); };
-        requestAnimationFrame(f);
-      };
-      const goPart = (i, instant) => {
-        i = clamp(i, 0, N - 1);
-        if (calm()) { toc.scrollIntoView({ block: "start" }); vp.scrollTo({ left: i * step }); return; }
-        const y = yOfPart(i);
-        if (instant) { scrollTo(0, y); cur = target = i; apply(cur); } else smooth(y, 900);
-      };
-      cards.forEach((c, i) => c.addEventListener("click", ev => {
-        if (ev.target.closest("a, button")) return;
-        if (c.classList.contains("peek")) goPart(Math.min(i, N - 1));
-      }));
-      // 차례 줄로 가는 길(찾기 결과 · 깊은 링크 #t23 · 첫 화면 라벨) — 그 부로 넘기고 그 줄에 옅은 바탕 1.6초
+      addEventListener("resize", ask, { passive: true });
+      // 차례 줄로 가는 길(찾기 결과 · 깊은 링크 #t23) — 차례 화면으로 가고 그 줄에 옅은 바탕 1.6초(낮은 창 · 긴 번역판은 그 줄까지)
       const goRow = (li, instant) => {
-        const c = li.closest(".bx-card"), i = cards.indexOf(c);
-        if (i < 0) return;
-        goPart(Math.min(i, N - 1), instant);
-        if (calm()) vp.scrollTo({ left: Math.min(i, N - 1) * step });
+        const at = li.getBoundingClientRect().top + scrollY;
+        let y = Math.max(0, tocTop() - barH());
+        if (at + li.offsetHeight > y + innerHeight) y = at - innerHeight / 2;
+        scrollTo({ top: y, behavior: instant || calm() ? "auto" : "smooth" });
         li.classList.add("hit");
         setTimeout(() => li.classList.remove("hit"), 1600);
       };
       bxs.goRow = goRow;
-      // 12/13 동원 "시집도 소개페이지처럼 한칸 한칸씩 내려가면 좋겠다" — 멈출 자리: 차례 부마다 · 책 칸(화면 가운데). 아래 '한 화면씩 넘김'이 읽음
+      docOn("bx-goto", ev => {  // 찾기 결과 #t48 · #toc — 차례 화면 자리로(그 줄을 화면 가운데로 끌면 탭 줄 아래 한 화면이 어긋남)
+        const id = (ev.detail || "").replace(/^#/, ""), row = document.getElementById(id);
+        if (row && row.closest(".bx-part")) { ev.preventDefault(); goRow(row); }
+        else if (id === "toc") { ev.preventDefault(); scrollTo({ top: tocTop() - barH(), behavior: calm() ? "auto" : "smooth" }); }
+      });
+      // 한 칸씩 멈출 자리 — 차례(화면보다 길면 끝자락 한 번 더) · 책 칸
       bxs.stops = () => {
-        // 12/13 동원 "시집 내렸을 때 이상하게 나오잖아" — yOfPart는 지금 보이는 띠 높이를 빼는데, 내려가면 띠가 숨어 판이 붙는 자리가 바뀌어 첫 부가 64px 덜 올라갔음 → 띠 높이를 빼지 않음(띠가 있어도 판은 붙은 채)
-        const k = FINE ? Math.max(1, toc.offsetHeight - innerHeight) : span();
-        const out = Array.from({ length: N }, (_, i) => tocTop() + k * (i === 0 ? 0 : i * (HOLD + MOVE) + HOLD / 2) / UNITS), bc = document.getElementById("bookcard");
-        if (bc) { const bt = document.querySelector("nav.bt"); out.push(bc.getBoundingClientRect().top + scrollY - (bt ? bt.offsetHeight : 0)); }  // 책 칸은 탭 줄 아래를 한 화면으로(바닥글이 안 올라오게)
+        const bar = barH(), t = tocTop(), out = [t - bar], end = t + toc.offsetHeight - innerHeight;
+        if (end > t - bar + 40) out.push(end);
+        const bc = document.getElementById("bookcard");
+        if (bc) out.push(bc.getBoundingClientRect().top + scrollY - bar);  // 책 칸은 탭 줄 아래를 한 화면으로(바닥글이 안 올라오게)
         return out;
       };
-      measure(); frame();
+      frame();
       const h0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (h0 && h0.closest(".bx-card")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더(높이가 바뀌면 같은 스크롤이 다른 부가 됨)
+      if (h0 && h0.closest(".bx-part")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더
         setTimeout(() => { if (!dead) goRow(h0, true); }, 0);
-        const again = () => setTimeout(() => { if (!dead) { measure(); goPart(cards.indexOf(h0.closest(".bx-card")), true); } }, 120);
+        const again = () => setTimeout(() => { if (!dead) goRow(h0, true); }, 120);
         if (document.readyState === "complete") again(); else addEventListener("load", again, { once: true });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
       }
@@ -3027,7 +2943,7 @@
         if (el) { ev.preventDefault(); openReader(null, faceOf(el)); }
         else {
           const row = document.getElementById((ev.detail || "").replace(/^#/, ""));
-          if (row && row.closest(".bx-card") && bxs.goRow) { ev.preventDefault(); bxs.goRow(row); }
+          if (row && row.closest(".bx-part") && bxs.goRow) { ev.preventDefault(); bxs.goRow(row); }
         }
       });
       const h1 = want(decodeURIComponent(location.hash.slice(1)));
@@ -4133,7 +4049,7 @@
       bar.style.setProperty("--bt-y", hd.offsetHeight + "px");
       bar.classList.toggle("up", hd.classList.contains("hide"));
       const ft = document.querySelector("footer.foot, .colo");  // 12/13 동원 "푸터로 내리면 저 위에 바는 사라져야지" — 바닥글이 화면 절반을 넘으면 감춤
-      const vis = tc.getBoundingClientRect().top < (hd.classList.contains("hide") ? 0 : hd.offsetHeight) + 48 && (!ft || ft.getBoundingClientRect().top > innerHeight * .5);
+      const vis = tc.getBoundingClientRect().top <= (hd.classList.contains("hide") ? 0 : hd.offsetHeight) + 49 && (!ft || ft.getBoundingClientRect().top > innerHeight * .5);
       bar.classList.toggle("on", vis);
       if (vis) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
       // 「탁본」 읽기 진행 줄(.rbar — 맨 위 띠 바로 아래)을 탭 줄이 보이는 동안은 탭 줄 아래 선으로(가려지거나 탭 줄과 띠 사이에 끼지 않게)
