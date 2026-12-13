@@ -2698,8 +2698,7 @@ def render(site, poem, videos, photos, lang="ko"):
         elif pg_ == "music" and not mu_cover:
             fr_ = '<span class="gp-disc"></span>'
         elif pg_ == "rococo":
-            fr_ = (f'<span class="gp-roco"><span class="gp-rl"><img src="{P}assets/img/rococo-mark.svg" alt="" width="108" height="108" loading="lazy" decoding="async">'
-                   f'<b>{e(navname[key_])}</b></span></span>')  # 12/14 동원 "로코코 로고 정한거로" — 로코코 12/11 확정(49번 심볼 + 이름)
+            fr_ = (f'<span class="gp-roco"><span class="gp-rl"><img src="{P}assets/img/rococo-mark.svg" alt="" width="108" height="108" loading="lazy" decoding="async"></span></span>')  # 12/14 동원 "로코코 로고 정한거로" — 로코코 12/11 확정 49번 심볼 · "로고만 보이게"(이름은 칸 아래에 있음)
         cred_ = f'<span class="gp-cr">{cl_}</span>' if pg_ == "video" and cl_ else ""
         doors_html += (f'<a class="gp gp-{pg_}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-bg" aria-hidden="true">{fr_}</span>{cred_}'
                        f'<span class="gp-tx"><span class="gp-lab"><span class="gp-no">{gn:02d}</span><i aria-hidden="true"></i><span class="gp-nm" aria-hidden="true">{e(navname[key_])}</span></span>'

@@ -1842,13 +1842,12 @@ main>#me.hub{display:block;padding:0 0 64px}
 @keyframes gpspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}  
 
 .gp-roco{position:absolute;inset:0;overflow:hidden}
-.gp-rl{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.36em;font:600 24px/1 var(--sans);color:#fff;white-space:nowrap}
-.gp-rl img{width:1.09em;height:1.09em}
-.gp-rl b{font-weight:600;letter-spacing:-.01em}
+.gp-rl{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex}
+.gp-rl img{width:64px;height:64px}
 @media (max-width:767px){.gp-rococo::after{content:none}}
 @media (min-width:768px){
   .gp-disc{left:50%;top:42%;height:104%}
-  .gp-rl{left:0;right:0;top:42%;justify-content:center;font-size:clamp(22px,2vw,38px)}
+  .gp-rl{left:0;right:0;top:42%;justify-content:center}.gp-rl img{width:clamp(72px,7vw,136px);height:auto}
   
   
   .gp-disc{transition:height .6s ease-in-out}

@@ -1962,15 +1962,14 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-disc{position:absolute;left:78%;top:50%;height:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#111 0 1.4%,#e9e4da 1.6% 17%,transparent 17.2%),conic-gradient(from 15deg,transparent 0,rgba(255,255,255,.2) 10%,transparent 22%,transparent 50%,rgba(255,255,255,.2) 60%,transparent 72%),repeating-radial-gradient(circle,#141414 0 3px,#2e2e2e 3px 4px)}
 .gp:hover .gp-disc{animation:gpspin 3.6s linear infinite}
 @keyframes gpspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}  /* 12/14 rotate 속성은 translate보다 먼저 걸려 음반이 칸 밖으로 돌아다녔음 — 제자리에서 돎 */
-/* 12/14 로코코 정한 로고(12/11 · 49번 심볼 + 이름) — 심볼 : 글자 : 사이 = 24 : 22 : 8(로코코 머리글 비율) · 낮은 칸은 오른쪽, 옆으로 선 칸은 가운데 */
+/* 12/14 로코코 정한 로고(12/11 · 49번 심볼)만 — 낮은 칸은 오른쪽, 옆으로 선 칸은 가운데(음반 라벨과 같은 높이) */
 .gp-roco{position:absolute;inset:0;overflow:hidden}
-.gp-rl{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.36em;font:600 24px/1 var(--sans);color:#fff;white-space:nowrap}
-.gp-rl img{width:1.09em;height:1.09em}
-.gp-rl b{font-weight:600;letter-spacing:-.01em}
+.gp-rl{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex}
+.gp-rl img{width:64px;height:64px}
 @media (max-width:767px){.gp-rococo::after{content:none}}
 @media (min-width:768px){
   .gp-disc{left:50%;top:42%;height:104%}
-  .gp-rl{left:0;right:0;top:42%;justify-content:center;font-size:clamp(22px,2vw,38px)}
+  .gp-rl{left:0;right:0;top:42%;justify-content:center}.gp-rl img{width:clamp(72px,7vw,136px);height:auto}
   /* 12/14 동원 "이정도의 비율로 다른 4개도 똑같이 커지게" — --gz는 사진 칸 그림이 커지는 비율(main.js) · 폭과 같은 0.6초 */
   /* 시집 뒷표지는 키우지 않음 — 띠 · 선이 두꺼워져 표지 비율이 깨짐(12/14 동원 "이거 뭔가 이상한데") */
   .gp-disc{transition:height .6s ease-in-out}
