@@ -271,8 +271,17 @@
     const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
     // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어짐(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
     const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
+    // 12/14 동원 "마우스 오버 되면 사진 크기가 커지거든 이정도의 비율로 다른 4개도 똑같이" — 사진 칸은 폭이 넓어지며 그림이 덮어 채우느라 커짐.
+    // 그 커지는 비율을 지금 화면 크기로 셈해 --gz에 두고, 나머지 네 칸의 그림이 같은 비율로 커짐(CSS). 2.9 = .gp.on의 flex-grow · 1.03 = 올림 때 그림 배율
+    const zoom = () => {
+      const row = g1.querySelector(".gps-row"), n = cells.length, im = g1.querySelector(".gp-photo img");
+      if (!row || innerWidth < 768 || n < 2) return;
+      const box = row.getBoundingClientRect(), free = box.width - (parseFloat(getComputedStyle(row).columnGap) || 0) * (n - 1);
+      const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : .75, tall = w => Math.max(w / ar, box.height);
+      row.style.setProperty("--gz", (tall(free * 2.9 / (1.9 + n)) / tall(free / n) * 1.03).toFixed(3));
+    };
     cells.forEach(a => {
-      const open_ = () => cells.forEach(x => x.classList.toggle("on", x === a));
+      const open_ = () => { zoom(); cells.forEach(x => x.classList.toggle("on", x === a)); };
       a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });
       a.addEventListener("focus", open_);
     });
