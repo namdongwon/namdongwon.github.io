@@ -1788,7 +1788,9 @@ main>#me.hub{display:block;padding:0 0 64px}
 @media (min-width:768px){.hub .yt{margin-bottom:24svh}}  
 @media (max-width:767px){
 .hub .yt{background:var(--bg)}
-.hub .yt-h{display:none}
+.hub .yt-h{grid-template-columns:64px minmax(0,1fr);grid-template-areas:". l" ". m";padding-bottom:12px;font-size:calc(14px * var(--fs))}  
+.hub .yt-h span:first-child{text-align:left;color:var(--muted)}
+.hub .yt-h span:last-child{grid-area:m}
 .hub .yt-r{grid-template-columns:64px minmax(0,1fr);grid-template-areas:"y l" "y m";align-items:start;padding:12px 0;min-height:0}
 .hub .yt-y{justify-self:start;padding:6px 0}
 .hub .yt-l{text-align:left;padding:0}

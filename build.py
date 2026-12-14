@@ -729,6 +729,19 @@ def row_lang(row, lang):
     return out
 
 
+# 12/15 동원 "A로 하자"(시안 기준/브랜드 시안/연표독학시안_v1) — 연표의 '독학'은 왼쪽 제목(혼자 배운 것)에 한 번만, 줄에는 분야 이름만.
+# 원고와 옮긴 칸은 그대로 두고(' 독학'으로 끝나야 왼쪽 칸) 보일 때만 뺌 · 꼴이 다른 옮김 글은 그대로 보임
+STUDY_CUT = {"ko": r" 독학$", "en": r"^Self-study (?:in|of) (?:the )?", "ja": r"を独学$", "ru": r"^Самостоятельное изучение ",
+             "es": r"^Estudia | de forma autodidacta$", "fr": r"^Étudie (?:le |la |les |l[’'])?| en autodidacte$"}
+
+
+def study_name(text, lang):
+    s = re.sub(STUDY_CUT[lang], "", text.strip())
+    if s == text.strip():
+        return text
+    return s if lang == "ru" else s[:1].upper() + s[1:]  # 러시아어는 제목 'Самостоятельное изучение'에 이어지는 생격이라 소문자 그대로
+
+
 def link_url(site, lid):
     # 주소는 site.json links 한 곳에만(설계서 ③) — 다른 곳은 이름표(id)로 가리킴
     return next((l["url"] for l in site["links"] if l.get("id") == lid), "")
@@ -2610,7 +2623,8 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/14 어드민 대조 9 · 10번: 두 단 연표(12/13)가 '가는 곳'(url)과 각주 번호를 잃었던 것 — 줄 글을 링크로 감싸고 각주가 있으면 번호
         if r["note"]:
             yf += 1
-        yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), k["text"].strip().endswith(" 독학")))
+        study = k["text"].strip().endswith(" 독학")
+        yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(study_name(r["text"], lang) if study else r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), study))
     def ytrow(i, y, rows):
         cell = lambda study: "".join(f'<p id="{k}">{x}</p>' for k, x, st in rows if st is study)  # noqa: E731
         return (f'<div class="yt-r" style="--i:{i + 1}"><h3 class="yt-y">{e(y)}</h3>'
