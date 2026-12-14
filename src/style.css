@@ -1897,6 +1897,10 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-m{grid-area:r;padding:8px 0}
 .hub .yt p{margin:0;font:400 clamp(17px,1.4vw,22px)/1.5 var(--serif);color:var(--ink);word-break:keep-all;text-wrap:balance}
 .hub .yt-l p{display:inline}
+/* 12/14 어드민 대조 9번: 연표 줄에 '가는 곳'을 적으면 가는 밑줄 링크(올리면 먹) */
+.hub .yt p a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--line);transition:text-decoration-color .35s ease,opacity .2s ease}
+.hub .yt p a:hover,.hub .yt p a:focus-visible{text-decoration-color:var(--ink)}
+.hub .yt p a:active{opacity:.55}
 .hub .yt-l p+p::before{content:"·";margin:0 .45em}
 .hub .yt .tt{display:inline;white-space:normal}
 .hub .yt .tt .tt{display:inline-block}  /* 12/13 동원 "시집 『문을 열고 나오면 / 살아 있는 것들로 가득 차 있다』 출간 이렇게" — 한 줄에 안 들어가면 제목의 정한 자리에서 꺾음 */

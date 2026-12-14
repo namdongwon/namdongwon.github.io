@@ -1775,6 +1775,10 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-m{grid-area:r;padding:8px 0}
 .hub .yt p{margin:0;font:400 clamp(17px,1.4vw,22px)/1.5 var(--serif);color:var(--ink);word-break:keep-all;text-wrap:balance}
 .hub .yt-l p{display:inline}
+
+.hub .yt p a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--line);transition:text-decoration-color .35s ease,opacity .2s ease}
+.hub .yt p a:hover,.hub .yt p a:focus-visible{text-decoration-color:var(--ink)}
+.hub .yt p a:active{opacity:.55}
 .hub .yt-l p+p::before{content:"·";margin:0 .45em}
 .hub .yt .tt{display:inline;white-space:normal}
 .hub .yt .tt .tt{display:inline-block}  

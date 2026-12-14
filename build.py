@@ -2600,14 +2600,17 @@ def render(site, poem, videos, photos, lang="ko"):
     dfmt = lambda d: (f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d) if tr_ else f"{d.year}년{NB}{d.month}월{NB}{d.day}일")  # noqa: E731 — '지금' 고친 날과 같은 꼴
     # 12/13 동원 "1번으로 … 이 페이지들(About Me · 다섯 칸)은 둘 다 계속 있어야 돼 … 그 사이의 것을 1번으로 채워" — 해마다 한 칸(11/23~)을 접고 연표 한 장:
     # 왼쪽 배운 것(원고가 ' 독학'으로 끝나는 줄) · 가운데 연도(검은 실이 지나감) · 오른쪽 낸 것 · 만든 것(시안 기준/브랜드 시안/연표기획시안_v1 1번)
-    yg, yn = [], 0  # 해마다 [해, [(id, 글, 배운 것인가), …]] — id는 전처럼 줄마다 y1 · y2 …(찾기 · '걸어온 길'이 그 줄로)
+    yg, yn, yf = [], 0, 0  # 해마다 [해, [(id, 글, 배운 것인가), …]] — id는 전처럼 줄마다 y1 · y2 …(찾기 · '걸어온 길'이 그 줄로) · yf = 각주 번호(아래 각주 목록 fnb와 같은 차례)
     for r, k in zip(row_lang(tb["years"]["items"], lang), row_lang(tb["years"]["items"], "ko")):
         if not r["text"]:
             continue
         yn += 1
         if not yg or yg[-1][0] != r["year"]:
             yg.append([r["year"], []])
-        yg[-1][1].append((f"y{yn}", rich(r["text"]), k["text"].strip().endswith(" 독학")))
+        # 12/14 어드민 대조 9 · 10번: 두 단 연표(12/13)가 '가는 곳'(url)과 각주 번호를 잃었던 것 — 줄 글을 링크로 감싸고 각주가 있으면 번호
+        if r["note"]:
+            yf += 1
+        yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), k["text"].strip().endswith(" 독학")))
     def ytrow(i, y, rows):
         cell = lambda study: "".join(f'<p id="{k}">{x}</p>' for k, x, st in rows if st is study)  # noqa: E731
         return (f'<div class="yt-r" style="--i:{i + 1}"><h3 class="yt-y">{e(y)}</h3>'
