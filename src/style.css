@@ -3173,3 +3173,8 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 :root[data-motion="reduce"] .wall.xs .xs-st,:root[data-motion="reduce"] .wall.xs .xs-st img,:root[data-motion="reduce"] .xs-cap span{transition:none!important}
 @media (prefers-reduced-motion:reduce){.wall.xs .xs-st,.wall.xs .xs-st img,.xs-cap span{transition:none!important}}
 html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .xs-st:first-child img{opacity:1;transform:translateX(-50%)}
+/* 12/14 키움(넓은 모니터 — build.py ku_css): 화면 높이를 채우는 칸의 최소 높이가 커져 창 밖으로 밀리지 않게(첫 화면 시계가 아래 안개에 걸렸음) */
+@media (min-width:1471px) and (hover:hover) and (pointer:fine){
+  .tk{min-height:min(640px,calc(100svh - var(--top)))}
+  .rca-hero{min-height:min(760px,calc(100svh - var(--top)))}
+}

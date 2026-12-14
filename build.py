@@ -369,6 +369,28 @@ def fs_css(css):
     return re.sub(r"([^{}]+)\{([^{}]*)\}", rule, blank)
 
 
+# 12/14 동원 '만들어봐'(포트폴리오 — 모니터 크기에 맞춤): 창 폭이 맥북(1470)보다 넓으면 글자 · 간격 · 폭의 px를 창 크기에 비례해 키움. 기준 비율은 --ku 하나 —
+# 선언 안의 'Npx'를 calc(N*var(--ku))로 바꾸고, 평소 --ku는 1px(맥북 · 휴대폰 · 인쇄는 전과 같음). 가는 선(1 · 1.5px) · url() 안 · @media 조건은 그대로.
+# 폭과 높이 중 작은 쪽을 따름(낮고 아주 넓은 창에서 첫 화면이 잘리지 않게) · 가장 커도 1.75배 · 마우스가 있는 화면만(태블릿 · 휴대폰 제외). 원본 style.css는 그대로
+KU_BASE = 1470  # 이 폭까지는 1배(맥북 14인치 화면)
+KU_RULE = ("\n:root{--ku:1px}\n@media screen and (min-width:" + str(KU_BASE + 1) + "px) and (hover:hover) and (pointer:fine)"
+           "{:root{--ku:max(1px,min(calc(100vw / " + str(KU_BASE) + "),calc(100vh / 660),1.75px))}"
+           ".rca-st{--ku:max(1px,min(calc(100vw / " + str(KU_BASE) + "),calc(100vh / 800),1.75px))}}\n")  # 로코코 고정 폰(705px)은 창 높이 안에
+
+
+def ku_css(css):
+    def num(m):
+        if m.group(1):  # url(...)은 그대로
+            return m.group(1)
+        n = float(m.group(2))
+        return m.group(0) if abs(n) <= 1.5 else f"calc({m.group(2)}*var(--ku))"
+
+    def block(m):
+        return "{" + re.sub(r"(url\([^)]*\))|(?<![\w.])(-?\d*\.?\d+)px", num, m.group(1)) + "}"
+
+    return re.sub(r"\{([^{}]*)\}", block, css) + KU_RULE
+
+
 def motion_css(css):
     # 판권면 '움직임 줄이기'(11/1 밤 명품 제안 ⑥ A): html에 data-motion="reduce"가 있으면 기기 설정 '동작 줄이기'와 똑같이 —
     # (prefers-reduced-motion:no-preference)가 든 @media 안 규칙은 data-motion="reduce"가 없을 때만, (…:reduce) 안 규칙은 data-motion="reduce"일 때도(블록 뒤에 한 벌 더).
@@ -3553,7 +3575,7 @@ def main():
     # 브라우저가 저장해 둔 옛 파일을 그대로 씀 → 스타일 · 스크립트 · 글꼴 주소 끝에 내용 지문(?v=)을 붙여 내용이 바뀌면 주소가 바뀌게(실무 말: 캐시 버스팅 · 파일 지문).
     # 글꼴 지문은 style.css의 url()과 시집 쪽 미리 받기(preload)가 같은 꼴 — 둘이 같아야 미리 받은 글꼴을 다시 받지 않음 · 쪽(HTML)은 맨 끝에 stamp()로
     ver = {f"fonts/{f.name}": fp(f.read_bytes()) for f in (ASSETS / "fonts").glob("*.woff2")}
-    css = fs_css(motion_css((SRC / "style.css").read_text(encoding="utf-8")))  # 움직임 줄이기 스위치(11/1 밤) — motion_css · 글자 크기(11/3) — fs_css
+    css = ku_css(fs_css(motion_css((SRC / "style.css").read_text(encoding="utf-8"))))  # 움직임 줄이기 스위치(11/1 밤) — motion_css · 글자 크기(11/3) — fs_css · 넓은 모니터(12/14) — ku_css
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
     (ASSETS / "style.css").write_text(css, encoding="utf-8")
     shutil.copy2(SRC / "main.js", ASSETS / "main.js")
