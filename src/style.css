@@ -1466,7 +1466,6 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 :root:not(.thx)::view-transition-group(ndw-ul){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media (hover:hover) and (pointer:fine){
   .buy{border-bottom-color:var(--line)}  /* ④ 옅은 줄 위로 먹 줄이 왼쪽에서 그어짐 — 손가락 기기는 지금처럼 먹 줄 */
-  button.buy.shr{border-bottom-color:var(--line)}  /* 12/14 동원 "옆은 회색 처리" — 공유 단추는 button.buy의 먹 줄이 이겨 혼자 검었음 */
   .buy::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--e2);pointer-events:none}
   .buy:hover::after,.buy:focus-visible::after{transform:none}
   .buy:hover .ar.ne{transform:translate(2px,-2px)}.buy:hover .ar.dn{transform:translateY(3px)}
