@@ -2054,10 +2054,10 @@ def render(site, poem, videos, photos, lang="ko"):
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{t("gb_xfer_agree", privacy=priv)}</span></label></div>'
-                + f'<p class="msg" role="status">{t("gb_when")}</p>'  # 약속 한 줄 — 보내면 main.js가 상태로 바꿈
+                + '<p class="msg" role="status"></p>'  # 보내면 main.js가 상태를 적음(12/14 동원 '이거 빼' — 전의 약속 한 줄은 비움)
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
-        card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p><p class="msg">{t("gb_when")}</p></div>'
+        card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
     # 화면 상태(data-mode): empty 실린 글 0편 — 가운데 한 줄 + 알약 / read 한 편씩 넘김 / end 다 읽은 뒤 먹 화면 + 알약(main.js가 바꿈) · data-one: 1편이면 화살표 · 더미 · n / N 숨김(권장안)
     arw = lambda d: f'<svg viewBox="0 0 44 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="{d}"/></svg>'  # noqa: E731
     deck = ('<div class="gx-deckwrap" id="all" role="region" aria-label="' + t("gb_deck") + '">'
@@ -2241,7 +2241,7 @@ def render(site, poem, videos, photos, lang="ko"):
         sub = e(str(a0.get("date", ""))[:4]) if a0 else tx(MU.get("empty"))
         cov = f'<img data-src="{mu_cover}" alt="" width="56" height="56" decoding="async">' if mu_cover else ""
         on = " on" if mu_items else ""
-        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{kick}</span>'
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'  # 12/14 동원 '이거 빼' — 재생 줄 위 멘트 없음(화면 읽기용 이름만)
                 f'<a class="mm-c mm-pw{on}" href="{mhref(pane["player"]["href"])}"><span class="mm-ph mm-pl"><span class="mm-pcv">{cov}</span>'
                 f'<span class="mm-plt"><b>{title}</b><small>{sub}</small></span><i class="mm-plb" aria-hidden="true"></i>'
                 f'<span class="mm-plr" aria-hidden="true">0:00<i></i>–:––</span></span></a>'
@@ -2852,7 +2852,7 @@ def render(site, poem, videos, photos, lang="ko"):
         "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook else "empty"}"{" data-one" if len(gbook) == 1 else ""} aria-labelledby="guestbook-t">
     <div class="gx-ink" aria-hidden="true"></div>
     <p class="label">{t("gb_title")}</p>
-    <div class="l"><h2 class="h2" id="guestbook-t">{t("gb_h")}</h2><p class="lead">{t("gb_sep")}</p></div>
+    <h2 class="sr" id="guestbook-t">{t("gb_h")}</h2>
     {guest}
   </section>
 """,

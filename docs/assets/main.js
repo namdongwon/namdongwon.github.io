@@ -2120,18 +2120,7 @@
   const gxEmptyTxt = gxAsk ? gxAsk.textContent : "";
   let gxSent = null;  // 보낸 뒤 그리기 — 아래 넘김 코드가 채움
   if (gbf) {
-    // 11/18 싣는 날을 날짜로(동원 — 시안 UX여섯째시안_v1/⑪): '월요일에' → '11월 23일 월요일에' — 서울 날짜로 오늘이 월요일이면 오늘, 아니면 다음 월요일 · 판마다 그 말의 날짜 꼴(Intl)
-    const gbMonday = (() => {
-      try {
-        const now = new Date(), wd = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "short" }).format(now);
-        const add = (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(wd) + 7 - 0) % 7, day = new Date(now.getTime() + ((7 - add) % 7) * 864e5);
-        let s = new Intl.DateTimeFormat(H.lang || "ko", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: H.lang === "ja" ? "short" : "long" }).format(day);
-        if (H.lang === "fr") s = s.replace(/(^|\s)1(?=\s)/, "$11er");  // 프랑스어 초하루는 1er(빌드의 frday와 같은 규칙)
-        return s.replace(/ /g, " ");  // 날짜는 한 덩어리 — 줄에서 쪼개지지 않게(빌드 날짜와 같은 붙임 공백 · 11/18 estest · frtest)
-      } catch (x) { return ""; }
-    })();
-    { const m0 = gbf.querySelector(".msg"); if (m0 && gbMonday && UI.gb_promise_d) m0.textContent = uiText("gb_promise_d", "", { d: gbMonday }); }
-    const gbSend = gbf.querySelector(".send"), gbMsg = gbf.querySelector(".msg"), gbPromise = gbMsg.textContent;  // 단추 아래 약속 한 줄(보내는 동안 상태로 바뀌었다가 되돌림)
+    const gbSend = gbf.querySelector(".send"), gbMsg = gbf.querySelector(".msg"), gbPromise = gbMsg.textContent;  // 단추 아래 상태 줄(평소엔 비어 있음 · 보내는 동안 상태를 적었다가 되돌림)
     // 글자 수(11/2 엽서 한 장) — 글 칸 아래 '0 / 200'을 켜고 칠 때마다 셈 · 보낸 뒤 비우면 다시 0
     const gbTa = gbf.querySelector("textarea"), gbCnt = gbf.querySelector(".cnt");
     // 쓰던 글 지켜 두기(11/3 동원 '다정한 UX 7가지' ① → 'A 조용히 되살림') → 11/5 되돌리기 화살표로 바꿈(동원 "화살표로 되돌리기라던가" → 목업 기준/브랜드 시안/방명록임시저장시안_v3_되돌리기.png
