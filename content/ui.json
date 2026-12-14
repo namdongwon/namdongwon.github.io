@@ -2882,12 +2882,12 @@
     "fr": "1 titre, {m} min"
   },
   "gb_xfer_agree": {
-    "ko": "남긴 글을 Google(미국)로 옮겨 보관하는 데 동의합니다. 받는 곳과 기간, 거부하는 방법은 {privacy} ③에 있어요.",
-    "en": "I agree that my note is transferred to and stored by Google (United States) — recipient, period and how to refuse: {privacy}, section 3",
-    "ja": "残したメッセージがGoogle（米国）へ移転・保存されることに同意します — 移転先・期間・拒否の方法は{privacy}第3項",
-    "ru": "Я соглашаюсь на передачу и хранение записи в Google (США) — получатель, срок и как отказаться: {privacy}, раздел 3",
-    "es": "Acepto que mi nota se transfiera a Google (Estados Unidos) y se guarde allí — destinatario, plazo y cómo negarse: {privacy}, sección 3",
-    "fr": "J’accepte que mon mot soit transféré à Google (États-Unis) et conservé — destinataire, durée et refus : {privacy}, section 3"
+    "ko": "남긴 글을 Google(미국)에 옮겨 보관하는 데 동의합니다 ({privacy} ③)",
+    "en": "I agree that my note is transferred to and stored by Google (United States) ({privacy}, section 3)",
+    "ja": "メッセージがGoogle（米国）へ移転・保存されることに同意します（{privacy}第3項）",
+    "ru": "Я соглашаюсь на передачу и хранение записи в Google (США) ({privacy}, раздел 3)",
+    "es": "Acepto que mi nota se transfiera a Google (Estados Unidos) y se guarde allí ({privacy}, sección 3)",
+    "fr": "J’accepte que mon mot soit transféré à Google (États-Unis) et conservé ({privacy}, section 3)"
   },
   "pnote": {
     "ko": "주",

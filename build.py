@@ -2227,7 +2227,7 @@ def render(site, poem, videos, photos, lang="ko"):
                        f'<span class="mm-n">{mtext(f_.get("title", ""), "rococo 기능 제목")}</span></a>')
         st_ = rc_t("soon_web") if RC.get("status", "preparing") == "preparing" else rc_t("cta")
         kick = mtext(pane["solo"], "rococo solo")
-        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><span class="mm-k mm-rk" aria-hidden="true">{kick}</span><div class="mm-r5">{"".join(out)}</div>'
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><div class="mm-r5">{"".join(out)}</div>'
                 f'<p class="mm-n mm-xf"><span>{st_}</span></p></div></div>')  # 12/13 동원 "로코코 화살표도 없애"
 
     def mm_mu(k_, pane):
