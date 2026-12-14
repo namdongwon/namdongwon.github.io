@@ -2207,8 +2207,9 @@ def render(site, poem, videos, photos, lang="ko"):
         kick = mtext(pane["solo"], "guestbook solo")
         arrow = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>'
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
-                f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}"><span class="mm-k" aria-hidden="true">{kick}</span>'
-                f'<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i>{mtext(w_["ph"], "guestbook 쓰기 칸")}</span><b aria-hidden="true">{arrow}</b></span></a>'
+                f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}" aria-label="{t("gb_write")}">'  # 12/14 동원 '이거 빼' — 쓰기 칸 위 멘트 없음(화면 읽기용 이름만)
+                '<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i></span>'  # 12/14 동원 '이거도 빼' — 칸 속 안내 글 없음(깜박이는 커서와 화살표만 · 링크 이름은 aria-label)
+                f'<b aria-hidden="true">{arrow}</b></span></a>'
                 f'</div></div>')  # 12/13 동원 "방명록 화살표도 없애"
 
     def mm_rc(k_, pane):
