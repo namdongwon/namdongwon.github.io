@@ -2554,7 +2554,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/9 동원 "시 탁본 읽기 이거 없애줘" — 첫 화면 「탁본」 읽기 링크 뺌(메뉴 셋째 칸도 같은 날 '시집 옆면'으로) · 「탁본」은 아래로 내려 읽음 · 찾기 · 바닥글 길은 그대로
         return (f'<p class="paths {k}"><span class="buyrow">'
                 f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} ↗</a>'
-                f'<button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js)
+                f'<span class="whr">{kyobo_mark(t("buy_where"))}</span><button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js) · 12/14 동원 "B로" — 꽂기 · 교보문고를 붙이고 공유를 줄 끝으로
 
     # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
