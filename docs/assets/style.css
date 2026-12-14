@@ -2013,6 +2013,8 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 
 
 .gx-inv{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:8px 0;text-align:center;transition:opacity .35s ease,visibility 0s}
+
+#guestbook :is(#write,#recent,#all){scroll-margin-top:100vh}
 .gx-msg{display:grid;place-items:center;width:min(820px,100%)}
 .gx-ask,.gx-done{grid-area:1/1;margin:0;font:400 34px/1.6 var(--serif);letter-spacing:-.02em;color:var(--ink);word-break:keep-all;transition:opacity .35s ease,color .9s ease}
 .gx-done{visibility:hidden;outline:none}

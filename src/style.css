@@ -2159,6 +2159,8 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 
 /* 남기기 — 가운데 큰 한 줄 + 알약 칸 */
 .gx-inv{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:8px 0;text-align:center;transition:opacity .35s ease,visibility 0s}
+/* 12/14 동원 "내려오는 거 누르면 애매한 위치로 가지는 거 고쳐줘" — 메뉴 쓰기 칸(#write) · #recent · #all로 와도 페이지 맨 위에서 시작(띠가 보인 채) — 닻 이동 목표를 화면 높이만큼 위로 밀어 0에 닿게 */
+#guestbook :is(#write,#recent,#all){scroll-margin-top:100vh}
 .gx-msg{display:grid;place-items:center;width:min(820px,100%)}
 .gx-ask,.gx-done{grid-area:1/1;margin:0;font:400 34px/1.6 var(--serif);letter-spacing:-.02em;color:var(--ink);word-break:keep-all;transition:opacity .35s ease,color .9s ease}
 .gx-done{visibility:hidden;outline:none}

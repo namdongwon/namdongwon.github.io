@@ -2023,9 +2023,11 @@
     let ly = scrollY;
     let near = false;
     const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    // 12/14 동원 "아래 대고 있으면 위에 gnb는 계속 나와야지 왜 사라지니": 메뉴 판이 열려 있는 동안(마우스가 판 위 — 띠 높이 + 40보다 아래)에는 띠를 숨기지 않음
+    const mmOn = () => { const p = document.getElementById("mm"); return !!p && p.classList.contains("vis") && !p.hasAttribute("inert"); };
     docOn("pointermove", ev => {
       if (ev.pointerType !== "mouse" || scrollY <= 120 || !homeStep()) return;
-      const want = ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
+      const want = mmOn() || ev.clientY < 24 || (near && ev.clientY < top.offsetHeight + 40);
       if (want === near) return;
       near = want; top.classList.toggle("hide", !near);
     }, { passive: true });
@@ -2035,7 +2037,7 @@
       if (H.dataset.srBack) { delete H.dataset.srBack; ly = y; top.classList.toggle("sc", y > 8); return; }  // 찾기 창을 닫고 제자리로 돌아온 한 번 — 숨기지 않음
       top.classList.toggle("sc", y > 8);
       if (homeStep()) {  // 12/13 동원 "스크롤 내려서 나올때랑 올려서 나올때 달라" — 소개(첫 화면)는 올릴 때도 띠를 숨긴 채(내려올 때와 같은 화면) · 맨 위 120px 안 · 마우스가 화면 위 끝에 오면 나타남
-        if (y <= 120) top.classList.remove("hide"); else if (!near && !top.contains(document.activeElement)) top.classList.add("hide");
+        if (y <= 120) top.classList.remove("hide"); else if (!near && !mmOn() && !top.contains(document.activeElement)) top.classList.add("hide");
         ly = y; return;
       }
       // ⑥ 아래로 내리면 띠가 숨고 조금이라도 올리면 나타남(11/4 동원 '넣기' — 손반응열_v1 06) · 맨 위 120px 안 · 띠 안에 초점이 있으면 늘 보임
