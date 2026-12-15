@@ -3347,10 +3347,6 @@
     const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
     const waveImages = strips.map(s => s.querySelector(".xs-wave"));
     const detailImages = strips.map(s => s.querySelector(".xs-detail"));
-    const loadWaveImages = () => {
-      if (mobile.matches) return;
-      waveImages.forEach(im => { if (im && !im.hasAttribute("src")) im.src = im.dataset.src; });
-    };
     detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("ok"), { once: true }));
     let again = 0;
     const play = () => waveImages.forEach((im, j) => {
@@ -3456,11 +3452,9 @@
       } else {
         clearTimeout(warm);
         strips[mobileIndex].removeAttribute("aria-current");
-        loadWaveImages();
       }
       syncWave();
     }, o_());
-    loadWaveImages();
     syncWave();
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게

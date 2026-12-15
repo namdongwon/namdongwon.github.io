@@ -1814,7 +1814,8 @@ def render(site, poem, videos, photos, lang="ko"):
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
                      f' data-mp-src="{src}" data-mp-name="{e(name)}">'
-                     f'<img class="xs-wave" data-src="{wsrc(f, "-wave")}" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}">'
+                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-wave")}">'
+                     f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
                      f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
