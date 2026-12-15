@@ -4401,18 +4401,32 @@
       items.forEach(([, el], i) => { if (topOf(el) <= y) k = i; });
       if (end) k = items.length - 1;  // 맨 아래에 닿으면 마지막 칸(짧은 끝 칸이 화면 40% 줄에 못 닿아도)
       as.forEach((a, i) => { a.classList.toggle("on", i === k); if (i === k) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
-      if (nav.classList.contains("hov")) dim();  // 누르고 이동하는 동안 — 이름 줄 아래로 지나가는 글도 옅게
+      if (nav.classList.contains("hov")) { lab.classList.toggle("dk", darkBehind(lab)); dim(); }  // 12/15 이름 글자색도 바탕 따라 · 누르고 이동하는 동안 — 이름 줄 아래로 지나가는 글도 옅게
     };
     addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(spy); } }, { passive: true });
     addEventListener("resize", spy, { passive: true });
     spy();
     // 올림 · 초점(11/16 토스 다시 실측 — 동원 "마우스 오버하는 게 검정색으로 바뀌어야지 · 사이트 다시 보고 차이점"): 가리킨 자리를 가운데로 종 모양 물결 —
     // 거리 d(줄 단위)마다 .35 + .65 × e^(−d²/16.2)(토스 값 1 · .96 · .86 · .72 · .59 · .49) · 가장 가까운 막대는 먹 · 이름은 그 막대 높이 · 막대 끝에서 16px
+    // 12/15 동원 "저 막대의 글자 색깔이 검정색이라 잘 안보여 · 화면이 검정색이면 글자가 흰색으로" — 이름 글자(.si-l)는 막대(차이 섞기)와 달리 먹 글자라, 이름 자리 바로 뒤 바탕이 어두우면(바닥글 · 어두운 모드 · 어두운 칸) 흰 글자로
+    const darkBehind = el => {
+      const r = el.getBoundingClientRect(), x = Math.min(innerWidth - 1, r.left + Math.min(24, r.width / 2)), y = r.top + r.height / 2;
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (e === el || e.closest(".si")) continue;
+        const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/);
+        if (!m) continue;
+        const [R, G, B, A = 1] = m[1].split(",").map(parseFloat);
+        if (A < 0.6) continue;
+        return (0.2126 * R + 0.7152 * G + 0.0722 * B) < 120;
+      }
+      return false;
+    };
     const wave = (yc, i) => {
       as.forEach((a, j) => { const d = (yc - (j + 0.5)); a.style.setProperty("--s", (0.35 + 0.65 * Math.exp(-(d * d) / 16.2)).toFixed(3)); a.classList.toggle("hv", j === i); });
       lab.textContent = items[i][0];
       const r = as[i].getBoundingClientRect();
       lab.style.top = Math.round(r.top + r.height / 2) + "px";
+      lab.classList.toggle("dk", darkBehind(lab));
       lab.classList.add("on");
       nav.classList.add("hov");
       dim();
