@@ -4174,7 +4174,7 @@
     paint();
   })();
   // 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im "이거 왼쪽에 있는 거 우리 랜딩페이지에 좀 넣어보자" → 시안 기준/브랜드 시안/랜딩목차시안_v1 'A 왼쪽 토스 꼴 (권장)'):
-  // 토스 실측 — 2px 막대(짧게 · 지금 칸만 먹) · 줄 12px · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름 · 칸 다섯(처음 · 소개 · 지금 · 기록 · 다음 페이지)
+  // 2px 막대(짧게 · 지금 칸만 먹) · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름
   // 넓은 창(1024~)에서만 · 첫 화면 사람 사진 위에서도 보이게 색 뒤집기(mix-blend difference) · 누르면 그 칸으로 · 키보드 초점도 올린 것과 같게
   (() => {
     const me = document.getElementById("me");
@@ -4250,9 +4250,18 @@
       dimmed = now;
     };
     const calm = () => { as.forEach(a => { a.style.removeProperty("--s"); a.classList.remove("hv"); }); nav.classList.remove("hov"); lab.classList.remove("on"); dimmed.forEach(e => e.classList.remove("si-dim")); dimmed = new Set(); };
+    const syncNav = () => {
+      nav.inert = nav.classList.contains("off") || !!mm?.classList.contains("vis");
+      if (nav.inert && nav.classList.contains("hov")) calm();
+    };
+    const navVisibility = new MutationObserver(syncNav);
+    navVisibility.observe(nav, { attributes: true, attributeFilter: ["class"] });
+    if (mm) navVisibility.observe(mm, { attributes: true, attributeFilter: ["class"] });
+    syncNav();
     nav.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
-      const r = nav.getBoundingClientRect(), row = r.height / as.length, yc = (e.clientY - r.top) / row;
+      const r = nav.getBoundingClientRect(), height = as[0].offsetHeight, row = (r.height - height) / (as.length - 1);
+      const yc = (e.clientY - r.top + (row - height) / 2) / row;
       wave(yc, Math.max(0, Math.min(as.length - 1, Math.floor(yc))));
     });
     // 마우스가 떠나면 늘 가라앉음 — 키보드로 옮긴 초점(:focus-visible)일 때만 남김(11/16 동원 "버튼을 누르고 이동한다음에 마우스를 다른 곳에 해도 저게 계속 튀어나와있네" — 누른 막대에 초점이 남아 있었음)
