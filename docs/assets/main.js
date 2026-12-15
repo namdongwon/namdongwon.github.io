@@ -1135,7 +1135,7 @@
       }
       dots.textContent = "";
       list.forEach(() => dots.append(document.createElement("i")));
-      if (btn && btn.classList.contains("wt")) {  // ⑧ 누른 사진 자리에서 창이 커지며 열림(11/4 동원 '넣기' — 손반응열_v1 08)
+      if (btn && btn.matches(".wt, .mp-stage")) {  // 누른 사진 자리에서 창이 커지며 열림(11/4 손반응열_v1 08 · 12/16 모바일 미리보기)
         const r = btn.getBoundingClientRect();
         pv.style.setProperty("--ox", `${r.left + r.width / 2}px`);
         pv.style.setProperty("--oy", `${r.top + r.height / 2}px`);
@@ -1164,7 +1164,7 @@
       shutT = setTimeout(gone, reduce ? 0 : 300);
       if (from) from.focus();
     };
-    document.querySelectorAll("#photo .pop").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
+    document.querySelectorAll("#photo :is(.pop,.mp-stage)").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
     x.addEventListener("click", shut);
     if (body) body.addEventListener("click", e => { if (e.target === body && e.detail && zm.z <= 1) shut(); });  // 넓은 창 사진 · 글 칸 둘레 빈 바탕(11/23)
     wrap.addEventListener("click", e => { if (e.target === wrap && e.detail && zm.z <= 1) shut(); });  // 11/20 사진 칸 양옆 빈 바탕(넘김 단추 자리 밖)도 누르면 닫힘
@@ -2974,6 +2974,8 @@
     const cards = items ? [...items.querySelectorAll(".vx-card")] : [], endEl = items && items.querySelector(".end");
     let reelFrame = () => {};
     if (reel && cards.length > 1) {
+      const mobileReel = matchMedia("(max-width: 767px)");
+      let selectedCard = null;
       const N = cards.length, els = [...cards, endEl].filter(Boolean);
       const rule = reel.querySelector(".rule"), fill = reel.querySelector(".fill"), perfT = reel.querySelector(".perf.t"), odo = reel.querySelector(".odo"), sub = reel.querySelector(".sub"), toast = reel.querySelector(".toast");
       odo.innerHTML = [0, 1, 2].map(() => `<span class="dg"><i>${"0123456789".split("").map(n => `<b>${n}</b>`).join("")}</i></span>`).join("");
@@ -2999,11 +3001,17 @@
       const reelTop = () => reel.getBoundingClientRect().top + scrollY;
       const layout = () => {
         vw = innerWidth;
-        const mob = vw < 768;
-        pad = mob ? 20 : 64;
+        if (mobileReel.matches) {
+          reel.style.height = "";
+          track.style.transform = "";
+          travel = 0;
+          last = -1;
+          return;
+        }
+        pad = 64;
         const sh = strip.clientHeight || 400;
-        const Hh = Math.max(280, Math.min(sh - 44, mob ? 400 : 470));
-        const CW = Math.round(Math.min(Hh * (mob ? .64 : .68), vw - pad * 2 - 40));
+        const Hh = Math.max(280, Math.min(sh - 44, 470));
+        const CW = Math.round(Math.min(Hh * .68, vw - pad * 2 - 40));
         reel.style.setProperty("--H", Hh + "px"); reel.style.setProperty("--CW", CW + "px");
         L = els.map(e => e.offsetLeft); W = els.map(e => e.offsetWidth);
         travel = calm() ? 0 : Math.max(0, track.scrollWidth - vw);
@@ -3038,7 +3046,7 @@
         }
         raf = cur !== tg ? requestAnimationFrame(loop) : 0;
       };
-      reelFrame = () => { if (!calm() && !raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
+      reelFrame = () => { if (!mobileReel.matches && !calm() && !raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
       const goE = i => {
         if (calm()) { strip.scrollTo({ left: Math.max(0, L[i] + W[i] / 2 - vw / 2), behavior: "auto" }); return; }
         smooth(reelTop() - ptOf() + P[i] * travel, 900);
@@ -3053,22 +3061,41 @@
       items.addEventListener("click", ev => {
         const c = ev.target.closest(".vx-card");
         if (!c || dragged) return;
+        if (mobileReel.matches) {
+          if (selectedCard) {
+            selectedCard.classList.remove("mp-sel");
+            selectedCard.removeAttribute("aria-current");
+          }
+          c.classList.add("mp-sel");
+          c.setAttribute("aria-current", "true");
+          selectedCard = c;
+        }
         toast.textContent = uiText("vx_toast", "{no} {title} — 아직 계획 단계입니다.", { no: c.dataset.no, title: c.dataset.t });
         toast.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => { if (!dead) toast.classList.remove("on"); }, 3200);
       });
-      strip.addEventListener("pointerdown", ev => { if (ev.pointerType !== "mouse" || calm() || ev.button) return; down = { x: ev.clientX, y: scrollY }; dragged = false; });
+      strip.addEventListener("pointerdown", ev => { if (mobileReel.matches || ev.pointerType !== "mouse" || calm() || ev.button) return; down = { x: ev.clientX, y: scrollY }; dragged = false; });
       addEventListener("pointermove", ev => { if (!down) return; const dx = ev.clientX - down.x; if (Math.abs(dx) > 5) dragged = true; if (dragged) scrollTo(0, down.y - dx * 1.4); });
       addEventListener("pointerup", () => { down = null; setTimeout(() => { dragged = false; }, 0); });
-      strip.addEventListener("wheel", ev => { if (calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
+      strip.addEventListener("wheel", ev => { if (mobileReel.matches || calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
       docOn("keydown", ev => {  // ← → 는 띠가 화면에 붙어 있을 때만 · 입력 칸 · 패널 · 다른 창이면 그쪽 몫
-        if ((ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
+        if (mobileReel.matches || (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
         if ((pnl && pnl.classList.contains("open")) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv)-on( |$)/.test(H.className)) return;
         const r = reel.getBoundingClientRect();
         if (r.top > ptOf() + 2 || r.bottom < innerHeight * .5) return;
         ev.preventDefault();
         goE(clamp(idx + (ev.key === "ArrowRight" ? 1 : -1), 0, N - 1));
       });
-      if (calm()) strip.addEventListener("scroll", () => { const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      if (calm()) strip.addEventListener("scroll", () => { if (mobileReel.matches) return; const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      on(mobileReel, "change", () => {
+        if (mobileReel.matches && raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (!mobileReel.matches && selectedCard) {
+          selectedCard.classList.remove("mp-sel");
+          selectedCard.removeAttribute("aria-current");
+          selectedCard = null;
+        }
+        layout();
+        reelFrame();
+      });
       // 12/13 동원 "유튜브 음악 로코코 방명록 소개 페이지처럼 … 한칸씩" — 필름 띠는 한 화면에 보이는 편 수만큼씩 넘김
       vx.reelStops = () => {
         if (!travel) return [];
@@ -3158,7 +3185,7 @@
       return out;
     };
     // 기능 제목 → 그 기능 자리(넓은 창)
-    feats.forEach((f, k) => f.querySelector(".rca-fh").addEventListener("click", () => {
+    feats.forEach((f, k) => f.querySelector("button.rca-fh").addEventListener("click", () => {
       if (!wide() || !pin) return;
       const top = pin.getBoundingClientRect().top + scrollY, seg = (pin.offsetHeight - innerHeight) / N;
       scrollTo({ top: top + (k + .35) * seg, behavior: calm() ? "auto" : "smooth" });
@@ -3208,9 +3235,85 @@
     try { sessionStorage.setItem("xs-peek", `${Date.now()}|${(im.getAttribute("src") || "").split("/").pop().split(".")[0]}`); } catch (x) { /* 저장소가 막힌 창 */ }
   }, true);
   const xbar = document.querySelector("#photo .xs-bar");
-  if (xbar) {
+  const stage = document.querySelector("#photo .mp-stage");
+  if (xbar && stage) {
     const strips = [...xbar.querySelectorAll(".xs-st")], capEl = document.querySelector("#photo .xs-cap"), cs = capEl ? [...capEl.children] : [];
     const idle = cs[0] ? cs[0].textContent : "";
+    const mobile = matchMedia("(max-width:767px)"), mobileReduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const stageSource = stage.querySelector("source"), stageImage = stage.querySelector("img");
+    const stageName = stage.querySelector("#mp-name"), mpNumber = document.querySelector("#photo .mp-n span");
+    const mpPrev = document.querySelector("#photo .mp-prev"), mpNext = document.querySelector("#photo .mp-next");
+    const scrub = document.querySelector("#photo .mp-scrub"), mark = scrub.querySelector("b");
+    let mobileIndex = Math.max(0, strips.findIndex(s => s.classList.contains("mp-cur"))), warm = 0;
+    const clampIndex = k => Math.max(0, Math.min(strips.length - 1, k));
+    const showStage = () => {
+      const src = new URL(stageSource.srcset, document.baseURI).href;
+      if (stageImage.naturalWidth && stageImage.currentSrc === src) stageImage.classList.add("ok");
+    };
+    stageImage.addEventListener("load", showStage);
+    showStage();
+    // 12/16 통합 모바일 시안 — 서둘러 띠를 끌 때는 지금 보는 사진만 교체하고, 멈춘 뒤 양옆을 받아 둠.
+    const warmed = new Set();
+    const warmNeighbors = () => {
+      clearTimeout(warm);
+      warm = setTimeout(() => {
+        if (!mobile.matches || !xbar.isConnected) return;
+        [strips[mobileIndex - 1], strips[mobileIndex + 1]].forEach(s => {
+          if (!s || warmed.has(s.dataset.mpSrc)) return;
+          const img = new Image();
+          img.fetchPriority = "low";
+          img.src = s.dataset.mpSrc;
+          warmed.add(s.dataset.mpSrc);
+        });
+      }, 150);
+    };
+    OFF.push(() => clearTimeout(warm));
+    const selectMobile = (index, center = true) => {
+      const k = clampIndex(index), s = strips[k], old = strips[mobileIndex];
+      if (s !== old) {
+        old.classList.remove("mp-cur");
+        old.removeAttribute("aria-current");
+        mobileIndex = k;
+        stage.style.setProperty("--mp-c", s.style.getPropertyValue("--c"));
+        stage.dataset.i = s.dataset.i;
+        stage.dataset.k = s.dataset.k;
+        stageName.textContent = s.dataset.mpName;
+        if (s.lang) stageName.lang = s.lang; else stageName.removeAttribute("lang");
+        stageImage.classList.remove("ok");
+        stageSource.srcset = s.dataset.mpSrc;
+        mpNumber.textContent = String(k + 1);
+        mpPrev.disabled = k === 0;
+        mpNext.disabled = k === strips.length - 1;
+        scrub.setAttribute("aria-valuenow", String(k + 1));
+        mark.style.left = (k + .5) / strips.length * 100 + "%";
+      }
+      s.classList.add("mp-cur");
+      s.setAttribute("aria-current", "true");
+      if (center) {
+        const a = xbar.getBoundingClientRect(), b = s.getBoundingClientRect();
+        const calm = mobileReduce.matches || H.dataset.motion === "reduce";
+        xbar.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: calm ? "auto" : "smooth" });
+      }
+      warmNeighbors();
+    };
+    mpPrev.addEventListener("click", () => selectMobile(mobileIndex - 1));
+    mpNext.addEventListener("click", () => selectMobile(mobileIndex + 1));
+    const pickScrub = e => {
+      const r = scrub.getBoundingClientRect();
+      selectMobile(Math.floor((e.clientX - r.left) / r.width * strips.length));
+    };
+    scrub.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      scrub.setPointerCapture(e.pointerId);
+      pickScrub(e);
+    });
+    scrub.addEventListener("pointermove", e => { if (scrub.hasPointerCapture(e.pointerId)) pickScrub(e); });
+    scrub.addEventListener("keydown", e => {
+      const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -strips.length, End: strips.length }[e.key];
+      if (typeof move !== "number") return;
+      e.preventDefault();
+      selectMobile(mobileIndex + move);
+    });
     let on = -1, cur = 0, capKey = "idle", ptype = "mouse", pass = false, down = null;
     const setCap = (s, key) => {
       if (!cs.length || key === capKey) return;
@@ -3240,7 +3343,7 @@
     const later = ms => {
       clearTimeout(again);
       again = setTimeout(() => {
-        if (!xbar.isConnected) return;  // 다른 쪽으로 넘어가면 그만
+        if (!xbar.isConnected || mobile.matches) return;  // 다른 쪽이나 모바일 색 칸으로 바뀌면 멈춤
         const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
         const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || !!xbar.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));  // 초점은 키보드로 잡은 것만 — 사진 창을 닫고 돌아온 초점까지 세면 다시 안 흐름
         const go = seen && !busy;
@@ -3264,18 +3367,23 @@
     try {
       const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
       sessionStorage.removeItem("xs-peek");
-      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => { const im = s.querySelector("img"); return !!im && (im.getAttribute("src") || "").split("/").pop().split(".")[0] === stem; });
+      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => s.dataset.mpSrc.split("/").pop().split(".")[0] === stem);
     } catch (x) { /* 저장소가 막힌 창 */ }
+    let waveObserver;
     if (motion && !H.classList.contains("intro")) {
-      const io = new IntersectionObserver(es => {
-        if (!es.some(e => e.isIntersecting)) return;
-        io.disconnect();
+      waveObserver = new IntersectionObserver(es => {
+        if (mobile.matches || !es.some(e => e.isIntersecting)) return;
+        waveObserver.disconnect();
         waves = true;
         play();
         later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
       }, { threshold: .3 });
-      io.observe(xbar);
-      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => { if (ev.pointerType && ev.pointerType !== "touch") hand(); if (waves) later(REST); }, { passive: true }));
+      if (!mobile.matches) waveObserver.observe(xbar);
+      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => {
+        if (mobile.matches) return;
+        if (ev.pointerType && ev.pointerType !== "touch") hand();
+        if (waves) later(REST);
+      }, { passive: true }));
     }
     const grow = (k, force) => {
       if (k === on && !force) return;
@@ -3291,11 +3399,32 @@
       });
       setCap(k < 0 ? null : strips[k], k < 0 ? "idle" : k);
     };
+    OFF.push(() => { hand(); clearTimeout(again); });
+    if (mobile.matches) {
+      selectMobile(peek < 0 ? mobileIndex : peek, peek >= 0);
+      peek = -1;
+    }
+    mobile.addEventListener("change", () => {
+      if (mobile.matches) {
+        const selected = on;
+        hand();
+        clearTimeout(again);
+        sweep.forEach(a => { if (a) a.cancel(); });
+        if (waveObserver) waveObserver.disconnect();
+        grow(-1);
+        selectMobile(selected < 0 ? mobileIndex : selected);
+        showStage();
+      } else {
+        clearTimeout(warm);
+        strips[mobileIndex].removeAttribute("aria-current");
+        if (waves) later(REST); else if (waveObserver) waveObserver.observe(xbar);
+      }
+    }, o_());
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
     let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
     docOn("keydown", ev => {
-      if (on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (mobile.matches || on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
       const el = ev.target instanceof Element ? ev.target : null;
       if (el && el.closest("input, textarea, select, [contenteditable=true], .srch")) return;
       const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
@@ -3308,6 +3437,7 @@
       } else if (ev.key === "Enter" && byKey && !(el && el.closest("a, button, summary"))) { ev.preventDefault(); strips[on].click(); }
     });
     xbar.addEventListener("pointermove", ev => {
+      if (mobile.matches) return;
       if (ev.pointerType !== "touch") {
         if (byKey && Math.abs(ev.clientX - mx) < 6) return;  // 키를 누르는 사이의 작은 떨림은 그대로 둠
         byKey = false; mx = ev.clientX;
@@ -3316,15 +3446,23 @@
       const dx = down ? Math.abs(ev.clientX - down.x) : 0;
       if (down && (down.moved || (dx > 8 && dx > Math.abs(ev.clientY - down.y)))) { down.moved = true; hand(); grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄(세로 스크롤은 아님)
     });
-    xbar.addEventListener("pointerdown", ev => { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; });
+    xbar.addEventListener("pointerdown", ev => { if (!mobile.matches) { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; } });
     xbar.addEventListener("pointerup", () => { setTimeout(() => { down = null; }, 0); });
-    xbar.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
+    xbar.addEventListener("pointerleave", ev => { if (!mobile.matches && ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
     xbar.addEventListener("click", ev => {  // 게시물 창(.pop 단추마다 붙은 열기)보다 먼저 받음(잡는 차례)
       if (pass) return;
       const t = ev.target.closest(".xs-st");
       if (!t) return;
-      hand();
       let k = strips.indexOf(t);
+      if (mobile.matches) {
+        if (ev.detail && k !== mobileIndex) {
+          ev.stopPropagation();
+          ev.preventDefault();
+        }
+        selectMobile(k);
+        return;
+      }
+      hand();
       if (ev.detail === 0) { grow(k); return; }  // 키보드 Enter · Space — 그 띠를 그대로 엶
       if (ptype === "touch") {
         if ((down && down.moved) || k !== on) { ev.stopPropagation(); ev.preventDefault(); if (!(down && down.moved)) grow(k); return; }  // 첫 탭은 펼치기 · 쓸고 뗀 것은 열지 않음
@@ -3336,11 +3474,15 @@
       if (strips[k] !== t) { ev.stopPropagation(); ev.preventDefault(); pass = true; strips[k].click(); pass = false; }  // 마우스 밑(고른 자리)의 띠를 엶
     }, true);
     // 초점 펼침은 키보드 초점만 — 손가락 탭의 초점이 click보다 먼저 펼쳐 첫 탭에 바로 사진 창이 열렸음(12/14)
-    xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t && t.matches(":focus-visible")) { hand(); grow(strips.indexOf(t)); } });
-    xbar.addEventListener("focusout", ev => { if (!xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
+    xbar.addEventListener("focusin", ev => {
+      const t = ev.target.closest(".xs-st");
+      if (!t || !t.matches(":focus-visible")) return;
+      if (mobile.matches) selectMobile(strips.indexOf(t), false); else { hand(); grow(strips.indexOf(t)); }
+    });
+    xbar.addEventListener("focusout", ev => { if (!mobile.matches && !xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
     // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
-    docOn("pointermove", ev => { if (on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
-    addEventListener("resize", () => { if (on >= 0) grow(on, true); }, { passive: true });
+    docOn("pointermove", ev => { if (!mobile.matches && on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
+    addEventListener("resize", () => { if (!mobile.matches && on >= 0) grow(on, true); }, { passive: true });
   }
   // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
   // 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 사진은 처음 펼칠 때 받음(넣고 한 번 잰 뒤 펼쳐야 투명 0에서 스며듦) · 떠나도 마지막 띠를 둠 · 휴대폰 메뉴 복제본도 같은 셈
@@ -3683,6 +3825,19 @@
   // 맨 위로(11/1 밤 — 고야드 실측): 360px 넘게 내리면 오른쪽 아래 동그라미가 나타나고, 누르면 맨 위로(동작 줄이기면 바로).
   // 키보드로 눌렀으면(detail 0) 맨 위 띠의 첫 링크로 초점을 옮겨 이어서 읽게. 자바스크립트가 없으면 숨은 채로(hidden)
   const toTop = document.querySelector(".totop");
+  const footerControls = document.querySelector("footer.foot .ff-bot");
+  if (toTop && footerControls && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)");
+    let intersects = false;
+    const showFooter = () => H.classList.toggle("ff-in", mobile.matches && intersects);
+    const observer = new IntersectionObserver(entries => {
+      intersects = entries[entries.length - 1].isIntersecting;
+      showFooter();
+    }, { rootMargin: "0px 0px -56px 0px" });
+    observer.observe(footerControls);
+    on(mobile, "change", showFooter);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-in"); });
+  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {
@@ -4116,6 +4271,20 @@
   (() => {
     const sec = document.getElementById("music"), dock = sec && sec.querySelector(".ma-dock");
     if (!dock) return;
+    const mobileDock = matchMedia("(max-width: 767px)");
+    const syncDockHeight = () => {
+      const height = mobileDock.matches && !dock.hidden ? dock.offsetHeight : 0;
+      if (height) H.style.setProperty("--dock-h", height + "px");
+      else H.style.removeProperty("--dock-h");
+    };
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(syncDockHeight);
+      observer.observe(dock);
+      OFF.push(() => observer.disconnect());
+    }
+    on(mobileDock, "change", syncDockHeight);
+    syncDockHeight();
+    OFF.push(() => H.style.removeProperty("--dock-h"));
     const au = dock.querySelector("audio"), rows = [...sec.querySelectorAll(".ma-ol li")];
     const btn = dock.querySelector(".mu-pl"), now = dock.querySelector(".ma-now"), cur = dock.querySelector(".ma-cur"), dur = dock.querySelector(".ma-dur"), seek = dock.querySelector(".ma-seek");
     const IC = { p: sec.dataset.icPlay, s: sec.dataset.icPause }, LB = { p: sec.dataset.play, s: sec.dataset.pause };
@@ -4165,7 +4334,7 @@
     const play = i => {
       if (i !== k) load(i);
       else if (!au.paused) { au.pause(); return; }
-      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); }
+      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); syncDockHeight(); }
       const p = au.play(); if (p && p.catch) p.catch(() => paint());
     };
     rows.forEach((r, i) => r.addEventListener("click", e => { if (e.target.closest("a")) return; play(i); }));
