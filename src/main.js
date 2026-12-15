@@ -3441,7 +3441,7 @@
       else waveObserver.observe(xbar);
     };
     new MutationObserver(syncWave).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
-    on(mobileReduce, "change", syncWave);
+    mobileReduce.addEventListener("change", syncWave, o_());
     OFF.push(() => { hand(); stopWave(); });
     if (mobile.matches) {
       selectMobile(peek < 0 ? mobileIndex : peek, peek >= 0);
