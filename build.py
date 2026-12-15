@@ -3439,7 +3439,51 @@ def feeds(site, base):
     return out
 
 
+def print_build_tools():
+    """실제 생성에 쓰는 도구와 지문을 빌드 로그에 남긴다."""
+    from importlib.metadata import PackageNotFoundError, distribution
+    import platform
+    import fontTools
+    import PIL
+    from fontTools.ttLib import woff2
+    from PIL import features
+
+    def record_digest(package):
+        try:
+            record = distribution(package).read_text("RECORD")
+        except PackageNotFoundError:
+            return None
+        return hashlib.sha256(record.encode("utf-8")).hexdigest() if record is not None else None
+
+    backend = getattr(woff2, "brotli", None)
+    backend_name = backend.__name__ if backend is not None else None
+    executable = Path(sys.executable)
+    info = {
+        "python": {
+            "version": platform.python_version(),
+            "system": platform.system(),
+            "architecture": platform.machine(),
+            "executable_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
+        },
+        "pillow": {
+            "version": PIL.__version__,
+            "record_sha256": record_digest("Pillow"),
+            "jpeg": features.version("jpg"),
+            "webp": features.version("webp"),
+            "freetype": features.version("freetype2"),
+        },
+        "fonttools": {"version": fontTools.__version__, "record_sha256": record_digest("fonttools")},
+        "woff2_backend": {
+            "name": backend_name,
+            "version": getattr(backend, "__version__", None),
+            "record_sha256": record_digest(backend_name) if backend_name is not None else None,
+        },
+    }
+    print("BUILD_TOOLS " + json.dumps(info, sort_keys=True), flush=True)
+
+
 def main():
+    print_build_tools()
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
@@ -3826,4 +3870,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--tool-versions"]:
+        print_build_tools()
+    else:
+        main()
