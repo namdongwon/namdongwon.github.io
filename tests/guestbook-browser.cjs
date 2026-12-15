@@ -559,6 +559,22 @@ async function runSize(browser, sizes, originals, texts) {
     check(`${key} 넘어가는 종이의 뒷면이 실제 다음 글`, Boolean(reverse?.text && reverse.text !== front?.text && finalized.includes(reverse.text)),
       { faces, finalized });
   }));
+
+  await task(`${key} 작성 중 화면 폭 변경`, () => withPage({ posts: list(texts) }, async ({ page }) => {
+    await go(page, enabled);
+    await ready(page, newest);
+    if (mobile) await book(page).locator('[data-gb3-nav="next"]').click();
+    await book(page).getByRole("button", { name: "여기에 글 남기기" }).click();
+    const form = book(page).locator(".gb3-form");
+    await form.locator("textarea").fill(normal);
+    await form.locator('[name="xfer"]').check();
+    await form.locator("textarea").focus();
+    await page.setViewportSize(mobile ? { width: 1512, height: 900 } : { width: 402, height: 874 });
+    await page.waitForFunction(expected => document.querySelectorAll("#gb3-pages .gb3-leaf").length === expected, mobile ? 2 : 1);
+    check(`${key} 큰 폭과 좁은 폭 사이에서도 초안·동의·입력 초점 유지`,
+      await form.locator("textarea").inputValue() === normal && await form.locator('[name="xfer"]').isChecked() &&
+      await form.locator("textarea").evaluate(node => document.activeElement === node));
+  }));
 }
 
 async function main() {

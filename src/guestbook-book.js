@@ -110,6 +110,7 @@
     let posts = [], slots = [], index = 0, cursor = null;
     let draft = "", consented = false, editor = false, syncing = false, submitting = false;
     let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
+    let refitAfterSubmit = false;
     const shownPart = new Map(), segmentCache = new Map();
     const effects = () => !motion.matches && document.documentElement.dataset.motion !== "reduce";
     const step = () => desktop.matches ? 2 : 1;
@@ -585,6 +586,10 @@
         syncing = true;
         originalInput.dispatchEvent(new Event("input"));
         syncing = false;
+        if (refitAfterSubmit) {
+          refitAfterSubmit = false;
+          reflow(true);
+        }
       }
     }
 
@@ -639,13 +644,26 @@
     let width = object.clientWidth;
     function reflow(force = false) {
       if (signal.aborted || !force && width === object.clientWidth) return;
-      const id = anchor(), writePage = slots[index]?.kind === "write";
+      if (submitting) {
+        refitAfterSubmit = true;
+        return;
+      }
+      const writingForm = sheets.querySelector(".gb3-form");
+      const focused = document.activeElement;
+      const isWritingFocus = writingForm?.contains(focused);
+      const selection = focused === writingForm?.elements.message ? [focused.selectionStart, focused.selectionEnd] : null;
+      const id = anchor(), writePage = Boolean(writingForm) || slots[index]?.kind === "write";
       width = object.clientWidth;
       segmentCache.clear();
       shownPart.clear();
-      if (submitting || editor) return;
       settle();
       if (slots.length) rebuild({ id, writePage });
+      if (isWritingFocus) {
+        const replacement = sheets.querySelector(".gb3-form");
+        const control = replacement?.elements[focused.name] || replacement?.querySelector("button[type=submit]");
+        control?.focus({ preventScroll: true });
+        if (selection) control?.setSelectionRange?.(...selection);
+      }
     }
     if ("ResizeObserver" in window) {
       const resized = new ResizeObserver(() => reflow());
