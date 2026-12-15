@@ -2495,10 +2495,10 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   
   #guestbook.gx>.label{margin-top:16px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em}
   
-  #guestbook .gx-stage{min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}
+  #guestbook .gx-stage{grid-template-columns:minmax(0,1fr);min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}  
   #guestbook .gx-inv{padding-top:clamp(24px,6svh,56px)}
   
-  #guestbook :is(.gx-ask,.gx-done){font-size:clamp(21px,5.8vw,24px);line-height:1.55;text-wrap:balance}
+  #guestbook :is(.gx-ask,.gx-done){min-width:0;font-size:clamp(21px,5.8vw,24px);line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
   #guestbook .gx-pw{margin-top:28px}
 
   

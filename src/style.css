@@ -2649,10 +2649,10 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   /* 꼬리표 — 11px → 14px */
   #guestbook.gx>.label{margin-top:16px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em}
   /* 무대 — 600px 고정 최소 높이 → 내용만큼(빈 흰 구간 줄임) · 첫 화면에 바닥글이 비치지 않게는 화면 높이 기준 */
-  #guestbook .gx-stage{min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}
+  #guestbook .gx-stage{grid-template-columns:minmax(0,1fr);min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}  /* 12/16 QA — 일본어 안내의 최소 내용 폭이 입력 칸까지 밀지 않게 */
   #guestbook .gx-inv{padding-top:clamp(24px,6svh,56px)}
   /* 빈 안내 — 24px 세 줄(14자) → 두 줄로 고르게 */
-  #guestbook :is(.gx-ask,.gx-done){font-size:clamp(21px,5.8vw,24px);line-height:1.55;text-wrap:balance}
+  #guestbook :is(.gx-ask,.gx-done){min-width:0;font-size:clamp(21px,5.8vw,24px);line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
   #guestbook .gx-pw{margin-top:28px}
 
   /* 접힌 칸 — 56px 그대로(48px↑) · 보조 화살표 40 → 44px */
