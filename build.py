@@ -433,6 +433,21 @@ def gform(site):
     return g
 
 
+GUESTBOOK_ORIGINS = {"https://guestbook.namdongwon.com", "https://guestbook-staging.namdongwon.com"}
+TURNSTILE_ORIGIN = "https://challenges.cloudflare.com"
+
+
+def guestbook_worker(site):
+    config = (site.get("contact") or {}).get("guestbook_worker") or {}
+    origin = str(config.get("url") or "").strip().rstrip("/")
+    if not origin:
+        return None
+    sitekey = str(config.get("turnstile_sitekey") or "").strip()
+    if origin not in GUESTBOOK_ORIGINS or not re.fullmatch(r"[\w-]{1,128}", sitekey, re.ASCII):
+        raise SystemExit("contact.guestbook_worker에는 방명록 Worker 주소와 공개 Turnstile 사이트 키가 필요합니다.")
+    return origin, sitekey
+
+
 def consent_html(L, gid, site_label, cid=""):  # cid: Clarity 프로젝트 ID(11/3) — 있으면 파트너가 둘
     # 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — 고야드(Didomi)처럼 세 단계: 첫 창 · 동의 관리 · 파트너 선택.
     # 글은 ui.json cz_…(고야드 · Didomi · IAB 원문 바탕 — 기준/레퍼런스/동의 창_고야드 · 프라다 원문_2026-11-01.md) · 움직임은 consent.js · 처음엔 숨김(consent.js가 엶)
@@ -928,22 +943,24 @@ def csp_hashes(h):
 CSP_JOIN = [set(), set()]  # 페이지 이어 받기(11/21) — 갈아 끼우는 페이지끼리는 CSP 한 벌(합친 해시): 머리의 CSP <meta>가 페이지마다 다르면 Turbo가 새 것을 더 넣어 두 정책이 겹쳐 걸림(둘 다 통과해야 함)
 
 
-def csp_meta(h, join=False):
+def csp_meta(h, join=False, worker=None):
     scripts, hands = csp_hashes(h)
     if join:
         scripts, hands = scripts | CSP_JOIN[0], hands | CSP_JOIN[1]
     if hands:  # 인라인 이벤트 속성(onclick · onload …)은 쓰지 않기로 함(12/6 제안 11) — 생기면 알리고, 막히지 않게 unsafe-hashes로 허락
         print(f"알림: 인라인 이벤트 속성 {len(hands)}종 — 작은 <script>나 main.js의 addEventListener로 옮길 것(CSP unsafe-hashes가 다시 들어감)")
     s = " ".join(sorted(scripts)) + ((" 'unsafe-hashes' " + " ".join(sorted(hands))) if hands else "")
-    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}; style-src 'self' 'unsafe-inline'; "
-           f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}; "
-           f"frame-src {CSP_HOSTS['frame']}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com")
+    challenge = f" {TURNSTILE_ORIGIN}" if worker else ""
+    api = f" {worker[0]}" if worker else ""
+    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}{challenge}; style-src 'self' 'unsafe-inline'; "
+           f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{api}{challenge}; "
+           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com")
     return f'<meta http-equiv="Content-Security-Policy" content="{pol}">'
 
 
-def with_csp(h, join=False):  # <meta charset> 바로 뒤에(쪽 안 첫 스크립트보다 앞)
+def with_csp(h, join=False, worker=None):  # <meta charset> 바로 뒤에(쪽 안 첫 스크립트보다 앞)
     # 11/21 CSP는 늘 제 줄에 — 스테이징 빌드가 방문 셈(cloudflareinsights)이 든 줄을 통째로 지우는데 CSP에도 그 주소가 있어, 같은 줄의 <html lang> · charset까지 사라졌음(처리방침 lang 빈칸 실측)
-    return h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp_meta(h, join) + "\n", 1)
+    return h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp_meta(h, join, worker) + "\n", 1)
 
 
 def page_of(aid):
@@ -2071,8 +2088,10 @@ def render(site, poem, videos, photos, lang="ko"):
     # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
     # '곧 열립니다' 한 줄(11/2). 폼을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함(동의 문구가 그 쪽을 가리킴)
+    worker = guestbook_worker(site)
+    gb_labels = load("guestbook-book.json")[lang] if worker else None
     gb_id, gf = c.get("guestbook_formspree_id", ""), gform(site)  # 받는 곳 — 구글 폼이 있으면 구글 폼(11/1), 없으면 Formspree 아이디
-    if (gb_id or gf) and not (CONTENT / "privacy.json").exists():
+    if (worker or gb_id or gf) and not (CONTENT / "privacy.json").exists():
         raise SystemExit("방명록 폼(contact.guestbook_formspree_id)을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함 — 동의 문구가 그 쪽을 가리킴")
     gbook = sorted((x for x in (load("guestbook.json").get("items", []) if (CONTENT / "guestbook.json").exists() else []) if x.get("text") and x.get("date")),
                    key=lambda x: x["date"], reverse=True)
@@ -2097,20 +2116,26 @@ def render(site, poem, videos, photos, lang="ko"):
     # 12/8 E — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
     # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="gform" — 관리 화면 '출간 전 할 일'도 이 꼴을 읽음) · 받는 사람 줄(gb_to)은 시안에 없어 뺌
     arw_up = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12.5V1.5M2 6.5l5-5 5 5"/></svg>'
-    if gb_id or gf:
+    if worker or gb_id or gf:
         # 구글 폼이면 칸 이름이 그 폼의 칸 번호(entry.…) · data-kind="gform"(main.js가 글 칸만 no-cors로 보냄)
-        card = ((f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
+        form_start = ('<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">' if worker
+                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf
+                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
+        note = e(gb_labels["note"]) if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
+        agreement = e(gb_labels["consent"]).replace("{privacy}", priv) if worker else t("gb_xfer_agree", privacy=priv)
+        card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
-                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
+                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
                 + f'<button type="button" class="gx-go" tabindex="-1" aria-hidden="true">{arw_up}</button>'
                 + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
                 + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
                 + '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
-                + f'<div class="gx-fine"><p class="gbn">{t("gb_note_g" if gf else "gb_note", privacy=priv)}</p>'
+                + f'<div class="gx-fine"><p class="gbn">{note}</p>'
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
-                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{t("gb_xfer_agree", privacy=priv)}</span></label>'
-                + f'<button class="send" type="submit">{t("gb_send")}</button></div>'  # 12/16 동원 — 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
+                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
+                + ('<div class="gb3-challenge"></div>' if worker else "")
+                + f'<button class="send" type="submit"{" disabled" if worker else ""}>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
                 + '<p class="msg" role="status"></p>'  # 보내면 main.js가 상태를 적음(12/14 동원 '이거 빼' — 전의 약속 한 줄은 비움)
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
@@ -2124,9 +2149,14 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<p class="gx-hint"><span class="gx-kb">{t("gb_hint_kb")} · </span>{t("gb_hint_swipe")}</p></div>'
             f'<button type="button" class="gx-arw gx-next" aria-label="{t("gb_next")}">{arw("M1 7h41.5M36.5 1l6 6-6 6")}</button></div>'
             f'<button type="button" class="gx-skip">{t("mm_write")} <span aria-hidden="true">→</span></button></div>') if gbook else ""
-    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if gbook else t("gb_empty")}</p>'
+    hero_guide = f'<p class="gx-ask gb3-hero-guide" aria-hidden="true">{t("gb_empty")}</p>' if worker else ""
+    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if worker or gbook else t("gb_empty")}</p>{hero_guide}'
               f'<p class="gx-done" role="status" tabindex="-1"></p></div>{card}<div class="gx-wait"></div></section>')
-    guest = f'<div class="gx-stage" data-clarity-mask="true">{deck}{invite}</div>{body}'
+    guest = f'<div class="gx-stage" data-clarity-mask="true">{"" if worker else deck}{invite}</div>{"" if worker else body}'
+    book_guest = ""
+    if worker:
+        book_guest = (SRC / "guestbook-book.html").read_text(encoding="utf-8").format(
+            **{k: e(v) for k, v in gb_labels.items()}, worker=e(worker[0]), sitekey=e(worker[1]))
     # 바닥글 아래 띠 오른쪽은 고야드 문구 그대로 'Copyright © 2026 남동원. All rights reserved'(11/2 동원 "이런 느낌으로 바꿔" — site.json copyright) ·
     # 판권면(10/24 A)에서 이어 온 고친 날 · 판 · 쇄 줄은 이때 뺌(쇄를 세던 printing_no도 함께 — 되살릴 땐 git 기록 56579fb). 다시 쓰기 안내(note)는 안내 단에
     co = S["colophon"]
@@ -2508,7 +2538,9 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
               f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
-    ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
+    ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, "emptyHero": L["gb_empty"],
+                        "promptHero": L["gb_ask"], "placeholder": L["mm_write"], "send": L["gb_send"],
+                        "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
     # 칸 이름(10/26 동원 "소개나 시집 이런 대분류들도 검색될 수 있게") — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
@@ -2924,13 +2956,13 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "rococo": rococo_sec(),
         "music": music_sec(),
-        "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook else "empty"}"{" data-one" if len(gbook) == 1 else ""} aria-labelledby="guestbook-t">
+        "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook and not worker else "empty"}"{" data-one" if len(gbook) == 1 and not worker else ""}{" data-worker" if worker else ""} aria-labelledby="guestbook-t">
     <div class="gx-ink" aria-hidden="true"></div>
     <p class="label">{t("gb_title")}</p>
     <h2 class="sr" id="guestbook-t">{t("gb_h")}</h2>
     {guest}
   </section>
-""",
+{book_guest}""",
     }
     # 지난번 뒤 새로 생긴 것 점(11/3 동원 '다정한 UX' ⑥ → 칸 정의 `기준/웹사이트 새것 점 칸 정의_v1.md` → 목업 새것점시안_v1 'A 먹 점 6px (권장)'):
     # 쪽마다 지금 보이는 항목 열쇠의 지문(sha1 8자) — 판과 상관없이 한국어 원고 기준(번역만 고친 것은 새것 아님) · 모든 쪽에 다섯 쪽 표(#nw)를 실어 main.js가 이 기기의 지난 지문과 견줌
@@ -3516,6 +3548,7 @@ def print_build_tools():
 def main():
     print_build_tools()
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
+    worker = guestbook_worker(site)
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
@@ -3685,8 +3718,13 @@ def main():
     ver = {f"fonts/{f.name}": fp(f.read_bytes()) for f in (ASSETS / "fonts").glob("*.woff2")}
     css = fs_css(motion_css((SRC / "style.css").read_text(encoding="utf-8")))  # 움직임 줄이기 스위치(11/1 밤) — motion_css · 글자 크기(11/3) — fs_css
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
+    if worker:
+        css += "\n" + (SRC / "guestbook-book.css").read_text(encoding="utf-8")
+        scripts = (SRC / "guestbook-book.js").read_text(encoding="utf-8") + "\n" + (SRC / "main.js").read_text(encoding="utf-8")
+        (ASSETS / "main.js").write_text(scripts, encoding="utf-8")
+    else:
+        shutil.copy2(SRC / "main.js", ASSETS / "main.js")
     (ASSETS / "style.css").write_text(css, encoding="utf-8")
-    shutil.copy2(SRC / "main.js", ASSETS / "main.js")
     shutil.copy2(SRC / "cursor.js", ASSETS / "cursor.js")
     shutil.copy2(SRC / "turbo.js", ASSETS / "turbo.js")  # Hotwire Turbo 8.0.23(MIT · npm @hotwired/turbo 그대로 — 11/21 페이지 이어 받기 · 라이선스 content/licenses/turbo-LICENSE.txt)  # 커서 점 · 누르면 파동(11/9 'A 점만') — 모든 쪽(처리방침 · 404 포함)
     if ga4(site):
@@ -3708,7 +3746,7 @@ def main():
         h = re.sub(r'(assets/(style\.css|main\.js|consent\.js|cursor\.js|turbo\.js|fonts/[\w.-]+\.woff2))(?=")', lambda m: m.group(1) + (f"?v={ver[m.group(2)]}" if m.group(2) in ver else ""), h)
         h = re.sub(r'(assets/(og[\w.-]*\.(?:jpg|png)))(?=")', lambda m: m.group(1) + (f"?v={og_fp(m.group(2))}" if og_fp(m.group(2)) else ""), h)
         h = new_tab_mark(h, NEW_TAB)  # 새 창 숨은 안내(11/19 UX 7차 ③)
-        return h if raw else with_csp(h, join)  # 보안 덧막이 CSP(11/16) — 주소 지문을 붙인 뒤의 마지막 글로 잼 · raw: 합친 해시를 먼저 모을 때
+        return h if raw else with_csp(h, join, worker)  # 보안 덧막이 CSP(11/16) — 주소 지문을 붙인 뒤의 마지막 글로 잼 · raw: 합친 해시를 먼저 모을 때
 
     cover = CONTENT / site["book"]["cover"]
     save_jpg(cover, ASSETS / "img/cover.jpg", 600, quality=84)

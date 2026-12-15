@@ -2108,6 +2108,7 @@
   // 12/8 방명록 E 한 장씩(동원 '방명록 E로 하자' — 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩): section.gx의 data-mode(empty · read · end)로 화면을 바꿈.
   // 쓰는 칸은 알약 하나 — 누르면 글 칸으로 펼침(0.55초) · 보내면 동그라미로 줄고 원이 그려진 뒤 '글을 보냈어요.' · 보내는 길(구글 폼 · 동의 · 오류)은 전과 같음
   const gx = document.querySelector("#guestbook.gx");
+  const gbWorker = gx?.hasAttribute("data-worker");
   const gxCalm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gxLater = (f, ms) => setTimeout(() => { if (!dead) f(); }, gxCalm() ? 0 : ms);
   // 낱말마다 24ms씩 늦게 올라오는 글(Lines 0.8초를 낱말 단위로) — 줄바꿈(br)은 그대로 · 30낱말 뒤는 함께
@@ -2178,7 +2179,7 @@
     if (gbTa && gbCnt) {
       const n = gbCnt.querySelector("span"), count = () => {
         n.textContent = gbTa.value.length.toLocaleString(H.lang);
-        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
+        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
       };
       gbTa.addEventListener("input", count);
       gbf.addEventListener("reset", () => setTimeout(count));
@@ -2255,7 +2256,7 @@
     const usesGoogleForm = gbf.dataset.kind === "gform";
     gbf.addEventListener("submit", async ev => {
       ev.preventDefault();
-      if (submitting || gxPill?.classList.contains("sending")) return;
+      if (gbWorker || submitting || gxPill?.classList.contains("sending")) return;
       if (gbTa && !gbTa.value.trim()) {
         gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
         gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
@@ -2319,11 +2320,11 @@
     const MK = "gb-mine", MONTH = 30 * 864e5;
     const norm = x => String(x || "").replace(/\s+/g, "");
     const fp = x => { let h = 2166136261; for (const ch of norm(x)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
-    const get = () => { try { const v = JSON.parse(localStorage.getItem(MK) || "{}"); return { sent: Array.isArray(v.sent) ? v.sent : [], fps: Array.isArray(v.fps) ? v.fps : [] }; } catch (x) { return { sent: [], fps: [] }; } };
-    const put = v => { try { if (v.sent.length || v.fps.length) localStorage.setItem(MK, JSON.stringify(v)); else localStorage.removeItem(MK); } catch (x) { /* 못 적으면 표시만 없음 */ } };
+    const get = () => { try { const v = JSON.parse(localStorage.getItem(MK) || "{}"); return { sent: Array.isArray(v.sent) ? v.sent : [], fps: Array.isArray(v.fps) ? v.fps : [], ...(v.tokens ? { tokens: v.tokens } : {}) }; } catch (x) { return { sent: [], fps: [] }; } };
+    const put = v => { try { if (v.sent.length || v.fps.length || v.tokens) localStorage.setItem(MK, JSON.stringify(v)); else localStorage.removeItem(MK); } catch (x) { /* 못 적으면 표시만 없음 */ } };
     const box = document.querySelector("#guestbook.gx");  // 12/8 E — 실린 글은 .gx-src 목록 · 보낸 글은 알약 아래 .gx-wait(가장 최근 한 편)
     const paint = () => {
-      if (!box) return;
+      if (!box || gbWorker) return;
       const v = get(), now = Date.now(), lis = [...box.querySelectorAll(".gx-src > li")];
       const txtOf = li => { const p = li.querySelector(".tx"); return p ? p.innerText : ""; };
       v.sent = v.sent.filter(x => x && typeof x.t === "string" && now - x.d < MONTH).filter(x => {
@@ -2359,7 +2360,8 @@
   // 12/8 방명록 E — 실린 글 한 편씩 종이 한 장(넘김 ← → · 키보드 · 휴대폰 밀기 · n / N + 칸 선 · 남은 장만큼 아래 더미 · 마지막 장 뒤 먹 끝 화면 + 알약)
   // 글은 빌드가 그린 목록(.gx-src — 스크립트가 없으면 그대로 보임)에서 옮김(글자는 textContent로만) · 1편이면 화살표 · 더미 · n / N 숨김(data-one — 권장안)
   // 메뉴 펼침 '글 남기기'(#write) · '최근 인사'(#recent) · '모든 인사'(#all)는 이 화면의 그 자리로
-  if (gx) {
+  if (gbWorker && window.mountGuestbookBook) window.mountGuestbookBook(gx, UI.guestbookBook, SIG);
+  if (gx && !gbWorker) {
     const src = [...gx.querySelectorAll(".gx-src > li")], N = src.length;
     const sheets = gx.querySelector(".gx-sheets"), unders = [...gx.querySelectorAll(".gx-under")];
     const segs = gx.querySelector(".gx-segs"), prevB = gx.querySelector(".gx-prev"), nextB = gx.querySelector(".gx-next");
