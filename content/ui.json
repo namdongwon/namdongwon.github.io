@@ -743,6 +743,38 @@
     "es": "Foto siguiente",
     "fr": "Photo suivante"
   },
+  "mp_prev": {
+    "ko": "이전 사진",
+    "en": "Previous photo",
+    "ja": "前の写真",
+    "ru": "Предыдущее фото",
+    "es": "Foto anterior",
+    "fr": "Photo précédente"
+  },
+  "mp_next": {
+    "ko": "다음 사진",
+    "en": "Next photo",
+    "ja": "次の写真",
+    "ru": "Следующее фото",
+    "es": "Foto siguiente",
+    "fr": "Photo suivante"
+  },
+  "mp_view": {
+    "ko": "크게 보기",
+    "en": "View large",
+    "ja": "大きく見る",
+    "ru": "Открыть крупно",
+    "es": "Ver en grande",
+    "fr": "Voir en grand"
+  },
+  "mp_pick": {
+    "ko": "사진 고르기",
+    "en": "Choose a photo",
+    "ja": "写真を選ぶ",
+    "ru": "Выбрать фото",
+    "es": "Elegir foto",
+    "fr": "Choisir une photo"
+  },
   "photo_alt": {
     "ko": "사진 {n}",
     "en": "Photo {n}",

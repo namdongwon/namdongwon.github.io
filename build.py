@@ -1803,15 +1803,39 @@ def render(site, poem, videos, photos, lang="ko"):
         first = (hd or (p.get("where") or "").split("\n")[0]).strip()
         for k, f in enumerate(files):
             c = item_color(p, k, f)
-            lab = f'{alts[i]} — {k + 1} / {len(files)}' if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
+            name = alts[i] if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
+            lab = f'{name} — {k + 1} / {len(files)}' if k == 0 else name
             lang_ = ' lang="ko"' if tr_ and re.search("[가-힣]", lab) else ""
             ww, wh = out_size(f, 480)
             xc = html.unescape(f'{p.get("date", "")}\t{first}')  # 띠 아래 캡션 — 날짜 · 캡션 첫 줄만(색 이름 없음)
             ko_xc = ' data-xl="ko"' if tr_ and re.search("[가-힣]", first) else ""
-            xs.append((strip_key(c), i, k, f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}>'
-                                       f'<img src="{wsrc(f)}" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="(min-width: 768px) 440px, 62vw" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></button>'))
+            src = wsrc(f)
+            # 12/16 통합 모바일 시안 — 좁은 창은 색 띠 사진의 주소를 고르지 않고, 미리보기와 양옆만 받음.
+            strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
+                     f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
+                     f' data-mp-src="{src}" data-mp-name="{e(name)}"><picture>'
+                     f'<source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {src} 480w" sizes="440px">'
+                     f'<img alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture></button>')
+            xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
-    xs_strips = "".join(x for _, _, _, x in xs)
+    xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1) for j, x in enumerate(xs))
+    mp_stage = mp_controls = mp_scrub = mp_hint = ""
+    if xs:
+        _, i, k, _, tone, src, name, name_lang = xs[0]
+        total = len(xs)
+        band = ",".join(f"{x[4]} {100 * j / total:.2f}% {100 * (j + 1) / total:.2f}%" for j, x in enumerate(xs))
+        mp_stage = (f'<button class="mp-stage" type="button" data-i="{i}" data-k="{k}" aria-haspopup="dialog"'
+                    f' aria-labelledby="mp-name mp-action" style="--mp-c:{tone}"><picture>'
+                    f'<source media="(max-width: 767px)" srcset="{src}">'
+                    '<img alt="" decoding="async" fetchpriority="high"></picture>'
+                    f'<span class="sr" id="mp-name"{name_lang}>{e(name)}</span><span class="sr" id="mp-action">{t("mp_view")}</span></button>')
+        mp_controls = (f'<div class="mp-ctl"><button class="mp-prev" type="button" aria-label="{t("mp_prev")}" disabled>←</button>'
+                       f'<p class="mp-n" aria-live="polite" aria-atomic="true"><span>1</span><small>/ {total}</small></p>'
+                       f'<button class="mp-next" type="button" aria-label="{t("mp_next")}"{" disabled" if total == 1 else ""}>→</button></div>')
+        mp_scrub = (f'<div class="mp-scrub" tabindex="0" role="slider" aria-label="{t("mp_pick")}" aria-valuemin="1"'
+                    f' aria-valuemax="{total}" aria-valuenow="1" style="--mp-band:linear-gradient(90deg,{band})">'
+                    f'<i aria-hidden="true"></i><b aria-hidden="true" style="left:{50 / total:.4f}%"></b></div>')
+        mp_hint = f'<p class="mp-hint" aria-hidden="true">{t("wall_label", n=total)}</p>'
 
     # 영상 칸 — 최신 한 편 크게 + 지난 편은 차례처럼(편 번호 없음)
     ch, items, kinds = {**S["channel"], "url": link_url(site, S["channel"]["link"])}, V["items"], L["kinds"]
@@ -2854,7 +2878,9 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
     <div class="wall xs"><div class="wl"><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}</div>
+      {mp_stage}{mp_controls}
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
+      {mp_scrub}{mp_hint}
       </div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
