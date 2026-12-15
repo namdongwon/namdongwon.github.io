@@ -630,6 +630,7 @@
   // 휴대폰 메뉴 단추(11/1 밤 동원 버튼 "B 메뉴 단추" — 방명록을 더하면 메뉴 다섯이 휴대폰 한 줄에 안 들어가, 명품 사이트 휴대폰 꼴로): 띠 왼쪽 '메뉴'를 누르면 띠 아래로 쪽 목록(#mnu).
   // 여는 동안 띠와 목록 밖은 inert(Tab이 목록 뒤로 새지 않게 — 찾기 창과 같은 꼴) · 쪽 스크롤 멈춤 · 다시 누르거나 Esc면 닫고 단추로 · 찾기를 열거나(돋보기 · ⌘K) 768px 위로 넓어지면 닫음
   const mb = document.querySelector(".top .mb"), mnu = document.getElementById("mnu");
+  let closeMobileMenuForSearch = () => null;
   if (mb && mnu) {
     const head = mb.closest(".top");
     const menu = on => {
@@ -641,6 +642,11 @@
       H.classList.toggle("mnu-on", on);
       [...document.body.children].forEach(el => { if (el !== head && el !== mnu && el.tagName !== "SCRIPT") el.inert = on; });
     };
+    closeMobileMenuForSearch = () => {
+      if (mnu.hidden) return null;
+      menu(false);
+      return mb;
+    };
     mb.addEventListener("click", ev => {
       const on = mnu.hidden;
       menu(on);
@@ -649,7 +655,6 @@
     addEventListener("keydown", ev => {
       if (mnu.hidden) return;
       if (ev.key === "Escape") { menu(false); mb.focus(); }
-      else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") menu(false);  // 찾기 창보다 먼저 닫음(찾기가 쪽 나머지를 inert로 돌리고 닫을 때 풀기 때문)
     }, true);
     head.addEventListener("click", ev => { if (ev.target.closest(".sq")) menu(false); }, true);
     // 휴대폰 메뉴를 쓰는 조건(태블릿 포함 — 11/18 · style.css와 같은 조건): 넓은 창 메뉴 펼침 자리로 바뀌면 닫음
@@ -1559,10 +1564,10 @@
       scrollTo({ top: lockY, behavior: "instant" });
     };
     addEventListener("pageshow", ev => { if (ev.persisted && bs.position === "fixed" && srch.hidden) unlock(); });
-    const open = () => {
+    const open = (returnTo = document.activeElement) => {
       if (!srch.hidden) return;
       gaSent.clear();
-      from = document.activeElement;
+      from = returnTo;
       lockY = scrollY;
       Object.assign(bs, { position: "fixed", top: -lockY + "px", left: "0", right: "0", width: "100%" });
       srch.inert = false;
@@ -1604,7 +1609,7 @@
       el.focus({ preventScroll: true });
     };
     if (/^#p\d+$/.test(location.hash)) goTo(location.hash);  // 다른 쪽 찾기 결과로 사진 쪽에 온 사람(10/31 쪽 나누기 — photo/#p3) — 그 장으로 넘김
-    sq.addEventListener("click", open);
+    sq.addEventListener("click", () => open(sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
     const sclose = srch.querySelector(".sr-close");  // 넓은 창 아래 '검색 닫기'(11/15 시안 A) — 위 닫기와 같게
     if (sclose) sclose.addEventListener("click", () => srch.querySelector(".x").click());
@@ -1668,7 +1673,10 @@
     docOn("keydown", ev => {
       if (ev.key === "Escape" && !srch.hidden) { shut(true); return; }  // Esc는 문서에서 — 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 닫힘(10/28 점검 3)
       const other = [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && !d.hidden);  // 다른 창(게시물 · 「탁본」 한 장)이 열려 있으면 무시
-      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) { ev.preventDefault(); open(); }
+      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) {
+        ev.preventDefault();
+        open(closeMobileMenuForSearch() || document.activeElement);
+      }
     });
   }
 
