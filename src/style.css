@@ -1798,6 +1798,12 @@ html.sr-on .bt,html.mnu-on .bt,html.pv-on .bt{visibility:hidden}
 }
 @media (min-width:1024px){.bt{padding:0 64px}}  /* 맨 위 띠(.top 0 64px)와 같은 왼쪽 선 */
 :root[data-motion="reduce"] .bt{transition:none}@media (prefers-reduced-motion:reduce){.bt{transition:none}}
+/* 12/16 모바일 반응형 통합 시안 — 시집 탭 띠 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  nav.bt{height:var(--row);gap:4px;padding:0 calc(var(--mpad) - 10px);font-size:var(--m-14)}
+  nav.bt a{padding:0 10px}
+}
+
 /* 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im → 시안 랜딩목차시안_v1 'A 왼쪽 토스 꼴' · 같은 날 토스 다시 실측으로 맞춤): 막대 2px · 16px을 평소 .35배(약 5.6px — 11/16 동원 "이전 크기가 더 좋은 거 같아" · 토스 40px 꼴은 되돌림) ·
    줄 12px · 지금 칸 · 가리킨 칸은 먹 · 나머지 옅게 · 올리면 종 모양 물결(main.js가 --s) · 이름 12.5px 굵게(이전 크기) · 흰 막대 + difference(첫 화면 사진 위 · 어둡게도) · 넓은 창(1024~)만 */
 .si,.si-l{display:none}
@@ -2417,11 +2423,11 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 .gx-pill.near .cnt span{color:var(--ink)}
 .gx-bar .gbback{padding:6px 12px;font:400 12.5px/1 var(--sans);white-space:nowrap;transition:background-color .2s ease,border-color .2s ease}
 .gx-bar .gbback:active{transform:scale(.97)}
-.gx .gx-bar .send{flex:none;height:40px;padding:0 22px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:400 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background-color .25s ease,color .25s ease}
-.gx .gx-bar .send:hover{transform:translateY(-1px);box-shadow:0 8px 16px -8px rgba(17,17,17,.6)}
-.gx .gx-bar .send:active{transform:scale(.96);background:var(--ink);color:var(--bg)}
-.gx .gx-bar .send:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
-.gx .gx-bar .send:disabled{background:var(--line);color:var(--bg);opacity:1;cursor:default;transform:none;box-shadow:none}
+.gx .gx-fine .send{justify-self:end;height:40px;margin:4px 4px 5px;padding:0 22px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:400 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background-color .25s ease,color .25s ease}  /* 12/16 동원 — 동의 뒤 남기기 */
+.gx .gx-fine .send:hover{transform:translateY(-1px);box-shadow:0 8px 16px -8px rgba(17,17,17,.6)}
+.gx .gx-fine .send:active{transform:scale(.96);background:var(--ink);color:var(--bg)}
+.gx .gx-fine .send:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.gx .gx-fine .send:disabled{background:var(--line);color:var(--bg);opacity:1;cursor:default;transform:none;box-shadow:none}
 .gx-pill.open{width:min(680px,100%);height:252px;border-radius:20px}
 .gx .gx-pill.open textarea{height:calc(100% - 62px);padding:22px 30px;font-size:18px;line-height:1.7;white-space:pre-wrap;overflow:auto}
 .gx-pill.open .gx-go{opacity:0;pointer-events:none;transform:scale(.6)}
@@ -2436,7 +2442,7 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 @keyframes gx-draw{to{stroke-dashoffset:0}}
 @keyframes gx-vanish{to{opacity:0;transform:scale(.7)}}
 .gx-fine{display:grid;justify-items:center;gap:8px;max-width:560px;max-height:0;opacity:0;overflow:hidden;visibility:hidden;transition:max-height .45s var(--gx-e),opacity .3s ease,margin .45s var(--gx-e),visibility 0s .45s}
-.gx-pw.op .gx-fine{max-height:140px;opacity:1;margin-top:16px;visibility:visible;transition-delay:.15s,.15s,.15s,0s}
+.gx-pw.op .gx-fine{max-height:280px;opacity:1;margin-top:16px;visibility:visible;transition-delay:.15s,.15s,.15s,0s}
 .gx .gx-fine .gbn{margin:0;font:300 11px/1.7 var(--sans);color:var(--faint);word-break:keep-all;transition:color .9s ease}
 .gx .gx-fine .agree{display:inline-flex;gap:8px;align-items:flex-start;text-align:left;font:300 11px/1.6 var(--sans);color:var(--faint);word-break:keep-all;cursor:pointer;transition:color .9s ease}
 .gx .gx-fine .agree input{margin-top:2px;width:13px;height:13px;accent-color:var(--ink);flex:none;cursor:pointer}
@@ -2523,6 +2529,52 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 :root[data-motion="reduce"] .gx[data-sent] .gx-pill{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gx[data-sent] .gx-pill{visibility:hidden}}
 
+/* 12/16 모바일 반응형 통합 시안 — 방명록 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  main>#guestbook.gx{padding-left:var(--mpad-l);padding-right:var(--mpad-r)}
+  /* 꼬리표 — 11px → 14px */
+  #guestbook.gx>.label{margin-top:16px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em}
+  /* 무대 — 600px 고정 최소 높이 → 내용만큼(빈 흰 구간 줄임) · 첫 화면에 바닥글이 비치지 않게는 화면 높이 기준 */
+  #guestbook .gx-stage{min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}
+  #guestbook .gx-inv{padding-top:clamp(24px,6svh,56px)}
+  /* 빈 안내 — 24px 세 줄(14자) → 두 줄로 고르게 */
+  #guestbook :is(.gx-ask,.gx-done){font-size:clamp(21px,5.8vw,24px);line-height:1.55;text-wrap:balance}
+  #guestbook .gx-pw{margin-top:28px}
+
+  /* 접힌 칸 — 56px 그대로(48px↑) · 보조 화살표 40 → 44px */
+  #guestbook .gx-go{right:6px;top:5px;width:44px;height:44px}
+  #guestbook .gx-pill{height:56px}
+  #guestbook.gx .gx-pill textarea{padding:16px 60px 16px 22px;font-size:var(--m-17)}
+
+  /* 펼친 칸 — 296px → 232px(글 다섯 줄 남짓) · 키보드가 올라와도 동의 줄까지 보이게 */
+  #guestbook .gx-pill.open,html:not(.js) #guestbook .gx-pill{height:232px;border-radius:16px}
+  #guestbook.gx .gx-pill.open textarea{height:calc(100% - 64px);padding:18px 20px;font-size:var(--m-17);line-height:1.7}
+  #guestbook .gx-bar{height:64px;padding:0 8px 0 20px}
+  #guestbook .gx-bar::before{left:20px;right:20px}
+  /* 글자 수 12.5px 옅은 색 → 14px 진한 회색 · 남기기 13px/40px → 16px/48px */
+  #guestbook .gx-bar .cnt{font-size:var(--m-14);color:var(--muted)}
+  /* 쓰던 글 되돌리기 — 12.5px · 28px 높이 → 14px · 44px */
+  #guestbook .gx-bar .gbback{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:var(--m-14)}
+  #guestbook.gx .gx-fine .send{height:48px;padding:0 24px;border-radius:24px;font-size:var(--m-16)}
+
+  /* 안내 · 동의 — 11px 옅은 가운데 글 · 13px 상자 → 14px 진한 회색 · 왼쪽 정렬 · 24px 상자 · 줄 전체 44px */
+  #guestbook .gx-fine{justify-items:stretch;gap:4px;width:100%;max-width:none}
+  #guestbook .gx-pw.op .gx-fine{max-height:360px;margin-top:12px}
+  #guestbook.gx .gx-fine .gbn{padding:0 2px;font:400 var(--m-14)/1.6 var(--sans);color:var(--muted);text-align:left}
+  #guestbook.gx .gx-fine .agree{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 2px;
+                               font:400 var(--m-14)/1.6 var(--sans);color:var(--muted)}
+  #guestbook.gx .gx-fine .agree input{width:22px;height:22px;margin:0}
+  #guestbook.gx .gx-fine .gba-err,#guestbook.gx .gx-pw .msg{font-size:var(--m-14)}
+  #guestbook .gx-again{min-height:44px;font-size:var(--m-14)}
+
+  /* 글이 실린 뒤(읽기 화면) — 11~13px 번호 · 꼬리표 · 쪽수 · 넘김 선을 14px · 44px로 (지금은 6개 언어 모두 빈 상태라 화면 확인은 미확인) */
+  #guestbook .gx-no,#guestbook .gx-tag,#guestbook .gx-re .who,#guestbook .gx-meta,#guestbook .gx-count,#guestbook .gx-hint,#guestbook .gx-skip{font-size:var(--m-14)}
+  #guestbook .gx-sheet[data-len="xl"] .gx-txt{font-size:var(--m-16)}
+  #guestbook .gx-re .rp{font-size:var(--m-16)}
+  #guestbook .gx-segs button{height:44px}
+  #guestbook .gx-skip{min-height:44px}
+}
+
 /* ── 12/8 연락하기 B 길 고르기(동원 '연락하기는 B로 하자' — 시안 기준/브랜드 시안/연락쪽시안_v1/B_길고르기 · 레퍼런스 Prada 연락 · Ada Limón · Celine FAQ · Rauno · Claudia Rankine):
    길 세 칸(올리면 테두리가 먹으로 차오름 · 누르면 그 칸이 넓어지고 안내가 차례로 떠오름 · 상태 줄) · 닫힌 길 · 질문 칩(답은 그 줄 바로 아래 · 한 번에 하나) · 이름은 모두 ct- */
 .ct{--ct-e:cubic-bezier(.2,.75,.1,1)}
@@ -2564,6 +2616,29 @@ html:not(.js) .ct-hint{display:none}
 }
 :root[data-motion="reduce"] .ct,:root[data-motion="reduce"] .ct *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.ct,.ct *{animation:none!important;transition:none!important}}
+
+/* 12/16 모바일 반응형 통합 시안 — 연락 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  main>#contact.ct{
+    align-items:stretch;justify-content:flex-start;text-align:left;
+    padding:clamp(40px,7svh,64px) var(--mpad-r) 56px var(--mpad-l)}
+  /* 머리 — 88px 가운데 → 화면 폭에 맞춘 왼쪽 큰 제목(세리프 그대로) */
+  #contact.ct .ct-h{font-size:clamp(64px,21vw,92px);line-height:1;letter-spacing:-.04em}
+  /* 목록 — 줄마다 얇은 선, 이름과 값이 한 덩이 */
+  #contact .ct-ln{gap:0;margin-top:clamp(32px,5svh,48px);border-top:1px solid var(--rule)}
+  #contact .ct-i{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:2px;padding:14px 0 18px;border-bottom:1px solid var(--rule)}
+  /* 이름 — 줄 전체 폭이 누름 자리 · 화살표는 오른쪽 끝 */
+  #contact.ct .ct-w{display:flex;justify-content:space-between;width:100%;min-height:48px;padding:4px 0;font-size:clamp(22px,6.2vw,26px);line-height:1.3;text-align:left}
+  #contact .ct-w i{font-size:calc(20px * var(--fs,1));color:var(--muted)}
+  /* 값 — 13px 흐린 회색 → 16px 진한 회색, 왼쪽 정렬 */
+  #contact .ct-v{justify-content:flex-start;align-items:center;gap:8px 12px;padding:0;font-size:var(--m-16);line-height:1.6;letter-spacing:.01em;color:var(--muted)}
+  #contact.ct .ct-addr{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);overflow-wrap:anywhere;white-space:normal}
+  /* 복사 — 13px 옅은 글 → 44px 높이 테 단추(14px · 진한 회색) */
+  #contact.ct .ct-hint{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;
+                       font:500 var(--m-14)/1 var(--sans);letter-spacing:.02em;color:var(--muted)}
+  #contact .ct-i.said .ct-hint{border-color:var(--ink);color:var(--ink)}
+  #contact .ct-i.fail .ct-v{align-items:flex-start}
+}
 
 /* 12/8 시집 A+D(동원 "시집 페이지 맨 위에는 A 부분으로 하고 그 아래는 전부 D로" — 시안 기준/브랜드 시안/시집쪽시안_v1/A_고정덮기 · D_가로넘김):
    첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목 sticky · 차례 판 머리가 아래에 살짝 → 올라와 덮음 · 첫 화면 물러남) · 덮는 판부터 D(고정 가로 넘김 차례 · 「탁본」 펼쳐 읽기 · 사기) */
@@ -2750,6 +2825,71 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-hi{transform:none!important;opacity:1!important}
   :is(.bx-stage,.bx-rd,.bx-buy),:is(.bx-stage,.bx-rd,.bx-buy) *{animation:none!important;transition:none!important}
   :is(.bx-stage,.bx-rd,.bx-buy) *::before,:is(.bx-stage,.bx-rd,.bx-buy) *::after{animation:none!important;transition:none!important}
+}
+
+/* 12/16 모바일 반응형 통합 시안 — 시집 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  .bx-stage,.bx-buy{--bx-side:var(--mpad-l)}
+
+  /* ── 1. 첫 화면 — 148px 작은 표지 · 11px 흐린 '시집' · 21px 높이 밑줄 링크 → 큰 표지 · 14px 머리 · 52px 단추 ── */
+  .bx-stage>#home.bx-hero{padding:var(--top) var(--mpad-r) 12px var(--mpad-l)}
+  .bx-hi,.bx-tt{width:100%}
+  /* 표지 — 폭과 화면 높이 둘 다 보고 정함(키 낮은 폰에서도 단추까지 한 화면) */
+  .bx-cov{width:clamp(120px,min(46vw,23svh),210px)}
+  #home.bx-hero .hh{margin-top:clamp(20px,3.4svh,32px)}
+  #home.bx-hero .kick{font-size:var(--m-14);letter-spacing:.16em;color:var(--muted)}
+  #home.bx-hero .ht{margin-top:10px;font-size:clamp(40px,11.4vw,48px);line-height:1.18}
+  #home.bx-hero .hs{margin-top:14px;font-size:var(--m-18);line-height:1.65}
+  /* 사는 길 — 밑줄 글 링크 둘 → 한 줄 두 단추(책장에 꽂기 · 공유) + 그 아래 가는 곳(교보문고) */
+  #home.bx-hero .paths.pl{display:block;width:min(100%,340px);margin:24px auto 0}
+  #home.bx-hero .buyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+  #home.bx-hero .buyrow:not(:has(.shr:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+  #home.bx-hero .buy{display:flex;align-items:center;justify-content:center;gap:.35em;min-height:52px;padding:0 18px;
+                     border:1px solid var(--ink);border-radius:0;font:500 var(--m-16)/1.2 var(--sans);white-space:normal}
+  #home.bx-hero .buy::before{inset:0}
+  #home.bx-hero .buy.sb{background:var(--ink);color:var(--bg)}
+  #home.bx-hero button.buy.shr{padding:0 16px;background:none;color:var(--ink)}
+  #home.bx-hero .buy.shr svg{margin-left:.35em}
+  #home.bx-hero .whr{grid-column:1/-1;justify-self:center;margin-top:6px;font-size:var(--m-14)}
+  #home.bx-hero .whr .kbm{height:26px}
+
+  /* ── 2. 차례 — 15px 제목 · 13px 부 머리 · 13px 끝 두 편 → 17px · 14px · 16px, 줄마다 숨 ───────────── */
+  .bx-stage>#toc.bx-toc{padding:48px var(--mpad-r) 40px var(--mpad-l)}
+  .toc-h{margin-bottom:28px;font-size:clamp(28px,7.6vw,32px);line-height:1.2}
+  .toc4{gap:36px 20px}
+  .bx-part h3{margin-bottom:6px;padding-bottom:10px;font:500 var(--m-14)/1.4 var(--sans);letter-spacing:.08em;color:var(--muted)}
+  .bx-part li{padding:7px 0;font-size:var(--m-17);line-height:1.45;word-break:keep-all;text-wrap:balance}
+  /* 다른 언어판 — 번역 제목 아래 한국어 원제(12.5px 옅은 색) → 14px 진한 회색 · 한 칸 목록이라 줄 여백은 조금 좁게 */
+  .bx-part li small,.toc-tail small{margin-top:2px;font-size:var(--m-14);line-height:1.45;color:var(--muted)}
+  html:not(:lang(ko)):not(:lang(ja)) .bx-part li{padding:6px 0;text-wrap:pretty}
+  .toc-tail{flex-direction:column;gap:0;margin-top:36px;border-top:1px solid var(--rule)}
+  .toc-tail li{padding:12px 0;border-bottom:1px solid var(--rule);font:400 var(--m-16)/1.5 var(--serif);color:var(--ink)}
+
+  /* ── 3. 책 카드 — 132px 뒤표지 · 11~12.5px 정보 · 14px/1.9 소개 → 큰 뒤표지 · 16px 소개 · 15px 정보 ───── */
+  main>section.bx-buy{padding:56px var(--mpad-r) 72px var(--mpad-l)}
+  .bx-buy .bcap{font-size:var(--m-14);letter-spacing:.04em;color:var(--muted)}
+  .bx-buy .obj{--bw:clamp(150px,46vw,210px);margin:28px 0 8px}
+  .bx-buy .info{margin-top:28px}
+  .bx-buy .bstate{min-height:32px;padding:0 14px;font-size:var(--m-14)}
+  .bx-buy .bt2{font-size:clamp(22px,6vw,26px);line-height:1.45;word-break:keep-all}
+  /* 소개 — 긴 글: 16px · 줄 간격 1.8 · 한 줄 22~25자 · 낱말 단위 줄바꿈 */
+  .bx-buy .bx-tx{margin-top:20px;font-size:var(--m-16);line-height:1.8;word-break:keep-all;text-wrap:pretty}
+  .bx-buy .bx-ld{font-size:var(--m-16)}
+  /* 판 정보 — 12.5px 두 칸 → 15px, 이름 14px 진한 회색 */
+  .bx-buy .plab{margin-top:28px;font-size:var(--m-15);line-height:1.55}
+  .bx-buy .plab>div{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0}
+  .bx-buy .plab dt{font-size:var(--m-14);line-height:1.65;color:var(--muted)}
+  .bx-buy .plab dd{word-break:keep-all;overflow-wrap:anywhere}
+  .bx-buy .note{font-size:var(--m-14)}
+  /* 사는 단추 — 14px → 16px, 높이 56px, 오른쪽 작은 글 11px → 14px */
+  .bx-buy .cta{height:auto;min-height:56px;margin-top:28px;font-size:var(--m-16);line-height:1.3}
+  .bx-buy .cts{font-size:var(--m-14)}
+}
+
+/* 아주 좁은 폭(≤359px) — 차례 두 칸이 130px라 긴 제목이 세 줄 → 글자 16px · 칸 사이 16px */
+@media (max-width:359px){
+  .toc4{column-gap:16px}
+  .bx-part li{font-size:var(--m-16)}
 }
 
 /* 12/8 유튜브 E+C(동원 "유튜브는 편상세 e로 가자 · 근데 다음편이라는 마지막 세션은 c의 필름띠로 대체" — 시안 기준/브랜드 시안/영상쪽시안_v1/E_편상세 · C_필름띠):
