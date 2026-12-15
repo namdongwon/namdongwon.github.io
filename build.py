@@ -1900,6 +1900,15 @@ def render(site, poem, videos, photos, lang="ko"):
         s_alt = (u.get("stills_alt") if isinstance(u.get("stills_alt"), list) else str(u.get("stills_alt") or "").split("\n"))
         alt_i = lambda i: e(s_alt[i].strip()) if i < len(s_alt) and s_alt[i].strip() else t("vx_still_alt", title=e(ttl_plain), n=i + 1)  # noqa: E731
         st_src = [f"{P}assets/img/stills/{i}.jpg" for i in range(1, n_st + 1)]
+        def still_image(i, first_view=False):
+            loading = 'fetchpriority="high"' if first_view else 'loading="lazy" decoding="async"'
+            img = f'<img src="{st_src[i]}" alt="{alt_i(i)}" width="1280" height="720" {loading}>'
+            if i != 0:
+                return img
+            # 첫 장면은 위 사진과 스틸 띠가 같은 모바일 파일을 공유해요.
+            return (f'<picture><source media="(max-width: 767px)" type="image/webp" srcset="{P}assets/img/stills/1-768.webp">'
+                    f'{img}</picture>')
+
         cr_src = e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", "")))  # 출처 — 머리말(출처: · Stills courtesy of …)을 뗀 이름만
         chaps = t("vx_chaps").split("|")
         meta_k = t("vx_meta").split("|")
@@ -1916,9 +1925,9 @@ def render(site, poem, videos, photos, lang="ko"):
                 (cred_k[5], e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", ""))), ""), (cred_k[6], e(S["name"]), e(ch["name"]))]
         cred_dl = "".join(f'<div class="r" style="--d:{.04 * i + .05:.2f}s"><dt>{k}</dt><dd><span{ja_(html.unescape(v))}>{v}</span>{f"<small{ja_(html.unescape(sm))}>{sm}</small>" if sm else ""}</dd></div>'
                           for i, (k, v, sm) in enumerate(cred) if v)
-        strip = "".join(f'<figure class="sl" data-i="{i}"><div class="im"><img src="{s}" alt="{alt_i(i)}" width="1280" height="720" loading="lazy" decoding="async"></div>'
+        strip = "".join(f'<figure class="sl" data-i="{i}"><div class="im">{still_image(i)}</div>'
                         f'<figcaption class="cp3"><span><b>{t("vx_still", n=f"{i + 1:02d}")}</b> · {vq(u["title"], u.get("kind", "영화"))}</span><span>{cr_src}</span></figcaption></figure>'
-                        for i, s in enumerate(st_src))
+                        for i in range(n_st))
         dots = "".join(f'<button type="button" aria-label="{t("vx_still", n=i + 1)}"></button>' for i in range(n_st))
         roll = lambda n: "".join(f"<i>{k:02d}</i>" for k in range(n))  # noqa: E731
         # C 필름 띠 — 001은 글자 카드(스틸은 위 스틸 장에만 · 같은 그림 두 번 없음) · 002~020은 lineup
@@ -1971,7 +1980,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<div class="foot"><span class="l">{t("vx_reel_hint")}</span><span class="toast" role="status"></span><span class="rr">{tally}</span></div></div></section>')
         vx_sec = f"""  <section id="video" class="vx" aria-labelledby="video-t">
     <h2 class="sr" id="video-t">{e(ch["name"])}</h2>
-    <div class="vx-hero"><div class="ph"><picture><source media="(max-width: 767px)" type="image/webp" srcset="{P}assets/img/stills/1-768.webp"><img src="{st_src[0]}" alt="{alt_i(0)}" width="1280" height="720" fetchpriority="high"></picture></div><div class="shade"></div>
+    <div class="vx-hero"><div class="ph">{still_image(0, first_view=True)}</div><div class="shade"></div>
       <p class="tl fade">{e(ch["name"])} <i>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
       <div class="body"><p class="eyebrow fade"><span class="dot"></span>{t("vx_eyebrow", no="001", kind=kind_t)}</p>
         <h3 class="vx-ti"><span class="mask"><span>{vq(u["title"], u.get("kind", "영화"))}</span></span></h3>
