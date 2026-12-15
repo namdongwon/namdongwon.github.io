@@ -1587,7 +1587,12 @@
       H.classList.remove("sr-on");
       if (!leaving) unlock();  // 다른 쪽으로 떠나는 길이면 풀지 않음 — 떠나는 순간 쪽이 튀면 쪽 넘김 장면(View Transition)이 끊겼음 · 뒤로 가기로 돌아오면 pageshow에서 풂
       others(false);
-      if (back) (from && from !== document.body ? from : sq).focus({ preventScroll: true });  // 포커스 없이(⌘K) 열었으면 돋보기로 · 화면은 그대로(10/28 점검 1 — 맨 위 띠의 돋보기로 포커스가 가며 쪽이 400px쯤 위로 튀었음)
+      if (back) {
+        // 검색 중 창이 넓어져 모바일 메뉴 단추가 사라졌다면 돋보기로 돌아감.
+        const visibleFrom = from && from !== document.body && from.getClientRects().length
+          && !from.closest("[inert]") && getComputedStyle(from).visibility === "visible";
+        (visibleFrom ? from : sq).focus({ preventScroll: true });
+      }
     };
     // 결과로 가기 — 사진은 그 장으로 넘기고, 나머지는 그 줄을 화면 가운데에 두고 잠깐 옅은 바탕
     const goTo = href => {
