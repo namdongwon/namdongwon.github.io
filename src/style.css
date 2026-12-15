@@ -2201,6 +2201,102 @@ main>#me.hub{display:block;padding:0 0 64px}
 }
 .foot .colo .ctl dd>div{display:flex;align-items:center}  /* 11/28 줄 맞춤 전수 — 단추 줄(화면 · 글자)을 줄글 가운데(vertical-align:middle) 대신 상자 가운데로: '글자' 이름과 가 · 가 · 가가 1.2px 어긋났음 */
 
+/* 12/16 모바일 반응형 통합 시안 — 홈 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+
+  /* ── 1. 첫 화면(.tk) — 겹쳐 놓던 절대 배치를 위→아래 한 줄 흐름으로 ───────────────── */
+  .tk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"w" "p" "s" "ab" "l" "c";align-content:start;
+      height:auto;min-height:0;padding:10px var(--mpad-r) 28px var(--mpad-l)}
+  /* 이름 — 인물 위가 아니라 인물 앞(위) 줄에 따로 두어 'nam dongwon' 전체가 읽힘
+     색: 원래 #ececec(1.18:1)는 너무 옅고, 1차 시안 잉크 22%(≈#cbcbcb · 1.63:1)는 무거움 → 잉크 15%(≈#dbdbdb)로 '읽히되 가벼운' 사이값 */
+  .tk-w{grid-area:w;position:relative;inset:auto;margin:0;
+        font-size:calc((100vw - 2 * var(--mpad)) * .2397);line-height:.86;text-align:center;
+        color:color-mix(in srgb,var(--ink) 15%,var(--bg))}
+  /* 인물 — 원래처럼 크게(화면 높이 40%, 1차 시안 36%) · 가운데에서 약간 왼쪽 · 이름 아래에서 시작(‘g’ 꼬리만큼 띄움) · 아래는 그대로 흐려짐 */
+  .tk-p{grid-area:p;position:relative;top:auto;left:-6vw;justify-self:center;
+        height:clamp(290px,40svh,370px);width:auto;max-width:none;
+        margin:calc((100vw - 2 * var(--mpad)) * .2397 * .2) 0 0}
+  /* CREATIVE STUDIO — 인물 바로 아래, 흐려지는 끝자락에 걸쳐 한 줄 머리글 → 바로 이어 소개 글(같은 왼쪽 선) */
+  .tk-s{display:contents}
+  .tk-s .s{grid-area:s;position:relative;z-index:1;justify-self:start;margin:-28px 0 0;
+           font-size:clamp(22px,6.6vw,28px);line-height:1.1;white-space:nowrap}
+  .tk-s .s span{display:inline}.tk-s .s span+span{margin-left:.28em}
+  /* 소개 글 — 156px 좁은 칸 11px → 화면 폭 16px(한 줄 약 22자) */
+  .tk-s .ab{grid-area:ab;display:block;max-width:24em;margin:10px 0 0;
+            font:400 var(--m-16)/1.65 var(--sans);color:var(--muted);word-break:keep-all}
+  /* 시집 — 얇은 선으로 구역을 나누고 글을 키움 */
+  .tk-l{grid-area:l;position:relative;left:auto;bottom:auto;max-width:none;margin-top:22px;padding-top:20px;border-top:1px solid var(--rule)}
+  .tk-l .k{margin-bottom:10px;font-size:var(--m-14);line-height:1.4}
+  .tk-l .tt{font-size:clamp(20px,5.4vw,23px);line-height:1.45;word-break:keep-all}
+  .tk-btn{min-height:52px;margin-top:20px;font-size:var(--m-16)}
+  /* 시계 — 오른쪽 구석 작은 두 줄 → 한 줄(시각 · 도시), 14px */
+  .tk-c{grid-area:c;position:relative;right:auto;bottom:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+        margin-top:18px;font-size:var(--m-14);text-align:left}
+  .tk-c .tm{display:inline}
+  .tk-c .ct{display:inline;margin:0;font-size:var(--m-14);color:var(--muted)}
+
+  /* ── 2. 소개(.hi) — 한 화면 높이 · 큰 연도 장식 겹침 · 긴 실 → 머리글 묶음 + 짧은 실 ──── */
+  .hub .hi{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;column-gap:12px;
+           min-height:0;padding:72px var(--mpad) 0}
+  .hub .hi>*{grid-column:1/-1;justify-self:center}
+  /* ‘1995—2027 | 소개’ 한 줄 — 연도는 About Me 뒤에 겹쳐 흐리게 깔지 않고 읽히는 글로 */
+  .hub .hi .hi-yrs{grid-column:1;justify-self:end;align-self:center;z-index:auto;margin:0;
+                   font:600 var(--m-14)/1.4 var(--sans);letter-spacing:.12em;color:var(--muted)}
+  .hub .hi .label{grid-column:2;justify-self:start;align-self:center;gap:12px;margin:0;font-size:var(--m-14);line-height:1.4;color:var(--muted)}
+  .hub .hi .label::before{content:"";width:1px;height:12px;background:var(--line)}
+  .hub .hi .h2{margin-top:14px;font-size:clamp(44px,12vw,54px);line-height:1.1}
+  .hub .hi .bio{max-width:20em;margin-top:18px;font-size:var(--m-18);line-height:1.7}
+  .hub .hi-line{height:48px;margin-top:32px}
+
+  /* ── 3. 연표(.yt) — 연도 12.5px 흐린 회색 → 14px · 줄 사이 숨 ───────────────────── */
+  .hub .years.chron{padding:0 var(--mpad-l)}
+  .hub .yt{margin:24px 0 32px;padding:16px 0 8px}
+  .hub .yt-h{grid-template-columns:60px minmax(0,1fr);padding-bottom:14px;font:400 var(--m-14)/1.6 var(--sans)}
+  .hub .yt-h span:first-child{color:var(--muted)}
+  .hub .yt-h span:last-child{color:var(--ink)}
+  .hub .yt-r{grid-template-columns:60px minmax(0,1fr);padding:16px 0}
+  .hub .yt-y{padding:5px 0 0;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em;color:var(--muted)}
+  .hub .yt p{font-size:clamp(17px,4.5vw,19px);line-height:1.6}
+
+  /* ── 4. 다섯 칸(.gps) — 132px 칸 · 11px 번호 · 사진 위 낮은 대비 → 큰 칸 · 부제 · 글 뒤 어둠 ── */
+  .hub .gps{padding:8px var(--mpad-r) 56px var(--mpad-l)}
+  .gps-row{gap:12px}
+  .gp{height:clamp(156px,44vw,184px)}
+  .gp-tx{left:20px;right:20px;bottom:18px}
+  .gp-lab{font-size:var(--m-14);letter-spacing:.08em}
+  .gp-st{margin-top:10px}
+  .gp-big{font-size:clamp(24px,6.4vw,28px);line-height:1.2}
+  .gp-more{display:block;margin-top:6px}
+  .gp-more .gp-go{display:none}
+  .gp-t{display:block;font:400 var(--m-15)/1.45 var(--sans);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 시집 칸 — 책갈피 막대를 가운데에서 오른쪽 끝으로 옮겨 글이 넓게 씀 → 제목 2줄 · 다른 칸과 같은 높이(위 검은 띠와 실은 그대로) */
+  .gp-back i{left:auto;right:28px;transform:none}
+  .gp-book .gp-tx{right:60px}
+  .gp-book .gp-t{white-space:normal;text-wrap:balance}
+  /* 로코코 칸 — 표장을 오른쪽 위로 올려 부제와 겹치지 않게 */
+  .gp-rl{top:18px;transform:none}
+  .gp-rl img{width:56px;height:56px}
+  /* 사진 위 흰 글 — 글이 놓이는 아래 절반을 더 어둡게(4.5:1 목표) */
+  .gp-photo::after,.gp-video::after{background:linear-gradient(rgba(0,0,0,0) 6%,rgba(0,0,0,.64) 42%,rgba(0,0,0,.84))}
+  /* 영상 출처 — 11px → 14px, 위쪽 어둠을 진하게 */
+  .gp-video::before{height:64px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.62) 55%,transparent)}
+  .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
+}
+
+/* 아주 좁은 폭(≤359px) — 연표 글칸이 220px로 좁아 ‘출간’ 한 낱말이 따로 떨어짐 → 연도를 글 위로 올려 글이 전체 폭을 씀 */
+@media (max-width:359px){
+  .hub .yt-h{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "m"}
+  .hub .yt-r{grid-template-columns:minmax(0,1fr);grid-template-areas:"y" "l" "m";padding:14px 0}
+  .hub .yt-y{padding:0 0 4px}
+}
+
+/* 첫 화면 등장 — .tk-s를 display:contents로 풀어 상자가 없어졌으니 두 글에 같은 부드러운 등장을 따로 줌(동작 줄이기면 바로 보임) */
+@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+  :root.js:not([data-motion="reduce"]) .tk:not(.go) .tk-s>*{opacity:0}
+  :root.js:not([data-motion="reduce"]) .tk.go .tk-s .s{animation:tkSweep .9s var(--ease) .9s both}
+  :root.js:not([data-motion="reduce"]) .tk.go .tk-s .ab{animation:tkIn .4s ease 1.3s both}
+}
+
 /* ── 12/8 방명록 E 한 장씩(동원 '방명록 E로 하자' — 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩 · 레퍼런스 Lines · Readwise Daily Review · Cosmos):
    실린 글 0편이면 가운데 한 줄 + 알약 칸 · 실린 글은 한 편씩 종이 한 장(넘김 ← → · 키보드 · 밀기 · n / N · 칸 선 · 종이 더미 · 귀 접힘 · 낱말마다 올라오는 글) ·
    마지막 장 뒤 먹 끝 화면 + 알약. 상태는 section.gx[data-mode=empty|read|end](main.js) · 1편이면 data-one(화살표 · 더미 · n / N 숨김) · 이름은 모두 gx-(탁본 .sheet · 문의 .ask와 겹치지 않게) */
