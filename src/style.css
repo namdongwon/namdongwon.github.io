@@ -3860,9 +3860,8 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   /* ① 큰 미리보기 — 사진 비율(3:4) 그대로 칸 전체 · 받기 전에는 그 사진의 대표색이 칸 전체를 채움(반쪽 단색 없음) */
   #photo .mp-stage{position:relative;display:block;width:100%;max-width:calc(62svh * 3 / 4);aspect-ratio:3/4;margin:0 auto;padding:0;border:0;overflow:hidden;
                    background:var(--mp-c,var(--ph));cursor:zoom-in;-webkit-tap-highlight-color:transparent;transition:background-color .35s ease}
-  #photo .mp-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;object-fit:cover;opacity:0;transition:opacity .35s ease}
-  #photo .mp-stage img.ok{opacity:1}
-  html:not(.js) #photo .mp-stage img{opacity:1}
+  #photo .mp-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;object-fit:cover;transition:opacity .35s ease}
+  #photo .mp-stage img.mp-switching:not(.ok){opacity:0;transition:none}  /* 12/16 Lighthouse — 첫 사진은 소스가 준비되는 대로 · 선택을 바꿀 때만 페이드 */
   #photo .mp-stage:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
   /* ② 조작 줄 — ← · N / 100 · → (44×44) */

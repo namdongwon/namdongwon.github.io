@@ -1827,7 +1827,7 @@ def render(site, poem, videos, photos, lang="ko"):
         mp_stage = (f'<button class="mp-stage" type="button" data-i="{i}" data-k="{k}" aria-haspopup="dialog"'
                     f' aria-labelledby="mp-name mp-action" style="--mp-c:{tone}"><picture>'
                     f'<source media="(max-width: 767px)" srcset="{src}">'
-                    '<img alt="" decoding="async" fetchpriority="high"></picture>'
+                    '<img alt="" fetchpriority="high"></picture>'
                     f'<span class="sr" id="mp-name"{name_lang}>{e(name)}</span><span class="sr" id="mp-action">{t("mp_view")}</span></button>')
         mp_controls = (f'<div class="mp-ctl"><button class="mp-prev" type="button" aria-label="{t("mp_prev")}" disabled>←</button>'
                        f'<p class="mp-n" aria-live="polite" aria-atomic="true"><span>1</span><small>/ {total}</small></p>'

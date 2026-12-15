@@ -3279,6 +3279,7 @@
         stage.dataset.k = s.dataset.k;
         stageName.textContent = s.dataset.mpName;
         if (s.lang) stageName.lang = s.lang; else stageName.removeAttribute("lang");
+        stageImage.classList.add("mp-switching");
         stageImage.classList.remove("ok");
         stageSource.srcset = s.dataset.mpSrc;
         mpNumber.textContent = String(k + 1);
