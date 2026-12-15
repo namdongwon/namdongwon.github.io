@@ -3343,6 +3343,8 @@
     // 12/13 밤 동원 "마우스 오버 하지 않으면 한 5초 뒤에 똑같이" — 쉬는 동안 되풀이. 띠를 펼쳤거나(마우스 · 손가락 · 초점) 사진 창이 열렸거나
     // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
     const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
+    const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
+    const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
     let again = 0;
     const play = () => strips.forEach((s, j) => {
       const im = s.querySelector("img");
@@ -3351,8 +3353,11 @@
     });
     const later = ms => {
       clearTimeout(again);
+      again = 0;
+      if (dead || !canWave()) return;
       again = setTimeout(() => {
-        if (!xbar.isConnected || mobile.matches) return;  // 다른 쪽이나 모바일 색 칸으로 바뀌면 멈춤
+        again = 0;
+        if (!xbar.isConnected || !canWave()) return;
         const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
         const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || !!xbar.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));  // 초점은 키보드로 잡은 것만 — 사진 창을 닫고 돌아온 초점까지 세면 다시 안 흐름
         const go = seen && !busy;
@@ -3378,16 +3383,14 @@
       sessionStorage.removeItem("xs-peek");
       if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => s.dataset.mpSrc.split("/").pop().split(".")[0] === stem);
     } catch (x) { /* 저장소가 막힌 창 */ }
-    let waveObserver;
-    if (motion && !H.classList.contains("intro")) {
-      waveObserver = new IntersectionObserver(es => {
-        if (mobile.matches || !es.some(e => e.isIntersecting)) return;
-        waveObserver.disconnect();
-        waves = true;
-        play();
-        later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
-      }, { threshold: .3 });
-      if (!mobile.matches) waveObserver.observe(xbar);
+    const waveObserver = IntersectionObserver && new IntersectionObserver(es => {
+      if (!canWave() || !es.some(e => e.isIntersecting && e.intersectionRatio >= .3)) return;
+      waveObserver.disconnect();
+      waves = true;
+      play();
+      later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
+    }, { threshold: .3 });
+    if (waveObserver) {
       ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => {
         if (mobile.matches) return;
         if (ev.pointerType && ev.pointerType !== "touch") hand();
@@ -3408,7 +3411,29 @@
       });
       setCap(k < 0 ? null : strips[k], k < 0 ? "idle" : k);
     };
-    OFF.push(() => { hand(); clearTimeout(again); });
+    const stopWave = () => {
+      clearTimeout(again);
+      again = 0;
+      waveObserver?.disconnect();
+      sweep.forEach(a => a?.cancel());
+      sweep.length = 0;
+    };
+    const syncWave = () => {
+      if (!waveObserver) return;
+      if (!canWave()) {
+        stopWave();
+        if (reducedWave() && !mobile.matches) {
+          peek = -1;
+          if (peeking) { hand(); grow(-1); }
+        }
+        return;
+      }
+      if (waves) { if (!again) later(REST); }
+      else waveObserver.observe(xbar);
+    };
+    new MutationObserver(syncWave).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+    on(mobileReduce, "change", syncWave);
+    OFF.push(() => { hand(); stopWave(); });
     if (mobile.matches) {
       selectMobile(peek < 0 ? mobileIndex : peek, peek >= 0);
       peek = -1;
@@ -3417,18 +3442,16 @@
       if (mobile.matches) {
         const selected = on;
         hand();
-        clearTimeout(again);
-        sweep.forEach(a => { if (a) a.cancel(); });
-        if (waveObserver) waveObserver.disconnect();
         grow(-1);
         selectMobile(selected < 0 ? mobileIndex : selected);
         showStage();
       } else {
         clearTimeout(warm);
         strips[mobileIndex].removeAttribute("aria-current");
-        if (waves) later(REST); else if (waveObserver) waveObserver.observe(xbar);
       }
+      syncWave();
     }, o_());
+    syncWave();
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
     let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
