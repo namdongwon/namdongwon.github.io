@@ -3683,6 +3683,19 @@
   // 맨 위로(11/1 밤 — 고야드 실측): 360px 넘게 내리면 오른쪽 아래 동그라미가 나타나고, 누르면 맨 위로(동작 줄이기면 바로).
   // 키보드로 눌렀으면(detail 0) 맨 위 띠의 첫 링크로 초점을 옮겨 이어서 읽게. 자바스크립트가 없으면 숨은 채로(hidden)
   const toTop = document.querySelector(".totop");
+  const footerControls = document.querySelector("footer.foot .ff-bot");
+  if (toTop && footerControls && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)");
+    let intersects = false;
+    const showFooter = () => H.classList.toggle("ff-in", mobile.matches && intersects);
+    const observer = new IntersectionObserver(entries => {
+      intersects = entries[entries.length - 1].isIntersecting;
+      showFooter();
+    }, { rootMargin: "0px 0px -56px 0px" });
+    observer.observe(footerControls);
+    on(mobile, "change", showFooter);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-in"); });
+  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {

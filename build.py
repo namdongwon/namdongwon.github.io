@@ -125,7 +125,7 @@ EN_FIRST = "newsreader-first.woff2"  # 영어판 첫 화면 작은 판(10/27 점
 # 옮긴 판(TR)은 원고마다 한국어 옆 'en' · 'ja' 칸(같은 꼴) · ui.json은 {"ko", "en", "ja"}. 일본어판 짜임은 영어판을 따르고(원문 곁 한국어 · 대역 · 차례 접기), 표기는 일본어 관행(기울임 없음 · 『』「」 · 2026年11月1日)
 LANGS = ("ko", "en", "ja", "ru", "es", "fr")
 TR = ("en", "ja", "ru", "es", "fr")
-LANG3 = {"ko": "KOR", "en": "ENG", "ja": "JPN", "ru": "RUS", "es": "SPA", "fr": "FRA"}  # 바닥글 언어 고르개 글자(11/17 동원 토스 'KOR ▾' → 시안 기준/브랜드 시안/언어고르개화살표시안_v1 "B KOR 세 글자 (권장)") — ISO 639-2 세 글자 · hreflang 등 기계용은 두 글자 그대로
+LANG3 = {"ko": "KOR", "en": "ENG", "ja": "JPN", "ru": "RUS", "es": "SPA", "fr": "FRA"}  # 데스크톱 상단 언어 표기
 LANG_NAME = {"ko": "한국어", "en": "English", "ja": "日本語", "ru": "Русский", "es": "Español", "fr": "Français"}  # 스페인어판(11/10 동원 "스페인어로 가자" — 짜임 · 글꼴은 영어판, 표기는 RAE: 책 · 영화 기울임 · 시 «» · 1 de noviembre de 2026) · 프랑스어판(11/10 동원 "스페인어 하고 바로 프랑스어" — 같은 짜임, 표기는 프랑스 조판: « » 안 · ; : ! ? 앞 좁은 붙임 공백 · 1er novembre 2026 · 1 000)  # 러시아어판(11/6 동원 "지인들이 러시아인들이 있어서" → "만들기 (권장)")  # 판권면 '언어' 줄 · 처리방침 다른 판 링크 — 낱말은 그 말 그대로
 # 일본어판 글꼴(11/1 동원 버튼 "A 源ノ明朝 (권장)" — 시안 기준/브랜드 시안/일본어판_글꼴시안_v1_휴대폰.png): 본명조 자리는 Source Han Serif JP(Light · Regular · Bold),
 # Pretendard 자리는 Pretendard JP(Light · Regular · SemiBold — Regular는 11/2 본문 고딕) — 기준/폰트/일본어/. 둘 다 OFL 예약 이름('Source' · 'Pretendard')이 있어 줄인 판 이름을 NDW Serif JP · NDW Sans JP로 바꿈(rename_font).
@@ -2336,8 +2336,14 @@ def render(site, poem, videos, photos, lang="ko"):
     # 언어(10/31 동원 "언어 설정 하단 푸터로 빼" · 11/1 세 판 '한국어 · English · 日本語') — 아래 띠 왼쪽: 지금 판은 먹 글자 · 다른 판은 그 쪽의 같은 자리로(~L:말~)
     # 11/9 네 개 나열 → '🌐 KO ▾' 하나 + 위로 펼침(동원 레퍼런스 그림 · 목업 기준/브랜드 시안/푸터언어고르기시안_v1 → "A 지구본 (권장)") · 펼친 목록엔 국기(11/10 동원 — 위 FLAG_ICON)
     # <details>라 스크립트 없이도 열림(처리방침 · 404처럼 main.js 없는 쪽도 같음) · 바깥 누름 · Esc로 닫기는 main.js · 고른 판의 ✓는 CSS(글자에 섞지 않음)
-    langs = (f'<details class="lsw"><summary><span class="sr">{t("lng_pick")}: </span>{GLOBE_ICON}<span lang="{lang}">{LANG3[lang]}</span>{CARET_ICON}</summary>'
-             f'<ul>{"".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])}</ul></details>')  # 11/20 동원 "지금 순서는 좋거든? 대신에 … 그 언어를 선택했을때 위치가 맨 위로" — 고른 판을 맨 위로, 나머지는 원래 차례(한 · 영 · 일 · 러 · 스 · 프)
+    # 11/20 동원 — 현재 언어부터. 12/16 동원 — 바닥글은 메뉴와 같은 말 이름.
+    lang_items = "".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])
+
+    def language_picker(label, classes, icon=""):
+        return (f'<details class="{classes}"><summary><span class="sr">{t("lng_pick")}: </span>'
+                f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{lang_items}</ul></details>')
+
+    langs = language_picker(LANG_NAME[lang], "lsw", GLOBE_ICON)
     # 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
     # 한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남) + 바닥 한 줄(저작권 | 둘러보기 8 | 안내 …… 아이콘 셋 | 설정 ∧ | 언어 ∧).
     # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
@@ -2958,7 +2964,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 맨 위 띠(10/31 동원 "gnb 이거 있잖아 가운데로 넣어" · "언어 설정 하단 푸터로 빼"): 이름 | 메뉴 넷(가운데) | 찾기 · [연락하기] — 언어는 바닥글 판권면 '언어' 줄로
         # 11/18 맨 위 줄 언어(동원 "gnb 검색 옆에다 두는 게 나을까?" → 시안 기준/브랜드 시안/UX여섯째시안_v1/⑭ → "A는 좋긴한데 … 검색 오른쪽 왼쪽" → 버튼 "A-2 검색 왼쪽 (권장)"):
         # 바닥글과 같은 '🌐 KOR ▾'를 찾기 왼쪽에 · 목록은 아래로 펼침(.lsw-top) · 넓은 창(메뉴가 보이는 폭)에서만 — 휴대폰 · 태블릿은 메뉴 맨 아래 언어 줄 · 바닥글은 그대로
-        act = langs.replace('<details class="lsw">', '<details class="lsw lsw-top">', 1).replace(GLOBE_ICON, "", 1)  # 11/18 동원 "지구본 모양 뺄까? 토스처럼 글자만" — 맨 위 줄은 'KOR ▾' 글자만
+        act = language_picker(LANG3[lang], "lsw lsw-top")  # 11/18 동원 — 맨 위 줄은 'KOR ▾' 글자만
         act += f'<button type="button" class="sq" aria-label="{t("search_label")}" aria-haspopup="dialog">{SEARCH_ICON}<span class="sqt" aria-hidden="true">{t("search_label")}</span></button>'  # 사이트 안 찾기(10/26) · 11/18 1280부터 빈 칸 꼴(.sqt — NN/g 넓은 창은 보이는 글 칸)
         act += f'<a class="cta{" on" if k == "contact" else ""}" href="{link("contact")}"' + (' aria-current="page"' if k == "contact" else "") + f'>{t("nav_cta")}</a>'  # 연락하기 — 먹 채운 상자(연락 쪽에선 맨 위에서도 먹 — 지금 쪽 표시)
         # 휴대폰 메뉴 단추의 목록(11/1 밤 동원 버튼 "B 메뉴 단추"): 메뉴와 같은 쪽 · 같은 차례, 쪽 이름만 큰 명조로(동원 "url 은 빼") — 띠 밖(</header> 뒤)에 둠: 띠의 흐림(backdrop-filter)이 안쪽 fixed를 띠 높이에 가둠

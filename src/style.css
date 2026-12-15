@@ -331,6 +331,11 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 html{scroll-padding-top:calc(var(--top) + 12px)}  /* Tab · 건너뛰기로 간 자리가 맨 위 띠에 덮이지 않게 — 뒤로 Tab하면 '책장에 꽂기 ↗'가 띠 밑에 통째로 숨었음(10/27 점검, WCAG 2.4.11) */
 main>:is(section,article){padding:12px 20px 64px;scroll-margin-top:-12px}  /* 메뉴로 칸에 갈 때는 전처럼 띠 바로 아래(위 html 여백 띠+12px에서 12px를 뺌) */  /* 칸 높이는 첫 화면만(#home) — 칸 맞춤을 끈 뒤 남은 화면 높이 때문에 칸 사이가 84–312px로 들쭉날쭉했음(10/25 다듬기 가2) */  /* 휴대폰 좌우 여백 20px(10/24 ⑪ A — Le Cinéma Club · 타이포그래피 서울과 같은 값, 시집 제목 줄이 375px에서 한 줄). 컴퓨터는 64px */
 .label{display:flex;align-items:center;gap:12px;margin-top:8px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}  /* 꼬리표 한글 자간 .32 → .04em — '인 스 타 그 램'처럼 낱자로 흩어지던 것(10/29 그 밖 2) · 영어 대문자는 아래 .1em 그대로 */
+/* 12/16 모바일 반응형 통합 시안 — 공통 라벨 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  .label{font-size:var(--m-14)}
+}
+
 .label::after{content:"";flex:1;height:1px;background:var(--rule)}
 .h2{margin-top:36px;font:400 28px/1.2 var(--serif)}  /* 칸 제목(28 · 컴퓨터 40px)은 보통 굵기 — 크게 쓰는 제목은 얇게, 굵은 글씨는 작은 제목(작은 제목 · 맨 위 이름 · 탁본 한 장 제목)에만(10/26 한국어 ① B · 영어 ② A · 75곳 실측 · 10/29 채널 이름도 보통 굵기로 — 그 밖 3) */
 html:lang(ko) #poem .h2,html:lang(ja) #poem .h2{text-indent:-.65em}  /* 「탁본」 — 본명조 「의 앞 빈(보통 0.657 · 굵은꼴 0.649em)만큼 내어 걸어 부호 획을 안내 줄 첫머리에(10/24 · 10/26 본명조로 다시 잼). 영어판 제목은 부호 없음 */
@@ -747,6 +752,29 @@ html.sr-on{overflow:hidden}
 #photo{display:flex;flex-direction:column}
 
         /* HTML도 같은 차례(10/25 마지막 점검 ⑤ — Tab이 거꾸로 올라가지 않게) */
+
+/* 12/16 모바일 반응형 통합 시안 — 검색 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  /* ── 3. 검색 창 — 자리 글 잘림 · 11px 머리 · 닫기 30×25 · 줄 36px → 크기 맞춤 · 14px · 44×44 · 48px 줄 ── */
+  .srch .in{padding:8px var(--mpad-r) calc(40px + var(--sab) + var(--kb,0px)) var(--mpad-l)}
+  .srch .bar{gap:8px;padding:6px 0}
+  .srch .sgo{width:44px;height:44px;margin:0 -8px 0 -12px}
+  .srch input{height:44px;font-size:clamp(18px,4.9vw,21px)}
+  .srch .clr{width:44px;height:44px;margin:0 -8px 0 0}
+  .srch .x{display:grid;place-items:center;min-width:44px;height:44px;margin-right:-10px;padding:0 10px;font-size:var(--m-15);color:var(--ink)}
+  .sr-lab,.rc .sr-lab{margin-top:28px;font-size:var(--m-14);letter-spacing:.08em;line-height:1.4}
+  .sr-lab small{font-size:var(--m-14)}
+  .rc-n{margin-top:10px;font:400 var(--m-15)/1.5 var(--sans);color:var(--muted)}
+  .srch .sug a,.srch .sug button{min-height:48px;padding:12px 0;font-size:var(--m-18)}
+  .srch .sug i,.srch .sug .rk i{font-size:var(--m-14)}
+  .srch .sug button.rk,.srch .srh .sug button.rk{align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--rule);font-size:var(--m-16)}
+  .srch .sug .rk b{font-size:var(--m-15)}
+  .srch .sug.rks li:nth-child(n+4) .rk{color:var(--ink)}
+  .srch .sug.rks li:nth-child(n+4) .rk b{color:var(--muted)}
+  /* 맨 아래 ‘검색 닫기’ — 엄지가 닿는 자리에 하나 더(원래 마크업에 있던 단추를 모바일에서 보이게) */
+  .sr-foot{display:block;margin-top:32px}
+  .sr-close{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--btn-r,0);background:var(--bg);font:500 var(--m-15)/1 var(--sans);color:var(--ink);cursor:pointer}
+}
 
 /* ⑤ 영상 — 한 편 크게 + 차례 */
 .ch2{margin-top:30px}
@@ -1260,6 +1288,61 @@ html.sr-on{overflow:hidden}
 .mnu .mlang a,.mnu .mlang span{display:inline;padding:0;font:inherit;color:var(--ink);text-decoration:none}.mnu .mlang [aria-current]{font-weight:600}
 @media (hover:hover){.mnu .mlang a:hover{color:var(--muted)}}.mnu .mlang a:active{opacity:.6}
 @media (max-width:374px){.top .act{gap:8px;margin-left:8px}}
+/* 12/16 모바일 반응형 통합 시안 — 상단 막대 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  /* ── 1. 상단 막대 — 글자 12.5px · 실효 34px 누름 → 15px · 44×44 ─────────────────────── */
+  .js .top{min-height:var(--top);padding:0 max(calc(var(--mpad) - 10px),var(--sar)) 0 max(calc(var(--mpad) - 10px),var(--sal));column-gap:4px}
+  /* 메뉴 · 닫기: 글자 단추를 44×44 상자로(보이는 글은 그대로 왼쪽 줄에 맞춤) */
+  .js .top .mb{display:flex;align-items:center;min-width:44px;height:44px;padding:0 10px;font-size:var(--m-15);letter-spacing:.02em}
+  .top .mb::before{inset:0}
+  /* 검색: 아이콘은 20px 그대로, 누름 상자만 44×44 */
+  .js .top .sq{display:grid;place-items:center;width:44px;height:44px;margin:0}
+  .js .top .sq::before{inset:0}
+  /* 로고(글자 상표): 11px → 13px · 누름 높이 44 */
+  .js .top .logo{display:flex;align-items:center;height:44px;font-size:13px;letter-spacing:.16em}
+  .top .logo::before{inset:0 -6px}
+  /* 연락하기: 12.5px · 31px → 14px · 보이는 높이 36 + 위아래로 넓힌 누름 44 */
+  .js .top .act{display:flex;align-items:center;gap:2px;margin-left:0}
+  html.js .top .act a.cta{min-height:36px;margin:0 0 0 2px;padding:0 12px;font-size:var(--m-14);letter-spacing:.02em}
+  .top .act a.cta::before{inset:-4px -2px}
+}
+/* 아주 좁은 폭(≤389px) — 로고 · 연락하기 · 검색이 한 줄에 들어가게 로고만 조금 좁힘(12px 상표 글자 · 글이 아닌 표장) */
+@media (max-width:389px){
+  .js .top .logo{font-size:12px;letter-spacing:.12em}
+  html.js .top .act a.cta{padding:0 10px}
+}
+@media (max-width:359px){
+  .js .top .logo{letter-spacing:.08em}
+}
+
+/* 12/16 모바일 반응형 통합 시안 — 모바일 메뉴 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  /* ── 2. 열린 메뉴 — 큰 세리프 목록 · 언어는 13px 한 줄(누름 20px) → 두 칸 표 48px 줄 ───────── */
+  .mnu{padding:4px var(--mpad-r) calc(32px + var(--sab)) var(--mpad-l)}
+  .mnu a{padding:18px 0;font-size:clamp(24px,6.6vw,28px);line-height:1.25}
+  .mnu li.mxl>a{padding-right:56px}
+  .mnu .mxb{right:-10px;top:calc(50% - 24px)}
+  .mnu li:has(.mx:not([hidden])) .mxb{top:14px}
+  /* 펼친 미리 보기 — 11~13px 글을 14~15px로 */
+  .mnu .mx .mm-k{font-size:var(--m-14)}
+  .mnu .mx .mm-tc{font-size:var(--m-14)}
+  .mnu .mx .mm-n{font-size:var(--m-15);line-height:1.35}
+  .mnu .mx .mm-abs{font-size:var(--m-14);line-height:1.6}  /* 통합 때 더함 — 홈 '소개' 미리 보기 글 13px → 14px */
+  .mnu .mx .mm-xf a{font-size:var(--m-15)}
+  .mnu .mx .mm-plt b{font-size:var(--m-16)}
+  .mnu .mx .mm-plt small{font-size:var(--m-14);margin-top:2px}
+  .mnu .mx .mm-ph.mm-pl{height:72px}
+
+  /* 언어 — ‘🌐 언어’ 머리 + 여섯 말 이름을 두 칸 표로(줄마다 48px · 16px). 지금 말은 굵게 + 앞 점 */
+  .mnu .mlang{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:0;margin:28px 0 8px;padding-top:0;border-top:1px solid var(--line);font:400 var(--m-16)/1.3 var(--sans)}
+  .mnu .mlang .gl{grid-column:1/-1;justify-self:start;width:18px;height:18px;margin:20px 0 6px;color:var(--muted)}
+  .mnu .mlang a,.mnu .mlang span[aria-current]{display:flex;align-items:center;gap:10px;min-height:48px;padding:0;border-bottom:1px solid var(--rule);color:var(--ink)}
+  .mnu .mlang a::before,.mnu .mlang span[aria-current]::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+  .mnu .mlang span[aria-current]::before{background:var(--ink);box-shadow:none}
+  .mnu .mlang span[aria-current]{font-weight:600}
+}
+@media (max-width:359px){.mnu .mlang{column-gap:12px}}
+
 /* 바닥글 언어 줄(10/31 동원 '언어 설정 하단 푸터로') — 화면 줄 바로 아래, 지금 판은 먹 글자 · 다른 판은 밑줄 링크 */
 /* 11/9 네 개 나열 → '🌐 KO ▾' + 위로 펼침(동원 레퍼런스 그림 · 목업 푸터언어고르기시안_v1 "A 지구본 (권장)") — 펼친 상자만 둥근 모서리 · 옅은 그림자, 색은 먹 · 고른 판 굵게 + ✓ */
 .lsw{position:relative}
@@ -1487,6 +1570,13 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 .srch:not([hidden]),.cz-box:not([hidden]){animation:wopen .22s var(--e2)}  /* ④ 찾기 · 동의 창 열림 */
 @keyframes msh{from{clip-path:inset(0 0 100% 0)}}@keyframes mfd{from{opacity:0;transform:translateY(6px)}}.mnu:not([hidden]),.srch:not([hidden]){animation:msh .5s cubic-bezier(.2,0,0,1) both}.mnu:not([hidden]) ol,.srch:not([hidden])>.in{animation:mfd .3s .2s var(--e2) both}  /* ② 메뉴 · 찾기 시트 — 흰 면이 0.5초에 내려오고 글은 0.2초 늦게(11/4 동원 'B 시트가 내려오고 글' — 갤러리UX열_v1 02 · 로에베 실측) — 찾기는 위 wopen 대신 */
 :root[data-motion="reduce"] :is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}@media (prefers-reduced-motion:reduce){:is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}}
+/* 12/16 모바일 반응형 통합 시안 — 동작 줄이기에서 메뉴 글자·검색 단추도 즉시 바뀜 */
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  :is(header.top,.mnu,.srch) *{animation:none!important;transition:none!important}
+}
+@media (max-width:767px){
+  :root[data-motion="reduce"] :is(header.top,.mnu,.srch) *{animation:none!important;transition:none!important}
+}
 :root[data-motion="reduce"] .ficons a:hover{transform:none}
 :root[data-motion="reduce"] :is(.srch,.cz-box){animation:none}:root[data-motion="reduce"] .pv{transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){.ficons a:hover{transform:none}:is(.srch,.cz-box){animation:none}.pv{transform:none;filter:none}}
@@ -1560,6 +1650,28 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 @media (prefers-reduced-motion:reduce){.totop,.totop.on{transition:none}}
 .tobot{bottom:36px}.totop:not(.tobot){bottom:calc(36px + 34px)}@media (min-width:900px){.tobot{bottom:calc(72px + 22px)}.totop:not(.tobot){bottom:calc(72px + 22px + 34px)}}html.mu-on .tobot{bottom:calc(72px + 22px)}html.mu-on .totop:not(.tobot){bottom:calc(72px + 22px + 34px)}
 .totop.tobot{background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--ink) calc((1 - var(--p,0)) * 1turn),var(--line) 0) border-box!important}.tobot svg{transform:rotate(180deg)}  /* 11/28 맨 아래로(시안 맨밑으로단추시안_v1 A) — 맨 아래로가 맨 위로의 옛 자리를 받고 맨 위로는 22 + 12px 위로 · 올림 먹 채움은 맨 위로와 같음 · 고리: 맨 위로는 내려온 만큼, 맨 아래로는 남은 만큼(둘을 더하면 늘 한 바퀴 — 11/28 동원 "왜 아래는 저거 선 안 채워져" → "남은 만큼") */
+/* 12/16 모바일 반응형 통합 시안 — 위 · 아래 단추 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  .totop{right:var(--fab-r);width:var(--fab);height:var(--fab)}
+  .totop::before{inset:calc((var(--fab) - var(--tap)) / 2)}  /* 실효 44×44 */
+  .totop svg{width:12px;height:8px;stroke-width:1.4}
+  .tobot{bottom:calc(var(--fab-b) + var(--sab))}
+  .totop:not(.tobot){bottom:calc(var(--fab-b) + var(--tap) + var(--fab-gap) + var(--sab))}
+  /* 음악 재생 줄이 있으면 그 위로 — 줄 높이(--dock-h, 안전 여백 포함) + 12px. 줄이 두 줄로 커져도 따라감 */
+  html.mu-on .tobot{bottom:calc(var(--dock-h) + 12px)}
+  html.mu-on .totop:not(.tobot){bottom:calc(var(--dock-h) + 12px + var(--tap) + var(--fab-gap))}
+  /* 재생 줄이 바닥글 · 본문 끝을 가리지 않게(바닥글만 — 영상 '.vx-reel .foot'와 이름이 같아 footer로 좁힘) */
+  html.mu-on footer.foot .ff-bot{padding-bottom:calc(28px + var(--dock-h))}
+  html.mu-on footer.foot{padding-bottom:0}  /* 원래 style.css의 72px 대신 아래 줄로 */
+  html.mu-on{scroll-padding-bottom:var(--dock-h)}
+  /* 바닥글 정보 칸(.ff-bot)이 단추 자리(화면 아래 60~156px)에 들어오면 위 · 아래 단추를 감춤(통합 때 찾은 겹침:
+     '맨 위로' 단추가 바닥글 '언어 · 쿠키 설정'을 덮음). 바닥글 맨 위 'NAMDONGWON.COM'이 이미 '맨 위로' 링크라 기능은 그대로.
+     감추기는 기존 .totop 투명도 전환(.3s)을 그대로 씀 — 동작 줄이기면 바로 */
+  html.ff-in .totop.on{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){html.ff-in .totop.on{transition:none}}
+@media (max-width:767px){:root[data-motion="reduce"].ff-in .totop.on{transition:none}}
+
 /* 당겨서 새로 고침(11/5 — 앱 안 브라우저 · 홈 화면 앱만, main.js가 만듦) · 11/14 살 여덟 개(시안 당겨서새로고침시안_v1 A) — 아이폰은 당겨 생긴 위 빈 칸 가운데, 아니면 띠 아래 · 당긴 만큼 살이 하나씩 · 놓으면 돎(0.8초에 한 바퀴 · 살마다 옅어짐) */
 .ptr{position:fixed;left:50%;top:0;z-index:44;width:26px;height:26px;margin-left:-13px;opacity:0;pointer-events:none;transition:opacity .15s}
 .ptr.on{opacity:1}
@@ -1592,6 +1704,24 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 /* 지난번 뒤 새로 생긴 것 점(11/3 '다정한 UX' ⑥ — 목업 새것점시안_v1 'A 먹 점 6px (권장)'): 메뉴 이름 오른쪽 위 먹 점 — 백오피스 방명록 점과 한 벌 · 40곳 보고서 '점 6–10px · 색 대신 자리' */
 .nwd{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--ink);vertical-align:.45em}.mnu .nwd{width:7px;height:7px;margin-left:8px;vertical-align:.55em}
 :root{--fs:1}:root[data-fs="l"]{--fs:1.125}:root[data-fs="xl"]{--fs:1.25}
+/* 12/16 모바일 반응형 통합 시안 — 공통 토큰 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  :root{
+    /* 좌우 여백 · 안전 여백(아이폰 노치 · 홈 막대) */
+    --mpad:clamp(20px,5.6vw,24px);
+    --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+    --mpad-l:max(var(--mpad),var(--sal));--mpad-r:max(var(--mpad),var(--sar));
+    /* 글자 단계 — 보조 14 · 단추 15 · 본문 16 · 읽기 17 · 머리 글 18 (모두 글자 크게(--fs)를 따름) */
+    --m-14:calc(14px * var(--fs,1));--m-15:calc(15px * var(--fs,1));--m-16:calc(16px * var(--fs,1));--m-17:calc(17px * var(--fs,1));--m-18:calc(18px * var(--fs,1));
+    /* 누름 크기 — 최소 44 · 목록 줄 48 · 주요 단추 52 */
+    --tap:44px;--row:48px;--btn-h:52px;
+    /* 떠 있는 위 · 아래 단추(36px 원 · 실효 44) — 화면 아래 64px부터 · 두 단추 사이 8px */
+    --fab:36px;--fab-gap:8px;--fab-r:max(16px,var(--sar));--fab-b:64px;
+    /* 음악 재생 줄 높이 — 시안 JS가 실제 높이(안전 여백 포함)를 재서 넣음 · 못 재면 84px + 안전 여백 */
+    --dock-h:calc(84px + var(--sab));
+  }
+}
+
 .colo .fsz button span{font:400 13px/1 var(--sans)}.colo .fsz button+button span{font-size:16px}.colo .fsz button+button+button span{font-size:19px}
 /* 언어 안내 띠(11/6 '이런 섬세한 ux' → 언어안내시안_v1 'A 헤더 아래 띠') — 헤더 아래 흐름 안(내리면 함께 지나감 · 첫 화면을 덮지 않음) · 옅은 바탕 한 줄 · 좁으면 두 줄 */
 .lsug{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;min-height:40px;padding:8px 48px;background:var(--ph);font:400 12.5px/1.5 var(--sans);color:var(--ink);text-align:center;transition:opacity .3s ease-in-out}
@@ -3140,6 +3270,36 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 :root[data-motion="reduce"] .foot .colo.ff *,:root[data-motion="reduce"] .foot .colo.ff *::before,:root[data-motion="reduce"] .foot .colo.ff *::after{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] .colo.ff .ff-nm{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.foot .colo.ff *,.foot .colo.ff *::before,.foot .colo.ff *::after{animation:none!important;transition:none!important}.colo.ff .ff-nm{opacity:1!important}}
+
+/* 12/16 모바일 반응형 통합 시안 — 바닥글 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+  /* ── 5. 바닥글 — 한 화면(760px↑) 빈 어둠 → 정보부터, 글 14~15px · 누름 44px ───────── */
+  .foot .colo.ff{min-height:0;justify-content:flex-start;font-size:var(--m-14)}
+  .ff-nmw{position:static;transform:none;padding:56px var(--mpad) 36px}
+  .ff-bot{padding:0 var(--mpad-r) calc(28px + var(--sab)) var(--mpad-l)}
+  .ff-nm{padding:13px 0}
+  /* 차례: 둘러보기 → 안내 → (아이콘 · 설정 · 언어) → 저작권 */
+  .ff-l{display:contents}
+  .ff-l nav{order:1;align-self:stretch}
+  .ff-r{order:2;margin:12px 0 0;padding:6px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .ff .cp{order:3}
+  .ff-l nav+.ff-vr+nav{margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
+  .ff-lks{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}
+  .ff-lks a,.ff-lks button{display:flex;align-items:center;width:100%;min-height:44px;font-size:var(--m-15);text-align:left}
+  .ff-lks a::after,.ff-lks button::after{bottom:10px;right:auto;width:2em}
+  .ff .cp{margin-top:20px;font-size:var(--m-14);line-height:1.5}
+  .foot .colo.ff .ficons{gap:4px;margin-left:-10px}
+  .foot .colo.ff .ficons a{width:44px;height:44px}
+  .foot .colo.ff .ficons a svg{width:18px;height:18px}
+  .ff-st{min-height:44px;min-width:44px;padding:0 4px;font-size:var(--m-15)}
+  .foot .colo.ff .lsw summary{min-height:44px;margin:0;padding:0 2px;font-size:var(--m-15)}
+  .foot .colo.ff .ctl{font-size:var(--m-14)}
+  footer.foot .lsw li>*{min-height:var(--tap);font-size:var(--m-16);color:var(--muted)}
+  footer.foot .lsw li>[aria-current]{color:var(--ink)}
+  /* 말 이름은 약자보다 길어서(Español · Русский) 320px에서 '설정'과 맞붙음 → 줄이 모자라면 언어만 다음 줄 오른쪽으로 */
+  .foot .colo.ff .ff-r{flex-wrap:wrap;gap:8px}  /* 줄 사이 8px — 언어 단추의 넓힌 누름(-8px)이 위 줄 설정 단추를 덮지 않게 */
+  .foot .colo.ff .ff-r .lng{margin-left:auto}
+}
 
 /* 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠 · Cooper Hewitt 색 보기 원리):
    벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩 — 마우스로 가로지르면 그 띠가 사진 한 장 너비로 넓어지며 사진이 드러남 · 아래는 날짜 · 캡션만 · 바탕은 무채색(사진 색만) */
