@@ -228,9 +228,63 @@ html.mnu-on{overflow:hidden}  /* 여는 동안 쪽은 멈춤 */
 html.mu-on .totop{bottom:calc(72px + 22px)}html.mu-on .foot{padding-bottom:72px}
 html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 @media (max-width:1023px){.ma{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:44px}}
-@media (max-width:767px){.ma{grid-template-columns:1fr;gap:30px;padding-top:12px}.ma+.ma{margin-top:44px;padding-top:44px}.ma-l{position:static}.ma-cv{max-width:300px}.mu-t{font-size:30px}
-  .ma-ol li{grid-template-columns:22px minmax(0,1fr) auto 44px;gap:12px;padding:12px 8px;margin:0 -8px}
-  .ma-dock>div{padding:8px 20px;gap:12px}.ma-now{max-width:30%;font-size:14px}.ma-dock .mu-tm.ma-cur{display:none}}
+@media (max-width:767px){
+  #music{padding-left:var(--mpad-l);padding-right:var(--mpad-r)}
+
+  /* ── 1. 앨범 머리 — 표지 · 제목을 한 묶음(표지 왼쪽 · 글 오른쪽) ─────────────────── */
+  .ma{grid-template-columns:clamp(104px,30vw,136px) minmax(0,1fr);grid-template-areas:"cv k" "cv t" "cv one" "rest rest";column-gap:18px;row-gap:0;align-items:start;padding-top:28px}
+  .ma-r{display:contents}
+  .ma-l{grid-area:cv;position:static}
+  .ma-st{max-width:none}
+  .ma-cv{max-width:none}
+  .ma-r>.mu-k{grid-area:k;align-self:end;margin-top:2px;font-size:var(--m-14);line-height:1.4;letter-spacing:.06em;color:var(--muted)}
+  .mu-t{grid-area:t;margin:8px 0 0;font-size:clamp(26px,7.4vw,32px);line-height:1.22}
+  .mu-one{grid-area:one;margin:6px 0 0;font-size:var(--m-15);line-height:1.5}
+  .ma-r>:not(.mu-k):not(.mu-t):not(.mu-one){grid-column:1/-1}
+  .ma+.ma{margin-top:56px;padding-top:44px}
+  /* 레코드판 — 작은 표지 뒤에서 조금만 나오게(옆 글을 덮지 않음) */
+  .ma.out .ma-vy{transform:translateX(12%)}
+  /* ‘준비 중’ 배지 11px → 14px */
+  #music .ma-cv b{right:8px;top:8px;gap:6px;padding:6px 10px;font-size:var(--m-14);line-height:1}
+  .ma-cv b i{width:6px;height:6px}
+  /* 빈 상태 글 — 15px → 17px · 표지 아래 전체 폭 */
+  .ma-empty{margin:28px 0 0;padding-top:20px;font-size:var(--m-17);line-height:1.6;color:var(--muted)}
+
+  /* ── 2. 곡 목록 — 번호 · 제목(17px) · 재생(44px) 세 칸 · 길이는 제목 아래 ──────────── */
+  .ma-ol{margin-top:28px}
+  .ma-ol li{grid-template-columns:28px minmax(0,1fr) 44px;grid-template-areas:"n ti pl" "n tm pl";column-gap:12px;row-gap:4px;align-items:center;min-height:72px;padding:14px 12px 14px 8px;margin:0 -8px}
+  .ma-n{grid-area:n;align-self:start;padding-top:4px;font-size:var(--m-14);line-height:1.4;color:var(--muted)}
+  .ma-ti{grid-area:ti;font-size:var(--m-17);line-height:1.45}
+  .ma-ti small{margin-top:4px;font-size:var(--m-14);color:var(--muted)}
+  .ma-ol li>.mu-tm{grid-area:tm;font-size:var(--m-14);line-height:1.4;color:var(--muted)}
+  .ma-ol .mu-pl{grid-area:pl}
+  /* 지금 고른 곡: 회색 바탕 + 왼쪽 먹선 · 번호를 먹색으로 */
+  .ma-ol li.sel{box-shadow:inset 2px 0 0 var(--ink)}
+  .ma-ol li.sel .ma-n{color:var(--ink)}
+  .ma-meta{margin-top:14px;font-size:var(--m-14);line-height:1.5;color:var(--muted)}
+
+  /* ── 3. 가사 — 15px/2 → 17px/1.85 · 연 사이 28px · 머리 14px ─────────────────────── */
+  .ma-ly{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule)}
+  .ma-ly .mu-k{margin-bottom:16px;font-size:var(--m-14);line-height:1.4;letter-spacing:.06em;color:var(--muted)}
+  .ma-ly p{max-width:24em;font-size:var(--m-17);line-height:1.85;word-break:keep-all}
+  .ma-ly p+p{margin-top:28px}
+  /* 줄 시간표 가사(따라가기) — 한 줄 단추 높이 44px 이상 */
+  .ma-lw{height:min(46svh,320px)}
+  .ma-ln{min-height:44px;padding:8px 0;font-size:var(--m-18);line-height:1.55}
+
+  /* ── 4. 재생 줄(도크) — 한 줄에 작게 몰림 · 위치 막대 22px → 두 줄 · 막대 누름 44px ───── */
+  .ma-dock{padding-bottom:var(--sab)}  /* --sab 흉내가 재생 줄 높이에도 들어가게 */
+  .ma-dock>div{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;grid-template-areas:"pl now now now" "pl cur seek dur";column-gap:12px;row-gap:0;align-items:center;
+               padding:8px var(--mpad-r) 4px var(--mpad-l)}
+  .ma-dock .mu-pl{grid-area:pl;align-self:center}
+  .ma-now{grid-area:now;max-width:none;font-size:var(--m-16);line-height:1.3}
+  .ma-dock .mu-tm.ma-cur{display:block;grid-area:cur}
+  .ma-dock .ma-dur{grid-area:dur}
+  .ma-dock .mu-tm{font-size:var(--m-14);line-height:1;color:var(--muted)}
+  .ma-seek{grid-area:seek;height:44px}
+  .ma-seek::-webkit-slider-thumb{width:16px;height:16px;margin-top:calc(1px - 8px)}
+  .ma-seek::-moz-range-thumb{width:16px;height:16px}
+}
 /* 메뉴 펼침(11/15 동원 무인양품 캡처 → 메뉴펼침시안_v1 'B 사진 카드'): 넓은 창 · 마우스 기기만 · 띠 바로 아래 · 설명 한 줄 + 사진 카드 줄 · 열고 닫기는 main.js(.vis → .on) */
 .mm{display:none;position:fixed;left:0;right:0;top:var(--top);z-index:30;opacity:0;transition:opacity .28s cubic-bezier(.2,0,0,1)}.mm:not([aria-hidden]){opacity:1}.mm::before{content:"";position:absolute;left:-40vw;right:-40vw;top:0;height:calc(100% + 240px);z-index:-1;pointer-events:none;background:radial-gradient(60% 100% at 50% 0%,var(--bg) 59%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}  /* 11/19 밤 토스식(동원 "토스처럼 … 그라데이션" + "내려올때 부드럽게 … 토스처럼" → 시안 기준/브랜드 시안/메뉴배경시안_v1 → 버튼 "T2 토스식 + 그라데이션 (권장)"): 흰 판 · 아래 선 · 그림자 · 높이 커튼(0.24초) 대신 판 없이 흰 원형 그라데이션(토스 실측 radial 50% 70% · #fff 38%)이 아래 화면으로 스며들고 0.28초에 나타남 · 같은 밤 "범위가 너무 넓은 거 같지 않니?" → 시안 v3 → 버튼 "S1 칸 아래 240px" — 흰 바탕 · 회색 글은 반만 덮여도 지워져 보여 다 덮는 곳은 칸 바로 아래까지 · 칸은 아래 .mm-in 줄 */
 .mm.vis{display:block}.mm[aria-hidden]{transition:opacity .3s ease-in-out}  /* 11/23 닫힘 — 토스 실측(toss.im/company GNB: 판 투명 1 → 0이 0.3초 · 65ms 0.96 · 165ms 0.54 · 264ms 0.07 = ease-in-out · 안의 글은 그대로) — 열림은 위 0.28초 그대로 */
@@ -1694,6 +1748,66 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 /* 404 다섯 쪽 길(11/3 — 목업 404길시안_v1 'B 다섯 쪽만'): 말마다 '첫 화면으로' 아래 한 줄 · 밑줄 글 링크(바닥글 호버와 같은 밑줄) */
 .nf .nfp{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;margin-bottom:12px;font:400 15px/1.3 var(--sans)}
 .nf .nfp a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+/* 12/16 모바일 반응형 통합 시안 — 개인정보 · 404 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+main.nf{min-height:60svh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center}
+main.nf .label{justify-content:center}
+main.nf h1.h2{margin-top:0}
+.nf-lang{display:none}
+@media (max-width:767px){
+
+  /* ── 1. 개인정보 머리 막대(.ppt) ─────────────────────────────────────────────── */
+  .ppt{height:56px;padding:0 max(calc(var(--mpad) - 10px),var(--sar)) 0 var(--mpad-l)}
+  .ppl{display:flex;align-items:center;min-height:44px;font-size:13px;letter-spacing:.16em}
+  .ppt .ppb{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:var(--m-15)}
+
+  /* ── 2. 제목 · 판 고르기 · 머리 글 ──────────────────────────────────────────── */
+  .pp{padding:36px var(--mpad-r) calc(64px + var(--sab)) var(--mpad-l)}
+  .pp h1.h2{font-size:clamp(26px,7.4vw,30px);line-height:1.3}
+  .ppv-sel{margin:20px 0 24px}
+  .ppv-d>summary{font-size:var(--m-16)}
+  .pp .ppv-d li{font-size:var(--m-16)}
+  .ppv-d a{min-height:48px;display:flex;align-items:center}
+  .pp .lead{max-width:26em;margin-top:0;font-size:var(--m-16);line-height:1.75;color:var(--muted);word-break:keep-all}
+  .pp .ckp{margin:8px 0 0}
+  .pp .ckp .cz-open{min-height:44px}
+
+  /* ── 3. 목차 — 회색 상자 안 밑줄 링크(줄 24px) → 번호 · 이름 줄 목록(48px 줄) ─────────── */
+  .ppv-toc{margin:28px 0 0;padding:4px 0 0;background:none;border-top:1px solid var(--ink)}
+  .ppv-toc p{margin:16px 0 4px;font-size:var(--m-14);letter-spacing:.06em}
+  .pp .ppv-toc li{padding:0;border-bottom:1px solid var(--rule);font-size:var(--m-16);line-height:1.45}
+  .pp .ppv-toc li::before{content:none}
+  .ppv-toc a{display:flex;align-items:center;min-height:48px;padding:10px 28px 10px 0;position:relative;text-decoration:none;word-break:keep-all}
+  .ppv-toc a::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+
+  /* ── 4. 본문 장 — 장마다 위 선 · 넓은 숨 · 항목 간격 ───────────────────────────── */
+  .pp h2{margin-top:56px;padding-top:24px;border-top:1px solid var(--ink);font-size:clamp(21px,5.9vw,23px);line-height:1.4;scroll-margin-top:72px}
+  .pp ul{margin-top:12px}
+  .pp li{padding:6px 0 6px 18px;font-size:var(--m-16);line-height:1.75}
+  .pp li+li{margin-top:6px}
+  .pp li::before{left:2px;top:6px}
+  .ppv-now{margin-top:12px;font-size:var(--m-15)}
+  .pp .ppv-log li{padding:14px 0;font-size:var(--m-16);line-height:1.65}
+  .pp .ppv-log time{font-size:var(--m-14)}
+  .ppv-old{font-size:var(--m-15);line-height:1.6}
+  .pp .up{font-size:var(--m-14);color:var(--muted)}
+  .pp .oth{display:inline-flex;align-items:center;min-height:44px;font-size:var(--m-15);border-bottom:0;text-decoration:underline;text-underline-offset:4px}
+  .pp .back{margin-top:44px}
+  .pp .back .buy{display:inline-flex;align-items:center;min-height:var(--tap)}  /* 12/16 개인정보 하단 돌아가기 링크 누름 */
+
+  /* ── 5. 404 — 말마다 묶음 · 왼쪽 정렬 · 링크 44px 줄 ─────────────────────────────── */
+  main.nf{display:block;min-height:0;padding:40px var(--mpad-r) 56px var(--mpad-l);text-align:left}
+  main.nf .label{justify-content:flex-start;font-size:var(--m-14)}
+  main.nf h1.h2{margin-top:14px;font-size:clamp(26px,7.4vw,32px);line-height:1.3;word-break:keep-all}
+  .nf .lead{max-width:24em;margin-top:12px;font-size:var(--m-17);line-height:1.65;text-wrap:pretty}
+  .nf .lead[lang]{margin-top:36px;padding-top:28px;border-top:1px solid var(--rule)}
+  .nf .nf-lang{display:block;margin-bottom:10px;font:600 var(--m-14)/1.3 var(--sans);letter-spacing:.06em;color:var(--muted)}
+  .nf p:has(>.buy){margin-top:16px}
+  .nf .buy{align-items:center;min-height:44px;padding:0;border-bottom:0;font-size:var(--m-16);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+  .nf .buy::before{inset:0 -4px}
+  .nf .nfp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 4px;margin:8px 0 0 -10px}
+  .nf .nfp a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:var(--m-16);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+}
+
 /* 읽은 사람의 한 줄(11/3 — 목업 읽은사람한줄시안_v1 'A 고른 한 줄 (권장)'): 「탁본」 아래 가는 선 뒤 · 꼬리표는 칸 머리 꼴 · 글은 본명조 17 · 날짜 흐림 · 방명록으로 잇는 밑줄 링크 */
 .rdl{margin:48px 0 0;padding-top:20px;border-top:1px solid var(--rule)}
 .rdl .k{margin:0 0 12px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
@@ -3376,6 +3490,8 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
 .rca-fh{display:flex;align-items:baseline;gap:16px;width:100%;margin:0;padding:20px 0 8px;border:0;background:none;color:var(--ink);text-align:left;pointer-events:none;transition:transform .15s ease}
 .rca-fh .no{width:20px;font:600 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--faint);font-variant-numeric:tabular-nums}
 .rca-fh .h{font:600 20px/1.3 var(--sans);letter-spacing:-.02em}
+.rca-heading{margin:0;padding:0}
+.rca-heading .rca-static{display:none}
 .rca-fb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--rca-acc)}
 .rca-fi{min-height:0;overflow:hidden}
 .rca-fi p{max-width:420px;margin:0;padding-bottom:16px;font:400 15px/1.7 var(--sans);color:var(--muted)}
@@ -3531,6 +3647,59 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   :root[data-motion="reduce"] .rca-feat:not(.on){opacity:.2!important}
 }
 @media (min-width:768px) and (prefers-reduced-motion:reduce){.rca-feat:not(.on){opacity:.2!important}}
+
+/* 12/16 모바일 반응형 통합 시안 — 로코코 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+@media (max-width:767px){
+
+  /* ── 1. 첫 화면 — 머리 꼬리표 12.5px → 14px · 아래 휴대폰은 그대로 ─────────────────── */
+  .rca-copy{padding:48px var(--mpad) 0}
+  .rca-kick{font-size:var(--m-14);letter-spacing:.02em}
+  .rca-h1{font-size:clamp(34px,9.6vw,40px);line-height:1.22}
+  .rca-tag{font-size:var(--m-17);line-height:1.55}
+  .rca-hero{min-height:0;height:auto;padding-bottom:0}
+  /* 휴대폰 — 제목 글 길이(말마다 2~3줄)에 따라 겹치지 않게 글 아래 흐름에 둠 · 위 440px만 보이고 아래는 흐려짐 */
+  .rca-stage{position:relative;left:auto;top:auto;width:262px;height:440px;margin:28px auto 0;transform:none!important}
+
+  /* ── 2. 기능 다섯 — 연표형 흐름 ───────────────────────────────────────────── */
+  .rca-grid{width:auto;padding:56px var(--mpad-r) 24px var(--mpad-l)}
+  .rca-sk{font-size:var(--m-14);line-height:1.4;letter-spacing:.04em;color:var(--muted)}
+  .rca-h2{margin:10px 0 36px;font-size:clamp(28px,7.8vw,32px)}
+  .rca-feats{position:relative}
+  .rca-feat{position:relative;display:flex;flex-direction:column;margin:0;padding:0 0 48px 36px}
+  /* 실 — 번호 동그라미 아래로 이어지는 1px 선(마지막 기능은 짧게 끝남) */
+  .rca-feat::before{content:"";position:absolute;left:12px;top:32px;bottom:0;width:1px;background:var(--line)}
+  .rca-feat:last-child{padding-bottom:8px}
+  /* 제목(번호 + 이름) — 맨 위로 */
+  .rca-heading{order:1}
+  .rca-heading button{display:none}
+  .rca-heading .rca-static{position:static;display:block;padding:0;pointer-events:none}
+  .rca-fh .no{position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--ink);border-radius:50%;background:var(--bg);
+              font:600 var(--m-14)/1 var(--sans);letter-spacing:0;color:var(--ink)}
+  .rca-fh .h{display:block;padding-top:1px;font-size:calc(21px * var(--fs));line-height:1.35}
+  /* 설명 · 꼬리표 */
+  .rca-fb{order:2}
+  .rca-fi p{max-width:24em;margin-top:10px;padding-bottom:14px;font-size:var(--m-16);line-height:1.7;color:var(--muted);word-break:keep-all}
+  .rca-tags{gap:8px;padding-bottom:20px}
+  .rca-tags li{padding:6px 12px;font-size:var(--m-14);line-height:1.4;color:var(--muted)}
+  /* 화면 그림 — 설명 다음, 덜 크게(360 → 280~300px) */
+  .rca-fs{order:3;height:clamp(260px,72vw,300px);border-radius:24px}
+  .rca-fs .rca-phone{left:calc(50% - 92px);top:28px;width:184px;height:389px;padding:5px;border-radius:30px}
+  .rca-fs .rca-phone .scr{border-radius:25px}
+
+  /* ── 3. 믿을 수 있게 — 번호 12.5px · 글 15px → 14 · 16px ─────────────────────────── */
+  .rca-trust{padding:56px 0 48px}
+  .rca-trust .wrap{width:auto;padding:0 var(--mpad-r) 0 var(--mpad-l)}
+  .rca-tr{gap:10px;padding:44px 0 28px}
+  .rca-tr .tn{top:16px;font-size:var(--m-14);line-height:1;color:var(--muted)}
+  .rca-tr h4{font-size:clamp(23px,6.4vw,26px)}
+  .rca-tr p{max-width:24em;font-size:var(--m-16);line-height:1.7;word-break:keep-all}
+
+  /* ── 4. 끝 판 — 안내 글 대비 4.47 → 4.5↑ · 맨 위로 39 → 44px ──────────────────────── */
+  .rca-panel{padding:72px var(--mpad) 80px}
+  .rca-et{font-size:clamp(34px,9.6vw,42px)}
+  .rca-note{font-size:var(--m-15);color:var(--muted)}
+  .rca-top{min-height:44px;margin-top:40px;padding:0 20px;font-size:var(--m-15)}
+}
 
 /* 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 바탕 #252525 · 아이보리 #efeae0 · 링크 74% · 옅은 글 56% · 선 12% ·
    한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남 1.8초 한 번) + 바닥 한 줄 · 위 선 없음(흰 본문 → 먹 면이 곧 경계) · 푸터 안 색은 변수로 다시 정해 설정 · 언어 목록도 따름 */

@@ -3185,7 +3185,7 @@
       return out;
     };
     // 기능 제목 → 그 기능 자리(넓은 창)
-    feats.forEach((f, k) => f.querySelector(".rca-fh").addEventListener("click", () => {
+    feats.forEach((f, k) => f.querySelector("button.rca-fh").addEventListener("click", () => {
       if (!wide() || !pin) return;
       const top = pin.getBoundingClientRect().top + scrollY, seg = (pin.offsetHeight - innerHeight) / N;
       scrollTo({ top: top + (k + .35) * seg, behavior: calm() ? "auto" : "smooth" });
@@ -4271,6 +4271,20 @@
   (() => {
     const sec = document.getElementById("music"), dock = sec && sec.querySelector(".ma-dock");
     if (!dock) return;
+    const mobileDock = matchMedia("(max-width: 767px)");
+    const syncDockHeight = () => {
+      const height = mobileDock.matches && !dock.hidden ? dock.offsetHeight : 0;
+      if (height) H.style.setProperty("--dock-h", height + "px");
+      else H.style.removeProperty("--dock-h");
+    };
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(syncDockHeight);
+      observer.observe(dock);
+      OFF.push(() => observer.disconnect());
+    }
+    on(mobileDock, "change", syncDockHeight);
+    syncDockHeight();
+    OFF.push(() => H.style.removeProperty("--dock-h"));
     const au = dock.querySelector("audio"), rows = [...sec.querySelectorAll(".ma-ol li")];
     const btn = dock.querySelector(".mu-pl"), now = dock.querySelector(".ma-now"), cur = dock.querySelector(".ma-cur"), dur = dock.querySelector(".ma-dur"), seek = dock.querySelector(".ma-seek");
     const IC = { p: sec.dataset.icPlay, s: sec.dataset.icPause }, LB = { p: sec.dataset.play, s: sec.dataset.pause };
@@ -4320,7 +4334,7 @@
     const play = i => {
       if (i !== k) load(i);
       else if (!au.paused) { au.pause(); return; }
-      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); }
+      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); syncDockHeight(); }
       const p = au.play(); if (p && p.catch) p.catch(() => paint());
     };
     rows.forEach((r, i) => r.addEventListener("click", e => { if (e.target.closest("a")) return; play(i); }));

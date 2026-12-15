@@ -2757,11 +2757,16 @@ def render(site, poem, videos, photos, lang="ko"):
         hist = "".join(f'<i style="--k:{k};--h:{h}%"></i>' for k, h in enumerate((6, 10, 8, 16, 22, 44, 62, 100, 72, 38)))
         rows_t = tr(RC.get("taste_rows")).split("|")
         f0_tags = feats[0].get("tags", []) if feats else []
+        def feature_title(i, feat):
+            title = f'<span class="no">{i + 1:02d}</span><span class="h">{tr(feat["title"])}</span>'
+            return (f'<h4 class="rca-heading"><button type="button" class="rca-fh">{title}</button>'
+                    f'<span class="rca-fh rca-static">{title}</span></h4>')
+
         lis = "".join(
             f'<li class="rca-feat{" on" if i == 0 else ""}" data-i="{i}">'
+            + feature_title(i, f)
             + (f'<div class="rca-fs" aria-hidden="true"><div class="rca-phone"><div class="scr"><img src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748"></div></div></div>' if shot(f.get("shot")) else "")
-            + f'<button type="button" class="rca-fh"><span class="no">{i + 1:02d}</span><span class="h">{tr(f["title"])}</span></button>'
-            f'<div class="rca-fb"><div class="rca-fi"><p>{tr(f["text"])}</p><ul class="rca-tags">{"".join(f"<li style=--k:{k}>{tr(tg)}</li>" for k, tg in enumerate(f.get("tags", [])))}</ul></div></div></li>'
+            + f'<div class="rca-fb"><div class="rca-fi"><p>{tr(f["text"])}</p><ul class="rca-tags">{"".join(f"<li style=--k:{k}>{tr(tg)}</li>" for k, tg in enumerate(f.get("tags", [])))}</ul></div></div></li>'
             for i, f in enumerate(feats))
         shots = "".join(f'<img class="shot{" on" if i == 0 else ""}" data-i="{i}" src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748">' for i, f in enumerate(feats) if shot(f.get("shot")))
         pops = (f'<div class="pop pop-find" data-i="0"><p class="pop-k">{rc_t("pop_find")}</p><div class="chips">{"".join(f"<span style=--k:{k}>{tr(tg)}</span>" for k, tg in enumerate(f0_tags))}</div></div>'
@@ -3222,13 +3227,16 @@ def page_404(site, ja=True):
         names = ui["nav"][lang]
         return (f'<nav class="nfp" lang="{lang}" aria-label="{e(ui["nav_label"][lang])}">'
                 + "".join(f'<a href="{base}{pg}">{e(names[i])}</a>' for i, pg in ((0, ""), (1, "book/"), (2, "photo/"), (3, "video/"), (7, "music/"), (6, "rococo/"), (5, "guestbook/"))) + "</nav>")
-    jp = (f'\n<p class="lead" lang="ja">{jl("nf_title")}。{jl("nf_lead")}</p>\n<p lang="ja"><a class="buy" href="/ja/">{jl("nf_back")}</a></p>\n{five("ja", "/ja/")}') if jl else ""
+    def lang_heading(lang):
+        return f'<span class="nf-lang">{LANG_NAME[lang]}</span>'
+
+    jp = (f'\n<p class="lead" lang="ja">{lang_heading("ja")}{jl("nf_title")}。{jl("nf_lead")}</p>\n<p lang="ja"><a class="buy" href="/ja/">{jl("nf_back")}</a></p>\n{five("ja", "/ja/")}') if jl else ""
     rl = (lambda key: e(ui[key]["ru"])) if ja and all(ui[x].get("ru") for x in ("nf_title", "nf_lead", "nf_back")) else None  # 러시아어 두 줄(11/6) — 일본어와 같은 자리 · 같은 규칙
-    jp += (f'\n<p class="lead" lang="ru">{rl("nf_title")}. {rl("nf_lead")}</p>\n<p lang="ru"><a class="buy" href="/ru/">{rl("nf_back")}</a></p>\n{five("ru", "/ru/")}') if rl else ""
+    jp += (f'\n<p class="lead" lang="ru">{lang_heading("ru")}{rl("nf_title")}. {rl("nf_lead")}</p>\n<p lang="ru"><a class="buy" href="/ru/">{rl("nf_back")}</a></p>\n{five("ru", "/ru/")}') if rl else ""
     for lx in ("es", "fr"):  # 스페인어 · 프랑스어 두 줄(11/10) — 라틴 글자라 한국어 · 영어 글꼴로(ja=False에도 넣음)
         if all(ui[x].get(lx) for x in ("nf_title", "nf_lead", "nf_back")):
             sl = (lambda key, lx=lx: e(ui[key][lx]))
-            jp += f'\n<p class="lead" lang="{lx}">{sl("nf_title")}. {sl("nf_lead")}</p>\n<p lang="{lx}"><a class="buy" href="/{lx}/">{sl("nf_back")}</a></p>\n{five(lx, f"/{lx}/")}'
+            jp += f'\n<p class="lead" lang="{lx}">{lang_heading(lx)}{sl("nf_title")}. {sl("nf_lead")}</p>\n<p lang="{lx}"><a class="buy" href="/{lx}/">{sl("nf_back")}</a></p>\n{five(lx, f"/{lx}/")}'
     # 언어판 주소(/en/없는쪽/ 등)로 들어오면 그 말 줄을 맨 위로(12/6 제안 14 — GitHub Pages는 404.html 한 장이라 주소 앞부분을 보고 브라우저에서 순서만 바꿈 · 스크립트가 꺼져도 지금처럼 한국어 먼저 여섯 말이 다 보임)
     nf_txt = {"ko": [ui["nf_title"]["ko"], ui["nf_lead"]["ko"]], "en": [ui["nf_title"]["en"], ui["nf_lead"]["en"]]}
     for lx in ("ja", "ru", "es", "fr"):
@@ -3239,16 +3247,16 @@ def page_404(site, ja=True):
              'document.documentElement.lang=L;document.title=document.title.split(" \\u2014 ")[0]+" \\u2014 "+T[L][0];k.lang="ko";k.textContent=T.ko[0]+". "+T.ko[1];'
              'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n)})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
     return f"""<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
-<body><main class="nf" style="min-height:60svh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
-<p class="label" style="justify-content:center">404</p>
-<h1 class="h2" style="margin-top:0">{k("nf_title")}</h1>
+<body><main class="nf">
+<p class="label">404</p>
+<h1 class="h2">{k("nf_title")}</h1>
 <p class="lead">{k("nf_lead")}</p>
 <p><a class="buy" href="/">{k("nf_back")}</a></p>
 {five("ko", "/")}
-<p class="lead" lang="en">{en("nf_title")}. {en("nf_lead")}</p>
+<p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
 {five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
 """
