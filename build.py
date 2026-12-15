@@ -1970,7 +1970,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<div class="foot"><span class="l">{t("vx_reel_hint")}</span><span class="toast" role="status"></span><span class="rr">{tally}</span></div></div></section>')
         vx_sec = f"""  <section id="video" class="vx" aria-labelledby="video-t">
     <h2 class="sr" id="video-t">{e(ch["name"])}</h2>
-    <div class="vx-hero"><div class="ph"><img src="{st_src[0]}" alt="{alt_i(0)}" width="1280" height="720" fetchpriority="high"></div><div class="shade"></div>
+    <div class="vx-hero"><div class="ph"><picture><source media="(max-width: 767px)" type="image/webp" srcset="{P}assets/img/stills/1-768.webp"><img src="{st_src[0]}" alt="{alt_i(0)}" width="1280" height="720" fetchpriority="high"></picture></div><div class="shade"></div>
       <p class="tl fade">{e(ch["name"])} <i>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
       <div class="body"><p class="eyebrow fade"><span class="dot"></span>{t("vx_eyebrow", no="001", kind=kind_t)}</p>
         <h3 class="vx-ti"><span class="mask"><span>{vq(u["title"], u.get("kind", "영화"))}</span></span></h3>
@@ -3657,6 +3657,11 @@ def main():
     # 썸네일 스틸 넘김 · 소개 첫 화면 문장의 영화 장면(11/1 ⑦ · ①) — 보도 자료 스틸을 16:9 1280px로(content/img/stills, 원본은 편 폴더)
     for i, s in enumerate(up.get("stills", []), 1):
         save_jpg(CONTENT / s, ASSETS / "img/stills" / f"{i}.jpg", 1280, quality=80)
+        if i == 1:
+            with Image.open(CONTENT / s) as original:
+                still = ImageOps.exif_transpose(original).convert("RGB")
+            still.thumbnail((768, still.height), Image.LANCZOS)
+            still.save(ASSETS / "img/stills/1-768.webp", "WEBP", quality=80, method=6)
     for p in photos["items"]:
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)
