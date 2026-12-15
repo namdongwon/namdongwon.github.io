@@ -1810,12 +1810,12 @@ def render(site, poem, videos, photos, lang="ko"):
             xc = html.unescape(f'{p.get("date", "")}\t{first}')  # 띠 아래 캡션 — 날짜 · 캡션 첫 줄만(색 이름 없음)
             ko_xc = ' data-xl="ko"' if tr_ and re.search("[가-힣]", first) else ""
             src = wsrc(f)
-            # 12/16 통합 모바일 시안 — 좁은 창은 색 띠 사진의 주소를 고르지 않고, 미리보기와 양옆만 받음.
+            # 좁은 창은 미리보기와 양옆만 받음. 넓은 창은 파동용 작은 판을 받고, 펼칠 때 지금 띠의 큰 판을 받음.
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
-                     f' data-mp-src="{src}" data-mp-name="{e(name)}"><picture>'
-                     f'<source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {src} 480w" sizes="440px">'
-                     f'<img alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture></button>')
+                     f' data-mp-src="{src}" data-mp-name="{e(name)}">'
+                     f'<img class="xs-wave" data-src="{wsrc(f, "-wave")}" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}">'
+                     f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
     xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1) for j, x in enumerate(xs))
@@ -3666,16 +3666,20 @@ def main():
             (ASSETS / "img/photos/wall").mkdir(parents=True, exist_ok=True)
             wc, im = HERE / ".cache/wall", None
             key = hashlib.sha1(Path(f).read_bytes() + b"|wall72-v1").hexdigest()[:20]
-            for w, sfx in ((480, ""), (360, "-360")):
+            for w, sfx in ((480, ""), (360, "-360"), (160, "-wave")):
                 out, hit = ASSETS / "img/photos/wall" / f"{Path(f).stem}{sfx}.webp", wc / f"{key}-{w}.webp"
                 if hit.exists():
                     out.write_bytes(hit.read_bytes())
                     continue
                 if im is None:
                     im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")  # 사진 속 정보(위치 등)는 남기지 않음
-                im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
+                if sfx == "-wave":
+                    im2 = im.copy()
+                    im2.thumbnail((w, w), Image.LANCZOS)
+                else:
+                    im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
                 b = io.BytesIO()
-                im2.save(b, "WEBP", quality=72, method=6)
+                im2.save(b, "WEBP", quality=70 if sfx == "-wave" else 72, method=6)
                 wc.mkdir(parents=True, exist_ok=True)
                 hit.write_bytes(b.getvalue())
                 out.write_bytes(b.getvalue())

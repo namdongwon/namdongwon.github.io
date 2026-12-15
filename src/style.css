@@ -3822,7 +3822,7 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 .wall.xs .xs-st{position:relative;flex:1 1 0;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--c);cursor:pointer;transition:flex-grow .4s var(--xs-e)}
 .wall.xs .xs-st::before,.wall.xs .xs-st::after{content:none;display:none}
 .wall.xs .xs-st img{position:absolute;top:0;left:50%;width:auto;height:100%;aspect-ratio:3/4;object-fit:cover;border-radius:0;opacity:0;transform:translateX(-50%) scale(1.04);transition:opacity .4s var(--xs-e),transform .6s var(--xs-e);pointer-events:none}
-.wall.xs .xs-st.on img{opacity:1;transform:translateX(-50%)}
+.wall.xs .xs-st.on :is(.xs-wave,.xs-detail.ok){opacity:1;transform:translateX(-50%)}
 .js .wall.xs .xs-st:active{transform:none}
 .wall.xs .xs-st.on:active img{opacity:.82}
 .wall.xs .xs-st:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}

@@ -3345,9 +3345,15 @@
     const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
     const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
     const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
+    const waveImages = strips.map(s => s.querySelector(".xs-wave"));
+    const detailImages = strips.map(s => s.querySelector(".xs-detail"));
+    const loadWaveImages = () => {
+      if (mobile.matches) return;
+      waveImages.forEach(im => { if (im && !im.hasAttribute("src")) im.src = im.dataset.src; });
+    };
+    detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("ok"), { once: true }));
     let again = 0;
-    const play = () => strips.forEach((s, j) => {
-      const im = s.querySelector("img");
+    const play = () => waveImages.forEach((im, j) => {
       if (!im || j === on) return;
       sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * step, easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });  // 12/13 100장 — 끝까지 2초 안팎은 그대로
     });
@@ -3401,6 +3407,8 @@
       if (k === on && !force) return;
       on = k;
       if (k >= 0 && sweep[k]) { sweep[k].cancel(); sweep[k] = null; }
+      const detail = detailImages[k];
+      if (detail && !detail.hasAttribute("src")) detail.src = strips[k].dataset.mpSrc;
       const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
       const want = Math.min(Hh * .75, W * .62);
       const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
@@ -3448,9 +3456,11 @@
       } else {
         clearTimeout(warm);
         strips[mobileIndex].removeAttribute("aria-current");
+        loadWaveImages();
       }
       syncWave();
     }, o_());
+    loadWaveImages();
     syncWave();
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
