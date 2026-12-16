@@ -2130,14 +2130,6 @@ def render(site, poem, videos, photos, lang="ko"):
                 agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", priv) + "</span>")
         else:
             agreement = t("gb_xfer_agree", privacy=priv)
-        submit_label = t("gb_send")
-        if worker:
-            submit_label = (f'<span class="gb3-submit-label">{submit_label}</span>'
-                            '<svg class="gb3-progress-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">'
-                            '<circle class="gb3-progress-track" cx="22" cy="22" r="21"/>'
-                            '<circle class="gb3-progress-arc" cx="22" cy="22" r="21" pathLength="100"/>'
-                            '<path class="gb3-progress-check" d="M14 22l5 5 11-11" pathLength="1"/></svg>')
-        submit_class = "send gb3-submit" if worker else "send"
         card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
                 + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
@@ -2150,7 +2142,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
-                + f'<button class="{submit_class}" type="submit"{" disabled" if worker else ""}>{submit_label}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
+                + f'<button class="send" type="submit"{" disabled" if worker else ""}>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
                 + '<div class="gx-feedback"><p class="msg" role="status"></p>'
                 + ('<div class="gb3-challenge"></div>' if worker else "") + '</div>'
                 + '<button type="button" class="gx-again" hidden></button></form>')

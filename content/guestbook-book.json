@@ -7,7 +7,7 @@
     "consent": "남기신 글을 방명록 저장 서비스(Cloudflare)에 보관하는 데 동의합니다. ({privacy})",
     "report": "신고", "reported": "신고했어요", "reportAsk": "이 글을 신고할까요?", "reportNote": "신고 내용은 운영자가 확인해요.", "reportConfirm": "신고하기", "reportOk": "신고를 남겼어요.",
     "own": "내가 남긴 글", "delete": "지우기", "deleteAsk": "내가 남긴 글을 지울까요?", "deleteNote": "지운 글은 바로 사라져요.", "deleteOk": "내가 남긴 글을 지웠어요.", "cancel": "취소",
-    "checking": "보안 확인 중 · 1/2", "publishing": "방명록에 싣는 중 · 2/2", "published": "실렸어요",
+    "checking": "보안 확인 중 · 1/2", "publishing": "방명록에 싣는 중 · 2/2", "published": "방명록에 실렸어요",
     "posted": "글을 남겼어요.", "empty": "글을 한 줄 적어 주세요.", "length": "1,000자까지만 남길 수 있어요.", "needConsent": "보내려면 국외 이전에 동의해 주세요.",
     "link": "링크나 연락처는 올릴 수 없어요.", "word": "올릴 수 없는 표현이 있어요. 글을 고쳐 주세요.", "repeat": "같은 내용이 반복돼요. 글을 고쳐 주세요.", "turnstile": "보안 확인을 마치지 못했어요. 다시 시도해 주세요.",
     "invalid": "글을 다시 확인해 주세요.", "rate": "너무 자주 글을 남겼어요. 잠시 뒤 다시 시도해 주세요.", "paused": "지금은 새 글을 받지 않아요.", "failed": "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "storage": "이 기기에 지우기 정보를 보관할 수 없어요."

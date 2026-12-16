@@ -454,10 +454,37 @@
       return ["link", "contact", "word", "repeat", "empty", "length", "turnstile", "invalid"].includes(error.reason)
         ? (error.reason === "contact" ? "link" : error.reason) : "failed";
     }
+    /* 12/16 동원 'A안 토스트로' — 진행 표시는 화면 아래 토스트 하나가 '보안 확인 중 → 싣는 중 → 실렸어요'로 이어져요. 읽어 주기는 .msg(role=status)가 그대로 함 */
+    let toast = null, toastTimer = 0, toastGone = 0;
     function showProgress(stage) {
       originalForm.dataset.gb3Progress = stage;
       originalMsg.textContent = strings[stage];
+      clearTimeout(toastTimer);
+      clearTimeout(toastGone);
+      if (!toast?.isConnected) {
+        toast = document.createElement("div");
+        toast.className = "gb3-toast";
+        toast.setAttribute("aria-hidden", "true");
+        toast.innerHTML = '<svg viewBox="0 0 44 44" focusable="false"><circle class="track" cx="22" cy="22" r="19"/>'
+          + '<circle class="arc" cx="22" cy="22" r="19" pathLength="100"/><circle class="disc" cx="22" cy="22" r="21"/>'
+          + '<path class="check" d="M13 22l6 6 12-12" pathLength="1"/></svg><span></span>';
+        document.body.append(toast);
+        void toast.offsetWidth;  // 처음 뜰 때도 transition이 걸리게
+      }
+      toast.dataset.stage = stage;
+      toast.querySelector("span").textContent = strings[stage];
+      toast.classList.add("on");
     }
+    function hideToast(delay = 0) {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        const node = toast;
+        if (!node) return;
+        node.classList.remove("on");
+        toastGone = setTimeout(() => node.remove(), 400);
+      }, delay);
+    }
+    signal.addEventListener("abort", () => { clearTimeout(toastTimer); clearTimeout(toastGone); toast?.remove(); }, { once: true });
     function holdPublished() {
       return new Promise(resolve => {
         const timer = setTimeout(finish, 800);
@@ -514,7 +541,9 @@
         rebuild({ latestPage: true });
         status.textContent = saved ? strings.posted : strings.posted + " " + strings.storage;
         scrollToBook();
+        hideToast(1600);  // 책으로 옮겨 가는 동안에도 '실렸어요'가 남아 있게
       } catch (error) {
+        hideToast();
         if (!signal.aborted) {
           message.textContent = strings[reason(error)];
           input.setAttribute("aria-invalid", "true");
