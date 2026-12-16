@@ -238,8 +238,10 @@
   // main.js가 보낸 신호는 이벤트마다 허용한 값만 집계해요.
   document.addEventListener("ndw-ga", ev => {
     const d = ev.detail || {};
-    if (d.n === "site_search" && Number.isInteger(d.r) && d.r >= 0) sendAnalytics(d.n, { results: d.r });
-    else if (d.n === "site_search_empty" || d.n === "site_search_result_open") sendAnalytics(d.n);
+    // 사이트 찾기(11/7 · 11/29 관리 화면 '사이트 검색어') — 운영 이름 그대로
+    if (d.n === "search") sendAnalytics("search", { search_term: d.q, results: d.r });
+    else if (d.n === "search_empty") sendAnalytics("search_empty", { search_term: d.q });
+    else if (d.n === "search_click") sendAnalytics("search_click", { search_term: d.q, link_url: d.u });
     else if (d.n === "poem_read" && ["ko", "en", "ja", "ru", "es", "fr"].includes(d.lang)) sendAnalytics(d.n, { lang: d.lang });
     else if (d.n === "share" && ["web_share", "copy_link", "download"].includes(d.m) && ["page", "photo", "image"].includes(d.t)) sendAnalytics(d.n, { method: d.m, content_type: d.t });
   });

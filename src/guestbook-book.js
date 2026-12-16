@@ -116,7 +116,7 @@
     const effects = () => !motion.matches && document.documentElement.dataset.motion !== "reduce";
     const step = () => desktop.matches ? 2 : 1;
     const normalized = i => Math.floor(i / step()) * step();
-    const last = () => normalized(slots.length - 1), latest = () => normalized(Math.max(0, slots.length - 2));  // 휴대폰 0편은 '글 남기기' 한 쪽뿐
+    const last = () => normalized(slots.length - 1), latest = () => normalized(Math.max(0, posts.length - 1));  // 가장 새 글이 있는 쪽
     const on = (node, event, handler) => node.addEventListener(event, handler, { signal });
 
     async function request(path, method = "GET", data) {
@@ -186,12 +186,6 @@
       page.append(body, folio);
       if (!interactive) page.inert = true;
       if (!slot) return page;
-      if (slot.kind === "write") {
-        const action = button("", () => { if (!pending && !submitting) openComposer(); });
-        action.className = "gb3-prompt";
-        action.append(create("span", "", strings.write));
-        body.append(action);
-      }
       if (slot.kind !== "post") return page;
       const post = slot.post;
       page.dataset.post = post.id;
@@ -271,22 +265,20 @@
     }
 
     function slotsForPosts() {
+      // 12/17 동원 '이것도 없애자' — 책의 '여기에 글 남기기' 칸을 뺌(글쓰기는 첫 화면 칸). 넓은 창은 두 쪽씩이라 홀수면 빈 오른쪽 쪽
       slots = posts.map((post, i) => ({ kind: "post", post, folio: i + 1 }));
-      // 0편 — 넓은 창은 빈 왼쪽 + 오른쪽 '글 남기기' · 휴대폰(한 쪽)은 첫 쪽에 바로 '글 남기기'(12/16 — 빈 종이만 먼저 보였음)
-      if (!slots.length && step() === 2) slots.push({ kind: "waiting", folio: 1 });
-      const written = slots.length;
-      if (step() === 2 && written % 2 === 0) slots.unshift(null);
-      slots.push({ kind: "write", folio: written + 1 });
+      if (!slots.length) slots.push({ kind: "waiting", folio: 1 });
+      if (step() === 2 && slots.length % 2 === 1) slots.push({ kind: "blank", folio: slots.length + 1 });
     }
     function position() {
       const labels = slots.slice(index, index + step()).filter(Boolean).map(slot => slot.folio);
       return strings.page.replace("{number}", labels.join("–") || "1");
     }
     const anchor = () => slots[index]?.post?.id || slots[index + (step() - 1)]?.post?.id;
-    function rebuild({ latestPage = false, id = null, writePage = false } = {}) {
+    function rebuild({ latestPage = false, id = null } = {}) {
       slotsForPosts();
       const found = id == null ? -1 : slots.findIndex(slot => slot?.post?.id === id);
-      index = writePage ? last() : latestPage || found === -1 ? latest() : normalized(found);
+      index = latestPage || found === -1 ? latest() : normalized(found);
       render();
     }
     function render() {
@@ -665,16 +657,13 @@
         refitAfterSubmit = true;
         return;
       }
-      const writing = sheets.querySelector(".gb3-prompt");
-      const writingFocused = writing?.matches(":focus");
-      const id = anchor(), writePage = writingFocused || slots[index]?.kind === "write";
+      const id = anchor();
       width = object.clientWidth;
       height = object.clientHeight;
       segmentCache.clear();
       shownPart.clear();
       settle();
-      if (slots.length) rebuild({ id, writePage });
-      if (writingFocused) sheets.querySelector(".gb3-prompt")?.focus({ preventScroll: true });
+      if (slots.length) rebuild({ id });
     }
     if ("ResizeObserver" in window) {
       const resized = new ResizeObserver(() => reflow());
