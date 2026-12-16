@@ -10,20 +10,20 @@
     "fr": "Politique de confidentialité"
   },
   "lead": {
-    "ko": "남동원이 운영하는 개인 사이트예요. 방명록, 연락, 방문 통계와 영상 재생에 쓰이는 정보를 안내해요.",
-    "en": "This is a personal website run by Dongwon Nam. This page explains how information is used for the guestbook, contact, visitor analytics and video playback.",
-    "ja": "ナム・ドンウォンが運営する個人サイトです。ゲストブック、お問い合わせ、アクセス解析、動画再生で使用する情報をご案内します。",
-    "ru": "Это личный сайт Нам Донвона. Здесь описано, какие данные используются в гостевой книге, при обращении к автору, для статистики посещений и при воспроизведении видео.",
-    "es": "Dongwon Nam gestiona este sitio personal. Aquí se explica qué información se usa en el libro de visitas, en el contacto, en las estadísticas de visitas y al reproducir vídeos.",
-    "fr": "Dongwon Nam gère ce site personnel. Cette page décrit les informations utilisées pour le livre d’or, les prises de contact, les statistiques de visite et la lecture de vidéos."
+    "ko": "이 사이트는 남동원이 직접 운영하는 개인 사이트예요. 방문하시는 것만으로는 남동원이 개인정보를 모으지 않고, 쿠키도 쓰지 않아요. 직접 글을 남기실 때만 아래 정보를 받아요.",
+    "en": "This is a personal site run by Dongwon Nam. Dongwon Nam does not collect personal information just because you visit, and the site does not use cookies. Information is received only when you choose to leave a note or message, as described below.",
+    "ja": "このサイトは、ナム・ドンウォンが自ら運営する個人サイトです。ご訪問いただくだけでは、ナム・ドンウォンが個人情報を収集することはなく、クッキーも使用しません。ご自身でメッセージを残された場合に限り、以下の情報を受け取ります。",
+    "ru": "Это личный сайт, который ведёт сам Нам Донвон. Когда вы просто заходите на сайт, Нам Донвон не собирает персональные данные и не использует файлы cookie. Сведения, указанные ниже, он получает только тогда, когда вы сами оставляете запись или сообщение.",
+    "es": "Este es un sitio personal gestionado directamente por Dongwon Nam. La simple visita no implica que Dongwon Nam recoja datos personales, y el sitio tampoco utiliza cookies. Los datos que se indican a continuación solo se reciben cuando decides dejar una nota o un mensaje.",
+    "fr": "Ce site est un site personnel géré directement par Dongwon Nam. La simple visite du site n’entraîne aucune collecte de données personnelles par Dongwon Nam, et le site n’utilise pas de cookies. Les informations décrites ci-dessous ne sont reçues que lorsque vous choisissez de laisser un mot ou un message."
   },
   "lead_counted": {
-    "ko": "남동원이 운영하는 개인 사이트예요. 방명록, 연락, 방문 통계와 영상 재생에 쓰이는 정보를 안내해요.",
-    "en": "This is a personal website run by Dongwon Nam. This page explains how information is used for the guestbook, contact, visitor analytics and video playback.",
-    "ja": "ナム・ドンウォンが運営する個人サイトです。ゲストブック、お問い合わせ、アクセス解析、動画再生で使用する情報をご案内します。",
-    "ru": "Это личный сайт Нам Донвона. Здесь описано, какие данные используются в гостевой книге, при обращении к автору, для статистики посещений и при воспроизведении видео.",
-    "es": "Dongwon Nam gestiona este sitio personal. Aquí se explica qué información se usa en el libro de visitas, en el contacto, en las estadísticas de visitas y al reproducir vídeos.",
-    "fr": "Dongwon Nam gère ce site personnel. Cette page décrit les informations utilisées pour le livre d’or, les prises de contact, les statistiques de visite et la lecture de vidéos."
+    "ko": "이 사이트는 남동원이 직접 운영하는 개인 사이트예요. 쿠키를 쓰지 않고, 남동원은 방문하신 분이 누구인지 알 수 있는 정보를 저장하지 않아요. 방문 수만 쿠키 없이 세고 있어요(④에서 자세히 설명해요). 직접 글을 남기실 때만 아래 정보를 받아요.",
+    "en": "This is a personal site run by Dongwon Nam. The site does not use cookies, and Dongwon Nam does not store anything that identifies you. Visits are counted without cookies (see section 4 for details). Information is received only when you choose to leave a note or message, as described below.",
+    "ja": "このサイトは、ナム・ドンウォンが自ら運営する個人サイトです。クッキーは使用せず、ナム・ドンウォンは、訪問された方が誰であるかを特定できる情報を保存しません。アクセス数のみ、クッキーを使わずに計測しています（詳しくは第4項をご覧ください）。ご自身でメッセージを残された場合に限り、以下の情報を受け取ります。",
+    "ru": "Это личный сайт, который ведёт сам Нам Донвон. Файлы cookie не используются, и Нам Донвон не хранит сведений, по которым можно понять, кто именно заходил на сайт. Мы только считаем число посещений, и делаем это без файлов cookie (подробнее — в разделе 4). Сведения, указанные ниже, Нам Донвон получает только тогда, когда вы сами оставляете запись или сообщение.",
+    "es": "Este es un sitio personal gestionado directamente por Dongwon Nam. El sitio no utiliza cookies, y Dongwon Nam no guarda ningún dato que permita identificarte. Solo se cuentan las visitas, sin cookies (más detalles en el apartado 4). Los datos que se indican a continuación solo se reciben cuando decides dejar una nota o un mensaje.",
+    "fr": "Ce site est un site personnel géré directement par Dongwon Nam. Il n’utilise pas de cookies, et Dongwon Nam n’enregistre aucune information permettant de vous identifier. Seules les visites sont comptées, sans cookies (voir la section 4 pour les détails). Les informations décrites ci-dessous ne sont reçues que lorsque vous choisissez de laisser un mot ou un message."
   },
   "sections": [
     {
@@ -654,12 +654,12 @@
     "fr": "한국어"
   },
   "lead_ga": {
-    "ko": "남동원이 운영하는 개인 사이트예요. 방명록, 연락, 방문 통계와 영상 재생에 쓰이는 정보를 안내해요.",
-    "en": "This is a personal website run by Dongwon Nam. This page explains how information is used for the guestbook, contact, visitor analytics and video playback.",
-    "ja": "ナム・ドンウォンが運営する個人サイトです。ゲストブック、お問い合わせ、アクセス解析、動画再生で使用する情報をご案内します。",
-    "ru": "Это личный сайт Нам Донвона. Здесь описано, какие данные используются в гостевой книге, при обращении к автору, для статистики посещений и при воспроизведении видео.",
-    "es": "Dongwon Nam gestiona este sitio personal. Aquí se explica qué información se usa en el libro de visitas, en el contacto, en las estadísticas de visitas y al reproducir vídeos.",
-    "fr": "Dongwon Nam gère ce site personnel. Cette page décrit les informations utilisées pour le livre d’or, les prises de contact, les statistiques de visite et la lecture de vidéos."
+    "ko": "이 사이트는 남동원이 직접 운영하는 개인 사이트예요. 방문 통계에 동의하신 경우에만 쿠키를 쓰고, 남동원은 방문하신 분이 누구인지 알 수 있는 정보를 저장하지 않아요(④에서 자세히 설명해요). 직접 글을 남기실 때만 아래 정보를 받아요.",
+    "en": "This is a personal site run by Dongwon Nam. Cookies are used only if you agree to visitor statistics, and Dongwon Nam does not store anything that identifies you (see section 4 for details). Information is received only when you choose to leave a note or message, as described below.",
+    "ja": "このサイトは、ナム・ドンウォンが自ら運営する個人サイトです。アクセス統計に同意された場合にのみクッキーを使用し、ナム・ドンウォンは、訪問された方が誰であるかを特定できる情報を保存しません（詳しくは第4項をご覧ください）。ご自身でメッセージを残された場合に限り、以下の情報を受け取ります。",
+    "ru": "Это личный сайт, который ведёт сам Нам Донвон. Файлы cookie используются только если вы согласились на сбор статистики посещений, и Нам Донвон не хранит сведений, по которым можно понять, кто именно заходил на сайт (подробнее — в разделе 4). Сведения, указанные ниже, он получает только тогда, когда вы сами оставляете запись или сообщение.",
+    "es": "Este es un sitio personal gestionado directamente por Dongwon Nam. Las cookies solo se utilizan si das tu consentimiento a las estadísticas de visitas, y Dongwon Nam no guarda ningún dato que permita identificarte (más detalles en el apartado 4). Los datos que se indican a continuación solo se reciben cuando decides dejar una nota o un mensaje.",
+    "fr": "Ce site est un site personnel géré directement par Dongwon Nam. Les cookies ne sont utilisés que si vous consentez aux statistiques de visite, et Dongwon Nam n’enregistre aucune information permettant de vous identifier (voir la section 4 pour les détails). Les informations décrites ci-dessous ne sont reçues que lorsque vous choisissez de laisser un mot ou un message."
   },
   "history": [
     {
