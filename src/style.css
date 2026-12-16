@@ -3693,11 +3693,34 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   .rca-note{font-size:15px}
 }
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .rca-h1{letter-spacing:-.02em}
-/* 12/17 동원 '로코코 페이지가 명조인 건 말이 안 돼 — 로코코 웹에서 쓰는 글꼴로': 이 칸의 제목도 고딕(Pretendard) 한 벌 ·
-   로코코 웹 값(큰 제목 300 · 나머지 제목 400 · 자간 -0.01em — artrococo apps/web globals.css) */
+/* 12/17 로코코 페이지 글자 — 명조 대신 고딕(Pretendard), 크기 · 굵기 · 자간은 toss.im 실측 값(동원 'A안 글자만' · 시안 기준/브랜드 시안/로코코소개_토스시안_v1):
+   제목 700 · 자간 -0.02em · 절 제목 48px, 본문 17px 회색. 굵은 글꼴은 PTDB(이 칸에서만 — 다른 페이지의 700 글자는 그대로) */
+@font-face{font-family:"PTDB";src:url("fonts/ndw-sans-bold.woff2") format("woff2");font-weight:700;font-display:swap}
 main>section#rococo.rca{--serif:var(--sans)}
-main>section#rococo.rca .rca-h1{font-weight:300;letter-spacing:-.01em}
-main>section#rococo.rca :is(.rca-h2,.rca-tr h4,.rca-et){letter-spacing:-.01em}
+main>section#rococo.rca :is(.rca-kick,.rca-h1,.rca-sk,.rca-h2,.rca-fh .h,.rca-tr h4,.rca-et){font-family:"PTDB",var(--sans);font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+main>section#rococo.rca .rca-h1{line-height:1.28}
+main>section#rococo.rca .rca-h2{line-height:1.28}
+main>section#rococo.rca .rca-sk{color:#3182f6}
+main>section#rococo.rca :is(.rca-tag,.rca-fi p,.rca-tr p){letter-spacing:-.02em;line-height:1.6}
+main>section#rococo.rca .rca-tags li{border-color:transparent;background:var(--hv);font-weight:600}
+@media (min-width:768px){
+  main>section#rococo.rca .rca-kick{font-size:17px}
+  main>section#rococo.rca .rca-h1{font-size:clamp(48px,5vw,72px)}
+  main>section#rococo.rca .rca-tag{font-size:22px}
+  main>section#rococo.rca .rca-sk{font-size:17px}
+  main>section#rococo.rca .rca-h2{font-size:clamp(36px,3.4vw,48px)}
+  main>section#rococo.rca .rca-fi p,main>section#rococo.rca .rca-tr p{font-size:17px}
+  main>section#rococo.rca .rca-tags li{font-size:14px}
+  main>section#rococo.rca .rca-tr h4{font-size:32px}
+  main>section#rococo.rca .rca-et{font-size:48px}
+}
+@media (max-width:767px){
+  main>section#rococo.rca .rca-h1{font-size:clamp(32px,9vw,36px)}
+  main>section#rococo.rca .rca-h2{font-size:clamp(26px,7.4vw,28px)}
+  main>section#rococo.rca .rca-fh .h{font-size:calc(20px * var(--fs))}
+  main>section#rococo.rca .rca-tr h4{font-size:clamp(22px,6vw,24px)}
+  main>section#rococo.rca .rca-et{font-size:clamp(30px,8.4vw,34px)}
+}
 /* 움직임 줄이기 — 움직임 없이 같은 내용(고정은 남고 화면만 바로 바뀜) */
 :root[data-motion="reduce"] .rca *,:root[data-motion="reduce"] .rca *::before,:root[data-motion="reduce"] .rca *::after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}
 :root[data-motion="reduce"] .rca .rv,:root[data-motion="reduce"] .rca .hero-phone,:root[data-motion="reduce"] .rca-feat{opacity:1!important;transform:none!important;filter:none!important}

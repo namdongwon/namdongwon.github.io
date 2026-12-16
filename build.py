@@ -58,6 +58,7 @@ FONTS = [
     ("Pretendard-Light.otf", PTD_DIR, "", "ndw-sans-light.woff2", True),
     ("Pretendard-Regular.otf", PTD_DIR, "", "ndw-sans-regular.woff2", True),  # 본문 고딕(11/2 동원 '기본적인 글씨체들 전부 고딕체로' → 'A Regular 400')
     ("Pretendard-SemiBold.otf", PTD_DIR, "", "ndw-sans-semibold.woff2", True),
+    ("Pretendard-Bold.otf", PTD_DIR, "", "ndw-sans-bold.woff2", True),  # 12/17 로코코 페이지 제목(PTDB — 토스 값 700)
 ]
 # 사이트 글자 말고도 늘 남겨 둘 것: 영문·숫자·기호(주소·계정 이름·숫자 세기)와 쓰는 문장부호
 SEARCH_ICON = ('<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">'
