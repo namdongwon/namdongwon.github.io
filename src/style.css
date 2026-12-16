@@ -3700,7 +3700,7 @@ main>section#rococo.rca{--serif:var(--sans)}
 main>section#rococo.rca :is(.rca-kick,.rca-h1,.rca-sk,.rca-h2,.rca-fh .h,.rca-tr h4,.rca-et){font-family:"PTDB",var(--sans);font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 main>section#rococo.rca .rca-h1{line-height:1.28}
 main>section#rococo.rca .rca-h2{line-height:1.28}
-main>section#rococo.rca .rca-sk{color:#3182f6}
+main>section#rococo.rca .rca-sk.rca-sk{color:#3182f6}  /* 위 제목 묶음(:is)보다 세게 */
 main>section#rococo.rca :is(.rca-tag,.rca-fi p,.rca-tr p){letter-spacing:-.02em;line-height:1.6}
 main>section#rococo.rca .rca-tags li{border-color:transparent;background:var(--hv);font-weight:600}
 @media (min-width:768px){
