@@ -85,7 +85,7 @@
   addEventListener("pointerdown", (e) => {
     if (ctx && e.button !== 2) unctx();
     if (e.pointerType === "mouse" && e.button === 2) { toctx(e); return; }  // 오른쪽 단추 — 파동 · 눌림 없이 바로 기본 화살표(위 toctx)
-    if (calm()) return;
+    if (calm() || (e.target instanceof Element && e.target.closest(".gbf .agree"))) return;
     const r = document.createElement("span");
     r.className = "rip"; r.setAttribute("aria-hidden", "true");
     r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
