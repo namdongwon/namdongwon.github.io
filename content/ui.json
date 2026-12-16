@@ -2810,7 +2810,7 @@
     "fr": "Des poèmes devenus chansons"
   },
   "mm_front": {
-    "ko": "시집 앞면",
+    "ko": "표지",
     "en": "Front cover",
     "ja": "表紙",
     "ru": "Обложка",
@@ -2818,7 +2818,7 @@
     "fr": "Couverture"
   },
   "mm_back": {
-    "ko": "시집 뒷면",
+    "ko": "뒤표지",
     "en": "Back cover",
     "ja": "裏表紙",
     "ru": "Задняя обложка",
@@ -2826,7 +2826,7 @@
     "fr": "Quatrième de couverture"
   },
   "mm_side": {
-    "ko": "시집 옆면",
+    "ko": "책등",
     "en": "Spine",
     "ja": "背表紙",
     "ru": "Корешок",
