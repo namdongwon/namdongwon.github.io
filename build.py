@@ -2408,10 +2408,12 @@ def render(site, poem, videos, photos, lang="ko"):
                 ph = '<span class="mm-ph mm-pc"></span>'
             tgt = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
             hg = " hgs" if label[:1] in "『「" else ""
-            out.append(f'<a class="mm-c" href="{href}"{tgt}><span class="mm-k" aria-hidden="true">{kk}</span>{ph}<span class="mm-n{hg}">{label}</span></a>')
+            top = f'<span class="mm-k" aria-hidden="true">{kk}</span>' if kk else ""  # 윗줄이 없는 판은 자리도 없음(12/17 시집 판)
+            out.append(f'<a class="mm-c" href="{href}"{tgt}>{top}{ph}<span class="mm-n{hg}">{label}</span></a>')
         link = (f'<p class="mm-d"><a class="mm-l" href="{mhref(pane["link"])}" target="_blank" rel="noopener">{e(book["store_label"])} ↗</a></p>'
                 if pane.get("link") == "@buy" else "")
-        return f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{" ".join(kicks)}</p><div class="mm-row">{"".join(out)}</div>{link}</div>'
+        said = f'<p class="sr">{" ".join(kicks)}</p>' if any(kicks) else ""
+        return f'<div class="mm-in" data-pg="{k_}" hidden>{said}<div class="mm-row">{"".join(out)}</div>{link}</div>'
     mega = ('<div class="mm" id="mm" role="region" aria-label="' + t("mm_label") + '" aria-hidden="true" inert>'
             + "".join(mm_pane(k_, MENU["panes"][k_]) for k_ in ("", "book", "photo", "video", "music", "rococo", "guestbook") if k_ in MENU["panes"])
             + '</div>')
