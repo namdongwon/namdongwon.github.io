@@ -131,7 +131,7 @@
           ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
         });
         const body = await response.json();
-        if (!response.ok) throw Object.assign(new Error("request"), { status: response.status, reason: body?.reason });
+        if (!response.ok) throw Object.assign(new Error("request"), { status: response.status, reason: body?.reason, limit: body?.limit, retryAt: body?.retryAt });
         return body;
       } finally {
         clearTimeout(timeout);
@@ -186,7 +186,6 @@
       page.append(body, folio);
       if (!interactive) page.inert = true;
       if (!slot) return page;
-      if (slot.kind === "waiting") body.append(create("p", "gb3-waiting", strings.waiting));
       if (slot.kind === "write") {
         const action = button("", () => { if (!pending && !submitting) openComposer(); });
         action.className = "gb3-prompt";
@@ -459,6 +458,19 @@
     }
     /* 12/16 동원 'A안 토스트로' — 진행 표시는 화면 아래 토스트 하나가 '보안 확인 중 → 싣는 중 → 실렸어요'로 이어져요. 읽어 주기는 .msg(role=status)가 그대로 함 */
     let toast = null, toastTimer = 0, toastGone = 0;
+    // 12/16 동원 '본인에게 해당되는 내용 띄워주면 되지' — 걸린 제한과 다시 되는 때를 그대로. 서버가 안 알려 주면 두 기준을 함께
+    const code429 = error => error.status === 429;
+    function failureText(error) {
+      const code = reason(error), at = Number(error.retryAt);
+      if (code !== "rate" || !Number.isFinite(at)) return strings[code];
+      if (error.limit === "minute") return strings.rateMinute.replace("{n}", String(Math.min(60, Math.max(1, Math.ceil((at - Date.now()) / 1000)))));
+      if (error.limit === "day") {
+        const when = new Date(at), today = when.toDateString() === new Date().toDateString();
+        return strings.rateDay.replace("{when}", new Intl.DateTimeFormat(document.documentElement.lang,
+          { ...(today ? {} : { month: "long", day: "numeric" }), hour: "numeric", minute: "2-digit" }).format(when));
+      }
+      return strings[code];
+    }
     function showProgress(stage) {
       originalForm.dataset.gb3Progress = stage;
       originalMsg.textContent = strings[stage];
@@ -557,9 +569,10 @@
       } catch (error) {
         hideToast();
         if (!signal.aborted) {
-          message.textContent = strings[reason(error)];
+          const text = failureText(error);
+          message.textContent = text;
           form.dataset.gb3Toasted = "1";
-          notify(strings[reason(error)], "alert", 4200);
+          notify(text, "alert", code429(error) ? 7000 : 4200);
           input.setAttribute("aria-invalid", "true");
           if (input.isConnected) input.focus({ preventScroll: true });
         }

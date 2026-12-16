@@ -517,7 +517,7 @@ async function runSize(browser, sizes, originals, texts) {
   await task(`${key} 읽기 실패를 0편과 구별`, () => withPage({ posts: [], failure: true }, async ({ page, state }) => {
     await go(page, enabled);
     await book(page).getByText(/불러오지 못했|읽지 못했/).first().waitFor();
-    check(`${key} 읽기 실패 ≠ 0편`, !(await book(page).getByText(/첫 글을 기다려/).count()));
+    check(`${key} 읽기 실패 ≠ 0편`, await book(page).locator(".gb3-retry, button:has-text('다시 시도')").count() > 0);
     await scroll(page, "#gb3");
     await screenshot(page, key, "후 읽기 실패");
     const retry = book(page).getByRole("button", { name: /다시/ });
@@ -525,7 +525,7 @@ async function runSize(browser, sizes, originals, texts) {
       state.failure = false;
       await retry.first().click();
       await ready(page);
-      check(`${key} 읽기 실패에서 재시도 성공·0편으로 복귀`, await book(page).getByText(/첫 글을 기다려/).count() > 0);
+      check(`${key} 읽기 실패에서 재시도 성공·0편으로 복귀`, await leaves(page).locator(".gb3-text").count() === 0 && await leaves(page).locator(".gb3-prompt").count() === 1);
     }
   }));
 
