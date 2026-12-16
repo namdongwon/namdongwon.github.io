@@ -2559,7 +2559,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
              "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", t("mm_d_video")),
-             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-icon.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
+             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
     ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
@@ -2574,7 +2574,7 @@ def render(site, poem, videos, photos, lang="ko"):
                    ((L["mm_front"], "#home", "cover.jpg"), (L["mm_back"], "#back", "back.jpg"), (L["mm_side"], "#back", "spine.jpg"))]
     ix["book"].append((tg["book"], book["toc"]["label"], "", "#toc", f"{pg_} {book['toc']['label']}", [a_ + "cover.jpg", "ct", pg_]))
     rn_ = L["nav"][6]
-    ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-icon.png", "", rn_])
+    ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-app.png", "", rn_])
                     for f_ in (RC.get("features") or [])]
     up_ = videos.get("upcoming") or {}
     if up_.get("stills"):
@@ -2790,7 +2790,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return (pic, "", "", "", t("next_d_music"), [mu_t("empty") if not mu_items else t("mu_meta_1" if len(mu_items) == 1 else "mu_meta", n=len(mu_items), m=max(1, round(sum(x.get("dur") or 0 for x in mu_items) / 60)))], None)
     def g_rococo():  # 앱 아이콘(메뉴 펼침 판과 같은 그림) · 상태 한 줄은 rococo.json
         pre_ = RC.get("status") == "preparing"
-        return (f'<span class="g-pic g-app"><img src="{P}assets/img/rococo-icon.png" alt="" loading="lazy" decoding="async">{SOON_B if pre_ else ""}</span>',
+        return (f'<span class="g-pic g-app"><img src="{P}assets/img/rococo-app.png" alt="" loading="lazy" decoding="async">{SOON_B if pre_ else ""}</span>',
                 "", "", "", rc_t("oneliner"), [rc_t("soon_web") if pre_ else ""], None)
     # 12/13 동원 "밑에는 이거로 바꾸자 스크롤이 길어서" · "방명록까지는 있을 필요없어 5개로" — 갈래 문 여섯(화면 여섯 장)을 한 화면 다섯 칸으로(시안 랜딩장면 C_한눈에).
     # 칸 전체가 그 페이지 링크 · 올리거나 초점을 받은 칸이 넓어짐(main.js .gps) · 처음엔 사진 칸이 열림 · 영상 스틸은 출처를 칸 위에 늘 보임
