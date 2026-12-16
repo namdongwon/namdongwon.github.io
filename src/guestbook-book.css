@@ -5,7 +5,13 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3 {
   --paper:#f8f8f8; --paper-light:#fbfbfb; --ink-book:#252525; --sub-book:#545454;
   --seam:#686868; --rim:#4c4c4c; --page-edge:#dedede;
-  --book-width:1120px; --leaf-height:506px; --ease-book:cubic-bezier(.33,.67,.33,1);
+  --book-width:1120px; --exhibit-max:724px; --leaf-max:506px;
+  /* Leave room for the header, page controls, status and section padding. */
+  --exhibit-fit:calc(100svh - var(--top,56px) - 117px);
+  --exhibit-before:clamp(32px,calc((100svh - 640px) * .45),86px);
+  --exhibit-after:clamp(54px,calc((100svh - 640px) * .65),110px);
+  --leaf-height:clamp(300px,calc(var(--exhibit-fit) - var(--exhibit-before) - var(--exhibit-after)),var(--leaf-max));
+  --ease-book:cubic-bezier(.33,.67,.33,1);
   display:block; background:#f6f6f6; color:#242424; padding:0 0 35px; min-height:100svh;
   scroll-margin-top:0; overflow:clip;
 }
@@ -15,7 +21,8 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3 button:not([aria-disabled=true]), .gb3 select { cursor:pointer; }
 
 .gb3-exhibit {
-  position:relative; isolation:isolate; width:100%; min-height:724px; padding:86px clamp(18px,6.3vw,94px) 110px;
+  position:relative; isolation:isolate; width:100%; min-height:min(var(--exhibit-max),var(--exhibit-fit));
+  padding:var(--exhibit-before) clamp(18px,6.3vw,94px) var(--exhibit-after);
   background:var(--room,#eeeeee); overflow:clip;
 }
 .gb3-exhibit::before {
@@ -197,10 +204,13 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 
 @media(max-width:719px) {
-  .gb3 { --leaf-height:472px; }
+  .gb3 {
+    --exhibit-max:586px; --leaf-max:472px;
+    --exhibit-before:clamp(24px,7svh,47px); --exhibit-after:clamp(32px,9svh,61px);
+  }
     #gb3-options { width:100%; grid-template-columns:repeat(5,minmax(44px,1fr)); }
   .gb3-exhibit {
-    min-height:586px; padding:47px clamp(18px,7.1vw,32px) 61px;
+    padding-inline:clamp(18px,7.1vw,32px);
     --table-top:18px!important; --table-bottom:30px!important; --table-face-height:16px!important; --tool-bottom:27px!important;
   }
   .gb3-table { inset-inline:10px; }

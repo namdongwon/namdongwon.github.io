@@ -561,9 +561,9 @@
         control.disabled = cancel.disabled = false;
       }
     });
-    let width = object.clientWidth;
+    let width = object.clientWidth, height = object.clientHeight;
     function reflow(force = false) {
-      if (signal.aborted || !force && width === object.clientWidth) return;
+      if (signal.aborted || !force && width === object.clientWidth && height === object.clientHeight) return;
       if (submitting) {
         refitAfterSubmit = true;
         return;
@@ -572,6 +572,7 @@
       const writingFocused = writing?.matches(":focus");
       const id = anchor(), writePage = writingFocused || slots[index]?.kind === "write";
       width = object.clientWidth;
+      height = object.clientHeight;
       segmentCache.clear();
       shownPart.clear();
       settle();
