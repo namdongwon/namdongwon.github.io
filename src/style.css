@@ -2615,12 +2615,10 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 @media (max-width:767px){.gb3-toast{width:calc(100vw - 32px);min-width:0;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
 .gb3-toast svg{flex:none;width:22px;height:22px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .gb3-toast .track{stroke:currentColor;stroke-opacity:.3}
-.gb3-toast .arc{stroke:currentColor;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s ease}
+.gb3-toast .arc{stroke:currentColor;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:100;stroke-dashoffset:100}
+.gb3-toast span{font-variant-numeric:tabular-nums}
 .gb3-toast .disc{fill:currentColor;stroke:none;opacity:0;transition:opacity .24s ease}
 .gb3-toast .check{stroke:var(--ink);stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .4s ease .1s,opacity .1s ease .1s}
-.gb3-toast[data-stage="checking"] .arc{stroke-dashoffset:55}
-.gb3-toast[data-stage="publishing"] .arc{stroke-dashoffset:15}
-.gb3-toast[data-stage="published"] .arc{stroke-dashoffset:0}
 .gb3-toast[data-stage="published"] .disc{opacity:1}
 .gb3-toast[data-stage="published"] .check{stroke-dashoffset:0;opacity:1}
 .gb3-toast .bang{stroke:var(--ink);opacity:0}

@@ -495,8 +495,25 @@
         void toast.offsetWidth;  // 처음 뜰 때도 transition이 걸리게
       }
       toast.dataset.stage = stage;
-      toast.querySelector("span").textContent = text;
+      fill(stage, text);
       toast.classList.add("on");
+    }
+    /* 12/17 동원 '퍼센트로' — 진짜 진행률은 알 수 없어 단계마다 목표(확인 60 · 적기 95 · 끝 100)까지 차오름 */
+    let pct = 0, pctFrame = 0;
+    function fill(stage, label) {
+      cancelAnimationFrame(pctFrame);
+      const goal = { checking: 60, publishing: 95, published: 100 }[stage];
+      const arc = toast.querySelector(".arc"), span = toast.querySelector("span");
+      if (goal === undefined) { span.textContent = label; return; }
+      if (stage === "checking") pct = 0;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+      const tick = () => {
+        pct = still ? goal : Math.min(goal, pct + Math.max((goal - pct) * (stage === "published" ? .3 : .025), .12));
+        arc.style.strokeDashoffset = String(100 - pct);
+        span.textContent = stage === "published" ? label : label + " · " + Math.round(pct) + "%";
+        if (pct < goal && toast?.isConnected) pctFrame = requestAnimationFrame(tick);
+      };
+      tick();
     }
     function hideToast(delay = 0) {
       clearTimeout(toastTimer);
