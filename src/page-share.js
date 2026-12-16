@@ -19,19 +19,21 @@
       input.remove();
     }
   };
-  const gaShare = (method, type) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type } }));
-  const shareOrCopy = async (data, sheet, type) => {
+  const gaShare = (method, type, id) => document.dispatchEvent(new CustomEvent("ndw-ga", {
+    detail: { n: "share", m: method, t: type, id: String(id || "").slice(0, 100) },
+  }));
+  const shareOrCopy = async (data, sheet, analytics) => {
     if (sheet && navigator.share) {
       try {
         await navigator.share(data);
-        gaShare("web_share", type);
+        if (analytics) gaShare("web_share", ...analytics);
         return "sheet";
       } catch (error) {
         if (error?.name === "AbortError") return "sheet";
       }
     }
     if (!(await copyText(data.url))) return "copy_fail";
-    gaShare("copy_link", type);
+    if (analytics) gaShare("copy_link", ...analytics);
     return "shared";
   };
 
@@ -41,7 +43,7 @@
     button.dataset.busy = "1";
     const title = document.querySelector('meta[property="og:title"]')?.content || document.title;
     const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
-    const result = await shareOrCopy({ title, url }, true, "page");
+    const result = await shareOrCopy({ title, url }, true, ["page", location.pathname]);
     if (result === "sheet") {
       delete button.dataset.busy;
       return;

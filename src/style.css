@@ -2581,6 +2581,8 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 .gx-pw.op .gx-fine{max-height:280px;opacity:1;margin-top:16px;visibility:visible;transition-delay:.15s,.15s,.15s,0s}
 .gx .gx-fine .gbn{margin:0;font:300 11px/1.7 var(--sans);color:var(--faint);word-break:keep-all;transition:color .9s ease}
 .gx .gx-fine .agree{display:inline-flex;gap:8px;align-items:flex-start;text-align:left;font:300 11px/1.6 var(--sans);color:var(--faint);word-break:keep-all;cursor:pointer;transition:color .9s ease}
+/* Keep the checkbox under the pointer while the consent label is pressed. */
+.gx .gx-fine .agree:active{transform:none}
 .gx .gx-fine .agree input{margin-top:2px;width:13px;height:13px;accent-color:var(--ink);flex:none;cursor:pointer}
 .gx .gx-fine .gb3-privacy{white-space:nowrap}
 .gx .gx-fine a{color:inherit;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
