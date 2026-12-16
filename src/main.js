@@ -44,11 +44,11 @@
   };
   // GA4 권장 이벤트 share(11/19 어드민 세션 전달 · 동원 카드 '표 데이터에서 더 받을 칸' — method · content_type · item_id): 공유가 실제로 된 때만 ndw-ga 신호 →
   // consent.js가 동의한 방문에서만 GA4로(찾기 search와 같은 길). method: web_share(공유 시트로 보냄) · copy_link(주소 복사) · download(그림 저장) — 시트를 닫은 것(AbortError)은 안 셈
-  const gaShare = (method, type, id) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type, id: String(id || "").slice(0, 100) } }));
-  const shareOrCopy = async (data, sheet = true, ga = null) => {  // "sheet"(공유 시트가 맡음) · "shared"(복사함) · "copy_fail" · ga = [content_type, item_id]
-    if (sheet && navigator.share) { try { await navigator.share(data); if (ga) gaShare("web_share", ...ga); return "sheet"; } catch (x) { if (x && x.name === "AbortError") return "sheet"; } }
+  const gaShare = (method, type) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type } }));
+  const shareOrCopy = async (data, sheet = true, contentType = null) => {
+    if (sheet && navigator.share) { try { await navigator.share(data); if (contentType) gaShare("web_share", contentType); return "sheet"; } catch (x) { if (x && x.name === "AbortError") return "sheet"; } }
     const ok = await copyText(data.url);
-    if (ok && ga) gaShare("copy_link", ...ga);
+    if (ok && contentType) gaShare("copy_link", contentType);
     return ok ? "shared" : "copy_fail";
   };
   // 화면에 한 번 들어오면 fn을 부르고 그만 봄
@@ -1089,7 +1089,7 @@
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
           const url = ((document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname).split("#")[0] + `#v-${pid(cur)}-${k + 1}`;
-          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, ["photo", `${pid(cur)}-${k + 1}`]);
+          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo");
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
@@ -1438,20 +1438,16 @@
     const gaSent = new Set();
     const gaSearch = (q, n) => {
       const t = q.trim().slice(0, 100);
-      if (!t || gaSent.has(t) || /@|\d[\d\s-]{6,}\d/.test(t)) return;  // 메일 주소 · 전화번호 꼴은 보내지 않음(GA4 정책 — 개인 식별 정보 금지)
+      if (!t || gaSent.has(t)) return;
       gaSent.add(t);
-      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search", q: t, r: n } }));
-      // 11/29 사이트 검색어 데이터 설계(관리 화면 — 동원 "권장대로 1~4"): 결과가 0이면 search_empty도 — GA4 맞춤 측정기준 없이 이벤트 이름만으로 '결과 없음'을 셈
-      if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_empty", q: t } }));
+      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search", r: n } }));
+      if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search_empty" } }));
     };
-    // 결과 줄 누름(search_click) — 그때 칸의 검색어(같은 거르기) + 갈 곳(사이트 안은 경로 · 바깥은 주소 그대로) · 최근 검색어 줄 누름은 빼고 결과 줄만
-    const gaClick = a => {
-      const t = inp.value.trim().slice(0, 100);
-      if (!t || /@|\d[\d\s-]{6,}\d/.test(t)) return;
-      let u = a.getAttribute("href") || "";
-      try { const l = new URL(a.href); if (l.origin === location.origin) u = l.pathname + l.hash; } catch (x) { /* 그대로 */ }
-      clearTimeout(gaT); gaSearch(t, res.querySelectorAll("a").length);  // 1.5초 전에 눌러도 search가 먼저 남게(같은 말은 한 번)
-      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_click", q: t, u: u.slice(0, 200) } }));
+    const gaClick = () => {
+      if (!inp.value.trim()) return;
+      clearTimeout(gaT);
+      gaSearch(inp.value, res.querySelectorAll("a").length);
+      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search_result_open" } }));
     };
     const SR_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5" stroke-linecap="round"/></svg>';  // 찾기 칸 돋보기와 같은 선
     // 페이지 줄(맨 위 메뉴의 칸)은 돋보기 대신 32px 사각 그림 + 설명 한 줄(11/16 시안 찾기결과그림시안_v1 A) — 그림 · 설명은 build.py가 여섯째 값으로
@@ -1536,7 +1532,7 @@
       inp.setAttribute("aria-expanded", opts().length ? "true" : "false");
       pick(-1);
       clearTimeout(sayT);
-      // GA4 search(11/7 관리 화면 이벤트 사전 — 동원 '넣기'): 입력이 1.5초 멈추면(엔터면 바로) 검색어 · 결과 수를 한 번 — 같은 창을 연 동안 같은 말은 한 번만 · 보내기는 consent.js(동의한 방문만)
+      // 입력 확정 시 결과 수만 보냄. 같은 창에서 같은 검색어의 중복은 기기 안에서만 거름.
       clearTimeout(gaT);
       if (!empty) gaT = setTimeout(() => gaSearch(q, hits.length), 1500);
       const msg = empty ? "" : (kbTo ? kbN.firstChild.textContent : "") + (hits.length ? cnt.textContent : none.firstElementChild.textContent);
@@ -1661,7 +1657,7 @@
       const a = ev.target.closest("a, button[data-q]");
       if (!a) return;
       if (a.dataset.q) { inp.value = a.dataset.q; run(); inp.focus(); return; }
-      if (res.contains(a)) { gaClick(a); remember(a.dataset.t || inp.value); }  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
+      if (res.contains(a)) { gaClick(); remember(a.dataset.t || inp.value); }  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
       const href = a.getAttribute("href") || "";
       if (!href.startsWith("#") && a.target !== "_blank") {  // 사이트 안 다른 쪽(10/31 쪽 나누기 — book/#toc 등): 창을 닫고 쌓아 둔 기록 칸을 그 쪽 주소로 바꿔 옮김(뒤로 가기는 찾기 전 자리로)
         ev.preventDefault();
@@ -1900,7 +1896,7 @@
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({ files: [file], title: uiText("share", "「탁본」 — 남동원") });
-            gaShare("web_share", "image", "takbon");
+            gaShare("web_share", "image");
             kept();
             return;
           } catch (err) {
@@ -1933,7 +1929,7 @@
       document.body.append(a);
       a.click();
       a.remove();
-      gaShare("download", "image", "takbon");
+      gaShare("download", "image");
       if (blob) setTimeout(() => URL.revokeObjectURL(url), 10000);
       kept();
     });
@@ -2242,21 +2238,24 @@
       gbTa.setAttribute("aria-describedby", [gbTa.getAttribute("aria-describedby"), "gb-err"].filter(Boolean).join(" "));
       gbTa.addEventListener("input", () => { if (!gbErr.hidden && gbTa.value.trim()) { gbErr.hidden = true; gbTa.removeAttribute("aria-invalid"); } });
     }
-    // 보낸 뒤(12/8 E): 같은 자리에 '글을 보냈어요.'가 낱말마다 올라오고, 약속 줄(월요일에 골라 실음)은 그대로 · 아래에 '새로 쓰기'(끝 화면이면 '처음부터 다시 읽기')
-    // — 구글 폼은 답을 읽을 수 없어(no-cors) '받았다'고 말하지 않음 · 보낸 글은 이 기기의 '보낸 글' 칸(gb-mine)에
-    const sentOk = () => {
+    const showGuestbookOutcome = requested => {
+      const message = requested
+        ? uiText("gb_requested", "전송을 요청했어요. 도착 여부는 확인할 수 없어요")
+        : uiText("gb_ok", "글을 보냈어요.");
       gbf.reset();
       gbSend.disabled = true;
       gbMsg.textContent = gbPromise;
-      if (!gx || !gxDone) { done(gbf, false, uiText("gb_ok", "글을 보냈습니다."), gbPromise); return; }
+      if (!gx || !gxDone) { done(gbf, false, message, gbPromise); return; }
       gx.dataset.sent = "1";
-      gxWords(gxDone, [uiText("gb_ok", "글을 보냈어요.")]);
+      gxWords(gxDone, [message]);
       if (gxSent) gxSent();
       gxDone.focus({ preventScroll: true });
     };
+    let submitting = false;
+    const usesGoogleForm = gbf.dataset.kind === "gform";
     gbf.addEventListener("submit", async ev => {
       ev.preventDefault();
-      if (gxPill && gxPill.classList.contains("sending")) return;
+      if (submitting || gxPill?.classList.contains("sending")) return;
       if (gbTa && !gbTa.value.trim()) {
         gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
         gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
@@ -2273,33 +2272,41 @@
       const sentTxt = gbTa ? gbTa.value : "";  // 11/18 '보낸 글' 칸에 쓸 글(reset 전에 잡아 둠)
       // 시험 서버(staging.* · *.pages.dev)에서는 보내지 않음 — 시험 글이 진짜 받은 글에 섞이지 않게
       if (/^staging\.|\.pages\.dev$/.test(location.hostname)) { gbMsg.textContent = uiText("gb_staging", "스테이징 서버라 보내지 않았습니다 — 운영 사이트에서만 보내집니다."); return; }
+      if (usesGoogleForm && navigator.onLine === false) {
+        gbMsg.textContent = uiText("gb_offline", "인터넷에 연결되지 않아 글을 보내지 못했어요.");
+        return;
+      }
+      submitting = true;
       gbMsg.textContent = uiText("sending", "보내는 중…");
       gbSend.disabled = true;
       const folded = fold();
       try {
-        if (gbf.dataset.kind === "gform") {
-          // 구글 폼(11/1): 이름 · 글 두 칸만 보냄(동의 칸은 우리 쪽 확인) · 숨은 칸이 차 있으면 보낸 척만(스팸 프로그램).
-          // 구글은 다른 주소의 답을 읽게 해 주지 않아(no-cors) 보내기가 끝나면 받은 것으로 봄 — 켜는 날 시험 글로 시트에 들어오는지 확인
+        if (usesGoogleForm) {
+          // Google Forms에서는 응답을 읽을 수 없어 접수 여부를 확인할 수 없어요.
           const fd = new FormData(gbf), hp = gbf.querySelector(".hp");
           if (!(hp && hp.value)) {
             const body = new URLSearchParams();
             [...gbf.querySelectorAll("input[name^='entry.'], textarea[name^='entry.']")].forEach(x => body.append(x.name, fd.get(x.name) || ""));
             await fetch(gbf.dataset.endpoint, { method: "POST", mode: "no-cors", body });
-            gbMine.add(sentTxt);
+            gbMine.add(sentTxt, true);
           }
           await folded;
-          sentOk();
+          showGuestbookOutcome(true);
           return;
         }
         const r = await fetch(gbf.dataset.endpoint, { method: "POST", body: new FormData(gbf), headers: { Accept: "application/json" } });
         await folded;
-        if (r.ok) { gbMine.add(sentTxt); sentOk(); return; }
+        if (r.ok) { gbMine.add(sentTxt, false); showGuestbookOutcome(false); return; }
         unfold();
         gbMsg.textContent = r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.") : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
       } catch {
         await folded;
         unfold();
-        gbMsg.textContent = uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
+        gbMsg.textContent = usesGoogleForm
+          ? uiText("gb_unconfirmed", "도착 여부를 확인하지 못했어요. 쓰신 글은 그대로 있어요.")
+          : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
+      } finally {
+        submitting = false;
       }
       gbSend.disabled = !(gbTa && gbTa.value.trim());
     });
@@ -2337,13 +2344,16 @@
       v.sent.slice(-1).forEach(x => {
         const w = document.createElement("div"), k = document.createElement("span"), p = document.createElement("p"), sm = document.createElement("span");
         w.className = "gbw"; k.className = "k"; p.className = "t"; sm.className = "s";
-        k.textContent = uiText("gb_wait_k", "{d}에 보낸 글 · 이 기기에서만 보여요", { d: fmt.format(new Date(x.d)) });
+        const date = { d: fmt.format(new Date(x.d)) };
+        k.textContent = (x.requested ?? (gbf?.dataset.kind === "gform"))
+          ? uiText("gb_wait_requested", "{d}에 전송을 요청한 글이에요. 이 기기에서만 보여요.", date)
+          : uiText("gb_wait_k", "{d}에 보낸 글 · 이 기기에서만 보여요", date);
         p.textContent = x.t; sm.textContent = uiText("gb_wait_s", "실리면 아래 목록에서 ‘내가 남긴 글’로 보여요.");
         w.append(k, p, sm); list.append(w);
       });
     };
     paint();
-    return { add: t => { t = String(t || "").trim(); if (!t) return; const v = get(); v.sent.push({ d: Date.now(), t: t.slice(0, 1000) }); put(v); paint(); } };
+    return { add: (t, requested) => { t = String(t || "").trim(); if (!t) return; const v = get(); v.sent.push({ d: Date.now(), t: t.slice(0, 1000), requested }); put(v); paint(); } };
   })();
 
   // 12/8 방명록 E — 실린 글 한 편씩 종이 한 장(넘김 ← → · 키보드 · 휴대폰 밀기 · n / N + 칸 선 · 남은 장만큼 아래 더미 · 마지막 장 뒤 먹 끝 화면 + 알약)
@@ -3873,7 +3883,7 @@
     b.addEventListener("click", async () => {
       const title = (document.querySelector('meta[property="og:title"]') || {}).content || document.title;
       const url = (document.querySelector('link[rel="canonical"]') || {}).href || location.href;
-      const r = await shareOrCopy({ title, url }, true, ["page", location.pathname]);
+      const r = await shareOrCopy({ title, url }, true, "page");
       if (r === "sheet") return;
       const lab = b.firstChild, was = lab.textContent;
       lab.textContent = r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다");
