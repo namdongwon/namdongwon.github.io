@@ -782,6 +782,23 @@
     } catch (x) { /* 표가 깨지면 점 없이 */ }
   }
   // 글자 크기(11/3 '다정한 UX' ④ A): 보통 · 크게 · 더 크게 — html data-fs="l" · "xl"(빌드 fs_css가 읽는 글자 크기에 --fs를 곱함) · 이 기기에만 기억(localStorage fs — 쿠키 아님) · 머리 스크립트가 첫 그림 전에 붙임
+  // 12/17 마우스 모양(점 · 기본 화살표) — 이 기기에만 기억(localStorage cursor) · 점은 cursor.js가 data-cursor를 보고 바로 켜고 끔
+  const ptr = document.querySelectorAll(".msp button[data-cur]");
+  if (ptr.length) {
+    const paintCur = () => ptr.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cur === (H.getAttribute("data-cursor") || "dot"))));
+    ptr.forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.cur === "system") H.setAttribute("data-cursor", "system"); else H.removeAttribute("data-cursor");
+      try { localStorage.setItem("cursor", b.dataset.cur); } catch (x) { /* 사생활 모드 등 — 이번 쪽에만 */ }
+      paintCur();
+    }));
+    paintCur();
+  }
+  // 12/17 '설정 처음대로' — 화면 밝게 · 움직임 기기 설정 · 글자 보통 · 마우스 점(각 단추를 누른 것과 같게)
+  const rst = document.querySelector(".colo .rst-b");
+  if (rst) rst.addEventListener("click", () => {
+    if (mot && mot.checked) mot.click();
+    [".colo button[data-th=light]", ".colo button[data-fs=m]", ".colo button[data-cur=dot]"].forEach(q => { const b = document.querySelector(q); if (b) b.click(); });
+  });
   const fsz = document.querySelectorAll(".fsz button[data-fs]");
   if (fsz.length) {
     const paintFs = () => { const v = H.getAttribute("data-fs") || "m"; fsz.forEach(b => b.setAttribute("aria-pressed", b.dataset.fs === v)); };

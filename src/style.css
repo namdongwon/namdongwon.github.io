@@ -4031,3 +4031,19 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
 .mnu .mx .mm-row a.mm-c.mm-sn{flex:none;align-items:flex-start;gap:12px;height:auto;padding:4px 0 8px;text-align:left}
 .mnu .mx .mm-sn .mm-n{font-size:18px}
 .mnu .mx .mm-sn .mm-k{display:inline-flex;align-items:center;gap:6px;margin:0}
+
+/* 12/17 설정 '마우스'(마우스 있는 기기만) · '설정 처음대로' */
+.js .colo :is(dt,dd).msp{display:none}
+@media (hover:hover) and (pointer:fine){.js .colo :is(dt,dd).msp{display:block}}
+.colo .rst-b{position:relative;width:auto!important;height:auto!important;margin:0!important;padding:0;border:0;background:none!important;font:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .2s ease,text-decoration-color .18s ease}
+@media (hover:hover){.colo .rst-b:hover{color:var(--ink);text-decoration-color:currentColor}}
+
+/* 12/17 '준비 중' 페이지(site.json soon) — 유튜브 · 음악 · 로코코 */
+#video.wait,#music.wait,#rococo.wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;box-sizing:border-box;max-width:none;min-height:calc(100svh - var(--top));margin:0;padding:64px 20px;text-align:center;background:none}
+#video.wait>*,#music.wait>*,#rococo.wait>*{width:auto;max-width:100%}  /* #music>*{width:100%}에 배지가 가로로 늘어나던 것 */
+.wait .wait-k{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:600 12px/1 var(--sans);color:var(--ink)}
+.wait .wait-k i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.wait .wait-h{margin:0;font:300 clamp(30px,6vw,56px)/1.35 var(--serif);letter-spacing:-.02em;color:var(--ink);word-break:keep-all;text-wrap:balance}
+.wait-n{margin:0;font:600 12.5px/1.5 var(--sans);letter-spacing:.12em;color:var(--muted)}
+.wait-l{margin-top:8px;padding-bottom:6px;border-bottom:1.5px solid var(--line);font:600 14px/1 var(--sans);color:var(--muted);text-decoration:none;transition:color .2s ease,border-color .2s ease}
+@media (hover:hover){.wait-l:hover{color:var(--ink);border-bottom-color:var(--ink)}}

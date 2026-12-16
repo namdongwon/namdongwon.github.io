@@ -856,6 +856,8 @@ def stanzas_of(text):
     return out
 
 # 첫 그림이 그려지기 전에 html에 표시를 붙인다: js(움직임을 켬) · intro(문 장면 — 첫 방문 한 번만, '동작 줄이기'나 #주소로 들어오면 생략, ?door면 다시 봄)
+PTR_ICONS = {"dot": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',  # 설정 '마우스' 두 그림(12/17)
+             "system": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 18 13l-5.6.8 3.2 6-2.7 1.4-3.1-6L6 19z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'}
 HEAD_JS = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{var m=H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches,
 again=/[?&]door\\b/.test(location.search);if(!m&&!location.hash&&(again||!localStorage.getItem("door"))){H.classList.add("intro");localStorage.setItem("door","1")}else if(localStorage.getItem("door"))H.classList.add("seen")}catch(x){}__CIN__})();</script>"""
 # 문이 없는 쪽(소개 · 인스타그램 · 유튜브 · 연락)의 머리 스크립트 — js · 고른 화면 · 다시 온 표시만. 문을 본 표시(door)는 시집 쪽에서만 남김(소개로 먼저 와도 시집 쪽 첫 방문에 문이 열리게)
@@ -873,7 +875,8 @@ STAG_JS = ('addEventListener("pagereveal",function(e){try{if(!e.viewTransition||
            'L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});L.slice(0,10).forEach(function(x,i){x[2].animate([{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0)"}],{duration:600,delay:i*60,easing:"cubic-bezier(.333,.667,.667,1)",fill:"backwards"})})}catch(x){}});')
 # 11/20 동원 "개인정보 처리 방침 누르면 마우스 나오고 움직이면 동그라미 되긴하는데 마우스가 번뜩이면서 가끔 보여" — 커서 점(cur-on · 기본 화살표 숨김)을 cursor.js(defer)가 켜면
 # 첫 그림은 화살표로 그려지고 크롬은 움직일 때까지 그 화살표를 둠 → 머리에서 먼저 켬(마우스 기기 · 움직임 켬일 때만 — cursor.js sync와 같은 조건)
-CUR_EARLY = ('try{var H=document.documentElement;if(matchMedia("(hover: hover) and (pointer: fine)").matches&&H.getAttribute("data-motion")!=="reduce"'
+CUR_EARLY = ('try{var H=document.documentElement;if(localStorage.getItem("cursor")==="system")H.setAttribute("data-cursor","system");'
+             'if(matchMedia("(hover: hover) and (pointer: fine)").matches&&H.getAttribute("data-motion")!=="reduce"&&H.getAttribute("data-cursor")!=="system"'
              '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)H.classList.add("cur-on")}catch(x){}')
 HEAD_JS, HEAD_JS_PLAIN = HEAD_JS.replace("__CIN__", STAG_JS + CUR_EARLY), HEAD_JS_PLAIN.replace("__CIN__", STAG_JS + CUR_EARLY)  # 11/19 원형 전환 뺌(동원 버튼 "A 원 빼기") — CIN_JS는 쓰지 않음(남은 sessionStorage cto는 읽지 않음)
 # 11/18 옛 주소 이어 주기(동원 버튼 "옛 주소 이어 주기 (권장)"): 10/31 쪽 나누기 전 한 쪽 주소(/#poem · /#toc · /#l7 · /#photo · /#contact …)가 첫 화면 맨 위로 떨어졌음(실측 9곳)
@@ -1538,6 +1541,11 @@ def make_icons():
     im.resize((48, 48), Image.LANCZOS).save(DOCS / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 
 
+def page_soon(site, k):
+    # 12/17 동원 '페이지도 준비중이라는 페이지로' — site.json soon.video · music · rococo(true면 그 페이지와 메뉴 판이 안내만)
+    return bool((site.get("soon") or {}).get(k))
+
+
 def render(site, poem, videos, photos, lang="ko"):
     # 같은 틀로 한국어판(docs/) · 영어판(docs/en/) · 일본어판(docs/ja/ — 11/1)을 찍음 — 화면 낱말은 content/ui.json, 내용의 옮긴 말은 원고마다 'en' · 'ja' 칸
     ui = load("ui.json")
@@ -2199,7 +2207,12 @@ def render(site, poem, videos, photos, lang="ko"):
            # 글자(11/3 '다정한 UX' ④ A) — 보통 · 크게 · 더 크게, 단추 글자도 세 크기 · 화면 줄과 같은 꼴(고른 것 먹 + 밑줄)
            f'<dt class="thm">{t("fs")}</dt><dd class="thm fsz"><div role="group" aria-label="{t("fs")}">'
            + "".join(f'<button type="button" data-fs="{v}" aria-pressed="{str(v == "m").lower()}" aria-label="{t("fs_" + v)}" title="{t("fs_" + v)}"><span>{t("fs_g")}</span></button>' for v in ("m", "l", "xl"))
-           + '</div></dd></dl>')  # 묶음 이름(role=group)은 dd 안쪽 div에 — dd에 role을 주면 dl에 둘 수 없는 칸이 됨(11/3 Lighthouse 접근성 · axe definition-list)
+           + '</div></dd>'
+           # 12/17 동원 '마우스 넣기' — 사이트 점 / 기본 화살표(마우스 있는 기기만 보임) · '설정 처음대로 좋다'
+           f'<dt class="thm msp">{t("pointer")}</dt><dd class="thm msp"><div role="group" aria-label="{t("pointer")}">'
+           + "".join(f'<button type="button" data-cur="{k}" aria-pressed="{str(k == "dot").lower()}" aria-label="{e(x)}" title="{e(x)}">{PTR_ICONS[k]}</button>'
+                     for k, x in zip(("dot", "system"), L["pointer_opts"].split("|")))
+           + f'</div></dd><dt class="thm rst"></dt><dd class="thm rst"><button type="button" class="rst-b">{t("set_reset")}</button></dd></dl>')  # 묶음 이름(role=group)은 dd 안쪽 div에 — dd에 role을 주면 dl에 둘 수 없는 칸이 됨(11/3 Lighthouse 접근성 · axe definition-list)
     ext = ' target="_blank" rel="noopener"'
     # 메뉴 펼침(11/15 동원 무인양품 캡처 "gnb 마우스 오버하면 저렇게 아래로 간단한 설명 나오는 거 너무 좋은 거 같은데" → 목업 기준/브랜드 시안/메뉴펼침시안_v1 → "b로 가자"):
     # 넓은 창 · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 칸 — 설명 한 줄 + 진짜 사진 카드(이름 아래) · 사진 없는 곳은 줄 친 엽서 · 차례는 1부 첫 여섯 편 제목.
@@ -2322,8 +2335,6 @@ def render(site, poem, videos, photos, lang="ko"):
         # · 아래 줄 상태 한 줄(준비 중이면 soon_web · 열면 cta) · 오른쪽 '로코코 →'
         s_ = pane["shots"]
         href = mhref(s_["href"])
-        if RC.get("status", "preparing") == "preparing":
-            return mm_wait(k_, "rococo", href)
         out = []
         for f_ in (RC.get("features") or [])[:5]:
             if not f_.get("shot"):
@@ -2342,8 +2353,6 @@ def render(site, poem, videos, photos, lang="ko"):
         # 줄 전체가 음악 페이지로 가는 링크(재생은 페이지에서 — 메뉴에서 소리가 나지 않게) · 곡이 생기면 재생 원이 먹으로
         def tx(v):
             return e(v.get(lang) or v.get("en") or v.get("ko", "")) if isinstance(v, dict) else e(v or "")
-        if not mu_items:
-            return mm_wait(k_, "music", mhref(pane["player"]["href"]))
         kick = mtext(pane["solo"], "music solo")
         a0 = mu_alb[0] if mu_alb else None
         title = tx(a0.get("title")) if a0 else tx(MU.get("title"))
@@ -2360,7 +2369,6 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
         # 최신 편 · 장면 모음 · '준비 중' 먹 칸 · 유튜브 네 칸 → 썸네일(next.jpg 366 × 206 · '공개 전 · 지금 편집 중') + 첫 편 줄(영상 페이지 첫 화면과 같은 말 vx_eyebrow · vx_who) ·
         # 아래 줄 '유튜브에서 구독하기 ↗'(채널 한 줄은 12/13 뺌)(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
-        return mm_wait(k_, "video", mhref(pane["hero"]["href"]))  # 이 판은 첫 편 공개 전에만 불림(mm_pane) — 아래 '첫 편 크게'는 B안으로 쉼
         u_ = V["upcoming"]
         kinds_ = L["kinds"]
         kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))
@@ -2389,6 +2397,8 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<ul class="mm-n mm-abl">{lis}</ul></div></div></div>')
 
     def mm_pane(k_, pane):
+        if k_ in ("video", "music", "rococo") and page_soon(site, k_):  # '준비 중'이면 메뉴 판도 안내만(B안)
+            return mm_wait(k_, k_, f"~R~{k_}/")
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
         if pane.get("write"):
@@ -3014,6 +3024,15 @@ def render(site, poem, videos, photos, lang="ko"):
     }
     # 지난번 뒤 새로 생긴 것 점(11/3 동원 '다정한 UX' ⑥ → 칸 정의 `기준/웹사이트 새것 점 칸 정의_v1.md` → 목업 새것점시안_v1 'A 먹 점 6px (권장)'):
     # 쪽마다 지금 보이는 항목 열쇠의 지문(sha1 8자) — 판과 상관없이 한국어 원고 기준(번역만 고친 것은 새것 아님) · 모든 쪽에 다섯 쪽 표(#nw)를 실어 main.js가 이 기기의 지난 지문과 견줌
+    # 12/17 '준비 중' 페이지 — 원래 내용은 그대로 두고 soon 칸이 켜진 동안만 안내로 바꿔 끼움
+    for k_ in ("video", "music", "rococo"):
+        if not page_soon(site, k_):
+            continue
+        name_ = e(L["nav"][{"video": 3, "music": 7, "rococo": 6}[k_]])
+        more = f'<a class="wait-l" href="{e(ch["url"])}" target="_blank" rel="noopener">{t("sn_video_ch")} ↗</a>' if k_ == "video" else ""
+        sec[k_] = (f'  <section id="{k_}" class="wait" aria-labelledby="{k_}-t"><p class="wait-k"><i aria-hidden="true"></i>{t("coming")}</p>'
+                   f'<h2 class="wait-h" id="{k_}-t">{t(f"sn_{k_}")}</h2><p class="wait-n">{name_}</p>{more}</section>\n')
+
     def mark(*keys):
         return hashlib.sha1("\n".join(map(str, keys)).encode("utf-8")).hexdigest()[:8]
     open_months = [m["month"] for m in mk if m["month"] <= day.strftime("%Y-%m")]
@@ -3026,6 +3045,10 @@ def render(site, poem, videos, photos, lang="ko"):
            "music": mark(*[x["id"] for x in mu_items]),  # 음악(11/17) — 새 곡이 생기면 점
            "guestbook": mark(*[x["date"] + x["text"][:20] for x in gbook])}
     nw_js = json.dumps(nwm, separators=(",", ":"))
+    if page_soon(site, "video"):
+        ix["video"] = [x for x in ix["video"] if not x[3].startswith("#v-")]
+    if page_soon(site, "rococo"):
+        ix["rococo"] = []
     items = [list(x) for k in ix for x in ix[k]]
     top_of = {"": "me", "book": "poem", "photo": "photo", "video": "video", "music": "music", "rococo": "rococo", "guestbook": "guestbook", "contact": "contact"}  # 메뉴 이름 · 쪽 제목에 쓰는 칸
 
@@ -3043,7 +3066,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 o_ = image_ld(f'{base}/assets/img/photos/{Path(p_["file"]).stem}.{photo_pick(psrc(p_))[0]}', p_, p_.get("alt") or "")
                 if o_:
                     pld.append(o_)
-        if k == "video":
+        if k == "video" and not page_soon(site, "video"):
             u_raw = videos.get("upcoming") or {}
             if u_raw.get("thumb"):
                 o_ = image_ld(f"{base}/assets/img/next.jpg", u_raw, u_raw.get("title", ""))

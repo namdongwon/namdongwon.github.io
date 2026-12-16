@@ -993,6 +993,38 @@
     "es": "Ver la presentación",
     "fr": "Voir la présentation"
   },
+  "pointer": {
+    "ko": "마우스",
+    "en": "Pointer",
+    "ja": "ポインター",
+    "ru": "Курсор",
+    "es": "Puntero",
+    "fr": "Pointeur"
+  },
+  "pointer_opts": {
+    "ko": "점|기본 화살표",
+    "en": "Dot|System arrow",
+    "ja": "点|標準の矢印",
+    "ru": "Точка|Обычная стрелка",
+    "es": "Punto|Flecha normal",
+    "fr": "Point|Flèche standard"
+  },
+  "set_reset": {
+    "ko": "설정 처음대로",
+    "en": "Reset settings",
+    "ja": "設定を初期状態に",
+    "ru": "Сбросить настройки",
+    "es": "Restablecer ajustes",
+    "fr": "Réinitialiser les réglages"
+  },
+  "sn_video_ch": {
+    "ko": "유튜브 채널",
+    "en": "YouTube channel",
+    "ja": "YouTubeチャンネル",
+    "ru": "Канал на YouTube",
+    "es": "Canal de YouTube",
+    "fr": "Chaîne YouTube"
+  },
   "coming": {
     "ko": "준비 중",
     "en": "Coming soon",

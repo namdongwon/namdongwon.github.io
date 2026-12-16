@@ -1,4 +1,10 @@
 {
+ "_soon설명": "true면 그 페이지와 메뉴 펼침 판이 '준비 중' 안내만 보여요 · 발매하면 false(12/17 동원 '페이지도 준비중이라는 페이지로')",
+ "soon": {
+  "video": true,
+  "music": true,
+  "rococo": true
+ },
   "base_url": "https://namdongwon.com",
   "name": "남동원",
   "logo": "NAM DONGWON",

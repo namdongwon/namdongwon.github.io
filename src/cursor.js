@@ -11,7 +11,7 @@
   const LINK = "a[href],button,summary,label,select,[role=button]";
   let dot = null, x = 0, y = 0, tx = 0, ty = 0, seen = false, run = false, fld = null, drag = false, ink = null;
   const sync = () => {  // 마우스 기기 · 움직임 켬일 때만 점(스위치를 바꾸면 바로 따라감)
-    const on = fine.matches && !calm();
+    const on = fine.matches && !calm() && H.getAttribute("data-cursor") !== "system";  // 12/17 설정 '마우스: 기본 화살표'
     H.classList.toggle("cur-on", on);
     if (on && !dot) {
       dot = document.createElement("div");
@@ -90,7 +90,7 @@
   addEventListener("pointerdown", (e) => {
     if (ctx && e.button !== 2) unctx();
     if (e.pointerType === "mouse" && e.button === 2) { toctx(e); return; }  // 오른쪽 단추 — 파동 · 눌림 없이 바로 기본 화살표(위 toctx)
-    if (calm() || (e.target instanceof Element && e.target.closest(".gbf .agree"))) return;
+    if (calm() || H.getAttribute("data-cursor") === "system" || (e.target instanceof Element && e.target.closest(".gbf .agree"))) return;
     const r = document.createElement("span");
     r.className = "rip"; r.setAttribute("aria-hidden", "true");
     r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
@@ -138,7 +138,7 @@
   ["pointerdown", "scroll", "keydown", "blur", "focusout"].forEach((t) => addEventListener(t, hideTip, { passive: true, capture: true }));
   H.addEventListener("pointerleave", hideTip);
   [sysReduce, fine].forEach((m) => m.addEventListener && m.addEventListener("change", sync));
-  new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+  new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["data-motion", "data-cursor"] });
   sync();
   // 11/20 '쪽을 넘어가도 점이 마우스 자리에(sessionStorage curxy)'는 11/21 뺌 — 사이트 안 이동이 모두 페이지 이어 받기(Turbo)라 점이 그대로 남고,
   // 새로 받는 경우(주소창 · 다른 사이트에서 옴)엔 움직이기 전 화살표와 점이 겹쳐 보였음(인계 문서 '주의')
