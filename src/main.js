@@ -4108,6 +4108,7 @@
         // The book scene reserves its own header space only while the header is visible.
         const top = at(guestbook), height = guestbook.offsetHeight;
         s.push([top, ""]);
+        // 낮은 창에서도 책 아랫부분과 페이지 단추를 바닥글 전에 볼 수 있게 해요.
         if (height > innerHeight) {
           const bottom = top + height - innerHeight;
           for (let y = top + innerHeight; y < bottom; y += innerHeight) s.push([y, ""]);
