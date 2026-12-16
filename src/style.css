@@ -2427,7 +2427,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 
 /* 12/17 동원 '지금 고치기' — 휴대폰 첫 화면에 '시집 보기'가 다 들어오게: 첫 칸 높이를 화면 + 시계 줄(50px)까지로 묶고, 모자라면 인물만 줄어듦(넉넉하면 전과 같음) · 키 600px 밑(가로로 눕힌 폰)은 전처럼 */
 @media (max-width:767px) and (min-height:600px){
-  .tk{display:flex;flex-direction:column;max-height:calc(100svh - var(--top) + 50px)}
+  .tk{display:flex;flex-direction:column;max-height:calc(100svh - var(--top) - var(--lsug,0px) + 50px)}  /* --lsug: 언어 안내 띠 높이(main.js) */
   .tk-p{flex:0 1 auto;min-height:180px;align-self:center;object-fit:contain;object-position:50% 0}
   .tk-s .s{align-self:flex-start}
 }

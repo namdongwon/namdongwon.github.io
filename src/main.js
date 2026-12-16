@@ -2024,11 +2024,18 @@
     bar.children[1].textContent = go + " →"; bar.children[1].href = alt.getAttribute("href");
     bar.children[1].addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; ev.preventDefault(); alt.click(); });
     bar.children[2].setAttribute("aria-label", close);
+    // 12/17 띠 높이를 --lsug로 — 휴대폰 첫 화면이 그만큼 인물을 줄여 '시집 보기'가 화면 밖으로 밀리지 않게
+    const tall = () => H.style.setProperty("--lsug", (bar.isConnected ? bar.offsetHeight : 0) + "px");
+    const drop = () => { bar.remove(); tall(); };
     bar.children[2].addEventListener("click", () => {
-      if (reduce) { bar.remove(); return; }
-      bar.classList.add("out"); setTimeout(() => bar.remove(), 180);
+      if (reduce) { drop(); return; }
+      bar.classList.add("out"); setTimeout(drop, 180);
     });
     hd.after(bar);
+    tall();
+    addEventListener("resize", tall, { passive: true });
+    if (document.fonts) document.fonts.ready.then(tall);
+    OFF.push(() => H.style.removeProperty("--lsug"));
   })();
 
   // 얇은 스크롤 막대(12/13 동원 "이 스크롤바도 최대한 얇게 … 대신에 마우스 대려고 하면 커지고") — 마우스가 있는 기기만: 브라우저 막대를 감추고 2px 막대를 그림 ·
