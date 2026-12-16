@@ -663,6 +663,17 @@
   },
   "history": [
     {
+      "date": "2026-12-17",
+      "note": {
+        "ko": "방명록 글을 Cloudflare에 바로 저장해 공개하는 방식으로 바꾸고, 그에 따른 처리·국외 이전·보유 기간을 적었어요.",
+        "en": "The guestbook now stores and publishes entries directly with Cloudflare; the related processing, overseas transfer and retention periods are described.",
+        "ja": "ゲストブックのメッセージをCloudflareに直接保存して公開する方式に変え、それに伴う処理・国外移転・保有期間を記載しました。",
+        "ru": "Записи гостевой книги теперь сразу сохраняются и публикуются через Cloudflare; описаны связанные с этим обработка, трансграничная передача и сроки хранения.",
+        "es": "El libro de visitas guarda y publica ahora los mensajes directamente con Cloudflare; se describen el tratamiento, la transferencia internacional y los plazos de conservación.",
+        "fr": "Le livre d’or enregistre et publie désormais les mots directement avec Cloudflare ; le traitement, le transfert à l’étranger et les durées de conservation sont décrits."
+      }
+    },
+    {
       "date": "2026-12-14",
       "note": {
         "ko": "이 기기에 남는 기록 설명에 메뉴와 사진 칸을 누른 기록을 더했어요. 받는 정보와 보관 기간, 받는 곳은 바뀌지 않았어요.",
@@ -737,17 +748,6 @@
         "ru": "Первая редакция.",
         "es": "Primera versión.",
         "fr": "Première version."
-      }
-    },
-    {
-      "date": "2026-12-17",
-      "note": {
-        "ko": "방명록 글을 Cloudflare에 바로 저장해 공개하는 방식으로 바꾸고, 그에 따른 처리·국외 이전·보유 기간을 적었어요.",
-        "en": "The guestbook now stores and publishes entries directly with Cloudflare; the related processing, overseas transfer and retention periods are described.",
-        "ja": "ゲストブックのメッセージをCloudflareに直接保存して公開する方式に変え、それに伴う処理・国外移転・保有期間を記載しました。",
-        "ru": "Записи гостевой книги теперь сразу сохраняются и публикуются через Cloudflare; описаны связанные с этим обработка, трансграничная передача и сроки хранения.",
-        "es": "El libro de visitas guarda y publica ahora los mensajes directamente con Cloudflare; se describen el tratamiento, la transferencia internacional y los plazos de conservación.",
-        "fr": "Le livre d’or enregistre et publie désormais les mots directement avec Cloudflare ; le traitement, le transfert à l’étranger et les durées de conservation sont décrits."
       }
     }
   ],
