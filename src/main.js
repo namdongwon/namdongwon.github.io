@@ -2233,11 +2233,14 @@
       const limit = +gbTa.getAttribute("maxlength") || 0;
       const clip = () => {
         if (!limit || gbTa.value.length <= limit) return;
-        const typing = document.activeElement === gbTa, at = gbTa.selectionStart;
+        const typing = document.activeElement === gbTa;
+        const at = typing ? gbTa.selectionStart : gbTa.value.length;  // 방금 친 자리 — 거기서 넘친 만큼만 뺌(가운데 끼울 때 맨 끝 글자가 지워지지 않게)
         if (typing) gbTa.blur();  // 조합을 끝내야 잘라낸 글자가 다시 들어오지 않음
-        const end = /[\uD800-\uDBFF]/.test(gbTa.value[limit - 1]) ? limit - 1 : limit;  // 그림 글자를 반으로 자르지 않게
-        gbTa.value = gbTa.value.slice(0, end);
-        if (typing) { gbTa.focus({ preventScroll: true }); const p = Math.min(at, end); gbTa.setSelectionRange(p, p); }
+        const v = gbTa.value;
+        let from = Math.max(0, at - (v.length - limit));
+        if (/[\uDC00-\uDFFF]/.test(v[from] || "")) from--;  // 그림 글자를 반으로 자르지 않게
+        gbTa.value = v.slice(0, from) + v.slice(at);
+        if (typing) { gbTa.focus({ preventScroll: true }); gbTa.setSelectionRange(from, from); }
       };
       const n = gbCnt.querySelector("span"), count = () => {
         clip();
