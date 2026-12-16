@@ -2582,6 +2582,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 @keyframes gx-vanish{to{opacity:0;transform:scale(.7)}}
 .gx-fine{display:grid;justify-items:center;gap:8px;max-width:560px;max-height:0;opacity:0;overflow:hidden;visibility:hidden;transition:max-height .45s var(--gx-e),opacity .3s ease,margin .45s var(--gx-e),visibility 0s .45s}
 .gx-pw.op .gx-fine{max-height:280px;opacity:1;margin-top:16px;visibility:visible;transition-delay:.15s,.15s,.15s,0s}
+.gx-pw.op .gx-fine{padding-bottom:24px;margin-bottom:-24px}  /* 12/16 남기기 단추 그림자가 칸 끝에서 잘려 선처럼 보였음 — 자리는 그대로, 잘리는 선만 24px 아래로 */
 .gx .gx-fine .gbn{margin:0;font:300 11px/1.7 var(--sans);color:var(--faint);word-break:keep-all;transition:color .9s ease}
 .gx .gx-fine .agree{display:inline-flex;gap:8px;align-items:flex-start;text-align:left;font:300 11px/1.6 var(--sans);color:var(--faint);word-break:keep-all;cursor:pointer;transition:color .9s ease}
 /* Keep the checkbox under the pointer while the consent label is pressed. */
