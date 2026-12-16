@@ -225,27 +225,53 @@
     if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
   }
 
+  let isStepScrolling = () => false;
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
   if (motion) {
     const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio)")];
+    const toc = document.querySelector("#toc.bx-toc");
+    const tocItems = toc ? [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")] : [];
+    const grouped = new Set([...aboutIntro, ...tocItems]);
     const sels = ["main :is(section,article) > .label", "#poem .h2", ".pbook", "#me .h2", ".tagl", ".bio", ".years li", ".now", "#photo .head", "#photo .caps",
       "#photo .nav2", ".bhead", ".btext", ".btoc h3", ".btoc .parts > div", ".btoc .parts > details", ".btoc .tail", ".ch2", ".big", ".vt", ".sub", ".toc li", ".empty", ".pastnone", "#contact .h2", ".lead", ".ask > *", ".sns", ".colo", "#palette .h2", ".pal", ".pk"];
-    const seen = new Set(aboutIntro);
+    const seen = new Set(grouped);
     sels.forEach(sel => document.querySelectorAll(sel).forEach(el => {
       if (seen.has(el)) return;
       seen.add(el);
       el.classList.add("rv");
       el.style.setProperty("--i", Math.max(0, [...el.parentElement.children].filter(c => c.matches(sel)).indexOf(el)));
     }));
-    once([...document.querySelectorAll(".rv, .nt")], el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
+    // Turbo가 되돌린 DOM에 .rv가 이미 붙어 있어도 묶음은 이쪽 관찰자에서 빼요.
+    once([...document.querySelectorAll(".rv, .nt")].filter(el => !grouped.has(el)),
+      el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
 
     const revealTogether = items => {
+      let revealed = false, waiting = false, lastY = 0;
       const reveal = () => {
+        if (revealed) return;
+        revealed = true;
         observer.disconnect();
         items.forEach(el => el.classList.add("in"));
       };
+      const whenStill = () => {
+        if (revealed) return;
+        // 한 칸 이동과 탭의 부드러운 스크롤이 제목을 지나가는 동안에는 등장을 기다려요.
+        if (isStepScrolling() || scrollY !== lastY) {
+          lastY = scrollY;
+          requestAnimationFrame(whenStill);
+          return;
+        }
+        waiting = false;
+        if (items.some(el => {
+          const r = el.getBoundingClientRect();
+          return r.top < innerHeight && r.bottom > 0;
+        })) reveal();
+      };
       const observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) reveal();
+        if (waiting || !entries.some(entry => entry.isIntersecting)) return;
+        waiting = true;
+        lastY = scrollY;
+        requestAnimationFrame(whenStill);
       }, { rootMargin: "0px 0px -8% 0px" });
       items.forEach((el, i) => {
         el.classList.add("rv");
@@ -256,12 +282,10 @@
     };
     if (aboutIntro.length) revealTogether(aboutIntro);
 
-    const toc = document.querySelector("#toc.bx-toc");
     if (toc && !/^#t\d+$/.test(location.hash)) {
-      const items = [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")];
-      const reveal = revealTogether(items);
+      const reveal = revealTogether(tocItems);
       const showRows = () => {
-        items.forEach(el => el.classList.remove("rv"));
+        tocItems.forEach(el => el.classList.remove("rv"));
         reveal();
       };
       // 찾기나 깊은 링크로 곧바로 가면 해당 제목을 바로 읽을 수 있게 해요.
@@ -270,6 +294,8 @@
       on(toc, "focusin", event => {
         if (event.target.matches(".bx-part li, .toc-tail li")) showRows();
       });
+    } else {
+      tocItems.forEach(el => el.classList.remove("rv"));
     }
   }
 
@@ -4076,6 +4102,7 @@
     // 넘기는 0.8초 동안 들어온 휠도 버려졌음(마우스 딸깍 0.35초 간격 세 번 → 한 칸). → 새 몸짓 알아보기에 '휠 값이 갑자기 커짐(관성은 줄기만 함) · 방향 바뀜'을 더하고,
     // 넘기는 중에 온 새 몸짓도 받음 — 아래 move가 지금 자리에서 이어 감(fullPage.js 가속 알아보기와 같은 생각)
     let busy = false, armed = true, lastWheel = 0, lastAbs = 0, lastDir = 0, movedAt = -1e9, raf = 0, target = 0, motionDir = 0, pend = 0;  // pend — 미끄러지는 중 받아 둔 다음 한 칸(11/24)
+    isStepScrolling = () => busy;
     // 넘기는 중에 새로 밀면(11/15 동원 "다시 올릴 때 버벅이는 느낌" — 실측: 내린 직후 위로 밀면 내려가던 0.8초를 다 마친 뒤 돌아섬 · 연달아 밀면 칸 끝에서 0까지 느려졌다 다시 빨라짐):
     // 지금 자리에서 바로 새 목표로 이어 감 — 같은 방향이면 다음 칸까지 멈추지 않고 · 반대면 그 자리에서 돌아섬 · 이어 갈 땐 처음부터 빠른 꼴(ease-out 0.7초)
     const easeOut = t => 1 - Math.pow(1 - t, 3);
