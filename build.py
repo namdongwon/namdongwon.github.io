@@ -3212,8 +3212,7 @@ def page_privacy(site, lang, ver=None):
     VS = privacy_versions()
     p = VS[ver] if ver else P  # 지난 판이면 그 판 원고 · 화면 말(ver_ui · history · back · title)은 늘 지금 원고에서
     worker = guestbook_worker(site) if not ver else None
-    preview = (load("privacy_guestbook_preview.json")
-               if worker and worker[0] == "https://guestbook-staging.namdongwon.com" else None)
+    preview = None  # 12/17 새 방명록 내용은 privacy.json 본문(12/17 판)에 합침
     if ver and lang not in p["title"]:
         return None  # 그 판에 이 말이 아직 없었음(일본어판 11/1 · 러시아어판 11/2 판부터 …)
     g = lambda d: e(d["en"] if en else d[lang] if lang in TR and d.get(lang) else d["ko"])  # noqa: E731 — 일본어 · 러시아어(11/6)가 아직 없는 줄은 한국어(빈 칸 알림은 ja_gaps)
@@ -3242,7 +3241,7 @@ def page_privacy(site, lang, ver=None):
     # when이 붙은 줄은 그것을 켰을 때만(방문 셈 when "goatcounter" · 방명록 when "guestbook" — 10/27) · 칸에 보일 줄이 없으면 그 칸의 empty 한 줄 · 방문 셈을 켜면 첫 문단도 lead_counted로
     # GA4(11/1): when "ga4" 줄은 켰을 때만 · unless "ga4" 줄('쿠키를 쓰지 않습니다' · 저장소 둘)은 켜면 숨김 · 첫 문단은 lead_ga · 동의 창과 '쿠키 설정'(동의를 거두는 곳)도 이 쪽에
     ga = ga4(site)
-    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": not preview and bool(site["contact"].get("guestbook_formspree_id") or gform(site)),
+    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": not worker and bool(site["contact"].get("guestbook_formspree_id") or gform(site)),
           "youtube": bool((load("videos.json") if (CONTENT / "videos.json").exists() else {}).get("items"))}  # 영상 칸 재생(유튜브 퍼가기 재생기 — 11/7 관리 화면 개인정보 데이터 맵 실측) — 실린 영상이 있을 때만
     def shown(section_number, items):
         if preview:

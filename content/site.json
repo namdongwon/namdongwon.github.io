@@ -1392,8 +1392,8 @@
     "formspree_id": "",
     "guestbook_formspree_id": "",
     "guestbook_worker": {
-      "url": "",
-      "turnstile_sitekey": ""
+      "url": "https://guestbook.namdongwon.com",
+      "turnstile_sitekey": "0x4AAAAAAGy2b05StfJGDXoy"
     },
     "guestbook_gform": {
       "action": "https://docs.google.com/forms/d/e/1FAIpQLSeft-oeS26wA7IcLmmAH23MPt7QNAICSdMUtsHoTlIXrKpAHQ/formResponse",
