@@ -3318,12 +3318,12 @@
     "fr": "Prévu"
   },
   "vx_film_aria": {
-    "ko": "영상 재생 — 첫 편 공개 전",
-    "en": "Play video — the first episode is not yet released",
-    "ja": "映像を再生 — 第1回は公開前",
-    "ru": "Смотреть — первый выпуск ещё не вышел",
-    "es": "Reproducir — el primer episodio aún no se ha estrenado",
-    "fr": "Lire la vidéo — le premier épisode n’est pas encore en ligne"
+    "ko": "아름다울 남 001 · 공개 전 안내",
+    "en": "Beautiful Nam 001 · Release information",
+    "ja": "美しいナム 001・公開前のご案内",
+    "es": "Bello Nam 001 · Información del estreno",
+    "fr": "Beau Nam 001 · Informations avant la mise en ligne",
+    "ru": "Прекрасный Нам 001 · Информация до выхода выпуска"
   },
   "vx_noyet": {
     "ko": "아직 영상이 없습니다",
@@ -3556,5 +3556,37 @@
     "ru": "Цветные полосы.",
     "es": "Franjas de color.",
     "fr": "Bandes de couleur."
+  },
+  "privacy_lang_current": {
+    "ko": "한국어 (현행판)",
+    "en": "English (current version)",
+    "ja": "日本語（現行版）",
+    "es": "Español (versión vigente)",
+    "fr": "Français (version en vigueur)",
+    "ru": "Русский (действующая редакция)"
+  },
+  "vx_still_pause": {
+    "ko": "자동 넘김 멈추기",
+    "en": "Pause slideshow",
+    "ja": "自動切り替えを一時停止",
+    "es": "Pausar la presentación",
+    "fr": "Mettre le diaporama en pause",
+    "ru": "Приостановить слайд-шоу"
+  },
+  "vx_still_resume": {
+    "ko": "자동 넘김 다시 시작",
+    "en": "Resume slideshow",
+    "ja": "自動切り替えを再開",
+    "es": "Reanudar la presentación",
+    "fr": "Reprendre le diaporama",
+    "ru": "Продолжить слайд-шоу"
+  },
+  "photo_scene_view": {
+    "ko": "사진 {n} 보기 — {scene}",
+    "en": "View photo {n} — {scene}",
+    "ja": "写真{n}を見る — {scene}",
+    "es": "Ver la foto {n} — {scene}",
+    "fr": "Voir la photo {n} — {scene}",
+    "ru": "Посмотреть фото {n} — {scene}"
   }
 }

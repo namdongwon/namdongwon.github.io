@@ -65,7 +65,22 @@
       "year": "2014",
       "director": "",
       "status": "계획",
-      "orig_lang": "ko"
+      "orig_lang": "ko",
+      "en": {
+        "title": "Misaeng: Incomplete Life"
+      },
+      "ja": {
+        "title": "ミセン ー未生ー"
+      },
+      "ru": {
+        "title": "Misaeng: Incomplete Life"
+      },
+      "es": {
+        "title": "Vida incompleta"
+      },
+      "fr": {
+        "title": "Misaeng"
+      }
     },
     {
       "no": "007",
@@ -87,7 +102,22 @@
       "year": "",
       "director": "",
       "status": "계획",
-      "orig_lang": ""
+      "orig_lang": "",
+      "en": {
+        "title": "Hellbound (Seasons 1–2)"
+      },
+      "ja": {
+        "title": "地獄が呼んでいる（シーズン1・2）"
+      },
+      "ru": {
+        "title": "Hellbound (сезоны 1 и 2)"
+      },
+      "es": {
+        "title": "Rumbo al infierno (temporadas 1 y 2)"
+      },
+      "fr": {
+        "title": "Hellbound (saisons 1 et 2)"
+      }
     },
     {
       "no": "009",
@@ -219,7 +249,22 @@
       "year": "2000",
       "director": "왕가위",
       "status": "계획",
-      "orig_lang": "zh-Hant"
+      "orig_lang": "zh-Hant",
+      "en": {
+        "title": "In the Mood for Love"
+      },
+      "ja": {
+        "title": "花様年華"
+      },
+      "ru": {
+        "title": "Любовное настроение"
+      },
+      "es": {
+        "title": "Deseando amar"
+      },
+      "fr": {
+        "title": "In the Mood for Love"
+      }
     }
   ]
 }

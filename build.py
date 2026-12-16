@@ -1805,6 +1805,10 @@ def render(site, poem, videos, photos, lang="ko"):
             c = item_color(p, k, f)
             name = alts[i] if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
             lab = f'{name} — {k + 1} / {len(files)}' if k == 0 else name
+            scene = k == 0 and p.get("alt") and not (tr_ and HANGUL.search(name))
+            scene_attr = f' data-scene-alt="{e(name)}"' if scene else ""
+            if scene:
+                lab = L["photo_scene_view"].format(n="{photo-order}", scene=name)
             lang_ = ' lang="ko"' if tr_ and re.search("[가-힣]", lab) else ""
             ww, wh = out_size(f, 480)
             xc = html.unescape(f'{p.get("date", "")}\t{first}')  # 띠 아래 캡션 — 날짜 · 캡션 첫 줄만(색 이름 없음)
@@ -1813,13 +1817,14 @@ def render(site, poem, videos, photos, lang="ko"):
             # 좁은 창은 미리보기와 양옆만 받음. 넓은 창은 파동용 작은 판을 받고, 펼칠 때 지금 띠의 큰 판을 받음.
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
-                     f' data-mp-src="{src}" data-mp-name="{e(name)}">'
+                     f' data-mp-src="{src}" data-mp-name="{e(name)}"{scene_attr}>'
                      f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-wave")}">'
                      f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
                      f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
-    xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1) for j, x in enumerate(xs))
+    xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1)
+                       .replace("{photo-order}", str(j + 1), 1) for j, x in enumerate(xs))
     mp_stage = mp_controls = mp_scrub = mp_hint = ""
     if xs:
         _, i, k, _, tone, src, name, name_lang = xs[0]
@@ -1947,6 +1952,9 @@ def render(site, poem, videos, photos, lang="ko"):
             elif lang == "ko":
                 h3, dirs, yr = e(x["title"]), e(x.get("director", "")), e(x.get("year", ""))
                 o, ol = (e(orig), la_(olang)) if orig else ("—", "")
+            elif (translated := (x.get(lang) or {}).get("title")):
+                h3, dirs, yr = e(translated), "", e(x.get("year", ""))
+                o, ol, it_ = e(x["title"]), ' lang="ko"', ""
             else:  # 옮긴 판 — 원제(라틴 · 가나)를 큰 제목으로, 한국어 제목은 아래 작은 줄 · 감독 이름은 한국어 자료뿐이라 넣지 않음
                 use_o = bool(orig) and bool(re.search(r"[A-Za-z぀-ヿ]", orig))
                 h3 = f'<span{la_(olang)}>{e(orig)}</span>' if use_o else f'<span lang="ko">{e(x["title"])}</span>'
@@ -2003,7 +2011,8 @@ def render(site, poem, videos, photos, lang="ko"):
       <p class="cap2 r"><span>{t("vx_film_cap")}</span><a class="lnk" href="{e(ch["url"])}" target="_blank" rel="noopener">{e(handle)} <span aria-hidden="true">↗</span></a></p></section>
     <section class="vx-cp" id="v-stills" aria-labelledby="v-stills-t"><div class="st-head"><div><p class="lab r"><b>03</b><span>{chaps[2]}</span></p><h3 class="r" id="v-stills-t">{t("vx_stills_h", n=n_st)}</h3></div>
       <div class="st-ctl r"><p class="st-cnt" aria-hidden="true"><span class="roll"><span>{"".join(f"<i>{k:02d}</i>" for k in range(1, n_st + 1))}</span></span><small>/ {n_st:02d}</small></p>
-        <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button></div></div>
+        <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button>
+        {f'<button type="button" class="st-auto" data-pause="{t("vx_still_pause")}" data-resume="{t("vx_still_resume")}" hidden>{t("vx_still_pause")}</button>' if n_st > 1 else ""}</div></div>
       <div class="strip2 r"><div class="trk2">{strip}</div></div><div class="st-pg"><i></i></div><div class="dots" role="group" aria-label="{snav[2]}">{dots}</div></section>
     <section class="vx-cp" id="v-credits" aria-labelledby="v-cred-t"><div class="cred"><h3 class="r" id="v-cred-t">{chaps[3]}<small>{cred_s}</small></h3><dl>{cred_dl}</dl></div>
       <div class="pn"><span>{pn[0]}</span><a href="#v-next" data-go="4">{pn[1]} <i aria-hidden="true">→</i></a></div></section>
@@ -3138,11 +3147,21 @@ def page_privacy(site, lang, ver=None):
         return None  # 그 판에 이 말이 아직 없었음(일본어판 11/1 · 러시아어판 11/2 판부터 …)
     g = lambda d: e(d["en"] if en else d[lang] if lang in TR and d.get(lang) else d["ko"])  # noqa: E731 — 일본어 · 러시아어(11/6)가 아직 없는 줄은 한국어(빈 칸 알림은 ja_gaps)
     R = ("../../" if tr_ else "../") + ("../" if ver else "")  # 쪽 자리에서 docs/ 맨 위까지 — 지난 판은 /privacy/<시행일>/로 한 칸 더 깊음
+    current_labels = load("ui.json")["privacy_lang_current"] if ver else {}
+    def same_version(x):
+        return bool(ver and x in VS[ver]["title"])
+    def lhref(x):
+        root = R + ("" if x == "ko" else x + "/") + "privacy/"
+        return root + (f"{ver}/" if same_version(x) else "")
+    def language_label(x):
+        return e(current_labels[x]) if ver and not same_version(x) else LANG_NAME[x]
     pp_foot = FOOT.get(lang, "")  # 12/8 푸터 F — 모든 쪽에 같은 바닥글(처리방침에도)
     if pp_foot:
         pp_foot = pp_foot.replace("~R~", "../" + ("../" if ver else ""))
         for x_ in LANGS:
-            pp_foot = pp_foot.replace(f"~L:{x_}~", R + ("" if x_ == "ko" else x_ + "/") + "privacy/")
+            pp_foot = pp_foot.replace(f"~L:{x_}~", lhref(x_))
+            pp_foot = pp_foot.replace(f'{FLAG_ICON[x_]}{LANG_NAME[x_]}</span>',
+                                      f'{FLAG_ICON[x_]}{language_label(x_)}</span>')
         pp_foot = f'<footer class="foot">{pp_foot}</footer>'
     up = "../../" if ver else "../"  # 그 판 첫 화면(한국어 / · 영어 /en/ …)
     VU = P.get("ver_ui", {})
@@ -3184,19 +3203,16 @@ def page_privacy(site, lang, ver=None):
     toc = ('<nav class="ppv-toc" aria-labelledby="ppv-toc-t"><p id="ppv-toc-t">' + g(VU["toc"]) + "</p><ol>" + toc_li + "</ol></nav>") if VU.get("toc") else ""
     def vhref(x):  # 이 말의 그 판 주소(이 쪽에서 본 상대 주소)
         return f'{up}privacy/' + ("" if x == cur else f"{x}/")
-    def lhref(x):  # 다른 말의 같은 판(그 말에 그 판이 없으면 그 말의 지금 판)
-        root = R + ("" if x == "ko" else x + "/") + "privacy/"
-        return root + (f"{ver}/" if ver and x in VS[ver]["title"] else "")
     lng = [lang] + [x for x in LANGS if x != lang]
     eff = lambda x: g(VU["eff"]).replace("{d}", fday(x)) + (g(VU["cur"]) if x == cur else "")  # noqa: E731
     lang_d = (f'<details class="ppv-d ppv-l"><summary><span class="sr">{g(VU["lang"])}: </span><span lang="{lang}">{LANG_NAME[lang]}</span></summary><ul>'
-              + "".join(f'<li><a class="ppv-o" href="{lhref(x)}" lang="{x}" hreflang="{x}"' + (' aria-current="page"' if x == lang else "") + f'><span class="ln">{FLAG_ICON[x]}{LANG_NAME[x]}</span></a></li>' for x in lng) + '</ul></details>')  # 11/20 동원 "이거 눌렀을 땐 국기 나오는 게 낫지 않겠어?" — 사이트 언어 목록(.lsw)과 같은 국기 · 지금 말 ✓
+              + "".join(f'<li><a class="ppv-o" href="{lhref(x)}" lang="{x}" hreflang="{x}"' + (' aria-current="page"' if x == lang else "") + f'><span class="ln">{FLAG_ICON[x]}{language_label(x)}</span></a></li>' for x in lng) + '</ul></details>')
     ver_d = (f'<details class="ppv-d ppv-v"><summary><span class="sr">{g(VU["ver"])}: </span>{eff(me)}</summary><ul>'
              + "".join(f'<li><a class="ppv-o" href="{vhref(x)}"' + (' aria-current="page"' if x == me else "") + f'>{eff(x)}</a></li>' for x in dates) + '</ul></details>')
     sels = f'<div class="ppv-sel">{ver_d}{lang_d}</div>' if VU.get("eff") else ""  # 11/20 동원 "토스처럼 … 업데이트 날짜 왼쪽 언어 선택은 오른쪽" — 시행일 넓게 왼쪽 · 언어 좁게 오른쪽(좁은 화면은 언어 위)
     oldbar = f'<p class="ppv-old"><a href="{vhref(cur)}">{g(VU["old"])}</a></p>' if ver else ""
     # 다른 판 처리방침 — 11/1 일본어판부터 둘(한국어 · English · 日本語 가운데 지금 판 빼고 같은 차례) · 낱말은 그 말 제 이름(판권면 언어 줄과 같음)
-    oth = "".join(f'<a class="oth" href="{R}{"" if x == "ko" else x + "/"}privacy/" lang="{x}" hreflang="{x}">{LANG_NAME[x]}</a>' for x in LANGS if x != lang)
+    oth = "".join(f'<a class="oth" href="{lhref(x)}" lang="{x}" hreflang="{x}">{language_label(x)}</a>' for x in LANGS if x != lang)
     cz = ckp = ""
     if ga:
         Lp = ui_lang(load("ui.json"), lang)
@@ -3221,12 +3237,15 @@ def page_privacy(site, lang, ver=None):
 
 
 def page_404(site, ja=True):
-    nf_foot = FOOT.get("ko", "")  # 12/8 푸터 F — 없는 쪽에도 같은 바닥글(한국어판 · 주소는 뿌리부터)
-    if nf_foot:
-        nf_foot = nf_foot.replace("~R~", "/")
+    def localized_footer(lg):
+        body = FOOT.get(lg, "")
+        body = body.replace("~R~", "/" if lg == "ko" else f"/{lg}/")
         for x_ in LANGS:
-            nf_foot = nf_foot.replace(f"~L:{x_}~", "/" + ("" if x_ == "ko" else x_ + "/"))
-        nf_foot = f'<footer class="foot">{nf_foot}</footer>'
+            body = body.replace(f"~L:{x_}~", "/" + ("" if x_ == "ko" else x_ + "/"))
+        return body
+    nf_foot = f'<footer class="foot" lang="ko" id="nf-foot">{localized_footer("ko")}</footer>' if FOOT.get("ko") else ""
+    nf_foot += "".join(f'<template id="nf-foot-{lg}">{localized_footer(lg)}</template>'
+                       for lg in TR if lg in FOOT and (ja or lg not in ("ja", "ru")))
     # 없는 쪽 하나(GitHub Pages는 맨 위 404.html 하나만 씀) — 한국어와 영어를 함께 · 11/1부터 일본어 두 줄도(일본어 글이 있을 때만)
     # ja=False는 한국어 · 영어 글꼴에 담을 글자를 모을 때(일본어 글자는 일본어판 글꼴에만)
     ui = load("ui.json")
@@ -3255,7 +3274,9 @@ def page_404(site, ja=True):
     nf_js = ('<script>(function(T){var m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1],M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),l=L&&T[L]&&M.querySelector(\'p.lead[lang="\'+L+\'"]\'),'
              'b=l&&M.querySelector(\'p[lang="\'+L+\'"]:not(.lead)\'),n=l&&M.querySelector(\'nav[lang="\'+L+\'"]\'),k=h&&h.nextElementSibling;if(!(h&&l&&b&&n&&k))return;'
              'document.documentElement.lang=L;document.title=document.title.split(" \\u2014 ")[0]+" \\u2014 "+T[L][0];k.lang="ko";k.textContent=T.ko[0]+". "+T.ko[1];'
-             'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n)})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
+             'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n);'
+             'var f=document.getElementById("nf-foot"),t=document.getElementById("nf-foot-"+L);'
+             'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">

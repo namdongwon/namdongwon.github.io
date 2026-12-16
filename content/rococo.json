@@ -86,7 +86,7 @@
       "text": {
         "ko": "전국 미술관 · 갤러리의 전시를 지역 · 매체 · 기간으로 걸러 찾아요. 초성이나 오타로도 찾고, 기간 · 운영시간 · 예약 안내는 전시 화면 하나에 모여 있어요.",
         "en": "Filter shows at museums and galleries across Korea by area, medium and dates. Initials or typos still find them, and dates, opening hours and booking notes sit together on one screen.",
-        "ja": "全国の美術館・ギャラリーの展示を、地域・ジャンル・期間で絞って探せます。頭文字や打ち間違いでも見つかり、期間・開館時間・予約案内は展示画面ひとつにまとまっています。",
+        "ja": "韓国各地の美術館・ギャラリーの展示を、地域・ジャンル・会期で絞り込めます。頭文字や打ち間違いでも見つかり、期間・開館時間・予約案内は展示画面ひとつにまとまっています。",
         "ru": "Выставки музеев и галерей Кореи можно отбирать по району, жанру и датам. Найдутся даже по первым буквам или с опечаткой, а сроки, часы работы и бронирование собраны на одном экране.",
         "es": "Filtra exposiciones de museos y galerías de toda Corea por zona, técnica y fechas. Las encuentras incluso con iniciales o erratas, y fechas, horarios y reservas están juntos en una sola pantalla.",
         "fr": "Filtrez les expositions des musées et galeries de Corée par quartier, médium et dates. Les initiales ou les fautes de frappe suffisent, et dates, horaires et réservation tiennent sur un seul écran."
@@ -199,7 +199,7 @@
       },
       "text": {
         "ko": "즐겨찾기한 전시는 끝나기 7일 전과 전날에, 기다리던 전시는 여는 날 아침에 알려 줘요. 여는 날 · 끝나는 날은 캘린더에서 한눈에 봐요.",
-        "en": "Shows you favorite get a reminder seven days before they close and the day before; shows you are waiting for, on the morning they open. Opening and closing days are all on the calendar.",
+        "en": "You’ll get reminders seven days before a saved exhibition closes and again the day before. For exhibitions you’re waiting for, you’ll get a reminder on opening morning. The calendar shows opening and closing dates.",
         "ja": "お気に入りの展示は終了7日前と前日に、待っていた展示は開幕の朝にお知らせします。開幕日・終了日はカレンダーでひと目でわかります。",
         "ru": "Об избранных выставках напомним за семь дней до закрытия и накануне, о долгожданных — утром в день открытия. Дни открытия и закрытия видны в календаре.",
         "es": "Las exposiciones favoritas te avisan siete días antes de cerrar y la víspera; las que esperas, la mañana en que abren. Aperturas y cierres, de un vistazo en el calendario.",
@@ -253,7 +253,7 @@
       "text": {
         "ko": "다녀온 전시가 한 권의 도록처럼 쌓여요. 별점이 10개가 되면 평균 · 별점 분포 · 많이 본 매체로 내 취향이 보여요. 취향은 나만 봐요.",
         "en": "The shows you visit pile up like one catalog. After ten ratings, your average, rating spread and most-seen media show your taste — visible only to you.",
-        "ja": "行った展示が一冊の図録のように積み重なります。星が10個になると、平均・評価の分布・よく見たジャンルで好みが見えてきます。好みは自分だけが見られます。",
+        "ja": "行った展示が一冊の図録のように積み重なります。評価した展示が10件になると、平均点や評価の分布、よく観たジャンルから、自分の好みが見えてきます。好みは自分だけが見られます。",
         "ru": "Посещённые выставки складываются в один каталог. После десяти оценок средний балл, распределение оценок и любимые жанры покажут ваш вкус — его видите только вы.",
         "es": "Las exposiciones que visitas se acumulan como un catálogo. Con diez valoraciones, la media, el reparto de estrellas y las técnicas que más ves muestran tu gusto, que solo ves tú.",
         "fr": "Les expositions visitées s’accumulent comme un catalogue. Après dix notes, la moyenne, la répartition des notes et les médiums les plus vus dessinent vos goûts — visibles par vous seul."

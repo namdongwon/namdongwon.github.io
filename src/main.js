@@ -1050,14 +1050,15 @@
       if (shutT) gone();  // 닫는 0.3초 사이에 다시 열면 끝손질을 먼저 마침 — 늦게 온 타이머가 새 창을 숨겨 쪽이 inert로 굳었음(12/14)
       n = list.length;
       from = btn;
-      const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);  // 첫 장 설명 — 벽의 첫 사진 단추 이름에서 ' — 1 / n'을 뺀 것
+      const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);
+      const sceneAlt = cov?.dataset.sceneAlt;
       const sim = cov ? { alt: cov.getAttribute("aria-label").replace(/ — \d+ \/ \d+$/, ""), lang: cov.lang } : btn.querySelector("img") || {}, alt = sim.alt || "";
       view.textContent = "";
       list.forEach((src, k) => {
         const f = document.createElement("figure"), img = document.createElement("img");
         if (Math.abs(k - start) > 1 && k > 1) img.dataset.src = src; else img.src = src;  // 셋째 장부터는 넘길 때 한 장 앞씩(10/27 점검 — 열 때 여러 장을 한꺼번에 받아 둘째 장이 늦었음)
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
-        img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : `${alt} (1 / ${n})`;
+        img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
         img.addEventListener("load", () => { f.classList.add("ok"); pin(f); });
         img.addEventListener("error", () => f.classList.add("ok"));
@@ -2955,7 +2956,8 @@
     }
     // ④ 스틸 띠
     const trk = q(".trk2"), sls = qa(".sl"), dts = qa(".dots button"), stRoll = q(".st-cnt .roll"), stPg = q(".st-pg i"), strip2 = q(".strip2");
-    let si = 0, auto = 0, stIn = false, stHov = false;
+    const stills = q("#v-stills"), autoButton = q(".st-auto");
+    let si = 0, auto = 0, stIn = false, stHov = false, stPaused = false;
     const goS = (i, user) => {
       if (!sls.length) return;
       si = (i + sls.length) % sls.length;
@@ -2970,17 +2972,34 @@
       clearTimeout(auto);
       if (!stPg) return;
       stPg.classList.remove("run"); void stPg.offsetWidth;
-      if (calm() || !stIn || stHov) return;
+      if (dead || calm() || document.hidden || !stIn || stHov || stPaused || stills?.contains(document.activeElement)) return;
       stPg.classList.add("run");
-      auto = setTimeout(() => { if (!dead) goS(si + 1, true); }, 4200);
+      auto = setTimeout(() => { if (!dead && !calm()) goS(si + 1, true); }, 4200);
     };
+    if (stills && autoButton) {
+      const updateMotion = () => { autoButton.disabled = calm(); startAuto(); };
+      autoButton.hidden = false;
+      autoButton.addEventListener("click", () => {
+        stPaused = !stPaused;
+        autoButton.textContent = stPaused ? autoButton.dataset.resume : autoButton.dataset.pause;
+        startAuto();
+      });
+      stills.addEventListener("focusin", startAuto);
+      stills.addEventListener("focusout", () => queueMicrotask(startAuto));
+      stills.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
+      stills.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
+      docOn("visibilitychange", startAuto);
+      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", updateMotion);
+      new MutationObserver(updateMotion).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+      OFF.push(() => clearTimeout(auto));
+      updateMotion();
+    }
     if (strip2 && "IntersectionObserver" in window) new IntersectionObserver(es => { stIn = es[0].isIntersecting; startAuto(); }, { threshold: .45 }).observe(strip2);
     const sp = q(".arw.sp"), sn = q(".arw.sn");
     if (sp) sp.addEventListener("click", () => goS(si - 1, true));
     if (sn) sn.addEventListener("click", () => goS(si + 1, true));
     sls.forEach((s, k) => s.addEventListener("click", () => goS(k, true)));
     dts.forEach((d, k) => d.addEventListener("click", () => goS(k, true)));
-    if (strip2) { strip2.addEventListener("mouseenter", () => { stHov = true; startAuto(); }); strip2.addEventListener("mouseleave", () => { stHov = false; startAuto(); }); }
     goS(0);
     // ⑤ 다음 편 — C 필름 띠
     const reel = q(".vx-reel"), stg = reel && reel.querySelector(".vx-stg"), strip = reel && reel.querySelector(".strip"), track = reel && reel.querySelector(".track"), items = reel && reel.querySelector(".items");
