@@ -1839,7 +1839,7 @@ def render(site, poem, videos, photos, lang="ko"):
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
                      f' data-mp-src="{src}" data-mp-name="{e(name)}"{scene_attr}>'
-                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-wave")}">'
+                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="440px">'  # 12/17 동원 '저화질' — 120×160 물결용 판을 늘려 쓰던 것(NW-52) → 운영과 같은 판
                      f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
                      f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
@@ -3830,20 +3830,16 @@ def main():
             (ASSETS / "img/photos/wall").mkdir(parents=True, exist_ok=True)
             wc, im = HERE / ".cache/wall", None
             key = hashlib.sha1(Path(f).read_bytes() + b"|wall72-v1").hexdigest()[:20]
-            for w, sfx in ((480, ""), (360, "-360"), (160, "-wave")):
+            for w, sfx in ((480, ""), (360, "-360")):
                 out, hit = ASSETS / "img/photos/wall" / f"{Path(f).stem}{sfx}.webp", wc / f"{key}-{w}.webp"
                 if hit.exists():
                     out.write_bytes(hit.read_bytes())
                     continue
                 if im is None:
                     im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")  # 사진 속 정보(위치 등)는 남기지 않음
-                if sfx == "-wave":
-                    im2 = im.copy()
-                    im2.thumbnail((w, w), Image.LANCZOS)
-                else:
-                    im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
+                im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
                 b = io.BytesIO()
-                im2.save(b, "WEBP", quality=70 if sfx == "-wave" else 72, method=6)
+                im2.save(b, "WEBP", quality=72, method=6)
                 wc.mkdir(parents=True, exist_ok=True)
                 hit.write_bytes(b.getvalue())
                 out.write_bytes(b.getvalue())
