@@ -107,56 +107,24 @@
     "book": {
       "cards": [
         {
-          "k": {
-            "ko": "시 예순 편을 쓰고",
-            "en": "Sixty poems written,",
-            "ja": "詩を六十篇書き、",
-            "ru": "Шестьдесят стихотворений,",
-            "es": "Sesenta poemas escritos,",
-            "fr": "Soixante poèmes écrits,"
-          },
           "n": "ui:mm_front",
           "href": "~R~book/",
           "img": "img/cover.jpg",
           "fit": "ct"
         },
         {
-          "k": {
-            "ko": "한 권으로 묶어",
-            "en": "bound into one book,",
-            "ja": "一冊に束ね、",
-            "ru": "собранных в одну книгу,",
-            "es": "reunidos en un libro,",
-            "fr": "réunis en un livre,"
-          },
           "n": "ui:mm_back",
           "href": "~R~book/#back",
           "img": "img/back.jpg",
           "fit": "ct"
         },
         {
-          "k": {
-            "ko": "책등에 제목을 세운",
-            "en": "its title set on the spine —",
-            "ja": "背に題を立てた",
-            "ru": "с названием на корешке —",
-            "es": "con el título en el lomo:",
-            "fr": "le titre dressé sur le dos —"
-          },
           "n": "ui:mm_side",
           "href": "~R~book/#back",
           "img": "img/spine.jpg",
           "fit": "ct"
         },
         {
-          "k": {
-            "ko": "첫 시집",
-            "en": "First collection",
-            "ja": "第一詩集",
-            "ru": "первый сборник стихов",
-            "es": "Primer poemario",
-            "fr": "Premier recueil"
-          },
           "n": "@toc_label",
           "href": "~R~book/#toc",
           "fit": "tc",

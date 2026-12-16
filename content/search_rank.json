@@ -57,6 +57,24 @@
       }
     },
     {
+      "term": "음악",
+      "en": {
+        "term": "Music"
+      },
+      "ja": {
+        "term": "音楽"
+      },
+      "ru": {
+        "term": "Музыка"
+      },
+      "es": {
+        "term": "Música"
+      },
+      "fr": {
+        "term": "Musique"
+      }
+    },
+    {
       "term": "로코코",
       "en": {
         "term": "Rococo"

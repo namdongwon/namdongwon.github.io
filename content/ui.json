@@ -656,20 +656,20 @@
     "fr": "Mot"
   },
   "gb_text_hint": {
-    "ko": "1,000자까지 쓸 수 있어요. 길게 하실 말씀은 메일로 보내 주세요.",
-    "en": "Up to 1,000 characters · longer messages by email",
-    "ja": "1,000字まで · 長くなるときはメールで",
-    "ru": "До 1 000 символов · длинные сообщения — по почте",
-    "es": "Hasta 1000 caracteres · los mensajes largos, por correo",
-    "fr": "Jusqu’à 1 000 caractères · les messages plus longs, par e-mail"
+    "ko": "150자까지 쓸 수 있어요. 길게 하실 말씀은 메일로 보내 주세요.",
+    "en": "Up to 150 characters · longer messages by email",
+    "ja": "150字まで · 長くなるときはメールで",
+    "ru": "До 150 символов · длинные сообщения — по почте",
+    "es": "Hasta 150 caracteres · los mensajes largos, por correo",
+    "fr": "Jusqu’à 150 caractères · les messages plus longs, par e-mail"
   },
   "gb_note": {
-    "ko": "남기신 글은 Formspree(미국)를 거쳐 남동원의 메일함으로 와요. 실리지 않은 글은 30일 안에 지우고, 글의 저작권은 쓰신 분께 있어요. {privacy}",
-    "en": "Notes travel through Formspree (United States) to Dongwon Nam’s mailbox. Notes not published are deleted within 30 days, and you keep the copyright. {privacy}",
-    "ja": "メッセージはFormspree（米国）を経由して、ナム・ドンウォンのメールボックスに届きます。掲載されなかったメッセージは30日以内に削除し、著作権は書いた方にあります。{privacy}",
-    "ru": "Записи передаются через Formspree (США) на почту Нам Донвона. Неопубликованные записи удаляются в течение 30 дней; авторские права остаются за вами. {privacy}",
-    "es": "Las notas llegan al correo de Dongwon Nam a través de Formspree (Estados Unidos). Las que no se publican se borran en un plazo de 30 días, y los derechos de autor son tuyos. {privacy}",
-    "fr": "Les mots passent par Formspree (États-Unis) jusqu’à la boîte mail de Dongwon Nam. Ceux qui ne sont pas publiés sont supprimés sous 30 jours, et vous en gardez les droits d’auteur. {privacy}"
+    "ko": "남기신 글은 Formspree(미국)를 거쳐 남동원의 메일함으로 와요. 실리지 않은 글은 30일 안에 지워요. {privacy}",
+    "en": "Notes travel through Formspree (United States) to Dongwon Nam’s mailbox. Notes not published are deleted within 30 days. {privacy}",
+    "ja": "メッセージはFormspree（米国）を経由して、ナム・ドンウォンのメールボックスに届きます。掲載されなかったメッセージは30日以内に削除します。{privacy}",
+    "ru": "Записи передаются через Formspree (США) на почту Нам Донвона. Неопубликованные записи удаляются в течение 30 дней. {privacy}",
+    "es": "Las notas llegan al correo de Dongwon Nam a través de Formspree (Estados Unidos). Las que no se publican se borran en un plazo de 30 días. {privacy}",
+    "fr": "Les mots passent par Formspree (États-Unis) jusqu’à la boîte mail de Dongwon Nam. Ceux qui ne sont pas publiés sont supprimés sous 30 jours. {privacy}"
   },
   "gb_privacy": {
     "ko": "개인정보 처리방침",
@@ -742,6 +742,38 @@
     "ru": "Следующее фото",
     "es": "Foto siguiente",
     "fr": "Photo suivante"
+  },
+  "mp_prev": {
+    "ko": "이전 사진",
+    "en": "Previous photo",
+    "ja": "前の写真",
+    "ru": "Предыдущее фото",
+    "es": "Foto anterior",
+    "fr": "Photo précédente"
+  },
+  "mp_next": {
+    "ko": "다음 사진",
+    "en": "Next photo",
+    "ja": "次の写真",
+    "ru": "Следующее фото",
+    "es": "Foto siguiente",
+    "fr": "Photo suivante"
+  },
+  "mp_view": {
+    "ko": "크게 보기",
+    "en": "View large",
+    "ja": "大きく見る",
+    "ru": "Открыть крупно",
+    "es": "Ver en grande",
+    "fr": "Voir en grand"
+  },
+  "mp_pick": {
+    "ko": "사진 고르기",
+    "en": "Choose a photo",
+    "ja": "写真を選ぶ",
+    "ru": "Выбрать фото",
+    "es": "Elegir foto",
+    "fr": "Choisir une photo"
   },
   "photo_alt": {
     "ko": "사진 {n}",
@@ -1684,12 +1716,12 @@
     "fr": "kyobo pubple acheter achat commande commander prix livraison boutique librairie"
   },
   "search_sec_keys": {
-    "ko": "약력 연표 지금 이름 남동원|시 책 차례 탁본 교보 교보문고 퍼플 서점 구매 구입 사기 신간 출간 판매 쪽수 사는 곳 소식 주문 가격 배송 판매처 출간일 발행 영어|사진 인스타 게시물 전시|영상 리뷰 영화 채널 아름다울 남|메일 지메일 문의 메시지 화면 어둡게 다크 이메일 연락처 협업 디엠 dm|방명록 남긴 글 글 남기기 방문 다녀감|로코코 rococo 앱 어플 아트 전시 기록 도록 전시회 미술관 artrococo|음악 노래 곡 가사 수노 suno 듣기 음원 ai",
-    "en": "bio timeline now name|poem poems book contents rubbing kyobo pubple buy purchase shop release published pages news translated translation korean ships shipping price order|photos instagram posts exhibitions|videos reviews film films channel beautiful nam|email gmail mail message display dark collaboration collaborations questions|guestbook notes note visitors sign|rococo app art exhibition log catalog museum gallery artrococo|music song songs lyrics suno listen track ai",
-    "ja": "略歴 年表 いま 今 名前 プロフィール ナム・ドンウォン ナムドンウォン 남동원 りゃくれき|詩 本 目次 拓本 教保 教保文庫 kyobo pubple 書店 本屋 購入 買う 新刊 刊行 出版 発売 販売 ページ数 頁 買える場所 お知らせ 注文 価格 値段 配送 発送 海外発送 販売店 発売日 発行 韓国語 翻訳 日本語 ししゅう たくほん|写真 インスタ instagram 投稿 展示 展覧会 しゃしん|動画 映像 レビュー 映画 チャンネル 아름다울 남 美しいナム youtube どうが|メール メールアドレス gmail 問い合わせ お問い合わせ 連絡 連絡先 メッセージ 表示 ダーク ダークモード コラボ 依頼 DM dm めーる|芳名録 ゲストブック 書き込み 訪問 ほうめいろく|ロココ rococo アプリ 展示 記録 図録 美術館 artrococo|音楽 歌 曲 歌詞 suno 聴く おんがく うた",
-    "ru": "биография хронология сейчас имя донвон нам nam dongwon|стихи стихотворение стихотворения книга сборник содержание оттиск kyobo pubple купить покупка магазин выход издание страницы новости перевод корейский доставка цена заказ|фото фотографии instagram инстаграм посты выставки|видео обзоры рецензии фильм фильмы кино канал youtube ютуб 아름다울 남 nam|почта email gmail письмо сообщение экран тёмная тема сотрудничество вопросы контакты|гостевая книга записи запись посетители|rococo приложение выставка дневник каталог музей artrococo|музыка песня песни текст suno слушать трек",
-    "es": "biografía biografia cronología cronologia ahora nombre dongwon nam|poema poemas poemario libro índice indice calco kyobo pubple comprar compra tienda librería publicación páginas noticias traducción traducido coreano envío envíos precio pedido|fotos fotografías instagram publicaciones exposiciones|vídeos videos reseñas película películas cine canal youtube bello nam 아름다울 남 nam|correo email gmail mensaje pantalla modo oscuro colaboración colaboraciones preguntas contacto|libro de visitas notas nota visitantes firmar|rococo app exposición registro catálogo museo artrococo|música canción canciones letra letras suno escuchar",
-    "fr": "biographie bio chronologie maintenant nom dongwon nam|poème poèmes poeme poemes recueil livre sommaire estampage kyobo pubple acheter achat boutique librairie parution pages actualités traduction traduit coréen livraison prix commande|photos photographies instagram publications expositions|vidéos videos critiques film films cinéma chaîne youtube beau nam 아름다울 남|e-mail email mail gmail message affichage mode sombre collaboration collaborations questions contact|livre d’or livre dor notes mots mot visiteurs signer|rococo appli exposition carnet catalogue musée artrococo|musique chanson chansons paroles suno écouter morceau"
+    "ko": "약력 연표 이름 남동원 소개 배운 것 만든 것 서울 크리에이티브 스튜디오|시 책 차례 탁본 교보 교보문고 퍼플 서점 구매 구입 사기 신간 출간 판매 쪽수 사는 곳 소식 주문 가격 배송 판매처 출간일 발행 영어|사진 인스타 게시물 전시 색 띠|영상 리뷰 영화 채널 아름다울 남|메일 지메일 문의 메시지 이메일 연락처 협업 디엠 dm|방명록 남긴 글 글 남기기 방문 다녀감|로코코 rococo 앱 어플 아트 전시 기록 도록 전시회 미술관 artrococo 별점 캘린더 알림 취향 리스트 올해의 도록|음악 노래 곡 가사 수노 suno 듣기 음원 ai 앨범",
+    "en": "bio timeline now name about studies works seoul creative studio|poem poems book contents rubbing kyobo pubple buy purchase shop release published pages news translated translation korean ships shipping price order|photos instagram posts exhibitions color band|videos reviews film films channel beautiful nam|email gmail mail message collaboration collaborations questions|guestbook notes note visitors sign|rococo app art exhibition log catalog museum gallery artrococo ratings calendar alerts taste lists yearbook|music song songs lyrics suno listen track ai album",
+    "ja": "略歴 年表 いま 今 名前 プロフィール ナム・ドンウォン ナムドンウォン 남동원 りゃくれき 紹介 学んだこと つくったもの ソウル|詩 本 目次 拓本 教保 教保文庫 kyobo pubple 書店 本屋 購入 買う 新刊 刊行 出版 発売 販売 ページ数 頁 買える場所 お知らせ 注文 価格 値段 配送 発送 海外発送 販売店 発売日 発行 韓国語 翻訳 日本語 ししゅう たくほん|写真 インスタ instagram 投稿 展示 展覧会 しゃしん 色の帯|動画 映像 レビュー 映画 チャンネル 아름다울 남 美しいナム youtube どうが|メール メールアドレス gmail 問い合わせ お問い合わせ 連絡 連絡先 メッセージ コラボ 依頼 DM dm めーる|芳名録 ゲストブック 書き込み 訪問 ほうめいろく|ロココ rococo アプリ 展示 記録 図録 美術館 artrococo 星 カレンダー 通知 好み リスト|音楽 歌 曲 歌詞 suno 聴く おんがく うた アルバム",
+    "ru": "биография хронология сейчас имя донвон нам nam dongwon о себе учёба работы Сеул|стихи стихотворение стихотворения книга сборник содержание оттиск kyobo pubple купить покупка магазин выход издание страницы новости перевод корейский доставка цена заказ|фото фотографии instagram инстаграм посты выставки цветная лента|видео обзоры рецензии фильм фильмы кино канал youtube ютуб 아름다울 남 nam|почта email gmail письмо сообщение сотрудничество вопросы контакты|гостевая книга записи запись посетители|rococo приложение выставка дневник каталог музей artrococo оценки календарь уведомления вкус списки|музыка песня песни текст suno слушать трек альбом",
+    "es": "biografía biografia cronología cronologia ahora nombre dongwon nam sobre mí estudios obras Seúl|poema poemas poemario libro índice indice calco kyobo pubple comprar compra tienda librería publicación páginas noticias traducción traducido coreano envío envíos precio pedido|fotos fotografías instagram publicaciones exposiciones franja de color|vídeos videos reseñas película películas cine canal youtube bello nam 아름다울 남 nam|correo email gmail mensaje colaboración colaboraciones preguntas contacto|libro de visitas notas nota visitantes firmar|rococo app exposición registro catálogo museo artrococo notas calendario avisos gustos listas|música canción canciones letra letras suno escuchar álbum",
+    "fr": "biographie bio chronologie maintenant nom dongwon nam à propos études œuvres Séoul|poème poèmes poeme poemes recueil livre sommaire estampage kyobo pubple acheter achat boutique librairie parution pages actualités traduction traduit coréen livraison prix commande|photos photographies instagram publications expositions bande de couleurs|vidéos videos critiques film films cinéma chaîne youtube beau nam 아름다울 남|e-mail email mail gmail message collaboration collaborations questions contact|livre d’or livre dor notes mots mot visiteurs signer|rococo appli exposition carnet catalogue musée artrococo notes calendrier alertes goûts listes|musique chanson chansons paroles suno écouter morceau album"
   },
   "search_toc_where": {
     "ko": "{part} · {page}쪽",
@@ -1830,6 +1862,10 @@
       "gb_undo": "지운 글 되돌리기",
       "gb_staging": "스테이징 서버라 보내지 않았어요. 운영 사이트에서만 보내져요.",
       "gb_ok": "글을 보냈어요.",
+      "gb_requested": "전송을 요청했어요. 도착 여부는 확인할 수 없어요",
+      "gb_wait_requested": "{d}에 전송을 요청한 글이에요. 이 기기에서만 보여요.",
+      "gb_offline": "인터넷에 연결되지 않아 글을 보내지 못했어요.",
+      "gb_unconfirmed": "도착 여부를 확인하지 못했어요. 쓰신 글은 그대로 있어요.",
       "gb_ok_sub": "모든 글을 읽고, 월요일에 일부를 골라 실어요.",
       "ask_ok": "메시지를 보냈어요.",
       "ask_ok_sub": "답장 드릴게요.",
@@ -1852,7 +1888,7 @@
       "gb_xfer_msg": "보내려면 국외 이전에 동의해 주세요.",
       "new_tab": " (새 창)",
       "si_years": "연표",
-      "gb_ask": "한 줄 남기시겠어요?",
+      "gb_ask": "방명록 한 줄 남기시겠어요?",
       "gb_end": "다 읽으셨어요 — 한 줄 남기시겠어요?",
       "gb_reread": "처음부터 다시 읽기",
       "gb_nth": "{n}번째 글",
@@ -1910,6 +1946,10 @@
       "gb_undo": "Undo delete",
       "gb_staging": "Not sent — this is the staging server. Notes are only sent from the live site.",
       "gb_ok": "Your note was sent.",
+      "gb_requested": "We requested that your note be sent. We can’t confirm it arrived.",
+      "gb_wait_requested": "Sending requested on {d} · visible only on this device",
+      "gb_offline": "You’re offline, so your note wasn’t sent.",
+      "gb_unconfirmed": "We couldn’t confirm whether your note arrived. Your draft is still here.",
       "gb_ok_sub": "Every note is read, and a few are chosen on Mondays to appear here.",
       "ask_ok": "Your message was sent.",
       "ask_ok_sub": "I’ll write back soon.",
@@ -1932,7 +1972,7 @@
       "gb_xfer_msg": "Please agree to the transfer to send your note.",
       "new_tab": " (new tab)",
       "si_years": "Timeline",
-      "gb_ask": "Would you like to leave a line?",
+      "gb_ask": "Would you like to leave a line in the guestbook?",
       "gb_end": "That’s every note — would you like to leave a line?",
       "gb_reread": "Read again from the start",
       "gb_nth": "Note {n}",
@@ -1990,6 +2030,10 @@
       "gb_undo": "消した文を戻す",
       "gb_staging": "ステージングサーバーのため送信していません。本番サイトからのみ送信されます。",
       "gb_ok": "メッセージを送信しました。",
+      "gb_requested": "送信をリクエストしました。届いたかどうかは確認できません。",
+      "gb_wait_requested": "{d}に送信をリクエスト · この端末にだけ表示されます",
+      "gb_offline": "インターネットに接続されていないため、送信できませんでした。",
+      "gb_unconfirmed": "届いたかどうかは確認できませんでした。下書きは残っています。",
       "gb_ok_sub": "すべてのメッセージを読み、月曜日に一部を選んで掲載します。",
       "ask_ok": "メッセージを送信しました。",
       "ask_ok_sub": "お返事を書きます。",
@@ -2012,7 +2056,7 @@
       "gb_xfer_msg": "送信するには、国外移転への同意が必要です。",
       "new_tab": "（新しいタブ）",
       "si_years": "年表",
-      "gb_ask": "ひとこと残していきませんか？",
+      "gb_ask": "芳名帳に一筆いかがですか？",
       "gb_end": "すべて読み終えました — ひとこと残していきませんか？",
       "gb_reread": "最初から読み直す",
       "gb_nth": "{n}件目",
@@ -2070,6 +2114,10 @@
       "gb_undo": "Отменить удаление",
       "gb_staging": "Не отправлено — это тестовый сервер (staging). Записи отправляются только с рабочего сайта.",
       "gb_ok": "Ваша запись отправлена.",
+      "gb_requested": "Мы запросили отправку записи. Подтвердить её получение не можем.",
+      "gb_wait_requested": "Отправка запрошена {d} · видно только на этом устройстве",
+      "gb_offline": "Запись не отправлена, поскольку нет подключения к интернету.",
+      "gb_unconfirmed": "Не удалось подтвердить получение записи. Черновик остался у вас.",
       "gb_ok_sub": "Все записи прочитываются; по понедельникам несколько из них выбираются для публикации здесь.",
       "ask_ok": "Ваше сообщение отправлено.",
       "ask_ok_sub": "Скоро отвечу.",
@@ -2092,7 +2140,7 @@
       "gb_xfer_msg": "Чтобы отправить запись, отметьте согласие на передачу.",
       "new_tab": " (новая вкладка)",
       "si_years": "Хронология",
-      "gb_ask": "Оставите строку?",
+      "gb_ask": "Хотите оставить строку в гостевой книге?",
       "gb_end": "Вы дочитали до конца — оставите строку?",
       "gb_reread": "Читать сначала",
       "gb_nth": "Запись {n}",
@@ -2150,6 +2198,10 @@
       "gb_undo": "Deshacer el borrado",
       "gb_staging": "No enviado — este es el servidor de pruebas. Las notas solo se envían desde el sitio publicado.",
       "gb_ok": "Tu nota ha sido enviada.",
+      "gb_requested": "Hemos solicitado el envío de tu nota. No podemos confirmar que haya llegado.",
+      "gb_wait_requested": "Envío solicitado el {d} · solo visible en este dispositivo",
+      "gb_offline": "Tu nota no se ha enviado porque no hay conexión a internet.",
+      "gb_unconfirmed": "No pudimos confirmar que tu nota haya llegado. El borrador sigue aquí.",
       "gb_ok_sub": "Se leen todas las notas y, cada lunes, se eligen algunas para publicarlas aquí.",
       "ask_ok": "Tu mensaje ha sido enviado.",
       "ask_ok_sub": "Te responderé pronto.",
@@ -2172,7 +2224,7 @@
       "gb_xfer_msg": "Para enviar la nota, acepta la transferencia.",
       "new_tab": " (nueva pestaña)",
       "si_years": "Cronología",
-      "gb_ask": "¿Quieres dejar una línea?",
+      "gb_ask": "¿Quieres dejar una línea en el libro de visitas?",
       "gb_end": "Has llegado al final: ¿quieres dejar una línea?",
       "gb_reread": "Volver a leer desde el principio",
       "gb_nth": "Nota {n}",
@@ -2230,6 +2282,10 @@
       "gb_undo": "Annuler la suppression",
       "gb_staging": "Non envoyé — ceci est le serveur de préproduction. Les mots ne partent que depuis le site en ligne.",
       "gb_ok": "Votre mot a été envoyé.",
+      "gb_requested": "L’envoi de votre mot a été demandé. Nous ne pouvons pas confirmer sa réception.",
+      "gb_wait_requested": "Envoi demandé le {d} · visible seulement sur cet appareil",
+      "gb_offline": "Votre mot n’a pas été envoyé, car vous êtes hors ligne.",
+      "gb_unconfirmed": "Nous n’avons pas pu confirmer la réception de votre mot. Votre brouillon est toujours là.",
       "gb_ok_sub": "Chaque mot est lu, et quelques-uns sont choisis le lundi pour paraître ici.",
       "ask_ok": "Votre message a été envoyé.",
       "ask_ok_sub": "Je vous répondrai bientôt.",
@@ -2252,7 +2308,7 @@
       "gb_xfer_msg": "Pour envoyer votre mot, acceptez le transfert.",
       "new_tab": " (nouvel onglet)",
       "si_years": "Chronologie",
-      "gb_ask": "Vous laissez un mot ?",
+      "gb_ask": "Vous laissez un mot dans le livre d’or ?",
       "gb_end": "Vous avez tout lu — vous laissez un mot ?",
       "gb_reread": "Relire depuis le début",
       "gb_nth": "Mot {n}",
@@ -2458,12 +2514,12 @@
     "fr": "SEOUL, KOREA"
   },
   "gb_note_g": {
-    "ko": "실리지 않은 글은 30일 안에 지우고, 글의 저작권은 쓰신 분께 있어요.",
-    "en": "Notes not published are deleted within 30 days, and you keep the copyright.",
-    "ja": "掲載されなかったメッセージは30日以内に削除し、著作権は書いた方にあります。",
-    "ru": "Неопубликованные записи удаляются в течение 30 дней; авторские права остаются за вами.",
-    "es": "Las notas que no se publican se borran en un plazo de 30 días, y los derechos de autor son tuyos.",
-    "fr": "Les mots qui ne sont pas publiés sont supprimés sous 30 jours, et vous en gardez les droits d’auteur."
+    "ko": "실리지 않은 글은 30일 안에 지워요.",
+    "en": "Notes not published are deleted within 30 days.",
+    "ja": "掲載されなかったメッセージは30日以内に削除します。",
+    "ru": "Неопубликованные записи удаляются в течение 30 дней.",
+    "es": "Las notas que no se publican se borran en un plazo de 30 días.",
+    "fr": "Les mots qui ne sont pas publiés sont supprimés sous 30 jours."
   },
   "next_k": {
     "ko": "다음 페이지",
@@ -2754,7 +2810,7 @@
     "fr": "Des poèmes devenus chansons"
   },
   "mm_front": {
-    "ko": "시집 앞면",
+    "ko": "표지",
     "en": "Front cover",
     "ja": "表紙",
     "ru": "Обложка",
@@ -2762,7 +2818,7 @@
     "fr": "Couverture"
   },
   "mm_back": {
-    "ko": "시집 뒷면",
+    "ko": "뒤표지",
     "en": "Back cover",
     "ja": "裏表紙",
     "ru": "Задняя обложка",
@@ -2770,7 +2826,7 @@
     "fr": "Quatrième de couverture"
   },
   "mm_side": {
-    "ko": "시집 옆면",
+    "ko": "책등",
     "en": "Spine",
     "ja": "背表紙",
     "ru": "Корешок",
@@ -3006,12 +3062,12 @@
     "fr": "Aller à {page}"
   },
   "gb_ask": {
-    "ko": "한 줄 남기시겠어요?",
-    "en": "Would you like to leave a line?",
-    "ja": "ひとこと残していきませんか？",
-    "ru": "Оставите строку?",
-    "es": "¿Quieres dejar una línea?",
-    "fr": "Vous laissez un mot ?"
+    "ko": "방명록 한 줄 남기시겠어요?",
+    "en": "Would you like to leave a line in the guestbook?",
+    "ja": "芳名帳に一筆いかがですか？",
+    "ru": "Хотите оставить строку в гостевой книге?",
+    "es": "¿Quieres dejar una línea en el libro de visitas?",
+    "fr": "Vous laissez un mot dans le livre d’or ?"
   },
   "gb_deck": {
     "ko": "실린 글 한 편씩 보기",
@@ -3286,12 +3342,12 @@
     "fr": "Prévu"
   },
   "vx_film_aria": {
-    "ko": "영상 재생 — 첫 편 공개 전",
-    "en": "Play video — the first episode is not yet released",
-    "ja": "映像を再生 — 第1回は公開前",
-    "ru": "Смотреть — первый выпуск ещё не вышел",
-    "es": "Reproducir — el primer episodio aún no se ha estrenado",
-    "fr": "Lire la vidéo — le premier épisode n’est pas encore en ligne"
+    "ko": "아름다울 남 001 · 공개 전 안내",
+    "en": "Beautiful Nam 001 · Release information",
+    "ja": "美しいナム 001・公開前のご案内",
+    "es": "Bello Nam 001 · Información del estreno",
+    "fr": "Beau Nam 001 · Informations avant la mise en ligne",
+    "ru": "Прекрасный Нам 001 · Информация до выхода выпуска"
   },
   "vx_noyet": {
     "ko": "아직 영상이 없습니다",
@@ -3524,5 +3580,21 @@
     "ru": "Цветные полосы.",
     "es": "Franjas de color.",
     "fr": "Bandes de couleur."
+  },
+  "privacy_lang_current": {
+    "ko": "한국어 (현행판)",
+    "en": "English (current version)",
+    "ja": "日本語（現行版）",
+    "es": "Español (versión vigente)",
+    "fr": "Français (version en vigueur)",
+    "ru": "Русский (действующая редакция)"
+  },
+  "photo_scene_view": {
+    "ko": "사진 {n} 보기 — {scene}",
+    "en": "View photo {n} — {scene}",
+    "ja": "写真{n}を見る — {scene}",
+    "es": "Ver la foto {n} — {scene}",
+    "fr": "Voir la photo {n} — {scene}",
+    "ru": "Посмотреть фото {n} — {scene}"
   }
 }

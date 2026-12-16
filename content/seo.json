@@ -30,26 +30,26 @@
       "page": "시집 — /book/",
       "path": "/book/",
       "title": "",
-      "desc": "남동원의 첫 시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』. 시 「탁본」 전문과 예순 편의 차례, 사는 곳.",
+      "desc": "남동원의 첫 시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』. 예순 편의 차례와 판매처를 볼 수 있어요.",
       "en": {
         "title": "",
-        "desc": "Dongwon Nam’s first poetry collection, Open the Door, Step Out, and It Is Full of Living Things: the poem “Rubbing” in full, contents and where to buy."
+        "desc": "Dongwon Nam’s first poetry collection, Open the Door, Step Out, and It Is Full of Living Things. See the contents and where to buy the book."
       },
       "ja": {
         "title": "",
-        "desc": "ナム・ドンウォンの第一詩集『扉をあけて出ると、生きているものたちで満ちている』。詩「拓本」の全文、四部六十篇の目次、取り扱い書店。"
+        "desc": "ナム・ドンウォンの第一詩集『扉をあけて出ると、生きているものたちで満ちている』。全四部・六十篇の目次と、取り扱い書店をご案内します。"
       },
       "ru": {
         "title": "",
-        "desc": "Первый сборник стихов Нам Донвона «Открой дверь и выйди — всё полно живого»: «Оттиск» целиком, содержание и где купить."
+        "desc": "Первый сборник стихов Нам Донвона «Открой дверь и выйди — всё полно живого». Здесь можно посмотреть оглавление и узнать, где купить книгу."
       },
       "es": {
         "title": "",
-        "desc": "Primer poemario de Dongwon Nam, Abre la puerta, sal, y todo está lleno de seres vivos: el poema «Calco» completo, el índice y dónde comprarlo."
+        "desc": "Primer poemario de Dongwon Nam, Abre la puerta, sal, y todo está lleno de seres vivos. Consulta el índice y dónde comprar el libro."
       },
       "fr": {
         "title": "",
-        "desc": "Premier recueil de Dongwon Nam, Ouvre la porte, sors, et tout est plein d’êtres vivants : le poème « Estampage » en entier, le sommaire et où l’acheter."
+        "desc": "Premier recueil de Dongwon Nam, Ouvre la porte, sors, et tout est plein d’êtres vivants. Retrouvez le sommaire et les points de vente."
       }
     },
     {
@@ -160,26 +160,26 @@
       "page": "음악 — /music/",
       "path": "/music/",
       "title": "",
-      "desc": "시가 노래가 되면 — 남동원이 쓴 시로 만든 음악을 곡마다 가사와 함께 듣는 페이지입니다.",
+      "desc": "남동원의 시로 만든 첫 앨범을 준비하고 있어요.",
       "en": {
         "title": "",
-        "desc": "When a poem becomes a song — music made from Dongwon Nam’s poems, to listen to with the lyrics, track by track."
+        "desc": "A first album based on Dongwon Nam’s poems is in the works."
       },
       "ja": {
         "title": "",
-        "desc": "詩が歌になると — ナム・ドンウォンの詩から生まれた音楽を、曲ごとに歌詞とともに聴けるページです。"
+        "desc": "ナム・ドンウォンの詩をもとに、最初のアルバムを制作中です。"
       },
       "ru": {
         "title": "",
-        "desc": "Когда стихи становятся песней — музыка на стихи Нам Донвона: слушайте треки и читайте тексты."
+        "desc": "Готовится первый альбом на стихи Нам Донвона."
       },
       "es": {
         "title": "",
-        "desc": "Cuando un poema se vuelve canción — música creada a partir de los poemas de Dongwon Nam, para escuchar con la letra, tema a tema."
+        "desc": "Está en preparación el primer álbum basado en los poemas de Dongwon Nam."
       },
       "fr": {
         "title": "",
-        "desc": "Quand un poème devient chanson — la musique tirée des poèmes de Dongwon Nam, à écouter avec les paroles, morceau par morceau."
+        "desc": "Un premier album inspiré des poèmes de Dongwon Nam est en préparation."
       }
     },
     {

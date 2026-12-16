@@ -61,7 +61,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "",
+        "text": "Self-study in philosophy",
+        "note": ""
+      },
+      "ja": {
+        "text": "哲学を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение философии",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia filosofía de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie la philosophie en autodidacte",
         "note": ""
       }
     },
@@ -72,7 +88,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "",
+        "text": "Self-study in the humanities",
+        "note": ""
+      },
+      "ja": {
+        "text": "人文学を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение гуманитарных наук",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia humanidades de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie les sciences humaines en autodidacte",
         "note": ""
       }
     },
@@ -164,7 +196,23 @@
       "note": "",
       "url": "",
       "en": {
-        "text": "",
+        "text": "Self-study in spatial studies",
+        "note": ""
+      },
+      "ja": {
+        "text": "空間学を独学",
+        "note": ""
+      },
+      "ru": {
+        "text": "Самостоятельное изучение теории пространства",
+        "note": ""
+      },
+      "es": {
+        "text": "Estudia teoría del espacio de forma autodidacta",
+        "note": ""
+      },
+      "fr": {
+        "text": "Étudie la théorie de l’espace en autodidacte",
         "note": ""
       }
     },

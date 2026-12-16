@@ -58,6 +58,7 @@ FONTS = [
     ("Pretendard-Light.otf", PTD_DIR, "", "ndw-sans-light.woff2", True),
     ("Pretendard-Regular.otf", PTD_DIR, "", "ndw-sans-regular.woff2", True),  # 본문 고딕(11/2 동원 '기본적인 글씨체들 전부 고딕체로' → 'A Regular 400')
     ("Pretendard-SemiBold.otf", PTD_DIR, "", "ndw-sans-semibold.woff2", True),
+    ("Pretendard-Bold.otf", PTD_DIR, "", "ndw-sans-bold.woff2", True),  # 12/17 로코코 페이지 제목(PTDB — 토스 값 700)
 ]
 # 사이트 글자 말고도 늘 남겨 둘 것: 영문·숫자·기호(주소·계정 이름·숫자 세기)와 쓰는 문장부호
 SEARCH_ICON = ('<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">'
@@ -125,7 +126,7 @@ EN_FIRST = "newsreader-first.woff2"  # 영어판 첫 화면 작은 판(10/27 점
 # 옮긴 판(TR)은 원고마다 한국어 옆 'en' · 'ja' 칸(같은 꼴) · ui.json은 {"ko", "en", "ja"}. 일본어판 짜임은 영어판을 따르고(원문 곁 한국어 · 대역 · 차례 접기), 표기는 일본어 관행(기울임 없음 · 『』「」 · 2026年11月1日)
 LANGS = ("ko", "en", "ja", "ru", "es", "fr")
 TR = ("en", "ja", "ru", "es", "fr")
-LANG3 = {"ko": "KOR", "en": "ENG", "ja": "JPN", "ru": "RUS", "es": "SPA", "fr": "FRA"}  # 바닥글 언어 고르개 글자(11/17 동원 토스 'KOR ▾' → 시안 기준/브랜드 시안/언어고르개화살표시안_v1 "B KOR 세 글자 (권장)") — ISO 639-2 세 글자 · hreflang 등 기계용은 두 글자 그대로
+LANG3 = {"ko": "KOR", "en": "ENG", "ja": "JPN", "ru": "RUS", "es": "SPA", "fr": "FRA"}  # 데스크톱 상단 언어 표기
 LANG_NAME = {"ko": "한국어", "en": "English", "ja": "日本語", "ru": "Русский", "es": "Español", "fr": "Français"}  # 스페인어판(11/10 동원 "스페인어로 가자" — 짜임 · 글꼴은 영어판, 표기는 RAE: 책 · 영화 기울임 · 시 «» · 1 de noviembre de 2026) · 프랑스어판(11/10 동원 "스페인어 하고 바로 프랑스어" — 같은 짜임, 표기는 프랑스 조판: « » 안 · ; : ! ? 앞 좁은 붙임 공백 · 1er novembre 2026 · 1 000)  # 러시아어판(11/6 동원 "지인들이 러시아인들이 있어서" → "만들기 (권장)")  # 판권면 '언어' 줄 · 처리방침 다른 판 링크 — 낱말은 그 말 그대로
 # 일본어판 글꼴(11/1 동원 버튼 "A 源ノ明朝 (권장)" — 시안 기준/브랜드 시안/일본어판_글꼴시안_v1_휴대폰.png): 본명조 자리는 Source Han Serif JP(Light · Regular · Bold),
 # Pretendard 자리는 Pretendard JP(Light · Regular · SemiBold — Regular는 11/2 본문 고딕) — 기준/폰트/일본어/. 둘 다 OFL 예약 이름('Source' · 'Pretendard')이 있어 줄인 판 이름을 NDW Serif JP · NDW Sans JP로 바꿈(rename_font).
@@ -433,6 +434,21 @@ def gform(site):
     return g
 
 
+GUESTBOOK_ORIGINS = {"https://guestbook.namdongwon.com", "https://guestbook-staging.namdongwon.com"}
+TURNSTILE_ORIGIN = "https://challenges.cloudflare.com"
+
+
+def guestbook_worker(site):
+    config = (site.get("contact") or {}).get("guestbook_worker") or {}
+    origin = str(config.get("url") or "").strip().rstrip("/")
+    if not origin:
+        return None
+    sitekey = str(config.get("turnstile_sitekey") or "").strip()
+    if origin not in GUESTBOOK_ORIGINS or not re.fullmatch(r"[\w-]{1,128}", sitekey, re.ASCII):
+        raise SystemExit("contact.guestbook_worker에는 방명록 Worker 주소와 공개 Turnstile 사이트 키가 필요합니다.")
+    return origin, sitekey
+
+
 def consent_html(L, gid, site_label, cid=""):  # cid: Clarity 프로젝트 ID(11/3) — 있으면 파트너가 둘
     # 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — 고야드(Didomi)처럼 세 단계: 첫 창 · 동의 관리 · 파트너 선택.
     # 글은 ui.json cz_…(고야드 · Didomi · IAB 원문 바탕 — 기준/레퍼런스/동의 창_고야드 · 프라다 원문_2026-11-01.md) · 움직임은 consent.js · 처음엔 숨김(consent.js가 엶)
@@ -578,7 +594,7 @@ def art_line(a, lang="ko"):
     return head + (" — " + tail if tail else "")
 
 
-GB_MAX = 1000  # 방명록 글 한도(11/6 동원 "쓰는 사람이 진심으로 쓰고 싶은데 막히면 짜증 날 거 같아서" → 다른 곳 실측(다음 댓글 300 · 인스타 댓글 2,200 · 네이버 뉴스는 2006년 제한 없앰) → 버튼 "1,000자 (권장)" · 전엔 200)
+GB_MAX = 150  # 방명록 글 한도(12/16 동원 '150자로 하자 책 한 쪽에 들어가는' — 책 한 쪽 실측 약 137~154자 · 11/6엔 200 → 1,000)
 
 
 def ig_dm(url):  # 11/18 인스타그램 프로필 주소 → 메시지 창 짧은 주소(ig.me/m/아이디 — 메타 공식) · 꼴이 다르면 그대로
@@ -883,9 +899,11 @@ PL_JS = ('(function(){var H=document.documentElement;if(H.classList.contains("in
          'el.innerHTML="<style>@keyframes plln{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style><div style=\\"font:400 22px/1 Didot,\'Bodoni 72\',\'Bodoni MT\',serif;letter-spacing:.1em;color:"+ink+";text-align:center\\">NAMDONGWON'
          '<small style=\\"display:block;margin-top:9px;font:600 9px/1 -apple-system,\'Apple SD Gothic Neo\',sans-serif;letter-spacing:.38em;color:"+mu+"\\">CREATIVE STUDIO</small></div>'
          '<div style=\\"position:relative;width:120px;height:2px;background:"+ln+";overflow:hidden\\"><i style=\\"position:absolute;left:0;top:0;bottom:0;width:40%;background:"+ink+(rm?";transform:translateX(75%)":";animation:plln 1.2s linear infinite")+"\\"></i></div>";'
-         'H.appendChild(el)},400);function done(){ok=1;clearTimeout(t);if(!el)return;var e=el;el=null;e.style.opacity="0";setTimeout(function(){e.remove()},500)}'
-         'document.addEventListener("DOMContentLoaded",done);setTimeout(done,4000)})();')
+         'H.appendChild(el)},400);function done(){ok=1;clearTimeout(t);if(!el)return;var e=el;el=null;e.style.pointerEvents="none";e.style.opacity="0";setTimeout(function(){e.remove()},500)}'
+         'document.addEventListener("ndw-book-ready",done,{once:true});document.addEventListener("DOMContentLoaded",done);setTimeout(done,4000)})();')
 HEAD_JS, HEAD_JS_PLAIN = (x[:x.rindex("</script>")] + PL_JS + "</script>" for x in (HEAD_JS, HEAD_JS_PLAIN))
+# 시집 본문과 스타일이 도착하면 메인 스크립트가 늦어도 첫 화면을 사용할 수 있어요.
+BOOK_READY_JS = '<script data-turbo-eval="false">document.dispatchEvent(new Event("ndw-book-ready"));</script>'
 # 쪽 넘김 미리 받기(11/4 동원 '넣기 (권장)' — Speculation Rules · 구글 검색 · Shopify가 씀): 같은 사이트 쪽 링크에 마우스를 올리거나 누르기 시작하면 그 쪽 HTML을 미리 받아 둠(moderate).
 # 미리 '그리기'(prerender)가 아니라 '받기'(prefetch) — 그리기는 원형 전환(cto) · 문 장면 · 들어오는 장면이 손님이 보기 전에 끝나 버림. 받기는 스크립트를 돌리지 않아 통계 · 동의에도 닿지 않음.
 # 지원: 크롬 · 엣지 · 안드로이드 크롬 · 사파리는 받기를 만드는 중(2026-05 WebKit 트렁크) — 모르는 브라우저는 이 줄을 그냥 넘김. 파일(점 있는 주소) · 새 탭 · 내려받기는 뺌
@@ -896,7 +914,7 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 # · 버튼 '같은 도메인 아래 주소 (권장)' · "지금 구조 만들어"): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
-PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
+PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "back": "book", "write": "guestbook", "rc-feat": "rococo", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
 # 보안 덧막이(11/16 관리 화면 세션 보안 점검 '기준/보안 점검_2026-11-16.md' · 동원 "응, 고쳐"): GitHub Pages는 머리줄을 못 보내 <meta> CSP로.
@@ -906,6 +924,7 @@ PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", 
 # 이벤트 속성 대신 쓰는 작은 스크립트(12/6 제안 11 — CSP에서 'unsafe-hashes' 빼기): 같은 글이라 쪽마다 해시 하나
 # · main.js를 못 받으면 .js · .intro를 빼서 글이 숨은 채로 남지 않게(전엔 <script onerror>) — main.js 태그 바로 뒤에 두어 오류 알림보다 먼저 붙음
 MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js","intro")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
+PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
 # · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
 TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
 CSP_HOSTS = {
@@ -928,22 +947,24 @@ def csp_hashes(h):
 CSP_JOIN = [set(), set()]  # 페이지 이어 받기(11/21) — 갈아 끼우는 페이지끼리는 CSP 한 벌(합친 해시): 머리의 CSP <meta>가 페이지마다 다르면 Turbo가 새 것을 더 넣어 두 정책이 겹쳐 걸림(둘 다 통과해야 함)
 
 
-def csp_meta(h, join=False):
+def csp_meta(h, join=False, worker=None):
     scripts, hands = csp_hashes(h)
     if join:
         scripts, hands = scripts | CSP_JOIN[0], hands | CSP_JOIN[1]
     if hands:  # 인라인 이벤트 속성(onclick · onload …)은 쓰지 않기로 함(12/6 제안 11) — 생기면 알리고, 막히지 않게 unsafe-hashes로 허락
         print(f"알림: 인라인 이벤트 속성 {len(hands)}종 — 작은 <script>나 main.js의 addEventListener로 옮길 것(CSP unsafe-hashes가 다시 들어감)")
     s = " ".join(sorted(scripts)) + ((" 'unsafe-hashes' " + " ".join(sorted(hands))) if hands else "")
-    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}; style-src 'self' 'unsafe-inline'; "
-           f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}; "
-           f"frame-src {CSP_HOSTS['frame']}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com")
+    challenge = f" {TURNSTILE_ORIGIN}" if worker else ""
+    api = f" {worker[0]}" if worker else ""
+    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}{challenge}; style-src 'self' 'unsafe-inline'; "
+           f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{api}{challenge}; "
+           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com")
     return f'<meta http-equiv="Content-Security-Policy" content="{pol}">'
 
 
-def with_csp(h, join=False):  # <meta charset> 바로 뒤에(쪽 안 첫 스크립트보다 앞)
+def with_csp(h, join=False, worker=None):  # <meta charset> 바로 뒤에(쪽 안 첫 스크립트보다 앞)
     # 11/21 CSP는 늘 제 줄에 — 스테이징 빌드가 방문 셈(cloudflareinsights)이 든 줄을 통째로 지우는데 CSP에도 그 주소가 있어, 같은 줄의 <html lang> · charset까지 사라졌음(처리방침 lang 빈칸 실측)
-    return h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp_meta(h, join) + "\n", 1)
+    return h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp_meta(h, join, worker) + "\n", 1)
 
 
 def page_of(aid):
@@ -1803,15 +1824,45 @@ def render(site, poem, videos, photos, lang="ko"):
         first = (hd or (p.get("where") or "").split("\n")[0]).strip()
         for k, f in enumerate(files):
             c = item_color(p, k, f)
-            lab = f'{alts[i]} — {k + 1} / {len(files)}' if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
+            name = alts[i] if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
+            lab = f'{name} — {k + 1} / {len(files)}' if k == 0 else name
+            scene = k == 0 and p.get("alt") and not (tr_ and HANGUL.search(name))
+            scene_attr = f' data-scene-alt="{e(name)}"' if scene else ""
+            if scene:
+                lab = L["photo_scene_view"].format(n="{photo-order}", scene=name)
             lang_ = ' lang="ko"' if tr_ and re.search("[가-힣]", lab) else ""
             ww, wh = out_size(f, 480)
             xc = html.unescape(f'{p.get("date", "")}\t{first}')  # 띠 아래 캡션 — 날짜 · 캡션 첫 줄만(색 이름 없음)
             ko_xc = ' data-xl="ko"' if tr_ and re.search("[가-힣]", first) else ""
-            xs.append((strip_key(c), i, k, f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}>'
-                                       f'<img src="{wsrc(f)}" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="(min-width: 768px) 440px, 62vw" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></button>'))
+            src = wsrc(f)
+            # 좁은 창은 미리보기와 양옆만 받음. 넓은 창은 파동용 작은 판을 받고, 펼칠 때 지금 띠의 큰 판을 받음.
+            strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
+                     f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
+                     f' data-mp-src="{src}" data-mp-name="{e(name)}"{scene_attr}>'
+                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="440px">'  # 12/17 동원 '저화질' — 120×160 물결용 판을 늘려 쓰던 것(NW-52) → 운영과 같은 판
+                     f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
+                     f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
+            xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
-    xs_strips = "".join(x for _, _, _, x in xs)
+    xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1)
+                       .replace("{photo-order}", str(j + 1), 1) for j, x in enumerate(xs))
+    mp_stage = mp_controls = mp_scrub = mp_hint = ""
+    if xs:
+        _, i, k, _, tone, src, name, name_lang = xs[0]
+        total = len(xs)
+        band = ",".join(f"{x[4]} {100 * j / total:.2f}% {100 * (j + 1) / total:.2f}%" for j, x in enumerate(xs))
+        mp_stage = (f'<button class="mp-stage" type="button" data-i="{i}" data-k="{k}" aria-haspopup="dialog"'
+                    f' aria-labelledby="mp-name mp-action" style="--mp-c:{tone}"><picture>'
+                    f'<source media="(max-width: 767px)" srcset="{src}">'
+                    '<img alt="" fetchpriority="high"></picture>'
+                    f'<span class="sr" id="mp-name"{name_lang}>{e(name)}</span><span class="sr" id="mp-action">{t("mp_view")}</span></button>')
+        mp_controls = (f'<div class="mp-ctl"><button class="mp-prev" type="button" aria-label="{t("mp_prev")}" disabled>←</button>'
+                       f'<p class="mp-n" aria-live="polite" aria-atomic="true"><span>1</span><small>/ {total}</small></p>'
+                       f'<button class="mp-next" type="button" aria-label="{t("mp_next")}"{" disabled" if total == 1 else ""}>→</button></div>')
+        mp_scrub = (f'<div class="mp-scrub" tabindex="0" role="slider" aria-label="{t("mp_pick")}" aria-valuemin="1"'
+                    f' aria-valuemax="{total}" aria-valuenow="1" style="--mp-band:linear-gradient(90deg,{band})">'
+                    f'<i aria-hidden="true"></i><b aria-hidden="true" style="left:{50 / total:.4f}%"></b></div>')
+        mp_hint = f'<p class="mp-hint" aria-hidden="true">{t("wall_label", n=total)}</p>'
 
     # 영상 칸 — 최신 한 편 크게 + 지난 편은 차례처럼(편 번호 없음)
     ch, items, kinds = {**S["channel"], "url": link_url(site, S["channel"]["link"])}, V["items"], L["kinds"]
@@ -1875,6 +1926,15 @@ def render(site, poem, videos, photos, lang="ko"):
         s_alt = (u.get("stills_alt") if isinstance(u.get("stills_alt"), list) else str(u.get("stills_alt") or "").split("\n"))
         alt_i = lambda i: e(s_alt[i].strip()) if i < len(s_alt) and s_alt[i].strip() else t("vx_still_alt", title=e(ttl_plain), n=i + 1)  # noqa: E731
         st_src = [f"{P}assets/img/stills/{i}.jpg" for i in range(1, n_st + 1)]
+        def still_image(i, first_view=False):
+            loading = 'fetchpriority="high"' if first_view else 'loading="lazy" decoding="async"'
+            img = f'<img src="{st_src[i]}" alt="{alt_i(i)}" width="1280" height="720" {loading}>'
+            if i != 0:
+                return img
+            # 첫 장면은 위 사진과 스틸 띠가 같은 모바일 파일을 공유해요.
+            return (f'<picture><source media="(max-width: 767px)" type="image/webp" srcset="{P}assets/img/stills/1-768.webp">'
+                    f'{img}</picture>')
+
         cr_src = e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", "")))  # 출처 — 머리말(출처: · Stills courtesy of …)을 뗀 이름만
         chaps = t("vx_chaps").split("|")
         meta_k = t("vx_meta").split("|")
@@ -1891,9 +1951,9 @@ def render(site, poem, videos, photos, lang="ko"):
                 (cred_k[5], e(re.sub(r"^.*?(?:[:：]|courtesy of|cortesía de|autorisation de|предоставлены)\s*", "", u.get("credit", ""))), ""), (cred_k[6], e(S["name"]), e(ch["name"]))]
         cred_dl = "".join(f'<div class="r" style="--d:{.04 * i + .05:.2f}s"><dt>{k}</dt><dd><span{ja_(html.unescape(v))}>{v}</span>{f"<small{ja_(html.unescape(sm))}>{sm}</small>" if sm else ""}</dd></div>'
                           for i, (k, v, sm) in enumerate(cred) if v)
-        strip = "".join(f'<figure class="sl" data-i="{i}"><div class="im"><img src="{s}" alt="{alt_i(i)}" width="1280" height="720" loading="lazy" decoding="async"></div>'
+        strip = "".join(f'<figure class="sl" data-i="{i}"><div class="im">{still_image(i)}</div>'
                         f'<figcaption class="cp3"><span><b>{t("vx_still", n=f"{i + 1:02d}")}</b> · {vq(u["title"], u.get("kind", "영화"))}</span><span>{cr_src}</span></figcaption></figure>'
-                        for i, s in enumerate(st_src))
+                        for i in range(n_st))
         dots = "".join(f'<button type="button" aria-label="{t("vx_still", n=i + 1)}"></button>' for i in range(n_st))
         roll = lambda n: "".join(f"<i>{k:02d}</i>" for k in range(n))  # noqa: E731
         # C 필름 띠 — 001은 글자 카드(스틸은 위 스틸 장에만 · 같은 그림 두 번 없음) · 002~020은 lineup
@@ -1913,6 +1973,9 @@ def render(site, poem, videos, photos, lang="ko"):
             elif lang == "ko":
                 h3, dirs, yr = e(x["title"]), e(x.get("director", "")), e(x.get("year", ""))
                 o, ol = (e(orig), la_(olang)) if orig else ("—", "")
+            elif (translated := (x.get(lang) or {}).get("title")):
+                h3, dirs, yr = e(translated), "", e(x.get("year", ""))
+                o, ol, it_ = e(x["title"]), ' lang="ko"', ""
             else:  # 옮긴 판 — 원제(라틴 · 가나)를 큰 제목으로, 한국어 제목은 아래 작은 줄 · 감독 이름은 한국어 자료뿐이라 넣지 않음
                 use_o = bool(orig) and bool(re.search(r"[A-Za-z぀-ヿ]", orig))
                 h3 = f'<span{la_(olang)}>{e(orig)}</span>' if use_o else f'<span lang="ko">{e(x["title"])}</span>'
@@ -1946,7 +2009,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<div class="foot"><span class="l">{t("vx_reel_hint")}</span><span class="toast" role="status"></span><span class="rr">{tally}</span></div></div></section>')
         vx_sec = f"""  <section id="video" class="vx" aria-labelledby="video-t">
     <h2 class="sr" id="video-t">{e(ch["name"])}</h2>
-    <div class="vx-hero"><div class="ph"><img src="{st_src[0]}" alt="{alt_i(0)}" width="1280" height="720" fetchpriority="high"></div><div class="shade"></div>
+    <div class="vx-hero"><div class="ph">{still_image(0, first_view=True)}</div><div class="shade"></div>
       <p class="tl fade">{e(ch["name"])} <i>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
       <div class="body"><p class="eyebrow fade"><span class="dot"></span>{t("vx_eyebrow", no="001", kind=kind_t)}</p>
         <h3 class="vx-ti"><span class="mask"><span>{vq(u["title"], u.get("kind", "영화"))}</span></span></h3>
@@ -2028,8 +2091,10 @@ def render(site, poem, videos, photos, lang="ko"):
     # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
     # '곧 열립니다' 한 줄(11/2). 폼을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함(동의 문구가 그 쪽을 가리킴)
+    worker = guestbook_worker(site)
+    gb_labels = load("guestbook-book.json")[lang] if worker else None
     gb_id, gf = c.get("guestbook_formspree_id", ""), gform(site)  # 받는 곳 — 구글 폼이 있으면 구글 폼(11/1), 없으면 Formspree 아이디
-    if (gb_id or gf) and not (CONTENT / "privacy.json").exists():
+    if (worker or gb_id or gf) and not (CONTENT / "privacy.json").exists():
         raise SystemExit("방명록 폼(contact.guestbook_formspree_id)을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함 — 동의 문구가 그 쪽을 가리킴")
     gbook = sorted((x for x in (load("guestbook.json").get("items", []) if (CONTENT / "guestbook.json").exists() else []) if x.get("text") and x.get("date")),
                    key=lambda x: x["date"], reverse=True)
@@ -2054,20 +2119,35 @@ def render(site, poem, videos, photos, lang="ko"):
     # 12/8 E — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
     # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="gform" — 관리 화면 '출간 전 할 일'도 이 꼴을 읽음) · 받는 사람 줄(gb_to)은 시안에 없어 뺌
     arw_up = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12.5V1.5M2 6.5l5-5 5 5"/></svg>'
-    if gb_id or gf:
+    if worker or gb_id or gf:
         # 구글 폼이면 칸 이름이 그 폼의 칸 번호(entry.…) · data-kind="gform"(main.js가 글 칸만 no-cors로 보냄)
-        card = ((f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
+        form_start = ('<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">' if worker
+                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf
+                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
+        note = "" if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
+        if worker:
+            agreement = e(gb_labels["consent"])
+            more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
+            short = f'<a href="~R~privacy/" aria-label="{t("gb_privacy")} {more}">{more}</a>'
+            for link in ("({privacy})", "（{privacy}）"):
+                agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
+        else:
+            agreement = t("gb_xfer_agree", privacy=priv)
+        card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
-                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
+                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required></textarea>'
                 + f'<button type="button" class="gx-go" tabindex="-1" aria-hidden="true">{arw_up}</button>'
-                + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p><button class="send" type="submit">{t("gb_send")}</button></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
+                + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
                 + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
                 + '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
-                + f'<div class="gx-fine"><p class="gbn">{t("gb_note_g" if gf else "gb_note", privacy=priv)}</p>'
+                + '<div class="gx-fine">'
+                + (f'<p class="gbn">{note}</p>' if note else "")
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
-                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{t("gb_xfer_agree", privacy=priv)}</span></label></div>'
-                + '<p class="msg" role="status"></p>'  # 보내면 main.js가 상태를 적음(12/14 동원 '이거 빼' — 전의 약속 한 줄은 비움)
+                + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
+                + f'<button class="send" type="submit"{" disabled" if worker else ""}>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
+                + '<div class="gx-feedback"><p class="msg" role="status"></p>'
+                + ('<div class="gb3-challenge"></div>' if worker else "") + '</div>'
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
         card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
@@ -2080,9 +2160,13 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<p class="gx-hint"><span class="gx-kb">{t("gb_hint_kb")} · </span>{t("gb_hint_swipe")}</p></div>'
             f'<button type="button" class="gx-arw gx-next" aria-label="{t("gb_next")}">{arw("M1 7h41.5M36.5 1l6 6-6 6")}</button></div>'
             f'<button type="button" class="gx-skip">{t("mm_write")} <span aria-hidden="true">→</span></button></div>') if gbook else ""
-    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if gbook else t("gb_empty")}</p>'
+    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if worker or gbook else t("gb_empty")}</p>'
               f'<p class="gx-done" role="status" tabindex="-1"></p></div>{card}<div class="gx-wait"></div></section>')
-    guest = f'<div class="gx-stage" data-clarity-mask="true">{deck}{invite}</div>{body}'
+    guest = f'<div class="gx-stage" data-clarity-mask="true">{"" if worker else deck}{invite}</div>{"" if worker else body}'
+    book_guest = ""
+    if worker:
+        book_guest = (SRC / "guestbook-book.html").read_text(encoding="utf-8").format(
+            **{k: e(v) for k, v in gb_labels.items()}, worker=e(worker[0]), sitekey=e(worker[1]))
     # 바닥글 아래 띠 오른쪽은 고야드 문구 그대로 'Copyright © 2026 남동원. All rights reserved'(11/2 동원 "이런 느낌으로 바꿔" — site.json copyright) ·
     # 판권면(10/24 A)에서 이어 온 고친 날 · 판 · 쇄 줄은 이때 뺌(쇄를 세던 printing_no도 함께 — 되살릴 땐 git 기록 56579fb). 다시 쓰기 안내(note)는 안내 단에
     co = S["colophon"]
@@ -2325,10 +2409,12 @@ def render(site, poem, videos, photos, lang="ko"):
                 ph = '<span class="mm-ph mm-pc"></span>'
             tgt = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
             hg = " hgs" if label[:1] in "『「" else ""
-            out.append(f'<a class="mm-c" href="{href}"{tgt}><span class="mm-k" aria-hidden="true">{kk}</span>{ph}<span class="mm-n{hg}">{label}</span></a>')
+            top = f'<span class="mm-k" aria-hidden="true">{kk}</span>' if kk else ""  # 윗줄이 없는 판은 자리도 없음(12/17 시집 판)
+            out.append(f'<a class="mm-c" href="{href}"{tgt}>{top}{ph}<span class="mm-n{hg}">{label}</span></a>')
         link = (f'<p class="mm-d"><a class="mm-l" href="{mhref(pane["link"])}" target="_blank" rel="noopener">{e(book["store_label"])} ↗</a></p>'
                 if pane.get("link") == "@buy" else "")
-        return f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{" ".join(kicks)}</p><div class="mm-row">{"".join(out)}</div>{link}</div>'
+        said = f'<p class="sr">{" ".join(kicks)}</p>' if any(kicks) else ""
+        return f'<div class="mm-in" data-pg="{k_}" hidden>{said}<div class="mm-row">{"".join(out)}</div>{link}</div>'
     mega = ('<div class="mm" id="mm" role="region" aria-label="' + t("mm_label") + '" aria-hidden="true" inert>'
             + "".join(mm_pane(k_, MENU["panes"][k_]) for k_ in ("", "book", "photo", "video", "music", "rococo", "guestbook") if k_ in MENU["panes"])
             + '</div>')
@@ -2336,8 +2422,15 @@ def render(site, poem, videos, photos, lang="ko"):
     # 언어(10/31 동원 "언어 설정 하단 푸터로 빼" · 11/1 세 판 '한국어 · English · 日本語') — 아래 띠 왼쪽: 지금 판은 먹 글자 · 다른 판은 그 쪽의 같은 자리로(~L:말~)
     # 11/9 네 개 나열 → '🌐 KO ▾' 하나 + 위로 펼침(동원 레퍼런스 그림 · 목업 기준/브랜드 시안/푸터언어고르기시안_v1 → "A 지구본 (권장)") · 펼친 목록엔 국기(11/10 동원 — 위 FLAG_ICON)
     # <details>라 스크립트 없이도 열림(처리방침 · 404처럼 main.js 없는 쪽도 같음) · 바깥 누름 · Esc로 닫기는 main.js · 고른 판의 ✓는 CSS(글자에 섞지 않음)
-    langs = (f'<details class="lsw"><summary><span class="sr">{t("lng_pick")}: </span>{GLOBE_ICON}<span lang="{lang}">{LANG3[lang]}</span>{CARET_ICON}</summary>'
-             f'<ul>{"".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])}</ul></details>')  # 11/20 동원 "지금 순서는 좋거든? 대신에 … 그 언어를 선택했을때 위치가 맨 위로" — 고른 판을 맨 위로, 나머지는 원래 차례(한 · 영 · 일 · 러 · 스 · 프)
+    # 11/20 동원 — 현재 언어부터. 12/16 동원 — 바닥글은 메뉴와 같은 말 이름.
+    lang_items = "".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])
+
+    def language_picker(label, classes, icon=""):
+        return (f'<details class="{classes}"><summary><span class="sr">{t("lng_pick")}: </span>'
+                f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{lang_items}</ul></details>')
+
+    # 12/17 바닥글 언어: 휴대폰은 말 이름(모바일 통합 시안), 768px 이상은 운영처럼 KOR 세 글자(시안 "768px 이상은 약자 그대로")
+    langs = language_picker(f'<span class="ls-n">{LANG_NAME[lang]}</span><span class="ls-s">{LANG3[lang]}</span>', "lsw", GLOBE_ICON)
     # 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
     # 한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남) + 바닥 한 줄(저작권 | 둘러보기 8 | 안내 …… 아이콘 셋 | 설정 ∧ | 언어 ∧).
     # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
@@ -2458,7 +2551,9 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
               f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
-    ui_js = json.dumps(L["js"], ensure_ascii=False).replace("</", "<\\/")
+    ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, 
+                        "promptHero": L["gb_ask"],
+                        "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
     # 칸 이름(10/26 동원 "소개나 시집 이런 대분류들도 검색될 수 있게") — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
@@ -2466,14 +2561,32 @@ def render(site, poem, videos, photos, lang="ko"):
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
              "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", t("mm_d_video")),
-             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-icon.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
+             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
     ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
     # 12/13 동원 "없는 데이터가 있는 거 같은데" — 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
-    ix["contact"] += [(tg["contact"], L["label_contact"] if endpoint else L["ask_off"], "", "#contact")] + [(tg["contact"], l["name"], "", l["url"]) for l in links]
+    # 12/17 동원 '검색 내용을 지금 사이트에 맞게' — 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
+    ix["contact"] += ([(tg["contact"], L["label_contact"], "", "#contact")] if endpoint else []) + [(tg["contact"], l["name"], "", l["url"]) for l in links]
     ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
+    # 12/17 지금 화면에 있는데 검색에 없던 것 — 시집 메뉴의 네 칸 · 로코코 기능 · 유튜브의 스틸 · 크레딧 · 방명록 쓰기 · 메일 · 처리방침
+    pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
+    ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in
+                   ((L["mm_front"], "#home", "cover.jpg"), (L["mm_back"], "#back", "back.jpg"), (L["mm_side"], "#back", "spine.jpg"))]
+    ix["book"].append((tg["book"], book["toc"]["label"], "", "#toc", f"{pg_} {book['toc']['label']}", [a_ + "cover.jpg", "ct", pg_]))
+    rn_ = L["nav"][6]
+    ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-app.png", "", rn_])
+                    for f_ in (RC.get("features") or [])]
+    up_ = videos.get("upcoming") or {}
+    if up_.get("stills"):
+        ft_ = (up_.get(lang) or {}).get("title") or up_.get("title", "")
+        vch_ = t("vx_chaps").split("|")
+        ix["video"] += [(tg["video"], html.unescape(t("vx_stills_h", n=len(up_["stills"]))), "", "#v-stills", ft_, [a_ + "next.jpg", "", ft_]),
+                        (tg["video"], html.unescape(vch_[3]), "", "#v-credits", f"{ft_} {up_.get('creator', '')}", [a_ + "next.jpg", "", ft_])]
+    ix["guestbook"] = [(L["nav"][5], L["mm_write"], "", "#write", f"{L['nav'][5]} {L['mm_write']}", ["pen", "i", L["nav"][5]])]
+    ix["contact"] += [(tg["contact"], L["mail"], "", "#contact", f"{L['mail']} email gmail", ["mail", "i", L["nav_cta"]]),
+                      (tg["contact"], L["gb_privacy"], "", "~R~privacy/", f"{L['gb_privacy']} privacy")]
     # 11/18 다른 이름으로도 찾기(동원 — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑨): 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
     # 다른 판 제목 · 원제 · 만든 이 · 로마자를 그 판 찾을 낱말(다섯째 값) 끝에 '¦'로 이어 붙임 — 보이는 글은 그 판 말 그대로 · main.js가 '¦' 뒤 이름으로 맞으면 결과 밑에 그 이름
     RAW = site  # render가 받은 원고(시험은 자기 폴더에 site.json을 두지 않음 — 11/18 arttest)
@@ -2499,6 +2612,9 @@ def render(site, poem, videos, photos, lang="ko"):
         if not names_: return it_
         kw_ = (it_[4] if len(it_) > 4 and isinstance(it_[4], str) else "") + "¦" + "¦".join(names_)
         return (*it_[:4], kw_, *it_[5:]) if len(it_) > 4 else (*it_, kw_)
+    # 12/17 동원 화면 — 한국어판에서 'cont'가 0건: 페이지 줄은 여섯 말의 메뉴 이름(Contact · Photo · Music …)으로도 찾음
+    navs_ = [ui_lang(load("ui.json"), l)["nav"] for l in LANGS]
+    ix["sec"] = [add_al(it_, al_(*(n_[k_] for n_ in navs_))) for k_, it_ in enumerate(ix["sec"])]
     for cat_, lst_ in ix.items():
         for i_, it_ in enumerate(lst_):
             if it_[3] in AL and (cat_ in ("sec", "book") or it_[1] == S["name"]): lst_[i_] = add_al(it_, AL[it_[3]])
@@ -2565,9 +2681,11 @@ def render(site, poem, videos, photos, lang="ko"):
         # 첫 화면 두 길(10/29 동원 'A' — 새 눈 비평 고침 2 · 10/24 '같은 무게'): 「탁본」 읽기 · 책장에 꽂기를 한자리에 — 휴대폰은 책 옆 아래(.ps · 책 아랫선),
         # 컴퓨터 · 태블릿은 작은 제목 아래 한 줄(.pl). 한 번에 하나만 보여 읽기 도구도 한 번만 읽음(.hs · .hsl과 같은 방식)
         # 12/9 동원 "시 탁본 읽기 이거 없애줘" — 첫 화면 「탁본」 읽기 링크 뺌(메뉴 셋째 칸도 같은 날 '시집 옆면'으로) · 「탁본」은 아래로 내려 읽음 · 찾기 · 바닥글 길은 그대로
+        shared, copy_fail = (e(L["js"][key]) for key in ("shared", "copy_fail"))
         return (f'<p class="paths {k}"><span class="buyrow">'
-                f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} ↗</a>'
-                f'<button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js)
+                f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} <span class="ar ne" aria-hidden="true">↗</span></a>'
+                f'<button type="button" class="buy shr" data-shared="{shared}" data-copy-fail="{copy_fail}">{t("share")}{SHARE_ICON}</button>'
+                f'<span class="share-status" role="status"></span><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')
 
     # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
@@ -2674,7 +2792,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return (pic, "", "", "", t("next_d_music"), [mu_t("empty") if not mu_items else t("mu_meta_1" if len(mu_items) == 1 else "mu_meta", n=len(mu_items), m=max(1, round(sum(x.get("dur") or 0 for x in mu_items) / 60)))], None)
     def g_rococo():  # 앱 아이콘(메뉴 펼침 판과 같은 그림) · 상태 한 줄은 rococo.json
         pre_ = RC.get("status") == "preparing"
-        return (f'<span class="g-pic g-app"><img src="{P}assets/img/rococo-icon.png" alt="" loading="lazy" decoding="async">{SOON_B if pre_ else ""}</span>',
+        return (f'<span class="g-pic g-app"><img src="{P}assets/img/rococo-app.png" alt="" loading="lazy" decoding="async">{SOON_B if pre_ else ""}</span>',
                 "", "", "", rc_t("oneliner"), [rc_t("soon_web") if pre_ else ""], None)
     # 12/13 동원 "밑에는 이거로 바꾸자 스크롤이 길어서" · "방명록까지는 있을 필요없어 5개로" — 갈래 문 여섯(화면 여섯 장)을 한 화면 다섯 칸으로(시안 랜딩장면 C_한눈에).
     # 칸 전체가 그 페이지 링크 · 올리거나 초점을 받은 칸이 넓어짐(main.js .gps) · 처음엔 사진 칸이 열림 · 영상 스틸은 출처를 칸 위에 늘 보임
@@ -2726,11 +2844,16 @@ def render(site, poem, videos, photos, lang="ko"):
         hist = "".join(f'<i style="--k:{k};--h:{h}%"></i>' for k, h in enumerate((6, 10, 8, 16, 22, 44, 62, 100, 72, 38)))
         rows_t = tr(RC.get("taste_rows")).split("|")
         f0_tags = feats[0].get("tags", []) if feats else []
+        def feature_title(i, feat):
+            title = f'<span class="no">{i + 1:02d}</span><span class="h">{tr(feat["title"])}</span>'
+            return (f'<h4 class="rca-heading"><button type="button" class="rca-fh">{title}</button>'
+                    f'<span class="rca-fh rca-static">{title}</span></h4>')
+
         lis = "".join(
             f'<li class="rca-feat{" on" if i == 0 else ""}" data-i="{i}">'
+            + feature_title(i, f)
             + (f'<div class="rca-fs" aria-hidden="true"><div class="rca-phone"><div class="scr"><img src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748"></div></div></div>' if shot(f.get("shot")) else "")
-            + f'<button type="button" class="rca-fh"><span class="no">{i + 1:02d}</span><span class="h">{tr(f["title"])}</span></button>'
-            f'<div class="rca-fb"><div class="rca-fi"><p>{tr(f["text"])}</p><ul class="rca-tags">{"".join(f"<li style=--k:{k}>{tr(tg)}</li>" for k, tg in enumerate(f.get("tags", [])))}</ul></div></div></li>'
+            + f'<div class="rca-fb"><div class="rca-fi"><p>{tr(f["text"])}</p><ul class="rca-tags">{"".join(f"<li style=--k:{k}>{tr(tg)}</li>" for k, tg in enumerate(f.get("tags", [])))}</ul></div></div></li>'
             for i, f in enumerate(feats))
         shots = "".join(f'<img class="shot{" on" if i == 0 else ""}" data-i="{i}" src="{shot(f.get("shot"))}" alt="" loading="lazy" decoding="async" width="804" height="1748">' for i, f in enumerate(feats) if shot(f.get("shot")))
         pops = (f'<div class="pop pop-find" data-i="0"><p class="pop-k">{rc_t("pop_find")}</p><div class="chips">{"".join(f"<span style=--k:{k}>{tr(tg)}</span>" for k, tg in enumerate(f0_tags))}</div></div>'
@@ -2848,7 +2971,9 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
     <div class="wall xs"><div class="wl"><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}</div>
+      {mp_stage}{mp_controls}
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
+      {mp_scrub}{mp_hint}
       </div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
@@ -2867,13 +2992,12 @@ def render(site, poem, videos, photos, lang="ko"):
 """,
         "rococo": rococo_sec(),
         "music": music_sec(),
-        "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook else "empty"}"{" data-one" if len(gbook) == 1 else ""} aria-labelledby="guestbook-t">
+        "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook and not worker else "empty"}"{" data-one" if len(gbook) == 1 and not worker else ""}{" data-worker" if worker else ""} aria-labelledby="guestbook-t">
     <div class="gx-ink" aria-hidden="true"></div>
-    <p class="label">{t("gb_title")}</p>
     <h2 class="sr" id="guestbook-t">{t("gb_h")}</h2>
     {guest}
   </section>
-""",
+{book_guest}""",
     }
     # 지난번 뒤 새로 생긴 것 점(11/3 동원 '다정한 UX' ⑥ → 칸 정의 `기준/웹사이트 새것 점 칸 정의_v1.md` → 목업 새것점시안_v1 'A 먹 점 6px (권장)'):
     # 쪽마다 지금 보이는 항목 열쇠의 지문(sha1 8자) — 판과 상관없이 한국어 원고 기준(번역만 고친 것은 새것 아님) · 모든 쪽에 다섯 쪽 표(#nw)를 실어 main.js가 이 기기의 지난 지문과 견줌
@@ -2944,6 +3068,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return "./" if pg == k else R + (f"{pg}/" if pg else "") or "./"
 
         def go(href):  # 칸 자리(#id) → 이 쪽에서 본 주소: 같은 쪽이면 그대로 · 다른 쪽이면 그 쪽 주소(그 쪽 맨 위 칸이면 # 없이 — 시집 쪽은 문 · 첫 화면부터)
+            if href.startswith("~R~"):
+                return R + href[3:]
             if not href.startswith("#") or href == "#main":
                 return href
             pg = page_of(href[1:])
@@ -2958,7 +3084,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 맨 위 띠(10/31 동원 "gnb 이거 있잖아 가운데로 넣어" · "언어 설정 하단 푸터로 빼"): 이름 | 메뉴 넷(가운데) | 찾기 · [연락하기] — 언어는 바닥글 판권면 '언어' 줄로
         # 11/18 맨 위 줄 언어(동원 "gnb 검색 옆에다 두는 게 나을까?" → 시안 기준/브랜드 시안/UX여섯째시안_v1/⑭ → "A는 좋긴한데 … 검색 오른쪽 왼쪽" → 버튼 "A-2 검색 왼쪽 (권장)"):
         # 바닥글과 같은 '🌐 KOR ▾'를 찾기 왼쪽에 · 목록은 아래로 펼침(.lsw-top) · 넓은 창(메뉴가 보이는 폭)에서만 — 휴대폰 · 태블릿은 메뉴 맨 아래 언어 줄 · 바닥글은 그대로
-        act = langs.replace('<details class="lsw">', '<details class="lsw lsw-top">', 1).replace(GLOBE_ICON, "", 1)  # 11/18 동원 "지구본 모양 뺄까? 토스처럼 글자만" — 맨 위 줄은 'KOR ▾' 글자만
+        act = language_picker(LANG3[lang], "lsw lsw-top")  # 11/18 동원 — 맨 위 줄은 'KOR ▾' 글자만
         act += f'<button type="button" class="sq" aria-label="{t("search_label")}" aria-haspopup="dialog">{SEARCH_ICON}<span class="sqt" aria-hidden="true">{t("search_label")}</span></button>'  # 사이트 안 찾기(10/26) · 11/18 1280부터 빈 칸 꼴(.sqt — NN/g 넓은 창은 보이는 글 칸)
         act += f'<a class="cta{" on" if k == "contact" else ""}" href="{link("contact")}"' + (' aria-current="page"' if k == "contact" else "") + f'>{t("nav_cta")}</a>'  # 연락하기 — 먹 채운 상자(연락 쪽에선 맨 위에서도 먹 — 지금 쪽 표시)
         # 휴대폰 메뉴 단추의 목록(11/1 밤 동원 버튼 "B 메뉴 단추"): 메뉴와 같은 쪽 · 같은 차례, 쪽 이름만 큰 명조로(동원 "url 은 빼") — 띠 밖(</header> 뒤)에 둠: 띠의 흐림(backdrop-filter)이 안쪽 fixed를 띠 높이에 가둠
@@ -3021,7 +3147,7 @@ def render(site, poem, videos, photos, lang="ko"):
 <link rel="apple-touch-icon" href="{P}apple-touch-icon.png?v={ICON_V}">
 <link rel="manifest" href="{"/" + lang + "/" if tr_ else "/"}manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="NAM DONGWON">
-{TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}
+{TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}{PAGE_SHARE_JS}
 {SPEC_RULES}
 {preload if bpg else logo_pre}<link rel="stylesheet" href="{P}assets/style.css">
 <script type="application/ld+json">{ld_js}</script>{crumb}{pg_ld}
@@ -3033,7 +3159,7 @@ def render(site, poem, videos, photos, lang="ko"):
   <nav aria-label="{t("nav_label")}">{nav}</nav><div class="act">{act}</div></header>
 <nav class="mnu" id="mnu" aria-label="{t("nav_label")}" hidden><ol>{mnu}</ol>{mlang}</nav>{mega}
 <main id="main">
-{h1}{body}</main>
+{h1}{body}</main>{BOOK_READY_JS if bpg else ""}
 <footer class="foot">{colo}</footer>
 <button type="button" class="totop" aria-label="{t("totop")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button><button type="button" class="totop tobot" aria-label="{t("tobot")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button>
 {sheet if bpg else ""}
@@ -3086,15 +3212,27 @@ def page_privacy(site, lang, ver=None):
     P, en, tr_ = load("privacy.json"), lang == "en", lang in TR
     VS = privacy_versions()
     p = VS[ver] if ver else P  # 지난 판이면 그 판 원고 · 화면 말(ver_ui · history · back · title)은 늘 지금 원고에서
+    worker = guestbook_worker(site) if not ver else None
+    preview = None  # 12/17 새 방명록 내용은 privacy.json 본문(12/17 판)에 합침
     if ver and lang not in p["title"]:
         return None  # 그 판에 이 말이 아직 없었음(일본어판 11/1 · 러시아어판 11/2 판부터 …)
     g = lambda d: e(d["en"] if en else d[lang] if lang in TR and d.get(lang) else d["ko"])  # noqa: E731 — 일본어 · 러시아어(11/6)가 아직 없는 줄은 한국어(빈 칸 알림은 ja_gaps)
     R = ("../../" if tr_ else "../") + ("../" if ver else "")  # 쪽 자리에서 docs/ 맨 위까지 — 지난 판은 /privacy/<시행일>/로 한 칸 더 깊음
+    current_labels = load("ui.json")["privacy_lang_current"] if ver else {}
+    def same_version(x):
+        return bool(ver and x in VS[ver]["title"])
+    def lhref(x):
+        root = R + ("" if x == "ko" else x + "/") + "privacy/"
+        return root + (f"{ver}/" if same_version(x) else "")
+    def language_label(x):
+        return e(current_labels[x]) if ver and not same_version(x) else LANG_NAME[x]
     pp_foot = FOOT.get(lang, "")  # 12/8 푸터 F — 모든 쪽에 같은 바닥글(처리방침에도)
     if pp_foot:
         pp_foot = pp_foot.replace("~R~", "../" + ("../" if ver else ""))
         for x_ in LANGS:
-            pp_foot = pp_foot.replace(f"~L:{x_}~", R + ("" if x_ == "ko" else x_ + "/") + "privacy/")
+            pp_foot = pp_foot.replace(f"~L:{x_}~", lhref(x_))
+            pp_foot = pp_foot.replace(f'{FLAG_ICON[x_]}{LANG_NAME[x_]}</span>',
+                                      f'{FLAG_ICON[x_]}{language_label(x_)}</span>')
         pp_foot = f'<footer class="foot">{pp_foot}</footer>'
     up = "../../" if ver else "../"  # 그 판 첫 화면(한국어 / · 영어 /en/ …)
     VU = P.get("ver_ui", {})
@@ -3104,10 +3242,17 @@ def page_privacy(site, lang, ver=None):
     # when이 붙은 줄은 그것을 켰을 때만(방문 셈 when "goatcounter" · 방명록 when "guestbook" — 10/27) · 칸에 보일 줄이 없으면 그 칸의 empty 한 줄 · 방문 셈을 켜면 첫 문단도 lead_counted로
     # GA4(11/1): when "ga4" 줄은 켰을 때만 · unless "ga4" 줄('쿠키를 쓰지 않습니다' · 저장소 둘)은 켜면 숨김 · 첫 문단은 lead_ga · 동의 창과 '쿠키 설정'(동의를 거두는 곳)도 이 쪽에
     ga = ga4(site)
-    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": bool(site["contact"].get("guestbook_formspree_id") or gform(site)),
+    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": not worker and bool(site["contact"].get("guestbook_formspree_id") or gform(site)),
           "youtube": bool((load("videos.json") if (CONTENT / "videos.json").exists() else {}).get("items"))}  # 영상 칸 재생(유튜브 퍼가기 재생기 — 11/7 관리 화면 개인정보 데이터 맵 실측) — 실린 영상이 있을 때만
-    shown = lambda items: [i for i in items if on.get(i.get("when"), True) and not on.get(i.get("unless"), False)]  # noqa: E731
+    def shown(section_number, items):
+        if preview:
+            items = preview["sections"].get(str(section_number), []) + [
+                item for item in items if not item.get("legacy_guestbook_storage")
+            ]
+        return [i for i in items if on.get(i.get("when"), True) and not on.get(i.get("unless"), False)]
     lead = p["lead_ga"] if on["ga4"] and p.get("lead_ga") else p["lead_counted"] if on["goatcounter"] and p.get("lead_counted") else p["lead"]
+    if preview:
+        lead = preview["lead"]
     # 하9 — 목록 안 가운뎃점(이름 · 메일 · 내용)이 줄 머리로 가지 않게 앞 낱말에 붙임
     dotb = lambda h: re.sub(r"(?<![\w/.])(policies\.google\.com/privacy)", r'<a href="https://\1" target="_blank" rel="noopener">\1</a>', h.replace(" · ", NB + "· "))  # Google 처리방침은 눌러 가게(YouTube API 서비스 정책 III.A.2 '링크')
     # 8절 보호책임자 메일(11/18 동원 버튼 '메일 주소 (권장)') — 원문엔 {mail}만, 주소는 site.json contact.email에서 글자 참조(&#nn;)로 넣어 긁는 봇을 덜 탐(연락 쪽 .ml과 같은 뜻 · 이 쪽은 main.js가 없어 글자 참조로)
@@ -3115,7 +3260,7 @@ def page_privacy(site, lang, ver=None):
     mref = "".join(f"&#{ord(ch)};" for ch in f'{em.get("user", "")}@{em.get("domain", "")}') if em.get("user") else ""
     mail = f'<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;{mref}">{mref}</a>' if mref else ""
     dotb_m = lambda h: dotb(h).replace("{mail}", mail)  # noqa: E731
-    secs = "".join(f'<h2 id="s{n}">{g(x["h"])}</h2><ul>{"".join(f"<li>{dotb_m(g(i))}</li>" for i in (shown(x["items"]) or [x["empty"]] * ("empty" in x)))}</ul>' for n, x in enumerate(p["sections"], 1))
+    secs = "".join(f'<h2 id="s{n}">{g(x["h"])}</h2><ul>{"".join(f"<li>{dotb_m(g(i))}</li>" for i in (shown(n, x["items"]) or [x["empty"]] * ("empty" in x)))}</ul>' for n, x in enumerate(p["sections"], 1))
     # 11/20 토스식(시안 처리방침정리시안_v1 'A'): 목차(누르면 그 절) · 마지막 절 '시행일 및 변경 이력' · 위에 언어 · 시행일 고르개(지난 판 보기) — 고르개는 <details>(이 쪽은 main.js가 없어 스크립트 없이도 열림)
     def fday(iso):
         x = date.fromisoformat(iso)
@@ -3128,7 +3273,7 @@ def page_privacy(site, lang, ver=None):
     h9 = (f"{chr(0x245F + n9)} " if g(p["sections"][0]["h"]).startswith("①") else f"{n9}. ") + g(VU["h9"]) if VU.get("h9") else ""  # 11/28 토스 말투 — 그 판 그 말의 첫 절이 ①~⑧ 꼴이면 ⑨(지금 한국어판), 1. 꼴이면 9.(다른 말 · 지난 판)
     hist = [x for x in P.get("history", []) if x["date"] <= me]
     log_li = "".join('<li><time datetime="' + x["date"] + '">' + fday(x["date"]) + "</time><span>" + g(x["note"]) + "</span></li>" for x in hist)
-    sec9 = ('<h2 id="s' + str(len(p["sections"]) + 1) + '">' + h9 + '</h2><p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 else ""
+    sec9 = ('<h2 id="s' + str(len(p["sections"]) + 1) + '">' + h9 + '</h2><p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 and not preview else ""
     if sec9:
         secs += sec9
     heads = re.findall(r'<h2 id="(s\d+)">(.*?)</h2>', secs)
@@ -3136,19 +3281,17 @@ def page_privacy(site, lang, ver=None):
     toc = ('<nav class="ppv-toc" aria-labelledby="ppv-toc-t"><p id="ppv-toc-t">' + g(VU["toc"]) + "</p><ol>" + toc_li + "</ol></nav>") if VU.get("toc") else ""
     def vhref(x):  # 이 말의 그 판 주소(이 쪽에서 본 상대 주소)
         return f'{up}privacy/' + ("" if x == cur else f"{x}/")
-    def lhref(x):  # 다른 말의 같은 판(그 말에 그 판이 없으면 그 말의 지금 판)
-        root = R + ("" if x == "ko" else x + "/") + "privacy/"
-        return root + (f"{ver}/" if ver and x in VS[ver]["title"] else "")
     lng = [lang] + [x for x in LANGS if x != lang]
     eff = lambda x: g(VU["eff"]).replace("{d}", fday(x)) + (g(VU["cur"]) if x == cur else "")  # noqa: E731
     lang_d = (f'<details class="ppv-d ppv-l"><summary><span class="sr">{g(VU["lang"])}: </span><span lang="{lang}">{LANG_NAME[lang]}</span></summary><ul>'
-              + "".join(f'<li><a class="ppv-o" href="{lhref(x)}" lang="{x}" hreflang="{x}"' + (' aria-current="page"' if x == lang else "") + f'><span class="ln">{FLAG_ICON[x]}{LANG_NAME[x]}</span></a></li>' for x in lng) + '</ul></details>')  # 11/20 동원 "이거 눌렀을 땐 국기 나오는 게 낫지 않겠어?" — 사이트 언어 목록(.lsw)과 같은 국기 · 지금 말 ✓
+              + "".join(f'<li><a class="ppv-o" href="{lhref(x)}" lang="{x}" hreflang="{x}"' + (' aria-current="page"' if x == lang else "") + f'><span class="ln">{FLAG_ICON[x]}{language_label(x)}</span></a></li>' for x in lng) + '</ul></details>')
     ver_d = (f'<details class="ppv-d ppv-v"><summary><span class="sr">{g(VU["ver"])}: </span>{eff(me)}</summary><ul>'
              + "".join(f'<li><a class="ppv-o" href="{vhref(x)}"' + (' aria-current="page"' if x == me else "") + f'>{eff(x)}</a></li>' for x in dates) + '</ul></details>')
-    sels = f'<div class="ppv-sel">{ver_d}{lang_d}</div>' if VU.get("eff") else ""  # 11/20 동원 "토스처럼 … 업데이트 날짜 왼쪽 언어 선택은 오른쪽" — 시행일 넓게 왼쪽 · 언어 좁게 오른쪽(좁은 화면은 언어 위)
+    date_display = f'<p class="ppv-now">{g(preview["effective"])}</p>' if preview else ver_d
+    sels = f'<div class="ppv-sel">{date_display}{lang_d}</div>' if VU.get("eff") else ""  # 11/20 동원 "토스처럼 … 업데이트 날짜 왼쪽 언어 선택은 오른쪽" — 시행일 넓게 왼쪽 · 언어 좁게 오른쪽(좁은 화면은 언어 위)
     oldbar = f'<p class="ppv-old"><a href="{vhref(cur)}">{g(VU["old"])}</a></p>' if ver else ""
     # 다른 판 처리방침 — 11/1 일본어판부터 둘(한국어 · English · 日本語 가운데 지금 판 빼고 같은 차례) · 낱말은 그 말 제 이름(판권면 언어 줄과 같음)
-    oth = "".join(f'<a class="oth" href="{R}{"" if x == "ko" else x + "/"}privacy/" lang="{x}" hreflang="{x}">{LANG_NAME[x]}</a>' for x in LANGS if x != lang)
+    oth = "".join(f'<a class="oth" href="{lhref(x)}" lang="{x}" hreflang="{x}">{language_label(x)}</a>' for x in LANGS if x != lang)
     cz = ckp = ""
     if ga:
         Lp = ui_lang(load("ui.json"), lang)
@@ -3158,7 +3301,7 @@ def page_privacy(site, lang, ver=None):
         ckp = f'<p class="ckp"><button type="button" class="cz-open">{e(Lp["cz_open"])}</button></p>\n'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{TURBO_HEAD}<title>{e(site["logo"])} — {g(P["title"])}{" · " + fday(ver) if ver else ""}</title><meta name="robots" content="noindex">
+{TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {g(P["title"])}{" · " + fday(ver) if ver else ""}</title><meta name="robots" content="noindex">
 <link rel="canonical" href="{e(base)}{"/" + lang if tr_ else ""}/privacy/"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{R}favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="{R}assets/style.css">
 <script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
@@ -3166,19 +3309,22 @@ def page_privacy(site, lang, ver=None):
 <h1 class="h2">{g(P["title"])}</h1>
 {oldbar}{sels}<p class="lead">{g(lead)}</p>
 {ckp}{toc}{secs}
-{"" if sec9 else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}
+{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}
 <p class="back"><a class="buy" href="{up}">{g(P["back"])}</a>{"" if sels else oth}</p>
 </main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script>{cf_tag(site)}</body></html>
 """
 
 
 def page_404(site, ja=True):
-    nf_foot = FOOT.get("ko", "")  # 12/8 푸터 F — 없는 쪽에도 같은 바닥글(한국어판 · 주소는 뿌리부터)
-    if nf_foot:
-        nf_foot = nf_foot.replace("~R~", "/")
+    def localized_footer(lg):
+        body = FOOT.get(lg, "")
+        body = body.replace("~R~", "/" if lg == "ko" else f"/{lg}/")
         for x_ in LANGS:
-            nf_foot = nf_foot.replace(f"~L:{x_}~", "/" + ("" if x_ == "ko" else x_ + "/"))
-        nf_foot = f'<footer class="foot">{nf_foot}</footer>'
+            body = body.replace(f"~L:{x_}~", "/" + ("" if x_ == "ko" else x_ + "/"))
+        return body
+    nf_foot = f'<footer class="foot" lang="ko" id="nf-foot">{localized_footer("ko")}</footer>' if FOOT.get("ko") else ""
+    nf_foot += "".join(f'<template id="nf-foot-{lg}">{localized_footer(lg)}</template>'
+                       for lg in TR if lg in FOOT and (ja or lg not in ("ja", "ru")))
     # 없는 쪽 하나(GitHub Pages는 맨 위 404.html 하나만 씀) — 한국어와 영어를 함께 · 11/1부터 일본어 두 줄도(일본어 글이 있을 때만)
     # ja=False는 한국어 · 영어 글꼴에 담을 글자를 모을 때(일본어 글자는 일본어판 글꼴에만)
     ui = load("ui.json")
@@ -3189,13 +3335,16 @@ def page_404(site, ja=True):
         names = ui["nav"][lang]
         return (f'<nav class="nfp" lang="{lang}" aria-label="{e(ui["nav_label"][lang])}">'
                 + "".join(f'<a href="{base}{pg}">{e(names[i])}</a>' for i, pg in ((0, ""), (1, "book/"), (2, "photo/"), (3, "video/"), (7, "music/"), (6, "rococo/"), (5, "guestbook/"))) + "</nav>")
-    jp = (f'\n<p class="lead" lang="ja">{jl("nf_title")}。{jl("nf_lead")}</p>\n<p lang="ja"><a class="buy" href="/ja/">{jl("nf_back")}</a></p>\n{five("ja", "/ja/")}') if jl else ""
+    def lang_heading(lang):
+        return f'<span class="nf-lang">{LANG_NAME[lang]}</span>'
+
+    jp = (f'\n<p class="lead" lang="ja">{lang_heading("ja")}{jl("nf_title")}。{jl("nf_lead")}</p>\n<p lang="ja"><a class="buy" href="/ja/">{jl("nf_back")}</a></p>\n{five("ja", "/ja/")}') if jl else ""
     rl = (lambda key: e(ui[key]["ru"])) if ja and all(ui[x].get("ru") for x in ("nf_title", "nf_lead", "nf_back")) else None  # 러시아어 두 줄(11/6) — 일본어와 같은 자리 · 같은 규칙
-    jp += (f'\n<p class="lead" lang="ru">{rl("nf_title")}. {rl("nf_lead")}</p>\n<p lang="ru"><a class="buy" href="/ru/">{rl("nf_back")}</a></p>\n{five("ru", "/ru/")}') if rl else ""
+    jp += (f'\n<p class="lead" lang="ru">{lang_heading("ru")}{rl("nf_title")}. {rl("nf_lead")}</p>\n<p lang="ru"><a class="buy" href="/ru/">{rl("nf_back")}</a></p>\n{five("ru", "/ru/")}') if rl else ""
     for lx in ("es", "fr"):  # 스페인어 · 프랑스어 두 줄(11/10) — 라틴 글자라 한국어 · 영어 글꼴로(ja=False에도 넣음)
         if all(ui[x].get(lx) for x in ("nf_title", "nf_lead", "nf_back")):
             sl = (lambda key, lx=lx: e(ui[key][lx]))
-            jp += f'\n<p class="lead" lang="{lx}">{sl("nf_title")}. {sl("nf_lead")}</p>\n<p lang="{lx}"><a class="buy" href="/{lx}/">{sl("nf_back")}</a></p>\n{five(lx, f"/{lx}/")}'
+            jp += f'\n<p class="lead" lang="{lx}">{lang_heading(lx)}{sl("nf_title")}. {sl("nf_lead")}</p>\n<p lang="{lx}"><a class="buy" href="/{lx}/">{sl("nf_back")}</a></p>\n{five(lx, f"/{lx}/")}'
     # 언어판 주소(/en/없는쪽/ 등)로 들어오면 그 말 줄을 맨 위로(12/6 제안 14 — GitHub Pages는 404.html 한 장이라 주소 앞부분을 보고 브라우저에서 순서만 바꿈 · 스크립트가 꺼져도 지금처럼 한국어 먼저 여섯 말이 다 보임)
     nf_txt = {"ko": [ui["nf_title"]["ko"], ui["nf_lead"]["ko"]], "en": [ui["nf_title"]["en"], ui["nf_lead"]["en"]]}
     for lx in ("ja", "ru", "es", "fr"):
@@ -3204,18 +3353,20 @@ def page_404(site, ja=True):
     nf_js = ('<script>(function(T){var m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1],M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),l=L&&T[L]&&M.querySelector(\'p.lead[lang="\'+L+\'"]\'),'
              'b=l&&M.querySelector(\'p[lang="\'+L+\'"]:not(.lead)\'),n=l&&M.querySelector(\'nav[lang="\'+L+\'"]\'),k=h&&h.nextElementSibling;if(!(h&&l&&b&&n&&k))return;'
              'document.documentElement.lang=L;document.title=document.title.split(" \\u2014 ")[0]+" \\u2014 "+T[L][0];k.lang="ko";k.textContent=T.ko[0]+". "+T.ko[1];'
-             'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n)})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
+             'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n);'
+             'var f=document.getElementById("nf-foot"),t=document.getElementById("nf-foot-"+L);'
+             'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
     return f"""<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
-<body><main class="nf" style="min-height:60svh;display:grid;place-content:center;gap:18px;padding:28px;text-align:center">
-<p class="label" style="justify-content:center">404</p>
-<h1 class="h2" style="margin-top:0">{k("nf_title")}</h1>
+<body><main class="nf">
+<p class="label">404</p>
+<h1 class="h2">{k("nf_title")}</h1>
 <p class="lead">{k("nf_lead")}</p>
 <p><a class="buy" href="/">{k("nf_back")}</a></p>
 {five("ko", "/")}
-<p class="lead" lang="en">{en("nf_title")}. {en("nf_lead")}</p>
+<p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
 {five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
 """
@@ -3398,8 +3549,53 @@ def feeds(site, base):
     return out
 
 
+def print_build_tools():
+    """실제 생성에 쓰는 도구와 지문을 빌드 로그에 남긴다."""
+    from importlib.metadata import PackageNotFoundError, distribution
+    import platform
+    import fontTools
+    import PIL
+    from fontTools.ttLib import woff2
+    from PIL import features
+
+    def record_digest(package):
+        try:
+            record = distribution(package).read_text("RECORD")
+        except PackageNotFoundError:
+            return None
+        return hashlib.sha256(record.encode("utf-8")).hexdigest() if record is not None else None
+
+    backend = getattr(woff2, "brotli", None)
+    backend_name = backend.__name__ if backend is not None else None
+    executable = Path(sys.executable)
+    info = {
+        "python": {
+            "version": platform.python_version(),
+            "system": platform.system(),
+            "architecture": platform.machine(),
+            "executable_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
+        },
+        "pillow": {
+            "version": PIL.__version__,
+            "record_sha256": record_digest("Pillow"),
+            "jpeg": features.version("jpg"),
+            "webp": features.version("webp"),
+            "freetype": features.version("freetype2"),
+        },
+        "fonttools": {"version": fontTools.__version__, "record_sha256": record_digest("fonttools")},
+        "woff2_backend": {
+            "name": backend_name,
+            "version": getattr(backend, "__version__", None),
+            "record_sha256": record_digest(backend_name) if backend_name is not None else None,
+        },
+    }
+    print("BUILD_TOOLS " + json.dumps(info, sort_keys=True), flush=True)
+
+
 def main():
+    print_build_tools()
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
+    worker = guestbook_worker(site)
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
@@ -3569,8 +3765,13 @@ def main():
     ver = {f"fonts/{f.name}": fp(f.read_bytes()) for f in (ASSETS / "fonts").glob("*.woff2")}
     css = fs_css(motion_css((SRC / "style.css").read_text(encoding="utf-8")))  # 움직임 줄이기 스위치(11/1 밤) — motion_css · 글자 크기(11/3) — fs_css
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
+    if worker:
+        css += "\n" + (SRC / "guestbook-book.css").read_text(encoding="utf-8")
+        scripts = (SRC / "guestbook-book.js").read_text(encoding="utf-8") + "\n" + (SRC / "main.js").read_text(encoding="utf-8")
+        (ASSETS / "main.js").write_text(scripts, encoding="utf-8")
+    else:
+        shutil.copy2(SRC / "main.js", ASSETS / "main.js")
     (ASSETS / "style.css").write_text(css, encoding="utf-8")
-    shutil.copy2(SRC / "main.js", ASSETS / "main.js")
     shutil.copy2(SRC / "cursor.js", ASSETS / "cursor.js")
     shutil.copy2(SRC / "turbo.js", ASSETS / "turbo.js")  # Hotwire Turbo 8.0.23(MIT · npm @hotwired/turbo 그대로 — 11/21 페이지 이어 받기 · 라이선스 content/licenses/turbo-LICENSE.txt)  # 커서 점 · 누르면 파동(11/9 'A 점만') — 모든 쪽(처리방침 · 404 포함)
     if ga4(site):
@@ -3592,7 +3793,7 @@ def main():
         h = re.sub(r'(assets/(style\.css|main\.js|consent\.js|cursor\.js|turbo\.js|fonts/[\w.-]+\.woff2))(?=")', lambda m: m.group(1) + (f"?v={ver[m.group(2)]}" if m.group(2) in ver else ""), h)
         h = re.sub(r'(assets/(og[\w.-]*\.(?:jpg|png)))(?=")', lambda m: m.group(1) + (f"?v={og_fp(m.group(2))}" if og_fp(m.group(2)) else ""), h)
         h = new_tab_mark(h, NEW_TAB)  # 새 창 숨은 안내(11/19 UX 7차 ③)
-        return h if raw else with_csp(h, join)  # 보안 덧막이 CSP(11/16) — 주소 지문을 붙인 뒤의 마지막 글로 잼 · raw: 합친 해시를 먼저 모을 때
+        return h if raw else with_csp(h, join, worker)  # 보안 덧막이 CSP(11/16) — 주소 지문을 붙인 뒤의 마지막 글로 잼 · raw: 합친 해시를 먼저 모을 때
 
     cover = CONTENT / site["book"]["cover"]
     save_jpg(cover, ASSETS / "img/cover.jpg", 600, quality=84)
@@ -3616,6 +3817,11 @@ def main():
     # 썸네일 스틸 넘김 · 소개 첫 화면 문장의 영화 장면(11/1 ⑦ · ①) — 보도 자료 스틸을 16:9 1280px로(content/img/stills, 원본은 편 폴더)
     for i, s in enumerate(up.get("stills", []), 1):
         save_jpg(CONTENT / s, ASSETS / "img/stills" / f"{i}.jpg", 1280, quality=80)
+        if i == 1:
+            with Image.open(CONTENT / s) as original:
+                still = ImageOps.exif_transpose(original).convert("RGB")
+            still.thumbnail((768, still.height), Image.LANCZOS)
+            still.save(ASSETS / "img/stills/1-768.webp", "WEBP", quality=80, method=6)
     for p in photos["items"]:
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)
@@ -3776,4 +3982,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--tool-versions"]:
+        print_build_tools()
+    else:
+        main()

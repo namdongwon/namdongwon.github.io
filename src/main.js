@@ -29,28 +29,7 @@
   const uiText = (k, d, v = {}) => (UI[k] || d).replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m));
   // 불러오는 중 고리(11/6 동원 "로딩중인 게 있다면 이런 표시" → 목업 불러오는중표시시안_v1 → "B로 가자" — '맨 위로' · 당겨서 새로 고침과 같은 먹 고리) — 화면 읽기에는 숨김(곁의 글 · 상태 줄이 알림)
   const spinEl = (extra = "") => { const x = document.createElement("span"); x.className = "spin" + (extra ? " " + extra : ""); x.setAttribute("aria-hidden", "true"); return x; };
-  // 공유 · 링크 복사(11/14 휴대폰 점검 — 동원 "UIUX적으로 고칠 부분" → '공유 단추 무반응'): 앱 안 브라우저는 공유 시트가 있어도 막거나(NotAllowedError)
-  // 클립보드를 막는 곳이 있어, 누르고도 아무 일이 없었음 → 공유 시트를 닫은 것(AbortError)이 아니면 복사로 · 클립보드가 막히면 잠깐 고른 글로 복사
-  // (연락하기 '복사'와 같은 대비) · 그래도 안 되면 '복사하지 못했습니다' — 어떤 경우에도 누른 사람에게 답을 줌
-  const copyText = async t => {
-    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (x) { /* 아래 대비로 */ }
-    const ta = Object.assign(document.createElement("textarea"), { value: t });
-    ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";  // 16px — 아이폰이 확대하지 않게
-    document.body.append(ta); ta.select(); ta.setSelectionRange(0, t.length);
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (x) { /* 못 함 */ }
-    ta.remove();
-    return ok;
-  };
-  // GA4 권장 이벤트 share(11/19 어드민 세션 전달 · 동원 카드 '표 데이터에서 더 받을 칸' — method · content_type · item_id): 공유가 실제로 된 때만 ndw-ga 신호 →
-  // consent.js가 동의한 방문에서만 GA4로(찾기 search와 같은 길). method: web_share(공유 시트로 보냄) · copy_link(주소 복사) · download(그림 저장) — 시트를 닫은 것(AbortError)은 안 셈
-  const gaShare = (method, type, id) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type, id: String(id || "").slice(0, 100) } }));
-  const shareOrCopy = async (data, sheet = true, ga = null) => {  // "sheet"(공유 시트가 맡음) · "shared"(복사함) · "copy_fail" · ga = [content_type, item_id]
-    if (sheet && navigator.share) { try { await navigator.share(data); if (ga) gaShare("web_share", ...ga); return "sheet"; } catch (x) { if (x && x.name === "AbortError") return "sheet"; } }
-    const ok = await copyText(data.url);
-    if (ok && ga) gaShare("copy_link", ...ga);
-    return ok ? "shared" : "copy_fail";
-  };
+  const { gaShare, shareOrCopy } = window.ndwShare;
   // 화면에 한 번 들어오면 fn을 부르고 그만 봄
   const once = (els, fn, opt) => {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -246,18 +225,78 @@
     if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
   }
 
+  let isStepScrolling = () => false;
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
   if (motion) {
+    const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio)")];
+    const toc = document.querySelector("#toc.bx-toc");
+    const tocItems = toc ? [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")] : [];
+    const grouped = new Set([...aboutIntro, ...tocItems]);
     const sels = ["main :is(section,article) > .label", "#poem .h2", ".pbook", "#me .h2", ".tagl", ".bio", ".years li", ".now", "#photo .head", "#photo .caps",
       "#photo .nav2", ".bhead", ".btext", ".btoc h3", ".btoc .parts > div", ".btoc .parts > details", ".btoc .tail", ".ch2", ".big", ".vt", ".sub", ".toc li", ".empty", ".pastnone", "#contact .h2", ".lead", ".ask > *", ".sns", ".colo", "#palette .h2", ".pal", ".pk"];
-    const seen = new Set();
+    const seen = new Set(grouped);
     sels.forEach(sel => document.querySelectorAll(sel).forEach(el => {
       if (seen.has(el)) return;
       seen.add(el);
       el.classList.add("rv");
       el.style.setProperty("--i", Math.max(0, [...el.parentElement.children].filter(c => c.matches(sel)).indexOf(el)));
     }));
-    once([...document.querySelectorAll(".rv, .nt")], el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
+    // Turbo가 되돌린 DOM에 .rv가 이미 붙어 있어도 묶음은 이쪽 관찰자에서 빼요.
+    once([...document.querySelectorAll(".rv, .nt")].filter(el => !grouped.has(el)),
+      el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
+
+    const revealTogether = items => {
+      let revealed = false, waiting = false, lastY = 0;
+      const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        observer.disconnect();
+        items.forEach(el => el.classList.add("in"));
+      };
+      const whenStill = () => {
+        if (revealed) return;
+        // 한 칸 이동과 탭의 부드러운 스크롤이 제목을 지나가는 동안에는 등장을 기다려요.
+        if (isStepScrolling() || scrollY !== lastY) {
+          lastY = scrollY;
+          requestAnimationFrame(whenStill);
+          return;
+        }
+        waiting = false;
+        if (items.some(el => {
+          const r = el.getBoundingClientRect();
+          return r.top < innerHeight && r.bottom > 0;
+        })) reveal();
+      };
+      const observer = new IntersectionObserver(entries => {
+        if (waiting || !entries.some(entry => entry.isIntersecting)) return;
+        waiting = true;
+        lastY = scrollY;
+        requestAnimationFrame(whenStill);
+      }, { rootMargin: "0px 0px -8% 0px" });
+      items.forEach((el, i) => {
+        el.classList.add("rv");
+        el.style.setProperty("--i", i);
+        observer.observe(el);
+      });
+      return reveal;
+    };
+    if (aboutIntro.length) revealTogether(aboutIntro);
+
+    if (toc && !/^#t\d+$/.test(location.hash)) {
+      const reveal = revealTogether(tocItems);
+      const showRows = () => {
+        tocItems.forEach(el => el.classList.remove("rv"));
+        reveal();
+      };
+      // 찾기나 깊은 링크로 곧바로 가면 해당 제목을 바로 읽을 수 있게 해요.
+      docOn("bx-goto", event => { if (/^#t\d+$/.test(event.detail)) showRows(); });
+      addEventListener("hashchange", () => { if (/^#t\d+$/.test(location.hash)) showRows(); });
+      on(toc, "focusin", event => {
+        if (event.target.matches(".bx-part li, .toc-tail li")) showRows();
+      });
+    } else {
+      tocItems.forEach(el => el.classList.remove("rv"));
+    }
   }
 
   // ④ 소개 허브(11/23 동원 "소개는 B랑 C 합치면" → 시안 기준/브랜드 시안/소개허브시안_v2/BC_합침 · "둘 다 넣어"):
@@ -630,6 +669,7 @@
   // 휴대폰 메뉴 단추(11/1 밤 동원 버튼 "B 메뉴 단추" — 방명록을 더하면 메뉴 다섯이 휴대폰 한 줄에 안 들어가, 명품 사이트 휴대폰 꼴로): 띠 왼쪽 '메뉴'를 누르면 띠 아래로 쪽 목록(#mnu).
   // 여는 동안 띠와 목록 밖은 inert(Tab이 목록 뒤로 새지 않게 — 찾기 창과 같은 꼴) · 쪽 스크롤 멈춤 · 다시 누르거나 Esc면 닫고 단추로 · 찾기를 열거나(돋보기 · ⌘K) 768px 위로 넓어지면 닫음
   const mb = document.querySelector(".top .mb"), mnu = document.getElementById("mnu");
+  let closeMobileMenuForSearch = () => null;
   if (mb && mnu) {
     const head = mb.closest(".top");
     const menu = on => {
@@ -641,6 +681,11 @@
       H.classList.toggle("mnu-on", on);
       [...document.body.children].forEach(el => { if (el !== head && el !== mnu && el.tagName !== "SCRIPT") el.inert = on; });
     };
+    closeMobileMenuForSearch = () => {
+      if (mnu.hidden) return null;
+      menu(false);
+      return mb;
+    };
     mb.addEventListener("click", ev => {
       const on = mnu.hidden;
       menu(on);
@@ -649,7 +694,6 @@
     addEventListener("keydown", ev => {
       if (mnu.hidden) return;
       if (ev.key === "Escape") { menu(false); mb.focus(); }
-      else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") menu(false);  // 찾기 창보다 먼저 닫음(찾기가 쪽 나머지를 inert로 돌리고 닫을 때 풀기 때문)
     }, true);
     head.addEventListener("click", ev => { if (ev.target.closest(".sq")) menu(false); }, true);
     // 휴대폰 메뉴를 쓰는 조건(태블릿 포함 — 11/18 · style.css와 같은 조건): 넓은 창 메뉴 펼침 자리로 바뀌면 닫음
@@ -1045,19 +1089,20 @@
       if (shutT) gone();  // 닫는 0.3초 사이에 다시 열면 끝손질을 먼저 마침 — 늦게 온 타이머가 새 창을 숨겨 쪽이 inert로 굳었음(12/14)
       n = list.length;
       from = btn;
-      const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);  // 첫 장 설명 — 벽의 첫 사진 단추 이름에서 ' — 1 / n'을 뺀 것
+      const cov = document.querySelector(`#photo .wt[data-i="${i}"][data-k="0"]`);
+      const sceneAlt = cov?.dataset.sceneAlt;
       const sim = cov ? { alt: cov.getAttribute("aria-label").replace(/ — \d+ \/ \d+$/, ""), lang: cov.lang } : btn.querySelector("img") || {}, alt = sim.alt || "";
       view.textContent = "";
       list.forEach((src, k) => {
         const f = document.createElement("figure"), img = document.createElement("img");
         if (Math.abs(k - start) > 1 && k > 1) img.dataset.src = src; else img.src = src;  // 셋째 장부터는 넘길 때 한 장 앞씩(10/27 점검 — 열 때 여러 장을 한꺼번에 받아 둘째 장이 늦었음)
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
-        img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : `${alt} (1 / ${n})`;
+        img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
-        img.addEventListener("load", () => { f.classList.add("ok"); pin(f); });
-        img.addEventListener("error", () => f.classList.add("ok"));
+        img.addEventListener("load", () => { f.classList.add("is-settled"); pin(f); });
+        img.addEventListener("error", () => f.classList.add("is-settled"));
         f.append(img, spinEl());  // 불러오는 중 고리(11/6 'B 둥근 고리') — 0.3초 넘게 걸릴 때만 보임(CSS) · 사진이 오면 숨김
-        if (img.complete && img.naturalWidth) f.classList.add("ok");
+        if (img.complete && img.naturalWidth) f.classList.add("is-settled");
         view.append(f);
       });
       foot.innerHTML = pcaps[i] ? pcaps[i].innerHTML : "";
@@ -1083,7 +1128,7 @@
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
           const url = ((document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname).split("#")[0] + `#v-${pid(cur)}-${k + 1}`;
-          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, ["photo", `${pid(cur)}-${k + 1}`]);
+          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo", `${pid(cur)}-${k + 1}`);
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
@@ -1135,7 +1180,7 @@
       }
       dots.textContent = "";
       list.forEach(() => dots.append(document.createElement("i")));
-      if (btn && btn.classList.contains("wt")) {  // ⑧ 누른 사진 자리에서 창이 커지며 열림(11/4 동원 '넣기' — 손반응열_v1 08)
+      if (btn && btn.matches(".wt, .mp-stage")) {  // 누른 사진 자리에서 창이 커지며 열림(11/4 손반응열_v1 08 · 12/16 모바일 미리보기)
         const r = btn.getBoundingClientRect();
         pv.style.setProperty("--ox", `${r.left + r.width / 2}px`);
         pv.style.setProperty("--oy", `${r.top + r.height / 2}px`);
@@ -1164,7 +1209,7 @@
       shutT = setTimeout(gone, reduce ? 0 : 300);
       if (from) from.focus();
     };
-    document.querySelectorAll("#photo .pop").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
+    document.querySelectorAll("#photo :is(.pop,.mp-stage)").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
     x.addEventListener("click", shut);
     if (body) body.addEventListener("click", e => { if (e.target === body && e.detail && zm.z <= 1) shut(); });  // 넓은 창 사진 · 글 칸 둘레 빈 바탕(11/23)
     wrap.addEventListener("click", e => { if (e.target === wrap && e.detail && zm.z <= 1) shut(); });  // 11/20 사진 칸 양옆 빈 바탕(넘김 단추 자리 밖)도 누르면 닫힘
@@ -1439,6 +1484,7 @@
       if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_empty", q: t } }));
     };
     // 결과 줄 누름(search_click) — 그때 칸의 검색어(같은 거르기) + 갈 곳(사이트 안은 경로 · 바깥은 주소 그대로) · 최근 검색어 줄 누름은 빼고 결과 줄만
+    // 12/17 동원 '운영처럼 보내기' — NW-59 · 60의 검색어 뺌을 되돌림(어드민 '사이트 검색어'가 끊기지 않게)
     const gaClick = a => {
       const t = inp.value.trim().slice(0, 100);
       if (!t || /@|\d[\d\s-]{6,}\d/.test(t)) return;
@@ -1530,7 +1576,7 @@
       inp.setAttribute("aria-expanded", opts().length ? "true" : "false");
       pick(-1);
       clearTimeout(sayT);
-      // GA4 search(11/7 관리 화면 이벤트 사전 — 동원 '넣기'): 입력이 1.5초 멈추면(엔터면 바로) 검색어 · 결과 수를 한 번 — 같은 창을 연 동안 같은 말은 한 번만 · 보내기는 consent.js(동의한 방문만)
+      // 입력 확정 시 결과 수만 보냄. 같은 창에서 같은 검색어의 중복은 기기 안에서만 거름.
       clearTimeout(gaT);
       if (!empty) gaT = setTimeout(() => gaSearch(q, hits.length), 1500);
       const msg = empty ? "" : (kbTo ? kbN.firstChild.textContent : "") + (hits.length ? cnt.textContent : none.firstElementChild.textContent);
@@ -1559,10 +1605,10 @@
       scrollTo({ top: lockY, behavior: "instant" });
     };
     addEventListener("pageshow", ev => { if (ev.persisted && bs.position === "fixed" && srch.hidden) unlock(); });
-    const open = () => {
+    const open = (returnTo = document.activeElement) => {
       if (!srch.hidden) return;
       gaSent.clear();
-      from = document.activeElement;
+      from = returnTo;
       lockY = scrollY;
       Object.assign(bs, { position: "fixed", top: -lockY + "px", left: "0", right: "0", width: "100%" });
       srch.inert = false;
@@ -1582,7 +1628,12 @@
       H.classList.remove("sr-on");
       if (!leaving) unlock();  // 다른 쪽으로 떠나는 길이면 풀지 않음 — 떠나는 순간 쪽이 튀면 쪽 넘김 장면(View Transition)이 끊겼음 · 뒤로 가기로 돌아오면 pageshow에서 풂
       others(false);
-      if (back) (from && from !== document.body ? from : sq).focus({ preventScroll: true });  // 포커스 없이(⌘K) 열었으면 돋보기로 · 화면은 그대로(10/28 점검 1 — 맨 위 띠의 돋보기로 포커스가 가며 쪽이 400px쯤 위로 튀었음)
+      if (back) {
+        // 검색 중 창이 넓어져 모바일 메뉴 단추가 사라졌다면 돋보기로 돌아감.
+        const visibleFrom = from && from !== document.body && from.getClientRects().length
+          && !from.closest("[inert]") && getComputedStyle(from).visibility === "visible";
+        (visibleFrom ? from : sq).focus({ preventScroll: true });
+      }
     };
     // 결과로 가기 — 사진은 그 장으로 넘기고, 나머지는 그 줄을 화면 가운데에 두고 잠깐 옅은 바탕
     const goTo = href => {
@@ -1604,7 +1655,7 @@
       el.focus({ preventScroll: true });
     };
     if (/^#p\d+$/.test(location.hash)) goTo(location.hash);  // 다른 쪽 찾기 결과로 사진 쪽에 온 사람(10/31 쪽 나누기 — photo/#p3) — 그 장으로 넘김
-    sq.addEventListener("click", open);
+    sq.addEventListener("click", () => open(sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
     const sclose = srch.querySelector(".sr-close");  // 넓은 창 아래 '검색 닫기'(11/15 시안 A) — 위 닫기와 같게
     if (sclose) sclose.addEventListener("click", () => srch.querySelector(".x").click());
@@ -1668,7 +1719,10 @@
     docOn("keydown", ev => {
       if (ev.key === "Escape" && !srch.hidden) { shut(true); return; }  // Esc는 문서에서 — 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 닫힘(10/28 점검 3)
       const other = [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && !d.hidden);  // 다른 창(게시물 · 「탁본」 한 장)이 열려 있으면 무시
-      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) { ev.preventDefault(); open(); }
+      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) {
+        ev.preventDefault();
+        open(closeMobileMenuForSearch() || document.activeElement);
+      }
     });
   }
 
@@ -2098,6 +2152,7 @@
   // 12/8 방명록 E 한 장씩(동원 '방명록 E로 하자' — 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩): section.gx의 data-mode(empty · read · end)로 화면을 바꿈.
   // 쓰는 칸은 알약 하나 — 누르면 글 칸으로 펼침(0.55초) · 보내면 동그라미로 줄고 원이 그려진 뒤 '글을 보냈어요.' · 보내는 길(구글 폼 · 동의 · 오류)은 전과 같음
   const gx = document.querySelector("#guestbook.gx");
+  const gbWorker = gx?.hasAttribute("data-worker");
   const gxCalm = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gxLater = (f, ms) => setTimeout(() => { if (!dead) f(); }, gxCalm() ? 0 : ms);
   // 낱말마다 24ms씩 늦게 올라오는 글(Lines 0.8초를 낱말 단위로) — 줄바꿈(br)은 그대로 · 30낱말 뒤는 함께
@@ -2121,6 +2176,7 @@
   const gxAgain = gx && gx.querySelector(".gx-again"), gxPill = gx && gx.querySelector(".gx-pill");
   const gxEmptyTxt = gxAsk ? gxAsk.textContent : "";
   let gxSent = null;  // 보낸 뒤 그리기 — 아래 넘김 코드가 채움
+  let openGuestbookComposer, scrollGuestbook;
   if (gbf) {
     const gbSend = gbf.querySelector(".send"), gbMsg = gbf.querySelector(".msg"), gbPromise = gbMsg.textContent;  // 단추 아래 상태 줄(평소엔 비어 있음 · 보내는 동안 상태를 적었다가 되돌림)
     // 글자 수(11/2 엽서 한 장) — 글 칸 아래 '0 / 200'을 켜고 칠 때마다 셈 · 보낸 뒤 비우면 다시 0
@@ -2128,11 +2184,13 @@
     // 쓰던 글 지켜 두기(11/3 동원 '다정한 UX 7가지' ① → 'A 조용히 되살림') → 11/5 되돌리기 화살표로 바꿈(동원 "화살표로 되돌리기라던가" → 목업 기준/브랜드 시안/방명록임시저장시안_v3_되돌리기.png
     // → 버튼 "C 되돌리기로 넣기 (권장)" · "쓰다가 지웠을때도"): 쓴 글은 이 기기의 브라우저 저장소(localStorage gb-draft — 쿠키 아님 · 서버로 보내지 않음)에 둠.
     // 다시 열면 칸은 비어 있고 '↶ 쓰던 글 되돌리기' — 누를 때만 글이 뜸(같이 쓰는 기기에서 다음 사람 화면에 바로 뜨지 않게 · Gmail 실행취소 · 아이폰 메모 되돌리기 꼴).
-    // 쓰다가 10자 넘게 지우거나 다 비우면 '↶ 지운 글 되돌리기' — 간직하는 것은 가장 길었던 판(snap) · 다시 그보다 길게 쓰면 그 판으로 바뀌고 버튼은 숨음.
+    // 12/17 동원 '바로 직전에 지운 거 되돌리기' — 지우면 '↶ 지운 글 되돌리기'(지우기 직전 글) · 새 글을 쓰면 사라짐(누르면 새 글이 덮이지 않게).
+    // 지움은 자모 길이(NFD)로 셈 — 한글은 받침 · 모음부터 지워져 글자 수가 그대로일 수 있음.
     // 보내면(reset) 지움 · 7일 지나면 지움(같이 쓰는 PC 대비) · 저장소가 막힌 브라우저(사생활 보호 창 등)도 지운 글 되돌리기는 이 쪽에 있는 동안 됨
     // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
-    const DK = "gb-draft", WEEK = 7 * 864e5, CUT = 10;
+    const DK = "gb-draft", WEEK = 7 * 864e5;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
+    let restoreGuestbookDraft = () => {};
     if (gbTa) {
       let snap = "";
       try {
@@ -2144,31 +2202,69 @@
       back.className = "gbback";
       back.hidden = true;
       back.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8H7"/></svg><span></span>';
-      const say = k => { back.lastChild.textContent = k === "undo" ? uiText("gb_undo", "지운 글 되돌리기") : uiText("gb_back", "쓰던 글 되돌리기"); back.hidden = false; };
+      let fromPreviousVisit = false;
+      const say = k => {
+        fromPreviousVisit = k === "back";
+        back.lastChild.textContent = k === "undo" ? uiText("gb_undo", "지운 글 되돌리기") : uiText("gb_back", "쓰던 글 되돌리기");
+        back.hidden = false;
+      };
       const row = document.createElement("div");
       row.className = "gbrow";
       (gbCnt || gbTa.closest("label") || gbTa).before(row);
       if (gbCnt) row.appendChild(gbCnt);
       row.appendChild(back);
       if (snap && !gbTa.value) say("back");
+      const size = s => s.normalize("NFD").length;
+      let prev = gbTa.value, cut = false;  // cut — 지우는 중(snap = 지우기 직전 글)
       gbTa.addEventListener("input", () => {
-        const v = gbTa.value;
-        if (v.length >= snap.length) { snap = v; dSet(v); back.hidden = true; }
-        else if (!v.trim() || v.length <= snap.length - CUT) say("undo");
+        const v = gbTa.value, d = size(v) - size(prev);
+        if (d < 0 && !cut) { cut = true; snap = prev; }
+        else if (d > 0) cut = false;
+        prev = v;
+        if (cut && snap && v !== snap) say("undo"); else back.hidden = true;
+        if (!cut) snap = v || snap;
+        dSet(v.trim() ? v : snap);  // 다시 열었을 때: 남겨 둔 글, 다 지웠으면 지우기 직전 글
       });
-      back.addEventListener("click", () => {
+      const restore = () => {
+        cut = false;
         gbTa.value = snap;
         gbTa.dispatchEvent(new Event("input", { bubbles: true }));
         back.hidden = true;
+      };
+      restoreGuestbookDraft = () => {
+        if (fromPreviousVisit && !back.hidden && !gbTa.value) restore();
+      };
+      back.addEventListener("click", () => {
+        restore();
         gbTa.focus({ preventScroll: true });
         gbTa.setSelectionRange(snap.length, snap.length);
       });
-      gbf.addEventListener("reset", () => { snap = ""; dSet(""); back.hidden = true; });
+      gbf.addEventListener("reset", () => { snap = ""; prev = ""; cut = false; dSet(""); back.hidden = true; });
     }
     if (gbTa && gbCnt) {
+      // 12/16 동원 '150자까지인데 151자까지 써진다' — 한글 조합 중에는 브라우저의 maxlength가 늦게 걸림 → 넘는 순간 조합을 끝내고 잘라냄
+      const limit = +gbTa.getAttribute("maxlength") || 0;
+      const clip = () => {
+        if (!limit || gbTa.value.length <= limit) return;
+        const typing = document.activeElement === gbTa;
+        const at = typing ? gbTa.selectionStart : gbTa.value.length;  // 방금 친 자리 — 거기서 넘친 만큼만 뺌(가운데 끼울 때 맨 끝 글자가 지워지지 않게)
+        if (typing) gbTa.blur();  // 조합을 끝내야 잘라낸 글자가 다시 들어오지 않음
+        const v = gbTa.value;
+        let from = Math.max(0, at - (v.length - limit));
+        if (/[\uDC00-\uDFFF]/.test(v[from] || "")) from--;  // 그림 글자를 반으로 자르지 않게
+        gbTa.value = v.slice(0, from) + v.slice(at);
+        if (typing) { gbTa.focus({ preventScroll: true }); gbTa.setSelectionRange(from, from); }
+        full();
+      };
+      // 12/16 동원 'A안' — 150자에서 막고, 더 쓰려 하면 아래 토스트로 알림(토스트는 guestbook-book.js가 띄움)
+      const full = text => { if (gbWorker) gbf.dispatchEvent(new CustomEvent("gb:limit", { detail: text || "" })); };
+      gbTa.addEventListener("beforeinput", ev => {
+        if (limit && !ev.isComposing && /^insert(?!FromPaste|FromDrop)/.test(ev.inputType) && gbTa.value.length >= limit && gbTa.selectionStart === gbTa.selectionEnd) full();
+      });
       const n = gbCnt.querySelector("span"), count = () => {
+        clip();
         n.textContent = gbTa.value.length.toLocaleString(H.lang);
-        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
+        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", limit > 0 && gbTa.value.length >= limit - 15); }  // E — 비어 있으면 남기기 꺼짐 · 끝 15자부터 숫자가 먹
       };
       gbTa.addEventListener("input", count);
       gbf.addEventListener("reset", () => setTimeout(count));
@@ -2178,7 +2274,11 @@
         const add = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
         const over = gbTa.value.length - (gbTa.selectionEnd - gbTa.selectionStart) + add.length - max;
         if (!max || over <= 0) return;
-        setTimeout(() => { gbMsg.textContent = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) }); gbMsg.classList.add("cut"); });
+        setTimeout(() => {
+          const cut = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) });
+          if (gbWorker) { full(cut); return; }
+          gbMsg.textContent = cut; gbMsg.classList.add("cut");
+        });
       });
       gbTa.addEventListener("input", ev => { if (ev.inputType !== "insertFromPaste" && gbMsg.classList.contains("cut")) { gbMsg.textContent = gbPromise; gbMsg.classList.remove("cut"); } });
       count();
@@ -2186,20 +2286,22 @@
     }
     // 키보드가 '남기기'를 가리지 않게(11/14 — 402 실측: 글 칸을 누르면 남기기가 키보드 밑 130~150px): 키보드가 올라와 보이는 칸(visualViewport)이 줄면
     // 남기기 아래끝이 키보드 위 12px에 오도록 쪽을 내림 — 글 칸 위끝이 보이는 칸 위 16px 아래에 남는 만큼만(그래서 커서는 늘 보임) · 쓰는 동안 칸이 길어져도 같은 셈 · 위로는 올리지 않음
+    let waitingToOpenComposer = false, fitGuestbookInput = () => {};
     if (gbTa && window.visualViewport) {
       const vv = visualViewport;
       let full = vv.height, tm = 0;
       const fit = smooth => {
-        if (document.activeElement !== gbTa || vv.height > full - 100) return;  // 키보드가 없으면(컴퓨터 · 하드웨어 자판) 그대로
+        if (waitingToOpenComposer || document.activeElement !== gbTa || vv.height > full - 100) return;  // 키보드가 없으면(컴퓨터 · 하드웨어 자판) 그대로
         const top = vv.offsetTop, d = Math.min(gbSend.getBoundingClientRect().bottom + 12 - (top + vv.height), gbTa.getBoundingClientRect().top - (top + 16));
         if (d > 4) scrollBy({ top: d, behavior: smooth && !gxCalm() ? "smooth" : "auto" });
       };
+      fitGuestbookInput = fit;
       on(vv, "resize", () => { if (document.activeElement !== gbTa) full = vv.height; clearTimeout(tm); tm = setTimeout(() => fit(true), 80); });
       gbTa.addEventListener("input", () => fit(false));
     }
     gbSend.addEventListener("touchstart", () => {}, { passive: true });  // 아이폰 누름 모양(문의 단추와 같음)
     // 알약 ↔ 글 칸(12/8 E): 누르거나 Tab으로 들어가면 펼침 · Esc나 빈 채로 밖으로 나가면 다시 알약 · 펼칠 때만 안내 한 줄 · 동의 칸이 내려옴
-    const gxOpen = () => { if (!gxPill) return; gxPill.classList.add("open"); gbf.classList.add("op"); };
+    const gxOpen = () => { if (!gxPill || waitingToOpenComposer) return; gxPill.classList.add("open"); gbf.classList.add("op"); };
     const gxClose = () => { if (gxPill && !gbTa.value.trim() && !gxPill.classList.contains("sending") && !gbf.contains(document.activeElement)) { gxPill.classList.remove("open"); gbf.classList.remove("op"); } };
     if (gxPill && gbTa) {
       gbTa.addEventListener("focus", gxOpen);
@@ -2208,6 +2310,24 @@
       gxPill.addEventListener("click", ev => { if (!gxPill.classList.contains("open") && ev.target !== gbTa) gbTa.focus(); });
       const go = gbf.querySelector(".gx-go");
       if (go) go.addEventListener("click", () => gbTa.focus());
+      if (gbWorker) {
+        on(gxPill, "transitionend", event => {
+          if (event.target === gxPill && event.propertyName === "height") fitGuestbookInput(false);
+        });
+        openGuestbookComposer = () => {
+          if (waitingToOpenComposer) return;
+          restoreGuestbookDraft();
+          waitingToOpenComposer = true;
+          // 터치 브라우저는 누르는 동작에 바로 초점을 줘야 화면 키보드를 띄울 수 있어요.
+          if (matchMedia("(pointer: coarse)").matches) gbTa.focus({ preventScroll: true });
+          scrollGuestbook(null, !gxCalm(), () => {
+            waitingToOpenComposer = false;
+            gxOpen();
+            gbTa.focus({ preventScroll: true });
+            fitGuestbookInput(false);
+          });
+        };
+      }
     }
     // 보내는 동안: 칸이 56px 동그라미로 줄고 가는 원이 한 바퀴 그려진 뒤 사라짐(1.25초) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 바로
     const fold = () => {
@@ -2228,21 +2348,24 @@
       gbTa.setAttribute("aria-describedby", [gbTa.getAttribute("aria-describedby"), "gb-err"].filter(Boolean).join(" "));
       gbTa.addEventListener("input", () => { if (!gbErr.hidden && gbTa.value.trim()) { gbErr.hidden = true; gbTa.removeAttribute("aria-invalid"); } });
     }
-    // 보낸 뒤(12/8 E): 같은 자리에 '글을 보냈어요.'가 낱말마다 올라오고, 약속 줄(월요일에 골라 실음)은 그대로 · 아래에 '새로 쓰기'(끝 화면이면 '처음부터 다시 읽기')
-    // — 구글 폼은 답을 읽을 수 없어(no-cors) '받았다'고 말하지 않음 · 보낸 글은 이 기기의 '보낸 글' 칸(gb-mine)에
-    const sentOk = () => {
+    const showGuestbookOutcome = requested => {
+      const message = requested
+        ? uiText("gb_requested", "전송을 요청했어요. 도착 여부는 확인할 수 없어요")
+        : uiText("gb_ok", "글을 보냈어요.");
       gbf.reset();
       gbSend.disabled = true;
       gbMsg.textContent = gbPromise;
-      if (!gx || !gxDone) { done(gbf, false, uiText("gb_ok", "글을 보냈습니다."), gbPromise); return; }
+      if (!gx || !gxDone) { done(gbf, false, message, gbPromise); return; }
       gx.dataset.sent = "1";
-      gxWords(gxDone, [uiText("gb_ok", "글을 보냈어요.")]);
+      gxWords(gxDone, [message]);
       if (gxSent) gxSent();
       gxDone.focus({ preventScroll: true });
     };
+    let submitting = false;
+    const usesGoogleForm = gbf.dataset.kind === "gform";
     gbf.addEventListener("submit", async ev => {
       ev.preventDefault();
-      if (gxPill && gxPill.classList.contains("sending")) return;
+      if (gbWorker || submitting || gxPill?.classList.contains("sending")) return;
       if (gbTa && !gbTa.value.trim()) {
         gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
         gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
@@ -2252,40 +2375,48 @@
       const gbX = gbf.querySelector(".gba input");
       if (gbX && !gbX.checked) {
         let xe = gbf.querySelector(".gba-err");
-        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbX.closest("label").after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
+        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbMsg.after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
         xe.textContent = uiText("gb_xfer_msg", "보내려면 국외 이전에 동의해 주세요."); xe.hidden = false; gbX.setAttribute("aria-invalid", "true"); gbX.focus();
         return;
       }
       const sentTxt = gbTa ? gbTa.value : "";  // 11/18 '보낸 글' 칸에 쓸 글(reset 전에 잡아 둠)
       // 시험 서버(staging.* · *.pages.dev)에서는 보내지 않음 — 시험 글이 진짜 받은 글에 섞이지 않게
       if (/^staging\.|\.pages\.dev$/.test(location.hostname)) { gbMsg.textContent = uiText("gb_staging", "스테이징 서버라 보내지 않았습니다 — 운영 사이트에서만 보내집니다."); return; }
+      if (usesGoogleForm && navigator.onLine === false) {
+        gbMsg.textContent = uiText("gb_offline", "인터넷에 연결되지 않아 글을 보내지 못했어요.");
+        return;
+      }
+      submitting = true;
       gbMsg.textContent = uiText("sending", "보내는 중…");
       gbSend.disabled = true;
       const folded = fold();
       try {
-        if (gbf.dataset.kind === "gform") {
-          // 구글 폼(11/1): 이름 · 글 두 칸만 보냄(동의 칸은 우리 쪽 확인) · 숨은 칸이 차 있으면 보낸 척만(스팸 프로그램).
-          // 구글은 다른 주소의 답을 읽게 해 주지 않아(no-cors) 보내기가 끝나면 받은 것으로 봄 — 켜는 날 시험 글로 시트에 들어오는지 확인
+        if (usesGoogleForm) {
+          // Google Forms에서는 응답을 읽을 수 없어 접수 여부를 확인할 수 없어요.
           const fd = new FormData(gbf), hp = gbf.querySelector(".hp");
           if (!(hp && hp.value)) {
             const body = new URLSearchParams();
             [...gbf.querySelectorAll("input[name^='entry.'], textarea[name^='entry.']")].forEach(x => body.append(x.name, fd.get(x.name) || ""));
             await fetch(gbf.dataset.endpoint, { method: "POST", mode: "no-cors", body });
-            gbMine.add(sentTxt);
+            gbMine.add(sentTxt, true);
           }
           await folded;
-          sentOk();
+          showGuestbookOutcome(true);
           return;
         }
         const r = await fetch(gbf.dataset.endpoint, { method: "POST", body: new FormData(gbf), headers: { Accept: "application/json" } });
         await folded;
-        if (r.ok) { gbMine.add(sentTxt); sentOk(); return; }
+        if (r.ok) { gbMine.add(sentTxt, false); showGuestbookOutcome(false); return; }
         unfold();
         gbMsg.textContent = r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.") : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
       } catch {
         await folded;
         unfold();
-        gbMsg.textContent = uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
+        gbMsg.textContent = usesGoogleForm
+          ? uiText("gb_unconfirmed", "도착 여부를 확인하지 못했어요. 쓰신 글은 그대로 있어요.")
+          : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
+      } finally {
+        submitting = false;
       }
       gbSend.disabled = !(gbTa && gbTa.value.trim());
     });
@@ -2298,11 +2429,11 @@
     const MK = "gb-mine", MONTH = 30 * 864e5;
     const norm = x => String(x || "").replace(/\s+/g, "");
     const fp = x => { let h = 2166136261; for (const ch of norm(x)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
-    const get = () => { try { const v = JSON.parse(localStorage.getItem(MK) || "{}"); return { sent: Array.isArray(v.sent) ? v.sent : [], fps: Array.isArray(v.fps) ? v.fps : [] }; } catch (x) { return { sent: [], fps: [] }; } };
-    const put = v => { try { if (v.sent.length || v.fps.length) localStorage.setItem(MK, JSON.stringify(v)); else localStorage.removeItem(MK); } catch (x) { /* 못 적으면 표시만 없음 */ } };
+    const get = () => { try { const v = JSON.parse(localStorage.getItem(MK) || "{}"); return { sent: Array.isArray(v.sent) ? v.sent : [], fps: Array.isArray(v.fps) ? v.fps : [], ...(v.tokens ? { tokens: v.tokens } : {}) }; } catch (x) { return { sent: [], fps: [] }; } };
+    const put = v => { try { if (v.sent.length || v.fps.length || v.tokens) localStorage.setItem(MK, JSON.stringify(v)); else localStorage.removeItem(MK); } catch (x) { /* 못 적으면 표시만 없음 */ } };
     const box = document.querySelector("#guestbook.gx");  // 12/8 E — 실린 글은 .gx-src 목록 · 보낸 글은 알약 아래 .gx-wait(가장 최근 한 편)
     const paint = () => {
-      if (!box) return;
+      if (!box || gbWorker) return;
       const v = get(), now = Date.now(), lis = [...box.querySelectorAll(".gx-src > li")];
       const txtOf = li => { const p = li.querySelector(".tx"); return p ? p.innerText : ""; };
       v.sent = v.sent.filter(x => x && typeof x.t === "string" && now - x.d < MONTH).filter(x => {
@@ -2323,19 +2454,26 @@
       v.sent.slice(-1).forEach(x => {
         const w = document.createElement("div"), k = document.createElement("span"), p = document.createElement("p"), sm = document.createElement("span");
         w.className = "gbw"; k.className = "k"; p.className = "t"; sm.className = "s";
-        k.textContent = uiText("gb_wait_k", "{d}에 보낸 글 · 이 기기에서만 보여요", { d: fmt.format(new Date(x.d)) });
+        const date = { d: fmt.format(new Date(x.d)) };
+        k.textContent = (x.requested ?? (gbf?.dataset.kind === "gform"))
+          ? uiText("gb_wait_requested", "{d}에 전송을 요청한 글이에요. 이 기기에서만 보여요.", date)
+          : uiText("gb_wait_k", "{d}에 보낸 글 · 이 기기에서만 보여요", date);
         p.textContent = x.t; sm.textContent = uiText("gb_wait_s", "실리면 아래 목록에서 ‘내가 남긴 글’로 보여요.");
         w.append(k, p, sm); list.append(w);
       });
     };
     paint();
-    return { add: t => { t = String(t || "").trim(); if (!t) return; const v = get(); v.sent.push({ d: Date.now(), t: t.slice(0, 1000) }); put(v); paint(); } };
+    return { add: (t, requested) => { t = String(t || "").trim(); if (!t) return; const v = get(); v.sent.push({ d: Date.now(), t: t.slice(0, 1000), requested }); put(v); paint(); } };
   })();
 
   // 12/8 방명록 E — 실린 글 한 편씩 종이 한 장(넘김 ← → · 키보드 · 휴대폰 밀기 · n / N + 칸 선 · 남은 장만큼 아래 더미 · 마지막 장 뒤 먹 끝 화면 + 알약)
   // 글은 빌드가 그린 목록(.gx-src — 스크립트가 없으면 그대로 보임)에서 옮김(글자는 textContent로만) · 1편이면 화살표 · 더미 · n / N 숨김(data-one — 권장안)
   // 메뉴 펼침 '글 남기기'(#write) · '최근 인사'(#recent) · '모든 인사'(#all)는 이 화면의 그 자리로
-  if (gx) {
+  if (gbWorker && window.mountGuestbookBook) window.mountGuestbookBook(gx, UI.guestbookBook, SIG, {
+    openComposer: openGuestbookComposer,
+    scrollTo: (...args) => scrollGuestbook(...args),
+  });
+  if (gx && !gbWorker) {
     const src = [...gx.querySelectorAll(".gx-src > li")], N = src.length;
     const sheets = gx.querySelector(".gx-sheets"), unders = [...gx.querySelectorAll(".gx-under")];
     const segs = gx.querySelector(".gx-segs"), prevB = gx.querySelector(".gx-prev"), nextB = gx.querySelector(".gx-next");
@@ -2942,6 +3080,7 @@
     }
     // ④ 스틸 띠
     const trk = q(".trk2"), sls = qa(".sl"), dts = qa(".dots button"), stRoll = q(".st-cnt .roll"), stPg = q(".st-pg i"), strip2 = q(".strip2");
+    const stills = q("#v-stills");
     let si = 0, auto = 0, stIn = false, stHov = false;
     const goS = (i, user) => {
       if (!sls.length) return;
@@ -2957,23 +3096,36 @@
       clearTimeout(auto);
       if (!stPg) return;
       stPg.classList.remove("run"); void stPg.offsetWidth;
-      if (calm() || !stIn || stHov) return;
+      if (dead || calm() || document.hidden || !stIn || stHov || stills?.contains(document.activeElement)) return;
       stPg.classList.add("run");
-      auto = setTimeout(() => { if (!dead) goS(si + 1, true); }, 4200);
+      auto = setTimeout(() => { if (!dead && !calm()) goS(si + 1, true); }, 4200);
     };
+    if (stills) {
+      stills.addEventListener("focusin", startAuto);
+      stills.addEventListener("focusout", () => queueMicrotask(startAuto));
+      strip2?.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
+      strip2?.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
+      docOn("visibilitychange", startAuto);
+      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", startAuto);
+      const motionObserver = new MutationObserver(startAuto);
+      motionObserver.observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+      OFF.push(() => { motionObserver.disconnect(); clearTimeout(auto); });
+      startAuto();
+    }
     if (strip2 && "IntersectionObserver" in window) new IntersectionObserver(es => { stIn = es[0].isIntersecting; startAuto(); }, { threshold: .45 }).observe(strip2);
     const sp = q(".arw.sp"), sn = q(".arw.sn");
     if (sp) sp.addEventListener("click", () => goS(si - 1, true));
     if (sn) sn.addEventListener("click", () => goS(si + 1, true));
     sls.forEach((s, k) => s.addEventListener("click", () => goS(k, true)));
     dts.forEach((d, k) => d.addEventListener("click", () => goS(k, true)));
-    if (strip2) { strip2.addEventListener("mouseenter", () => { stHov = true; startAuto(); }); strip2.addEventListener("mouseleave", () => { stHov = false; startAuto(); }); }
     goS(0);
     // ⑤ 다음 편 — C 필름 띠
     const reel = q(".vx-reel"), stg = reel && reel.querySelector(".vx-stg"), strip = reel && reel.querySelector(".strip"), track = reel && reel.querySelector(".track"), items = reel && reel.querySelector(".items");
     const cards = items ? [...items.querySelectorAll(".vx-card")] : [], endEl = items && items.querySelector(".end");
     let reelFrame = () => {};
     if (reel && cards.length > 1) {
+      const mobileReel = matchMedia("(max-width: 767px)");
+      let selectedCard = null;
       const N = cards.length, els = [...cards, endEl].filter(Boolean);
       const rule = reel.querySelector(".rule"), fill = reel.querySelector(".fill"), perfT = reel.querySelector(".perf.t"), odo = reel.querySelector(".odo"), sub = reel.querySelector(".sub"), toast = reel.querySelector(".toast");
       odo.innerHTML = [0, 1, 2].map(() => `<span class="dg"><i>${"0123456789".split("").map(n => `<b>${n}</b>`).join("")}</i></span>`).join("");
@@ -2999,11 +3151,17 @@
       const reelTop = () => reel.getBoundingClientRect().top + scrollY;
       const layout = () => {
         vw = innerWidth;
-        const mob = vw < 768;
-        pad = mob ? 20 : 64;
+        if (mobileReel.matches) {
+          reel.style.height = "";
+          track.style.transform = "";
+          travel = 0;
+          last = -1;
+          return;
+        }
+        pad = 64;
         const sh = strip.clientHeight || 400;
-        const Hh = Math.max(280, Math.min(sh - 44, mob ? 400 : 470));
-        const CW = Math.round(Math.min(Hh * (mob ? .64 : .68), vw - pad * 2 - 40));
+        const Hh = Math.max(280, Math.min(sh - 44, 470));
+        const CW = Math.round(Math.min(Hh * .68, vw - pad * 2 - 40));
         reel.style.setProperty("--H", Hh + "px"); reel.style.setProperty("--CW", CW + "px");
         L = els.map(e => e.offsetLeft); W = els.map(e => e.offsetWidth);
         travel = calm() ? 0 : Math.max(0, track.scrollWidth - vw);
@@ -3038,7 +3196,7 @@
         }
         raf = cur !== tg ? requestAnimationFrame(loop) : 0;
       };
-      reelFrame = () => { if (!calm() && !raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
+      reelFrame = () => { if (!mobileReel.matches && !calm() && !raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
       const goE = i => {
         if (calm()) { strip.scrollTo({ left: Math.max(0, L[i] + W[i] / 2 - vw / 2), behavior: "auto" }); return; }
         smooth(reelTop() - ptOf() + P[i] * travel, 900);
@@ -3053,22 +3211,41 @@
       items.addEventListener("click", ev => {
         const c = ev.target.closest(".vx-card");
         if (!c || dragged) return;
+        if (mobileReel.matches) {
+          if (selectedCard) {
+            selectedCard.classList.remove("mp-sel");
+            selectedCard.removeAttribute("aria-current");
+          }
+          c.classList.add("mp-sel");
+          c.setAttribute("aria-current", "true");
+          selectedCard = c;
+        }
         toast.textContent = uiText("vx_toast", "{no} {title} — 아직 계획 단계입니다.", { no: c.dataset.no, title: c.dataset.t });
         toast.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => { if (!dead) toast.classList.remove("on"); }, 3200);
       });
-      strip.addEventListener("pointerdown", ev => { if (ev.pointerType !== "mouse" || calm() || ev.button) return; down = { x: ev.clientX, y: scrollY }; dragged = false; });
+      strip.addEventListener("pointerdown", ev => { if (mobileReel.matches || ev.pointerType !== "mouse" || calm() || ev.button) return; down = { x: ev.clientX, y: scrollY }; dragged = false; });
       addEventListener("pointermove", ev => { if (!down) return; const dx = ev.clientX - down.x; if (Math.abs(dx) > 5) dragged = true; if (dragged) scrollTo(0, down.y - dx * 1.4); });
       addEventListener("pointerup", () => { down = null; setTimeout(() => { dragged = false; }, 0); });
-      strip.addEventListener("wheel", ev => { if (calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
+      strip.addEventListener("wheel", ev => { if (mobileReel.matches || calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
       docOn("keydown", ev => {  // ← → 는 띠가 화면에 붙어 있을 때만 · 입력 칸 · 패널 · 다른 창이면 그쪽 몫
-        if ((ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
+        if (mobileReel.matches || (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
         if ((pnl && pnl.classList.contains("open")) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv)-on( |$)/.test(H.className)) return;
         const r = reel.getBoundingClientRect();
         if (r.top > ptOf() + 2 || r.bottom < innerHeight * .5) return;
         ev.preventDefault();
         goE(clamp(idx + (ev.key === "ArrowRight" ? 1 : -1), 0, N - 1));
       });
-      if (calm()) strip.addEventListener("scroll", () => { const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      if (calm()) strip.addEventListener("scroll", () => { if (mobileReel.matches) return; const i = pick(strip.scrollLeft); if (i !== idx) { idx = i; setCount(i); } }, { passive: true });
+      on(mobileReel, "change", () => {
+        if (mobileReel.matches && raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (!mobileReel.matches && selectedCard) {
+          selectedCard.classList.remove("mp-sel");
+          selectedCard.removeAttribute("aria-current");
+          selectedCard = null;
+        }
+        layout();
+        reelFrame();
+      });
       // 12/13 동원 "유튜브 음악 로코코 방명록 소개 페이지처럼 … 한칸씩" — 필름 띠는 한 화면에 보이는 편 수만큼씩 넘김
       vx.reelStops = () => {
         if (!travel) return [];
@@ -3158,7 +3335,7 @@
       return out;
     };
     // 기능 제목 → 그 기능 자리(넓은 창)
-    feats.forEach((f, k) => f.querySelector(".rca-fh").addEventListener("click", () => {
+    feats.forEach((f, k) => f.querySelector("button.rca-fh").addEventListener("click", () => {
       if (!wide() || !pin) return;
       const top = pin.getBoundingClientRect().top + scrollY, seg = (pin.offsetHeight - innerHeight) / N;
       scrollTo({ top: top + (k + .35) * seg, behavior: calm() ? "auto" : "smooth" });
@@ -3208,9 +3385,86 @@
     try { sessionStorage.setItem("xs-peek", `${Date.now()}|${(im.getAttribute("src") || "").split("/").pop().split(".")[0]}`); } catch (x) { /* 저장소가 막힌 창 */ }
   }, true);
   const xbar = document.querySelector("#photo .xs-bar");
-  if (xbar) {
+  const stage = document.querySelector("#photo .mp-stage");
+  if (xbar && stage) {
     const strips = [...xbar.querySelectorAll(".xs-st")], capEl = document.querySelector("#photo .xs-cap"), cs = capEl ? [...capEl.children] : [];
     const idle = cs[0] ? cs[0].textContent : "";
+    const mobile = matchMedia("(max-width:767px)"), mobileReduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const stageSource = stage.querySelector("source"), stageImage = stage.querySelector("img");
+    const stageName = stage.querySelector("#mp-name"), mpNumber = document.querySelector("#photo .mp-n span");
+    const mpPrev = document.querySelector("#photo .mp-prev"), mpNext = document.querySelector("#photo .mp-next");
+    const scrub = document.querySelector("#photo .mp-scrub"), mark = scrub.querySelector("b");
+    let mobileIndex = Math.max(0, strips.findIndex(s => s.classList.contains("mp-cur"))), warm = 0;
+    const clampIndex = k => Math.max(0, Math.min(strips.length - 1, k));
+    const showStage = () => {
+      const src = new URL(stageSource.srcset, document.baseURI).href;
+      if (stageImage.naturalWidth && stageImage.currentSrc === src) stageImage.classList.add("is-loaded");
+    };
+    stageImage.addEventListener("load", showStage);
+    showStage();
+    // 12/16 통합 모바일 시안 — 서둘러 띠를 끌 때는 지금 보는 사진만 교체하고, 멈춘 뒤 양옆을 받아 둠.
+    const warmed = new Set();
+    const warmNeighbors = () => {
+      clearTimeout(warm);
+      warm = setTimeout(() => {
+        if (!mobile.matches || !xbar.isConnected) return;
+        [strips[mobileIndex - 1], strips[mobileIndex + 1]].forEach(s => {
+          if (!s || warmed.has(s.dataset.mpSrc)) return;
+          const img = new Image();
+          img.fetchPriority = "low";
+          img.src = s.dataset.mpSrc;
+          warmed.add(s.dataset.mpSrc);
+        });
+      }, 150);
+    };
+    OFF.push(() => clearTimeout(warm));
+    const selectMobile = (index, center = true) => {
+      const k = clampIndex(index), s = strips[k], old = strips[mobileIndex];
+      if (s !== old) {
+        old.classList.remove("mp-cur");
+        old.removeAttribute("aria-current");
+        mobileIndex = k;
+        stage.style.setProperty("--mp-c", s.style.getPropertyValue("--c"));
+        stage.dataset.i = s.dataset.i;
+        stage.dataset.k = s.dataset.k;
+        stageName.textContent = s.dataset.mpName;
+        if (s.lang) stageName.lang = s.lang; else stageName.removeAttribute("lang");
+        stageImage.classList.add("mp-switching");
+        stageImage.classList.remove("is-loaded");
+        stageSource.srcset = s.dataset.mpSrc;
+        mpNumber.textContent = String(k + 1);
+        mpPrev.disabled = k === 0;
+        mpNext.disabled = k === strips.length - 1;
+        scrub.setAttribute("aria-valuenow", String(k + 1));
+        mark.style.left = (k + .5) / strips.length * 100 + "%";
+      }
+      s.classList.add("mp-cur");
+      s.setAttribute("aria-current", "true");
+      if (center) {
+        const a = xbar.getBoundingClientRect(), b = s.getBoundingClientRect();
+        const calm = mobileReduce.matches || H.dataset.motion === "reduce";
+        xbar.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: calm ? "auto" : "smooth" });
+      }
+      warmNeighbors();
+    };
+    mpPrev.addEventListener("click", () => selectMobile(mobileIndex - 1));
+    mpNext.addEventListener("click", () => selectMobile(mobileIndex + 1));
+    const pickScrub = e => {
+      const r = scrub.getBoundingClientRect();
+      selectMobile(Math.floor((e.clientX - r.left) / r.width * strips.length));
+    };
+    scrub.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      scrub.setPointerCapture(e.pointerId);
+      pickScrub(e);
+    });
+    scrub.addEventListener("pointermove", e => { if (scrub.hasPointerCapture(e.pointerId)) pickScrub(e); });
+    scrub.addEventListener("keydown", e => {
+      const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -strips.length, End: strips.length }[e.key];
+      if (typeof move !== "number") return;
+      e.preventDefault();
+      selectMobile(mobileIndex + move);
+    });
     let on = -1, cur = 0, capKey = "idle", ptype = "mouse", pass = false, down = null;
     const setCap = (s, key) => {
       if (!cs.length || key === capKey) return;
@@ -3231,16 +3485,23 @@
     // 12/13 밤 동원 "마우스 오버 하지 않으면 한 5초 뒤에 똑같이" — 쉬는 동안 되풀이. 띠를 펼쳤거나(마우스 · 손가락 · 초점) 사진 창이 열렸거나
     // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
     const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
+    const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
+    const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
+    const waveImages = strips.map(s => s.querySelector(".xs-wave"));
+    const detailImages = strips.map(s => s.querySelector(".xs-detail"));
+    detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("is-loaded"), { once: true }));
     let again = 0;
-    const play = () => strips.forEach((s, j) => {
-      const im = s.querySelector("img");
+    const play = () => waveImages.forEach((im, j) => {
       if (!im || j === on) return;
       sweep[j] = im.animate([{ opacity: 0 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 700, delay: 60 + j * step, easing: "cubic-bezier(.2,0,0,1)", fill: "backwards" });  // 12/13 100장 — 끝까지 2초 안팎은 그대로
     });
     const later = ms => {
       clearTimeout(again);
+      again = 0;
+      if (dead || !canWave()) return;
       again = setTimeout(() => {
-        if (!xbar.isConnected) return;  // 다른 쪽으로 넘어가면 그만
+        again = 0;
+        if (!xbar.isConnected || !canWave()) return;
         const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
         const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || !!xbar.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));  // 초점은 키보드로 잡은 것만 — 사진 창을 닫고 돌아온 초점까지 세면 다시 안 흐름
         const go = seen && !busy;
@@ -3264,23 +3525,28 @@
     try {
       const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
       sessionStorage.removeItem("xs-peek");
-      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => { const im = s.querySelector("img"); return !!im && (im.getAttribute("src") || "").split("/").pop().split(".")[0] === stem; });
+      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => s.dataset.mpSrc.split("/").pop().split(".")[0] === stem);
     } catch (x) { /* 저장소가 막힌 창 */ }
-    if (motion && !H.classList.contains("intro")) {
-      const io = new IntersectionObserver(es => {
-        if (!es.some(e => e.isIntersecting)) return;
-        io.disconnect();
-        waves = true;
-        play();
-        later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
-      }, { threshold: .3 });
-      io.observe(xbar);
-      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => { if (ev.pointerType && ev.pointerType !== "touch") hand(); if (waves) later(REST); }, { passive: true }));
+    const waveObserver = IntersectionObserver && new IntersectionObserver(es => {
+      if (!canWave() || !es.some(e => e.isIntersecting && e.intersectionRatio >= .3)) return;
+      waveObserver.disconnect();
+      waves = true;
+      play();
+      later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
+    }, { threshold: .3 });
+    if (waveObserver) {
+      ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => {
+        if (mobile.matches) return;
+        if (ev.pointerType && ev.pointerType !== "touch") hand();
+        if (waves) later(REST);
+      }, { passive: true }));
     }
     const grow = (k, force) => {
       if (k === on && !force) return;
       on = k;
       if (k >= 0 && sweep[k]) { sweep[k].cancel(); sweep[k] = null; }
+      const detail = detailImages[k];
+      if (detail && !detail.hasAttribute("src")) detail.src = strips[k].dataset.mpSrc;
       const W = xbar.clientWidth, Hh = xbar.clientHeight, n = strips.length;
       const want = Math.min(Hh * .75, W * .62);
       const nb = 1, rest = n - 1 - (k > 0) - (k < n - 1);
@@ -3291,11 +3557,52 @@
       });
       setCap(k < 0 ? null : strips[k], k < 0 ? "idle" : k);
     };
+    const stopWave = () => {
+      clearTimeout(again);
+      again = 0;
+      waveObserver?.disconnect();
+      sweep.forEach(a => a?.cancel());
+      sweep.length = 0;
+    };
+    const syncWave = () => {
+      if (!waveObserver) return;
+      if (!canWave()) {
+        stopWave();
+        if (reducedWave() && !mobile.matches) {
+          peek = -1;
+          if (peeking) { hand(); grow(-1); }
+        }
+        return;
+      }
+      if (waves) { if (!again) later(REST); }
+      else waveObserver.observe(xbar);
+    };
+    new MutationObserver(syncWave).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+    mobileReduce.addEventListener("change", syncWave, o_());
+    OFF.push(() => { hand(); stopWave(); });
+    if (mobile.matches) {
+      selectMobile(peek < 0 ? mobileIndex : peek, peek >= 0);
+      peek = -1;
+    }
+    mobile.addEventListener("change", () => {
+      if (mobile.matches) {
+        const selected = on;
+        hand();
+        grow(-1);
+        selectMobile(selected < 0 ? mobileIndex : selected);
+        showStage();
+      } else {
+        clearTimeout(warm);
+        strips[mobileIndex].removeAttribute("aria-current");
+      }
+      syncWave();
+    }, o_());
+    syncWave();
     const pick = x => { const r = xbar.getBoundingClientRect(); return Math.max(0, Math.min(strips.length - 1, Math.floor((x - r.left) / r.width * strips.length))); };
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
     let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
     docOn("keydown", ev => {
-      if (on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (mobile.matches || on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
       const el = ev.target instanceof Element ? ev.target : null;
       if (el && el.closest("input, textarea, select, [contenteditable=true], .srch")) return;
       const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
@@ -3308,6 +3615,7 @@
       } else if (ev.key === "Enter" && byKey && !(el && el.closest("a, button, summary"))) { ev.preventDefault(); strips[on].click(); }
     });
     xbar.addEventListener("pointermove", ev => {
+      if (mobile.matches) return;
       if (ev.pointerType !== "touch") {
         if (byKey && Math.abs(ev.clientX - mx) < 6) return;  // 키를 누르는 사이의 작은 떨림은 그대로 둠
         byKey = false; mx = ev.clientX;
@@ -3316,15 +3624,23 @@
       const dx = down ? Math.abs(ev.clientX - down.x) : 0;
       if (down && (down.moved || (dx > 8 && dx > Math.abs(ev.clientY - down.y)))) { down.moved = true; hand(); grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄(세로 스크롤은 아님)
     });
-    xbar.addEventListener("pointerdown", ev => { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; });
+    xbar.addEventListener("pointerdown", ev => { if (!mobile.matches) { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; } });
     xbar.addEventListener("pointerup", () => { setTimeout(() => { down = null; }, 0); });
-    xbar.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
+    xbar.addEventListener("pointerleave", ev => { if (!mobile.matches && ev.pointerType !== "touch" && !H.classList.contains("pv-on")) grow(-1); });
     xbar.addEventListener("click", ev => {  // 게시물 창(.pop 단추마다 붙은 열기)보다 먼저 받음(잡는 차례)
       if (pass) return;
       const t = ev.target.closest(".xs-st");
       if (!t) return;
-      hand();
       let k = strips.indexOf(t);
+      if (mobile.matches) {
+        if (ev.detail && k !== mobileIndex) {
+          ev.stopPropagation();
+          ev.preventDefault();
+        }
+        selectMobile(k);
+        return;
+      }
+      hand();
       if (ev.detail === 0) { grow(k); return; }  // 키보드 Enter · Space — 그 띠를 그대로 엶
       if (ptype === "touch") {
         if ((down && down.moved) || k !== on) { ev.stopPropagation(); ev.preventDefault(); if (!(down && down.moved)) grow(k); return; }  // 첫 탭은 펼치기 · 쓸고 뗀 것은 열지 않음
@@ -3336,11 +3652,15 @@
       if (strips[k] !== t) { ev.stopPropagation(); ev.preventDefault(); pass = true; strips[k].click(); pass = false; }  // 마우스 밑(고른 자리)의 띠를 엶
     }, true);
     // 초점 펼침은 키보드 초점만 — 손가락 탭의 초점이 click보다 먼저 펼쳐 첫 탭에 바로 사진 창이 열렸음(12/14)
-    xbar.addEventListener("focusin", ev => { const t = ev.target.closest(".xs-st"); if (t && t.matches(":focus-visible")) { hand(); grow(strips.indexOf(t)); } });
-    xbar.addEventListener("focusout", ev => { if (!xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
+    xbar.addEventListener("focusin", ev => {
+      const t = ev.target.closest(".xs-st");
+      if (!t || !t.matches(":focus-visible")) return;
+      if (mobile.matches) selectMobile(strips.indexOf(t), false); else { hand(); grow(strips.indexOf(t)); }
+    });
+    xbar.addEventListener("focusout", ev => { if (!mobile.matches && !xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
     // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
-    docOn("pointermove", ev => { if (on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
-    addEventListener("resize", () => { if (on >= 0) grow(on, true); }, { passive: true });
+    docOn("pointermove", ev => { if (!mobile.matches && on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
+    addEventListener("resize", () => { if (!mobile.matches && on >= 0) grow(on, true); }, { passive: true });
   }
   // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
   // 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 사진은 처음 펼칠 때 받음(넣고 한 번 잰 뒤 펼쳐야 투명 0에서 스며듦) · 떠나도 마지막 띠를 둠 · 휴대폰 메뉴 복제본도 같은 셈
@@ -3665,24 +3985,22 @@
     a.append(s);
   });
 
-  // 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1): 휴대폰은 기본 공유 시트(Web Share API — 카카오톡 · 메시지 …), 공유 시트가 없으면 주소를 복사하고 2초 동안 '링크를 복사했습니다'
-  document.querySelectorAll(".buy.shr").forEach(b => {
-    b.hidden = false;
-    b.addEventListener("click", async () => {
-      const title = (document.querySelector('meta[property="og:title"]') || {}).content || document.title;
-      const url = (document.querySelector('link[rel="canonical"]') || {}).href || location.href;
-      const r = await shareOrCopy({ title, url }, true, ["page", location.pathname]);
-      if (r === "sheet") return;
-      const lab = b.firstChild, was = lab.textContent;
-      lab.textContent = r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다");
-      window.ndwFade(b);
-      setTimeout(() => { lab.textContent = was; window.ndwFade(b); }, 2000);
-    });
-  });
-
   // 맨 위로(11/1 밤 — 고야드 실측): 360px 넘게 내리면 오른쪽 아래 동그라미가 나타나고, 누르면 맨 위로(동작 줄이기면 바로).
   // 키보드로 눌렀으면(detail 0) 맨 위 띠의 첫 링크로 초점을 옮겨 이어서 읽게. 자바스크립트가 없으면 숨은 채로(hidden)
   const toTop = document.querySelector(".totop");
+  const footerControls = document.querySelector("footer.foot .ff-bot");
+  if (toTop && footerControls && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)");
+    let intersects = false;
+    const showFooter = () => H.classList.toggle("ff-in", mobile.matches && intersects);
+    const observer = new IntersectionObserver(entries => {
+      intersects = entries[entries.length - 1].isIntersecting;
+      showFooter();
+    }, { rootMargin: "0px 0px -56px 0px" });
+    observer.observe(footerControls);
+    on(mobile, "change", showFooter);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-in"); });
+  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {
@@ -3794,6 +4112,7 @@
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
     const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이")
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
+    const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -3807,7 +4126,7 @@
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
       const s = [[0, ""]];
-      if (!home) ((book && book.stops && book.stops()) || (page && page.stops && page.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 · 음악 · 방명록은 첫 화면 → 바닥글
+      if (!home) ((book && book.stops && book.stops()) || (page && page.stops && page.stops()) || []).forEach(v => s.push([v, ""]));
       else {
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
@@ -3822,6 +4141,17 @@
       let n = me.nextElementSibling;
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
       }
+      if (guestbook) {
+        // The book scene reserves its own header space only while the header is visible.
+        const top = at(guestbook), height = guestbook.offsetHeight;
+        s.push([top, ""]);
+        // 낮은 창에서도 책 아랫부분과 페이지 단추를 바닥글 전에 볼 수 있게 해요.
+        if (height > innerHeight) {
+          const bottom = top + height - innerHeight;
+          for (let y = top + innerHeight; y < bottom; y += innerHeight) s.push([y, ""]);
+          s.push([bottom, ""]);
+        }
+      }
       const f = document.querySelector("footer.foot, .colo"); if (f) s.push([f.getBoundingClientRect().top + scrollY - th, ""]);
       const max = document.documentElement.scrollHeight - innerHeight;
       s.push([max, ""]);
@@ -3835,14 +4165,23 @@
     // 넘기는 0.8초 동안 들어온 휠도 버려졌음(마우스 딸깍 0.35초 간격 세 번 → 한 칸). → 새 몸짓 알아보기에 '휠 값이 갑자기 커짐(관성은 줄기만 함) · 방향 바뀜'을 더하고,
     // 넘기는 중에 온 새 몸짓도 받음 — 아래 move가 지금 자리에서 이어 감(fullPage.js 가속 알아보기와 같은 생각)
     let busy = false, armed = true, lastWheel = 0, lastAbs = 0, lastDir = 0, movedAt = -1e9, raf = 0, target = 0, motionDir = 0, pend = 0;  // pend — 미끄러지는 중 받아 둔 다음 한 칸(11/24)
+    let guestbookMoving = false;
+    isStepScrolling = () => busy;
     // 넘기는 중에 새로 밀면(11/15 동원 "다시 올릴 때 버벅이는 느낌" — 실측: 내린 직후 위로 밀면 내려가던 0.8초를 다 마친 뒤 돌아섬 · 연달아 밀면 칸 끝에서 0까지 느려졌다 다시 빨라짐):
     // 지금 자리에서 바로 새 목표로 이어 감 — 같은 방향이면 다음 칸까지 멈추지 않고 · 반대면 그 자리에서 돌아섬 · 이어 갈 땐 처음부터 빠른 꼴(ease-out 0.7초)
     const easeOut = t => 1 - Math.pow(1 - t, 3);
-    const go = (to, fn = ease, D = 800) => {
+    const go = (to, fn = ease, D = 800, arrived) => {
       cancelAnimationFrame(raf);
       busy = true; target = to; motionDir = Math.sign(to - scrollY);
       const from = scrollY, t0 = performance.now();
-      const step = n => { const k = Math.min(1, (n - t0) / D); scrollTo(0, from + (to - from) * fn(k)); if (k < 1) raf = requestAnimationFrame(step); else { busy = false; if (pend) { const d = pend; pend = 0; movedAt = performance.now(); move(d); } } };  // 받아 둔 한 칸이 있으면 멈추자마자 이어 감
+      const step = n => {
+        const k = Math.min(1, (n - t0) / D);
+        scrollTo(0, from + (to - from) * fn(k));
+        if (k < 1) { raf = requestAnimationFrame(step); return; }
+        busy = false;
+        arrived?.();
+        if (pend) { const d = pend; pend = 0; movedAt = performance.now(); move(d); }
+      };
       raf = requestAnimationFrame(step);
     };
     const next = (y, d) => {
@@ -3850,19 +4189,42 @@
       // 페이지 끝은 거리와 상관없이 갈 수 있게(11/15 동원 "맨 아래 까지 안 내려가는 느낌" — 실측: 끝에 닿은 뒤 글꼴 · 그림이 늦게 와 18px 길어지면 띠 높이 안이라 '같은 칸'으로 버려졌음)
       const end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       const span = innerHeight * .78, reach = home ? innerHeight * 1.25 + topH() : Infinity;  /* 12/13 동원 "스크롤 내리면 바로 가득차야하는데 흰색" — 연표 한 장 ↔ 다섯 칸 사이(985px)가 화면+띠(938)보다 멀어 45px 덜 가 멈췄음 → 다음 자리가 화면의 1.25배 안이면 끝까지 */  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
+      const rect = guestbook && guestbook.getBoundingClientRect();
+      // 책 안의 짧은 마지막 구간도 양쪽 방향에서 각각 한 번씩 멈춰요.
+      const inGuestbook = rect && (d > 0
+        ? rect.top + scrollY <= y + 2 && rect.bottom + scrollY > y + innerHeight + 2
+        : rect.top + scrollY < y - 2 && rect.bottom + scrollY > y);
+      const gap = inGuestbook ? 2 : tol;
       if (d > 0) {
-        let i = s.findIndex(v => v > y + tol);
+        let i = s.findIndex(v => v > y + gap);
         if (i < 0) return end > y + 1 ? Math.min(end, y + reach) : y;
         if (YS.has(s[i])) while (i + 1 < s.length && YS.has(s[i + 1]) && s[i + 1] <= y + span) i++;
         return Math.min(s[i], y + reach);
       }
-      const up = s.filter(v => v < y - tol);
+      const up = s.filter(v => v < y - gap);
       if (!up.length) return Math.max(0, y - reach);
       let i = up.length - 1;
       if (YS.has(up[i])) while (i > 0 && YS.has(up[i - 1]) && up[i - 1] >= y - span) i--;
       return Math.max(up[i], y - reach);
     };
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
+    scrollGuestbook = (element, animate, arrived) => {
+      const padding = element === guestbook ? 0 : parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
+      const to = element ? Math.max(0, element.getBoundingClientRect().top + scrollY - padding) : 0;
+      const finish = () => { guestbookMoving = false; arrived?.(); };
+      guestbookMoving = true;
+      pend = 0;
+      armed = false;
+      movedAt = performance.now();
+      if (animate && Math.abs(to - scrollY) > 1) {
+        go(to, ease, dur(to), finish);
+      } else {
+        cancelAnimationFrame(raf);
+        busy = false;
+        scrollTo({ top: to, behavior: "instant" });
+        finish();
+      }
+    };
     const move = dir => {
       const d = Math.sign(dir);
       if (!d) return;
@@ -3879,7 +4241,15 @@
     const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(shown)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (guestbookMoving) {
+        e.preventDefault();
+        lastWheel = movedAt = performance.now();
+        lastAbs = Math.abs(e.deltaY);
+        lastDir = Math.sign(e.deltaY) || lastDir;
+        return;
+      }
+      if (blocked(e.target)) return;
       e.preventDefault();
       const now = performance.now(), gap = now - lastWheel, a = Math.abs(e.deltaY), dir = Math.sign(e.deltaY);
       if (!dir) return;  // 휠 값 0(트랙패드 쓸기 처음 · 끝에 옴)은 몸짓으로 치지 않음 — 둘째 쓸기의 첫 0이 몸짓을 먹어 한 칸에서 멈추던 것(11/24)
@@ -3900,7 +4270,8 @@
       if (e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
       const dir = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) ? -1 : 0;
       if (!dir || (e.target instanceof Element && e.target.closest("button, a, summary") && e.key === " ")) return;
-      e.preventDefault(); move(dir);
+      e.preventDefault();
+      if (!guestbookMoving) move(dir);
     });
   })();
   // 넓은 창 시집 첫 화면의 숨긴 박물관 라벨(#home.scene .lab — 화면 읽기용으로만 남김) 안 링크 둘은 Tab에서 뺌: 보이지 않는 곳에 초점이 두 번 멈췄음(11/18 키보드 점검) · 라벨이 보이는 폭에선 되돌림
@@ -4010,7 +4381,7 @@
     paint();
   })();
   // 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im "이거 왼쪽에 있는 거 우리 랜딩페이지에 좀 넣어보자" → 시안 기준/브랜드 시안/랜딩목차시안_v1 'A 왼쪽 토스 꼴 (권장)'):
-  // 토스 실측 — 2px 막대(짧게 · 지금 칸만 먹) · 줄 12px · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름 · 칸 다섯(처음 · 소개 · 지금 · 기록 · 다음 페이지)
+  // 2px 막대(짧게 · 지금 칸만 먹) · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름
   // 넓은 창(1024~)에서만 · 첫 화면 사람 사진 위에서도 보이게 색 뒤집기(mix-blend difference) · 누르면 그 칸으로 · 키보드 초점도 올린 것과 같게
   (() => {
     const me = document.getElementById("me");
@@ -4100,9 +4471,18 @@
       dimmed = now;
     };
     const calm = () => { as.forEach(a => { a.style.removeProperty("--s"); a.classList.remove("hv"); }); nav.classList.remove("hov"); lab.classList.remove("on"); dimmed.forEach(e => e.classList.remove("si-dim")); dimmed = new Set(); };
+    const syncNav = () => {
+      nav.inert = nav.classList.contains("off") || !!mm?.classList.contains("vis");
+      if (nav.inert && nav.classList.contains("hov")) calm();
+    };
+    const navVisibility = new MutationObserver(syncNav);
+    navVisibility.observe(nav, { attributes: true, attributeFilter: ["class"] });
+    if (mm) navVisibility.observe(mm, { attributes: true, attributeFilter: ["class"] });
+    syncNav();
     nav.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
-      const r = nav.getBoundingClientRect(), row = r.height / as.length, yc = (e.clientY - r.top) / row;
+      const r = nav.getBoundingClientRect(), height = as[0].offsetHeight, row = (r.height - height) / (as.length - 1);
+      const yc = (e.clientY - r.top + (row - height) / 2) / row;
       wave(yc, Math.max(0, Math.min(as.length - 1, Math.floor(yc))));
     });
     // 마우스가 떠나면 늘 가라앉음 — 키보드로 옮긴 초점(:focus-visible)일 때만 남김(11/16 동원 "버튼을 누르고 이동한다음에 마우스를 다른 곳에 해도 저게 계속 튀어나와있네" — 누른 막대에 초점이 남아 있었음)
@@ -4130,6 +4510,20 @@
   (() => {
     const sec = document.getElementById("music"), dock = sec && sec.querySelector(".ma-dock");
     if (!dock) return;
+    const mobileDock = matchMedia("(max-width: 767px)");
+    const syncDockHeight = () => {
+      const height = mobileDock.matches && !dock.hidden ? dock.offsetHeight : 0;
+      if (height) H.style.setProperty("--dock-h", height + "px");
+      else H.style.removeProperty("--dock-h");
+    };
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(syncDockHeight);
+      observer.observe(dock);
+      OFF.push(() => observer.disconnect());
+    }
+    on(mobileDock, "change", syncDockHeight);
+    syncDockHeight();
+    OFF.push(() => H.style.removeProperty("--dock-h"));
     const au = dock.querySelector("audio"), rows = [...sec.querySelectorAll(".ma-ol li")];
     const btn = dock.querySelector(".mu-pl"), now = dock.querySelector(".ma-now"), cur = dock.querySelector(".ma-cur"), dur = dock.querySelector(".ma-dur"), seek = dock.querySelector(".ma-seek");
     const IC = { p: sec.dataset.icPlay, s: sec.dataset.icPause }, LB = { p: sec.dataset.play, s: sec.dataset.pause };
@@ -4179,7 +4573,7 @@
     const play = i => {
       if (i !== k) load(i);
       else if (!au.paused) { au.pause(); return; }
-      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); }
+      if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); syncDockHeight(); }
       const p = au.play(); if (p && p.catch) p.catch(() => paint());
     };
     rows.forEach((r, i) => r.addEventListener("click", e => { if (e.target.closest("a")) return; play(i); }));

@@ -333,6 +333,22 @@
         "hue": 37.3,
         "sat": 0.453,
         "lum": 0.459
+      },
+      "alt": "파란 벽에 걸린 첼로 연주자 포스터를 보는 관람객",
+      "en": {
+        "alt": "A visitor looking at a poster of a cellist on a blue gallery wall"
+      },
+      "ja": {
+        "alt": "青い壁に掛かったチェロ奏者のポスターを見る来場者"
+      },
+      "es": {
+        "alt": "Una persona observa un cartel de una violonchelista en una pared azul"
+      },
+      "fr": {
+        "alt": "Une personne regarde une affiche de violoncelliste accrochée à un mur bleu"
+      },
+      "ru": {
+        "alt": "Посетитель смотрит на плакат с виолончелисткой на синей стене выставочного зала"
       }
     },
     {
@@ -346,6 +362,22 @@
         "hue": 39.4,
         "sat": 0.967,
         "lum": 0.467
+      },
+      "alt": "꽃과 정원 사진이 걸린 벽 앞을 지나가는 관람객",
+      "en": {
+        "alt": "A visitor walking past a wall of flower and garden photographs"
+      },
+      "ja": {
+        "alt": "花や庭の写真が並ぶ壁の前を歩く来場者"
+      },
+      "es": {
+        "alt": "Una persona pasa ante una pared con fotografías de flores y jardines"
+      },
+      "fr": {
+        "alt": "Une personne passe devant un mur couvert de photos de fleurs et de jardins"
+      },
+      "ru": {
+        "alt": "Посетитель проходит мимо стены с фотографиями цветов и садов"
       }
     },
     {

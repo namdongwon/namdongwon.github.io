@@ -66,6 +66,9 @@
     tx = e.clientX; ty = e.clientY;
     if (!seen) { x = tx; y = ty; seen = true; }
     const t = e.target instanceof Element ? e.target : null;
+    // 12/16 동원 '팝업 나오면 마우스 포인트가 안 보이는데' — 모달 <dialog>는 맨 위 층이라 body의 점이 가려짐 → 팝업 위에선 점을 그 안으로
+    const host = (t && t.closest("dialog[open]")) || document.body;
+    if (dot.parentNode !== host) host.appendChild(dot);
     const f = t && t.closest(TEXT);  // 글 칸 위 — 점이 같은 반전의 가는 세로 막대(I빔)로 바뀜 · 높이는 그 칸 글자 크기(11/10 동원 "지금 마우스 포인터와 매칭되게")
     if (f !== fld) { fld = f; dot.classList.toggle("tx", !!f); if (f) dot.style.setProperty("--tx-h", Math.round(parseFloat(getComputedStyle(f).fontSize) * 1.15) + "px"); }
     const sl = drag && (e.buttons & 1) && !getSelection().isCollapsed;  // 글을 드래그해 고르는 동안 — 글 칸처럼 막대 · 높이는 밑 글자 크기(11/10 동원 "드래그 할 때도 계속 점이거든? 글칸커서처럼")
@@ -85,7 +88,7 @@
   addEventListener("pointerdown", (e) => {
     if (ctx && e.button !== 2) unctx();
     if (e.pointerType === "mouse" && e.button === 2) { toctx(e); return; }  // 오른쪽 단추 — 파동 · 눌림 없이 바로 기본 화살표(위 toctx)
-    if (calm()) return;
+    if (calm() || (e.target instanceof Element && e.target.closest(".gbf .agree"))) return;
     const r = document.createElement("span");
     r.className = "rip"; r.setAttribute("aria-hidden", "true");
     r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
@@ -94,6 +97,8 @@
     if (dot && e.pointerType === "mouse") dot.classList.add("dn");
     drag = e.pointerType === "mouse" && e.button === 0 && !(e.target instanceof Element && e.target.closest(LINK + "," + TEXT));
   }, { passive: true });
+  // 팝업이 닫히면 점을 바로 body로(닫힌 팝업 안에 남으면 마우스를 움직일 때까지 안 보임) — close는 위로 안 올라와 capture로
+  document.addEventListener("close", (e) => { if (dot && e.target instanceof Element && e.target.contains(dot)) document.body.appendChild(dot); }, true);
   const unink = () => { if (ink) { ink.classList.remove("cur-ink"); ink = null; } };
   addEventListener("pointerup", () => { drag = false; if (dot) dot.classList.remove("dn", "sl"); }, { passive: true });
   // 11/22 동원 "페이지 넘길 때 … 운영은 튀는데 스테이징은 안 튀어" — 메뉴 위 작은 점(main.js .dt)이 누른 메뉴 위로 튀어 앉는 자리가 바로 마우스 밑이라
