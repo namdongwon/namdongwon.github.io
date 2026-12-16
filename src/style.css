@@ -2458,7 +2458,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx-ink{position:absolute;inset:0;z-index:0;background:var(--gx-end);opacity:0;pointer-events:none;transition:opacity 1s ease}
 .gx[data-mode="end"] .gx-ink{opacity:1}
 .gx-stage{display:grid;grid-template-areas:"s";place-items:center;min-height:calc(100svh - var(--top,64px) - 160px);padding:22px 0 44px}
-#guestbook[data-worker] .gx-stage{min-height:calc(100svh - var(--top,56px));padding-block:24px;align-items:center}
+#guestbook[data-worker] .gx-stage{min-height:calc(100svh - var(--top,56px));padding-block:24px calc(24px + var(--top,56px));align-items:center}  /* 12/16 동원 '좀 아래로 내려가 보여' — 머리 메뉴 아래 영역이 아니라 창 전체의 가운데(아래 여백을 머리 메뉴 높이만큼 더 둠) */
 #guestbook[data-worker] .gx-inv{padding-block:8px}
 .gx-stage>*{grid-area:s}
 .gx-src{list-style:none;margin:22px 0 0;padding:0}  /* 스크립트가 없으면 실린 글 목록 그대로 */
