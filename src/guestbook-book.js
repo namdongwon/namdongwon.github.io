@@ -272,7 +272,8 @@
 
     function slotsForPosts() {
       slots = posts.map((post, i) => ({ kind: "post", post, folio: i + 1 }));
-      if (!slots.length) slots.push({ kind: "waiting", folio: 1 });
+      // 0편 — 넓은 창은 빈 왼쪽 + 오른쪽 '글 남기기' · 휴대폰(한 쪽)은 첫 쪽에 바로 '글 남기기'(12/16 — 빈 종이만 먼저 보였음)
+      if (!slots.length && step() === 2) slots.push({ kind: "waiting", folio: 1 });
       const written = slots.length;
       if (step() === 2 && written % 2 === 0) slots.unshift(null);
       slots.push({ kind: "write", folio: written + 1 });
