@@ -2545,8 +2545,8 @@ def render(site, poem, videos, photos, lang="ko"):
     bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
               f'<p class="bcap"><span>{t("bx_backcap")}</span></p>'  # 12/13 동원 "뒤표지 책등은 왼쪽 위에 … (시집)은 빼도 되지"
               
-              f'<div class="obj" aria-hidden="true"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
-              f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></div>'
+              f'<button type="button" class="obj" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
+              f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></button>'
               f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'

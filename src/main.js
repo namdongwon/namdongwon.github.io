@@ -4397,6 +4397,114 @@
     paint();
     if (document.fonts) document.fonts.ready.then(ask);  // 글꼴이 오면 탭 폭이 달라짐 — 밑줄 다시 맞춤
   })();
+  // 12/17 동원 '넣어' — 시집 뒤표지를 누르면 입체 책이 떠오르고 끌어서 돌려 봄(시안 기준/브랜드 시안/시집_입체책팝업_시안_v1.mp4)
+  (() => {
+    const open = document.querySelector("#bookcard button.obj");
+    if (!open || typeof HTMLDialogElement !== "function") return;
+    const thumb = open.querySelector("img.bk");
+    let dlg = null, stage, box, shade, raf = 0, P = 0, ry = 180, rx = 0, ryT = 180, rxT = 0, spin = 0, anim = null, drag = null, BW = 0, BH = 0;
+    const still = () => reduce || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mix = (a, b, k) => a + (b - a) * k, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const size = () => {
+      BW = Math.max(120, Math.round(Math.min(360, innerWidth * 0.62, (innerHeight - 230) * 128 / 188)));
+      BH = Math.round(BW * 188 / 128);
+      box.style.setProperty("--w", BW + "px"); box.style.setProperty("--h", BH + "px"); box.style.setProperty("--t", Math.round(BW * 9 / 128) + "px");
+    };
+    const render = () => {
+      const a = thumb.getBoundingClientRect();
+      const x = mix(a.left + a.width / 2, innerWidth / 2, P), y = mix(a.top + a.height / 2, innerHeight / 2 - 6, P), s = mix(a.height / BH, 1, P);
+      stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+      box.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      shade.style.cssText = `width:${BW * s * 1.06}px;height:${BW * s * 0.12}px;transform:translate(${x - BW * s * 0.53}px,${y + BH * s / 2 + 6}px);opacity:${P}`;
+    };
+    const loop = now => {
+      raf = 0;
+      let more = !!drag;
+      if (anim) {  // 떠오르기 · 돌아가기
+        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.back ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+        P = mix(anim.p0, anim.p1, u); ry = ryT = mix(anim.ry0, anim.ry1, u); rx = rxT = mix(anim.rx0, 0, u);
+        if (k < 1) more = true; else { const done = anim.done; anim = null; if (done) done(); }
+      } else if (!drag) {
+        if (Math.abs(spin) > 0.05) { ryT += spin; spin *= 0.93; more = true; } else spin = 0;  // 놓은 뒤 잠깐 더 돎
+        ry += (ryT - ry) * 0.22; rx += (rxT - rx) * 0.22;
+        if (Math.abs(ryT - ry) + Math.abs(rxT - rx) > 0.05) more = true; else { ry = ryT; rx = rxT; }
+      }
+      if (dlg && dlg.open) { render(); if (more) kick(); }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const fly = (p1, ry1, back, done) => {
+      spin = 0;
+      if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
+      anim = { t0: performance.now(), ms: back ? 500 : 650, p0: P, p1, ry0: ry, ry1, rx0: rx, back, done }; kick();
+    };
+    const finish = () => { thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = ""; }); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
+    const close = () => {
+      if (!dlg || !dlg.open || (anim && anim.back)) return;
+      dlg.classList.remove("on");
+      fly(0, 180 + 360 * Math.round((ry - 180) / 360), true, () => { dlg.close(); finish(); });  // 가까운 뒤표지 쪽으로 돌며 제자리로
+    };
+    const build = () => {
+      dlg = document.createElement("dialog");
+      dlg.className = "bk3";
+      dlg.setAttribute("aria-modal", "true");  // 시집 페이지의 한 칸씩 넘김이 뒤에서 움직이지 않게
+      dlg.setAttribute("aria-label", uiText("bk3_open", "책 돌려 보기"));
+      const mk = (tag, cls, txt) => { const x = document.createElement(tag); x.className = cls; if (txt) x.textContent = txt; return x; };
+      const dim = mk("div", "bk3-dim"), x = mk("button", "bk3-x", "×"), tt = mk("p", "bk3-tt"), h = mk("p", "bk3-h");
+      shade = mk("div", "bk3-sh"); stage = mk("div", "bk3-stage"); box = mk("div", "bk3-box");
+      ["f", "b", "s", "e", "t", "u"].forEach(c => box.append(mk("i", c)));
+      stage.append(box);
+      x.type = "button"; x.setAttribute("aria-label", uiText("bk3_close", "닫기"));
+      const name = document.getElementById("bx-bt");
+      tt.textContent = name ? name.innerText.replace(/[『』«»“”]/g, "").trim() : "";
+      h.textContent = matchMedia("(hover: hover) and (pointer: fine)").matches ? uiText("bk3_hint", "끌어서 돌려 보세요 · ← → 키 · Esc 닫기") : uiText("bk3_swipe", "손가락으로 밀어 돌려 보세요");
+      dlg.append(dim, shade, stage, x, tt, h);
+      document.body.append(dlg);
+      x.addEventListener("click", close);
+      dlg.addEventListener("cancel", e => { e.preventDefault(); close(); });
+      dlg.addEventListener("close", finish);
+      dlg.addEventListener("wheel", e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+      dlg.addEventListener("keydown", e => {
+        if (e.key === "Escape" || e.key === "Tab" || e.key === "Enter" || e.key === " ") { e.stopPropagation(); return; }
+        const d = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
+        e.stopPropagation();
+        if (!d || anim) return;
+        e.preventDefault(); spin = 0; ryT += d[0]; rxT = clamp(rxT + d[1], -35, 35); kick();
+      });
+      dlg.addEventListener("pointerdown", e => {
+        if (e.button || anim || e.target === x) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ry, rx, last: e.clientX, moved: false, out: e.target === dim };
+        spin = 0; dlg.setPointerCapture(e.pointerId); dlg.classList.add("drag");
+      });
+      dlg.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+        ry = ryT = drag.ry + dx * 0.5; rx = rxT = clamp(drag.rx - dy * 0.3, -35, 35);
+        spin = still() ? 0 : clamp((e.clientX - drag.last) * 0.5, -14, 14); drag.last = e.clientX;
+        kick();
+      });
+      const up = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const tap = !drag.moved && drag.out && e.type === "pointerup";
+        drag = null; dlg.classList.remove("drag");
+        if (tap) close(); else kick();  // 책 밖 빈 곳을 그냥 누르면 닫힘
+      };
+      dlg.addEventListener("pointerup", up);
+      dlg.addEventListener("pointercancel", up);
+    };
+    open.addEventListener("click", () => {
+      if (!dlg) build();
+      if (dlg.open) return;
+      size(); P = 0; ry = ryT = 180; rx = rxT = 0;
+      dlg.showModal();
+      thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = "hidden"; });
+      render();
+      void dlg.offsetWidth; dlg.classList.add("on");
+      fly(1, 180, false);
+    });
+    addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
+    OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
+  })();
   // 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im "이거 왼쪽에 있는 거 우리 랜딩페이지에 좀 넣어보자" → 시안 기준/브랜드 시안/랜딩목차시안_v1 'A 왼쪽 토스 꼴 (권장)'):
   // 2px 막대(짧게 · 지금 칸만 먹) · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름
   // 넓은 창(1024~)에서만 · 첫 화면 사람 사진 위에서도 보이게 색 뒤집기(mix-blend difference) · 누르면 그 칸으로 · 키보드 초점도 올린 것과 같게
