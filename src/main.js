@@ -4105,17 +4105,12 @@
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
       }
       if (guestbook) {
-        const bar = document.querySelector("header.top");
-        const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-        // 마우스 기기는 올릴 때도 띠를 숨겨요. 포인터나 초점으로 띠가 열려 있으면 그 높이를 비워요.
-        const shown = bar && !bar.classList.contains("hide") && (scrollY > 120 || bar.contains(document.activeElement));
-        const inset = fine ? (shown ? topH() : 0) : th;
-        const top = at(guestbook), head = top - inset, height = guestbook.offsetHeight;
-        s.push([head, ""]);
-        // 낮은 창에서도 책 아랫부분과 페이지 단추를 바닥글 전에 볼 수 있게 해요.
+        // The book scene reserves its own header space only while the header is visible.
+        const top = at(guestbook), height = guestbook.offsetHeight;
+        s.push([top, ""]);
         if (height > innerHeight) {
-          const bottom = top + height - innerHeight, step = Math.max(1, innerHeight - inset);
-          for (let y = head + step; y < bottom; y += step) s.push([y, ""]);
+          const bottom = top + height - innerHeight;
+          for (let y = top + innerHeight; y < bottom; y += innerHeight) s.push([y, ""]);
           s.push([bottom, ""]);
         }
       }
@@ -4176,7 +4171,7 @@
     };
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
     scrollGuestbook = (element, animate, arrived) => {
-      const padding = parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
+      const padding = element === guestbook ? 0 : parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
       const to = element ? Math.max(0, element.getBoundingClientRect().top + scrollY - padding) : 0;
       const finish = () => { guestbookMoving = false; arrived?.(); };
       guestbookMoving = true;
