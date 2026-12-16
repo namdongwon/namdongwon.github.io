@@ -2229,9 +2229,20 @@
       gbf.addEventListener("reset", () => { snap = ""; dSet(""); back.hidden = true; });
     }
     if (gbTa && gbCnt) {
+      // 12/16 동원 '150자까지인데 151자까지 써진다' — 한글 조합 중에는 브라우저의 maxlength가 늦게 걸림 → 넘는 순간 조합을 끝내고 잘라냄
+      const limit = +gbTa.getAttribute("maxlength") || 0;
+      const clip = () => {
+        if (!limit || gbTa.value.length <= limit) return;
+        const typing = document.activeElement === gbTa, at = gbTa.selectionStart;
+        if (typing) gbTa.blur();  // 조합을 끝내야 잘라낸 글자가 다시 들어오지 않음
+        const end = /[\uD800-\uDBFF]/.test(gbTa.value[limit - 1]) ? limit - 1 : limit;  // 그림 글자를 반으로 자르지 않게
+        gbTa.value = gbTa.value.slice(0, end);
+        if (typing) { gbTa.focus({ preventScroll: true }); const p = Math.min(at, end); gbTa.setSelectionRange(p, p); }
+      };
       const n = gbCnt.querySelector("span"), count = () => {
+        clip();
         n.textContent = gbTa.value.length.toLocaleString(H.lang);
-        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
+        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", limit > 0 && gbTa.value.length >= limit - 15); }  // E — 비어 있으면 남기기 꺼짐 · 끝 15자부터 숫자가 먹
       };
       gbTa.addEventListener("input", count);
       gbf.addEventListener("reset", () => setTimeout(count));
