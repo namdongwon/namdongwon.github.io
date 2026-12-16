@@ -1923,18 +1923,23 @@ html.sr-on .bt,html.mnu-on .bt,html.pv-on .bt{visibility:hidden}
 }
 
 /* 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im → 시안 랜딩목차시안_v1 'A 왼쪽 토스 꼴' · 같은 날 토스 다시 실측으로 맞춤): 막대 2px · 16px을 평소 .35배(약 5.6px — 11/16 동원 "이전 크기가 더 좋은 거 같아" · 토스 40px 꼴은 되돌림) ·
-   누르는 줄 24px · 줄 사이 4px · 지금 칸 · 가리킨 칸은 먹 · 나머지 옅게 · 올리면 종 모양 물결(main.js가 --s) · 이름 12.5px 굵게 · 흰 막대 + difference · 넓은 창(1024~)만 */
+   마우스 줄 12px · 터치 줄 24px와 간격 4px · 지금 칸 · 가리킨 칸은 먹 · 나머지 옅게 · 올리면 종 모양 물결(main.js가 --s) · 이름 12.5px 굵게 · 흰 막대 + difference · 넓은 창(1024~)만 */
 .si,.si-l{display:none}
 @media (min-width:1024px){
-  .si{display:flex;flex-direction:column;gap:4px;position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:40;color:#fff;mix-blend-mode:difference}
-  .si a{display:block;position:relative;width:44px;height:24px;color:inherit;outline:0}
+  .si{display:flex;flex-direction:column;position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:40;color:#fff;mix-blend-mode:difference}
+  .si a{display:block;position:relative;width:44px;height:12px;color:inherit;outline:0}
   .si .b{position:absolute;inset:0 auto 0 0;margin:auto 0;width:16px;height:2px;background:currentColor;opacity:.3;transform-origin:0 50%;transform:scaleX(var(--s,.35));transition:transform .12s ease-out,opacity .3s}
   .si a.on .b,.si a.hv .b,.si a:focus-visible .b{opacity:1}
-  .si-l{display:block;position:fixed;left:44px;top:50%;z-index:41;transform:translateY(-50%);padding:4px 8px;color:var(--ink);font:600 12.5px/1.3 var(--sans);letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .18s,top .18s ease-out;pointer-events:none}
+  .si-l{display:block;position:fixed;left:44px;top:50%;z-index:41;transform:translateY(-50%);padding:4px 8px;color:var(--ink);font:600 12.5px/1.3 var(--sans);letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .18s,top .18s ease-out,color .18s;pointer-events:none}
   .si-l.on{opacity:1}
+  .si-l.dk{color:#fff}  /* 12/15 동원 — 어두운 바탕 위에선 흰 글자(main.js darkBehind) */
   .si-dim{opacity:.1!important;transition:opacity .18s!important}  /* 이름 줄과 겹친 쪽 글 — 올린 동안만(main.js dim) */
   html.sr-on .si,html.mnu-on .si,html.pv-on .si,html.sr-on .si-l{visibility:hidden}  /* 찾기 · 메뉴 · 사진 창이 열리면 숨김 */
   .si{transition:opacity .15s}.si.off{opacity:0;pointer-events:none}  /* 11/24 소개 허브 — 연혁 구간은 왼쪽 연도 롤이 칸 표시 몫(main.js) */html:has(.mm.vis) :is(.si,.si-l){opacity:0!important;pointer-events:none}  /* 맨 위 메뉴 펼침(.mm.vis)이 열려도 숨김 — 칸 표시(z 40)가 메뉴 판(z 30)을 뚫고 보였음(11/18 동원 "gnb 나오면 왼쪽에 저거 5개 있는건 가려져야하지않나?") */
+}
+@media (min-width:1024px) and (pointer:coarse) and (hover:none){
+  .si{gap:4px}
+  .si a{height:24px}
 }
 @media (prefers-reduced-motion:reduce){.si .b,.si-l{transition:none}}
 
