@@ -2450,13 +2450,15 @@ main>#me.hub{display:block;padding:0 0 64px}
 main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(--ink)}
 .gx .h2{color:var(--ink)}
 :root:has(.gx[data-mode="end"]) .fog{opacity:0!important}  /* 끝 화면(먹) 위에 흰 안개 띠가 겹치지 않게 */
-.gx>.label,.gx>.l,.gx-stage{position:relative;z-index:1}
-.gx>.label,.gx .h2,.gx .lead{transition:color .9s ease}
+.gx>.l,.gx-stage{position:relative;z-index:1}
+.gx .h2,.gx .lead{transition:color .9s ease}
 .gx .h2{margin-top:12px;font:400 24px/1.3 var(--serif);letter-spacing:-.01em}
 .gx .lead{margin-top:8px;font:300 12.5px/1.7 var(--sans);color:var(--faint);word-break:keep-all}
 .gx-ink{position:absolute;inset:0;z-index:0;background:var(--gx-end);opacity:0;pointer-events:none;transition:opacity 1s ease}
 .gx[data-mode="end"] .gx-ink{opacity:1}
 .gx-stage{display:grid;grid-template-areas:"s";place-items:center;min-height:calc(100svh - var(--top,64px) - 160px);padding:22px 0 44px}
+#guestbook[data-worker] .gx-stage{min-height:calc(100svh - var(--top,56px));padding-block:24px;align-items:center}
+#guestbook[data-worker] .gx-inv{padding-block:8px}
 .gx-stage>*{grid-area:s}
 .gx-src{list-style:none;margin:22px 0 0;padding:0}  /* 스크립트가 없으면 실린 글 목록 그대로 */
 .gx-src li{padding:16px 0;border-top:1px solid var(--rule)}.gx-src li:last-child{border-bottom:1px solid var(--rule)}
@@ -2676,8 +2678,6 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
 /* 12/16 모바일 반응형 통합 시안 — 방명록 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
 @media (max-width:767px){
   main>#guestbook.gx{padding-left:var(--mpad-l);padding-right:var(--mpad-r)}
-  /* 꼬리표 — 11px → 14px */
-  #guestbook.gx>.label{margin-top:16px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em}
   /* 무대 — 600px 고정 최소 높이 → 내용만큼(빈 흰 구간 줄임) · 첫 화면에 바닥글이 비치지 않게는 화면 높이 기준 */
   #guestbook .gx-stage{grid-template-columns:minmax(0,1fr);min-height:calc(100svh - var(--top,56px) - 120px);padding:24px 0 40px}  /* 12/16 QA — 일본어 안내의 최소 내용 폭이 입력 칸까지 밀지 않게 */
   #guestbook .gx-inv{padding-top:clamp(24px,6svh,56px)}

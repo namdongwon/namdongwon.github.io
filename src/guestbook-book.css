@@ -183,7 +183,7 @@ body.gb3-reading .fog { opacity:0!important; }
   outline:2px solid #333; outline-offset:3px;
 }
 .gb3-dialog {
-  width:min(380px,calc(100% - 34px)); padding:24px; border:1px solid #b2b2b2; border-radius:5px;
+  width:min(380px,calc(100% - 34px)); margin:auto; padding:24px; border:1px solid #b2b2b2; border-radius:5px;
   background:#fafafa; color:#252525;
 }
 .gb3-dialog::backdrop { background:#0007; }
@@ -207,6 +207,13 @@ body.gb3-reading .fog { opacity:0!important; }
   --tool-band:#464646; --tool-tip:linear-gradient(#dbdbdb,#606060); --tool-clip:#ddd;
 }
 
+@media(min-width:720px) {
+  .gb3 { --book-width:calc(var(--leaf-height) * 1120 / 506); }
+  .gb3-exhibit { --table-width:calc(var(--book-width) + 140px); }
+  .gb3-pages { height:auto; aspect-ratio:1120 / 506; grid-template-rows:minmax(0,1fr); }
+  .gb3-leaf, .gb3-measure { height:100%; min-height:0; }
+  .gb3-writing-tool { right:max(clamp(18px,6.3vw,94px),calc((100% - var(--book-width)) / 2)); }
+}
 @media(max-width:719px) {
   .gb3 {
     --exhibit-max:586px; --leaf-max:472px;

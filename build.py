@@ -2968,7 +2968,6 @@ def render(site, poem, videos, photos, lang="ko"):
         "music": music_sec(),
         "guestbook": f"""  <section id="guestbook" class="gx" data-mode="{"read" if gbook and not worker else "empty"}"{" data-one" if len(gbook) == 1 and not worker else ""}{" data-worker" if worker else ""} aria-labelledby="guestbook-t">
     <div class="gx-ink" aria-hidden="true"></div>
-    <p class="label">{t("gb_title")}</p>
     <h2 class="sr" id="guestbook-t">{t("gb_h")}</h2>
     {guest}
   </section>
