@@ -2602,7 +2602,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx .gx-pw .msg{margin:0;min-height:0;font:inherit;letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
 /* 12/16 동원 'A안 토스트로' — 남기는 중 표시: 화면 아래 토스트(원이 차고 → 체크). 진행하는 동안 단추 아래 글은 화면에서만 숨김(읽어 주기는 그대로) */
 .gx .gx-pw:is([data-gb3-progress],[data-gb3-toasted]) .msg{opacity:0}
-.gb3-toast{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:9px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:7px 16px 7px 10px;border-radius:20px;background:var(--ink);color:var(--bg);font:500 13.5px/1.35 var(--sans);word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translate(-50%,16px);transition:opacity .24s ease,transform .36s cubic-bezier(.22,1,.36,1)}
+.gb3-toast{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:9px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:9px 16px 9px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font:500 13.5px/1.35 var(--sans);word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translate(-50%,16px);transition:opacity .24s ease,transform .36s cubic-bezier(.22,1,.36,1)}
 .gb3-toast.on{opacity:1;transform:translate(-50%,0)}
 .gb3-toast svg{flex:none;width:20px;height:20px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .gb3-toast .track{stroke:currentColor;stroke-opacity:.3}
