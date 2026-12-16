@@ -3128,10 +3128,7 @@ main>section#video.vx{display:block;padding:0;--vx-pad:20px;--vx-ct:var(--top);-
 /* 스틸 — 한 장씩 넘어가는 띠(지금 장만 컬러) */
 .vx .st-head{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
 .vx .st-head h3{margin:22px 0 0;font:400 28px/1.2 var(--serif);letter-spacing:-.01em}
-.vx .st-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:22px}
-.vx .st-auto{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:inherit;cursor:pointer}
-.vx .st-auto:disabled{color:var(--muted);cursor:default}
-.vx .st-auto:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.vx .st-ctl{display:flex;align-items:center;gap:22px}
 .vx .st-cnt{display:flex;align-items:baseline;gap:6px;margin:0;font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums}
 .vx .st-cnt .roll{height:30px}.vx .st-cnt .roll>span>i{height:30px;line-height:30px}
 .vx .st-cnt small{font:300 13px/1 var(--sans);color:var(--faint)}
@@ -3401,8 +3398,8 @@ html:not(.js) .vx-reel .vx-stg{position:relative;top:auto;height:auto;min-height
 
   /* ── 3. 장 안 — 라벨 11~12.5px → 14px · 본문 15px 가는 글 → 16px 보통 굵기 ── */
   .vx-cp{padding-top:56px}
-  .vx .lab{gap:10px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em;color:var(--muted)}
-  .vx .lab b{font-size:var(--m-14);color:var(--muted)}
+  .vx .lab:not(:where(#v-stills *)){gap:10px;font-size:var(--m-14);line-height:1.4;letter-spacing:.08em;color:var(--muted)}
+  .vx .lab:not(:where(#v-stills *)) b{font-size:var(--m-14);color:var(--muted)}
   .vx .intro .lead{font-size:clamp(20px,5.6vw,22px);line-height:1.6;word-break:keep-all}
   .vx .intro .two{margin-top:24px;font:400 var(--m-16)/1.7 var(--sans);color:var(--muted);word-break:keep-all}
   .vx .meta{margin-top:36px}
@@ -3421,8 +3418,7 @@ html:not(.js) .vx-reel .vx-stg{position:relative;top:auto;height:auto;min-height
   .vx .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;background-position:0 calc(100% - 10px);font-size:var(--m-15)}
 
   /* 스틸 — 설명 12.5px → 14px · 점 22×16px → 44×44px(선 모양은 그대로) */
-  .vx .st-head h3{font-size:clamp(26px,7vw,28px);line-height:1.3}
-  .vx .st-cnt small{font-size:var(--m-14);color:var(--muted)}
+  #v-stills{--vx-pad:20px;padding-top:64px}
   .vx .sl .cp3{flex-direction:column;gap:2px;font-size:var(--m-14);line-height:1.5;color:var(--muted)}
   .vx .st-pg{max-width:none;margin-right:var(--vx-pad)}
   .vx .dots{gap:0;margin:6px 0 0 -11px}
@@ -3550,7 +3546,7 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
 .rca-cta a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .rca-cta .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:rca-breathe 2.4s ease-in-out infinite}
 @keyframes rca-breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
-.rca-note{margin:12px 0 0;font:400 14px/1.5 var(--sans);color:var(--ink);--d:.3}
+.rca-note{margin:12px 0 0;font:400 14px/1.5 var(--sans);color:var(--faint);--d:.3}
 .rca-top{display:inline-flex;align-items:center;gap:8px;margin-top:56px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);font:400 14px/1.5 var(--sans);text-decoration:none;--d:.42;transition:border-color .2s ease,color .2s ease,transform .15s ease,box-shadow .2s ease}
 @media (hover:hover){.rca-top:hover{border-color:var(--ink);color:var(--ink);box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}}
 .js .rca-top:active{transform:scale(.97)}
@@ -3575,12 +3571,14 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   .rca-grid{display:grid;grid-template-columns:470px 1fr;align-items:center;width:min(1200px,100% - 128px);height:100%;padding:var(--top) 0 0}
   .rca-h2{margin:16px 0 36px;font-size:clamp(40px,3.6vw,52px);line-height:1.2}
   .rca-feats{border-bottom:1px solid var(--rule)}
-  .js .rca-feat,.rca-feat{margin:0;border-top:1px solid var(--rule);opacity:1;transform:none;filter:none}
+  .js .rca-feat,.rca-feat{margin:0;border-top:1px solid var(--rule);opacity:.2;transform:none;filter:none;transition:opacity .3s ease}
+  .js .rca-feat.in{opacity:.2}
+  .rca-feat.on,.js .rca-feat.on{opacity:1}
+  @media (hover:hover){.rca-feat:not(.on):hover{opacity:.5}}
   .rca-fs{display:none}
   .rca-fh{padding:20px 0 16px;pointer-events:auto;cursor:pointer}
   .js .rca-fh:active{transform:scale(.99)}
   .rca-fh .h{font-size:22px}
-  .rca-feat.on .rca-fh .h{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
   .rca-fb{grid-template-rows:0fr}
   .rca-feat.on .rca-fb,html:not(.js) .rca-fb{grid-template-rows:1fr}
   .rca-fi{padding-left:36px}
@@ -3672,6 +3670,10 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   .rca .rv,.rca .hero-phone,.rca-feat{opacity:1!important;transform:none!important;filter:none!important}
   .rca-panel{clip-path:none}
 }
+@media (min-width:768px){
+  :root[data-motion="reduce"] .rca-feat:not(.on){opacity:.2!important}
+}
+@media (min-width:768px) and (prefers-reduced-motion:reduce){.rca-feat:not(.on){opacity:.2!important}}
 
 /* 12/16 모바일 반응형 통합 시안 — 로코코 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
 @media (max-width:767px){
@@ -3719,7 +3721,7 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   .rca-tr h4{font-size:clamp(23px,6.4vw,26px)}
   .rca-tr p{max-width:24em;font-size:var(--m-16);line-height:1.7;word-break:keep-all}
 
-  /* ── 4. 끝 판 — 안내 글 대비 4.47 → 4.5↑ · 맨 위로 39 → 44px ──────────────────────── */
+  /* ── 4. 끝 판 — 맨 위로 39 → 44px ─────────────────────────────────────────── */
   .rca-panel{padding:72px var(--mpad) 80px}
   .rca-et{font-size:clamp(34px,9.6vw,42px)}
   .rca-note{font-size:var(--m-15)}

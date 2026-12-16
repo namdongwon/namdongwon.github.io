@@ -3043,8 +3043,8 @@
     }
     // ④ 스틸 띠
     const trk = q(".trk2"), sls = qa(".sl"), dts = qa(".dots button"), stRoll = q(".st-cnt .roll"), stPg = q(".st-pg i"), strip2 = q(".strip2");
-    const stills = q("#v-stills"), autoButton = q(".st-auto");
-    let si = 0, auto = 0, stIn = false, stHov = false, stPaused = false;
+    const stills = q("#v-stills");
+    let si = 0, auto = 0, stIn = false, stHov = false;
     const goS = (i, user) => {
       if (!sls.length) return;
       si = (i + sls.length) % sls.length;
@@ -3059,27 +3059,21 @@
       clearTimeout(auto);
       if (!stPg) return;
       stPg.classList.remove("run"); void stPg.offsetWidth;
-      if (dead || calm() || document.hidden || !stIn || stHov || stPaused || stills?.contains(document.activeElement)) return;
+      if (dead || calm() || document.hidden || !stIn || stHov || stills?.contains(document.activeElement)) return;
       stPg.classList.add("run");
       auto = setTimeout(() => { if (!dead && !calm()) goS(si + 1, true); }, 4200);
     };
-    if (stills && autoButton) {
-      const updateMotion = () => { autoButton.disabled = calm(); startAuto(); };
-      autoButton.hidden = false;
-      autoButton.addEventListener("click", () => {
-        stPaused = !stPaused;
-        autoButton.textContent = stPaused ? autoButton.dataset.resume : autoButton.dataset.pause;
-        startAuto();
-      });
+    if (stills) {
       stills.addEventListener("focusin", startAuto);
       stills.addEventListener("focusout", () => queueMicrotask(startAuto));
-      stills.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
-      stills.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
+      strip2?.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
+      strip2?.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
       docOn("visibilitychange", startAuto);
-      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", updateMotion);
-      new MutationObserver(updateMotion).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
-      OFF.push(() => clearTimeout(auto));
-      updateMotion();
+      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", startAuto);
+      const motionObserver = new MutationObserver(startAuto);
+      motionObserver.observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+      OFF.push(() => { motionObserver.disconnect(); clearTimeout(auto); });
+      startAuto();
     }
     if (strip2 && "IntersectionObserver" in window) new IntersectionObserver(es => { stIn = es[0].isIntersecting; startAuto(); }, { threshold: .45 }).observe(strip2);
     const sp = q(".arw.sp"), sn = q(".arw.sn");

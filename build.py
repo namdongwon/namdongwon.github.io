@@ -2031,8 +2031,7 @@ def render(site, poem, videos, photos, lang="ko"):
       <p class="cap2 r"><span>{t("vx_film_cap")}</span><a class="lnk" href="{e(ch["url"])}" target="_blank" rel="noopener">{e(handle)} <span aria-hidden="true">↗</span></a></p></section>
     <section class="vx-cp" id="v-stills" aria-labelledby="v-stills-t"><div class="st-head"><div><p class="lab r"><b>03</b><span>{chaps[2]}</span></p><h3 class="r" id="v-stills-t">{t("vx_stills_h", n=n_st)}</h3></div>
       <div class="st-ctl r"><p class="st-cnt" aria-hidden="true"><span class="roll"><span>{"".join(f"<i>{k:02d}</i>" for k in range(1, n_st + 1))}</span></span><small>/ {n_st:02d}</small></p>
-        <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button>
-        {f'<button type="button" class="st-auto" data-pause="{t("vx_still_pause")}" data-resume="{t("vx_still_resume")}" hidden>{t("vx_still_pause")}</button>' if n_st > 1 else ""}</div></div>
+        <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button></div></div>
       <div class="strip2 r"><div class="trk2">{strip}</div></div><div class="st-pg"><i></i></div><div class="dots" role="group" aria-label="{snav[2]}">{dots}</div></section>
     <section class="vx-cp" id="v-credits" aria-labelledby="v-cred-t"><div class="cred"><h3 class="r" id="v-cred-t">{chaps[3]}<small>{cred_s}</small></h3><dl>{cred_dl}</dl></div>
       <div class="pn"><span>{pn[0]}</span><a href="#v-next" data-go="4">{pn[1]} <i aria-hidden="true">→</i></a></div></section>

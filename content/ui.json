@@ -3589,22 +3589,6 @@
     "fr": "Français (version en vigueur)",
     "ru": "Русский (действующая редакция)"
   },
-  "vx_still_pause": {
-    "ko": "자동 넘김 멈추기",
-    "en": "Pause slideshow",
-    "ja": "自動切り替えを一時停止",
-    "es": "Pausar la presentación",
-    "fr": "Mettre le diaporama en pause",
-    "ru": "Приостановить слайд-шоу"
-  },
-  "vx_still_resume": {
-    "ko": "자동 넘김 다시 시작",
-    "en": "Resume slideshow",
-    "ja": "自動切り替えを再開",
-    "es": "Reanudar la presentación",
-    "fr": "Reprendre le diaporama",
-    "ru": "Продолжить слайд-шоу"
-  },
   "photo_scene_view": {
     "ko": "사진 {n} 보기 — {scene}",
     "en": "View photo {n} — {scene}",
