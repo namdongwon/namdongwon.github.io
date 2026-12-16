@@ -539,9 +539,9 @@
         originalMsg.textContent = "";
         prompt.textContent = strings.promptHero;
         rebuild({ latestPage: true });
-        status.textContent = saved ? strings.posted : strings.posted + " " + strings.storage;
+        status.textContent = saved ? "" : strings.storage;  // 성공 말은 토스트 한 곳만(같은 말 두 번 X) · 저장 못 함 안내만 남김
         scrollToBook();
-        hideToast(1600);  // 책으로 옮겨 가는 동안에도 '실렸어요'가 남아 있게
+        hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게
       } catch (error) {
         hideToast();
         if (!signal.aborted) {
