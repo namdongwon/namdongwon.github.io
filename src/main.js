@@ -237,6 +237,30 @@
       el.style.setProperty("--i", Math.max(0, [...el.parentElement.children].filter(c => c.matches(sel)).indexOf(el)));
     }));
     once([...document.querySelectorAll(".rv, .nt")], el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
+
+    const toc = document.querySelector("#toc.bx-toc");
+    if (toc && !/^#t\d+$/.test(location.hash)) {
+      const items = [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")];
+      const reveal = () => {
+        observer.disconnect();
+        items.forEach(el => el.classList.add("in"));
+      };
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) reveal();
+      }, { rootMargin: "0px 0px -8% 0px" });
+      items.forEach((el, i) => {
+        el.classList.add("rv");
+        el.style.setProperty("--i", i);
+        observer.observe(el);
+      });
+      // 찾기로 제목에 곧바로 가면 초점을 받은 내용을 바로 읽을 수 있게 해요.
+      on(toc, "focusin", event => {
+        if (event.target.matches(".bx-part li, .toc-tail li")) {
+          items.forEach(el => el.classList.remove("rv"));
+          reveal();
+        }
+      });
+    }
   }
 
   // ④ 소개 허브(11/23 동원 "소개는 B랑 C 합치면" → 시안 기준/브랜드 시안/소개허브시안_v2/BC_합침 · "둘 다 넣어"):
