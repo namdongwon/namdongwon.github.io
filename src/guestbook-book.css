@@ -138,7 +138,7 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 
 .gb3-nav {
-  max-width:1120px; display:grid; grid-template-columns:repeat(2,46px) minmax(66px,104px) repeat(2,46px);
+  max-width:1120px; display:grid; grid-template-columns:repeat(2,46px) 34px repeat(2,46px);
   justify-content:center; align-items:center; gap:6px; margin:var(--book-nav-gap) auto 0;
 }
 .gb3-nav button {
@@ -147,7 +147,9 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 @media (hover:hover) { .gb3-nav button:hover:not([aria-disabled=true]) { background:#e7e7e7; } }
 .gb3-nav button:active:not([aria-disabled=true]) { transform:scale(.965); }
-.gb3-nav output { text-align:center; font:400 13px/1.35 var(--sans); font-variant-numeric:tabular-nums; }
+/* 12/17 동원 'B안' — 가운데는 막대만. 번호는 책 쪽에 찍혀 있고, 읽어 주기(output)에는 글자가 그대로 들림 */
+.gb3-nav output { display:flex; justify-content:center; align-items:center; font-size:0; }
+.gb3-nav output::before { content:''; width:2px; height:20px; border-radius:1px; background:currentColor; opacity:.8; }
 .gb3-nav button[aria-disabled=true] { opacity:.43; }
 .gb3-nav button:is([data-gb3-nav=prev],[data-gb3-nav=next]) { font-size:21px; }
 .gb3-status {  /* 12/16 동원 '이것도 좀 토스트로' — 화면 안내는 아래 토스트, 여기는 읽어 주기 전용 */
@@ -241,7 +243,7 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 @media(max-width:350px) {
   .gb3-exhibit { padding-inline:19px; }
-  .gb3-nav { grid-template-columns:repeat(2,44px) minmax(57px,82px) repeat(2,44px); }
+  .gb3-nav { grid-template-columns:repeat(2,44px) 30px repeat(2,44px); }
 }
 @media(prefers-reduced-motion:reduce) {
   .gb3 *, .gb3-dialog * { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
