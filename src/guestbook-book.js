@@ -116,7 +116,7 @@
     const effects = () => !motion.matches && document.documentElement.dataset.motion !== "reduce";
     const step = () => desktop.matches ? 2 : 1;
     const normalized = i => Math.floor(i / step()) * step();
-    const last = () => normalized(slots.length - 1), latest = () => normalized(slots.length - 2);
+    const last = () => normalized(slots.length - 1), latest = () => normalized(Math.max(0, slots.length - 2));  // 휴대폰 0편은 '글 남기기' 한 쪽뿐
     const on = (node, event, handler) => node.addEventListener(event, handler, { signal });
 
     async function request(path, method = "GET", data) {
