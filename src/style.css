@@ -1585,7 +1585,7 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 /* 불러오는 중 고리(11/6 'B 둥근 고리' — 위 '맨 위로'와 같은 먹 고리 · 4분의 3 · 0.8초에 한 바퀴): 0.3초 넘게 걸릴 때만 나타남(빨리 오면 깜빡이지 않게) · 움직임 줄이기면 돌지 않음 */
 .spin{display:inline-block;width:22px;height:22px;box-sizing:border-box;border:1.5px solid transparent;border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--ink) .75turn,var(--line) 0) border-box;vertical-align:middle;opacity:0;animation:spin .8s linear infinite,spin-in 0s .3s forwards;pointer-events:none}
 @keyframes spin{to{transform:rotate(1turn)}}@keyframes spin-in{to{opacity:1}}
-.pvs figure .spin{position:absolute;left:50%;top:50%;translate:-50% -50%}.pvs figure.ok .spin{display:none}
+.pvs figure .spin{position:absolute;left:50%;top:50%;translate:-50% -50%}.pvs figure.is-settled .spin{display:none}
 .vbox .vsp{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%}
 .msg .msp{width:14px;height:14px;margin:-2px 8px 0 0}
 .navsp{position:fixed;left:50%;bottom:36px;z-index:1000;translate:-50% 0}  /* 가운데 맞춤은 translate(돌기 transform과 따로) */
@@ -3823,7 +3823,7 @@ html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  
 .wall.xs .xs-st{position:relative;flex:1 1 0;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--c);cursor:pointer;transition:flex-grow .4s var(--xs-e)}
 .wall.xs .xs-st::before,.wall.xs .xs-st::after{content:none;display:none}
 .wall.xs .xs-st img{position:absolute;top:0;left:50%;width:auto;height:100%;aspect-ratio:3/4;object-fit:cover;border-radius:0;opacity:0;transform:translateX(-50%) scale(1.04);transition:opacity .4s var(--xs-e),transform .6s var(--xs-e);pointer-events:none}
-.wall.xs .xs-st.on :is(.xs-wave,.xs-detail.ok){opacity:1;transform:translateX(-50%)}
+.wall.xs .xs-st.on :is(.xs-wave,.xs-detail.is-loaded){opacity:1;transform:translateX(-50%)}
 .js .wall.xs .xs-st:active{transform:none}
 .wall.xs .xs-st.on:active img{opacity:.82}
 .wall.xs .xs-st:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}
@@ -3862,7 +3862,7 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   #photo .mp-stage{position:relative;display:block;width:100%;max-width:calc(62svh * 3 / 4);aspect-ratio:3/4;margin:0 auto;padding:0;border:0;overflow:hidden;
                    background:var(--mp-c,var(--ph));cursor:zoom-in;-webkit-tap-highlight-color:transparent;transition:background-color .35s ease}
   #photo .mp-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;object-fit:cover;transition:opacity .35s ease}
-  #photo .mp-stage img.mp-switching:not(.ok){opacity:0;transition:none}  /* 12/16 Lighthouse — 첫 사진은 소스가 준비되는 대로 · 선택을 바꿀 때만 페이드 */
+  #photo .mp-stage img.mp-switching:not(.is-loaded){opacity:0;transition:none}  /* 12/16 Lighthouse — 첫 사진은 소스가 준비되는 대로 · 선택을 바꿀 때만 페이드 */
   #photo .mp-stage:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
   /* ② 조작 줄 — ← · N / 100 · → (44×44) */

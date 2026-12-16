@@ -1073,10 +1073,10 @@
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
         img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
-        img.addEventListener("load", () => { f.classList.add("ok"); pin(f); });
-        img.addEventListener("error", () => f.classList.add("ok"));
+        img.addEventListener("load", () => { f.classList.add("is-settled"); pin(f); });
+        img.addEventListener("error", () => f.classList.add("is-settled"));
         f.append(img, spinEl());  // 불러오는 중 고리(11/6 'B 둥근 고리') — 0.3초 넘게 걸릴 때만 보임(CSS) · 사진이 오면 숨김
-        if (img.complete && img.naturalWidth) f.classList.add("ok");
+        if (img.complete && img.naturalWidth) f.classList.add("is-settled");
         view.append(f);
       });
       foot.innerHTML = pcaps[i] ? pcaps[i].innerHTML : "";
@@ -3305,7 +3305,7 @@
     const clampIndex = k => Math.max(0, Math.min(strips.length - 1, k));
     const showStage = () => {
       const src = new URL(stageSource.srcset, document.baseURI).href;
-      if (stageImage.naturalWidth && stageImage.currentSrc === src) stageImage.classList.add("ok");
+      if (stageImage.naturalWidth && stageImage.currentSrc === src) stageImage.classList.add("is-loaded");
     };
     stageImage.addEventListener("load", showStage);
     showStage();
@@ -3337,7 +3337,7 @@
         stageName.textContent = s.dataset.mpName;
         if (s.lang) stageName.lang = s.lang; else stageName.removeAttribute("lang");
         stageImage.classList.add("mp-switching");
-        stageImage.classList.remove("ok");
+        stageImage.classList.remove("is-loaded");
         stageSource.srcset = s.dataset.mpSrc;
         mpNumber.textContent = String(k + 1);
         mpPrev.disabled = k === 0;
@@ -3396,7 +3396,7 @@
     const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
     const waveImages = strips.map(s => s.querySelector(".xs-wave"));
     const detailImages = strips.map(s => s.querySelector(".xs-detail"));
-    detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("ok"), { once: true }));
+    detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("is-loaded"), { once: true }));
     let again = 0;
     const play = () => waveImages.forEach((im, j) => {
       if (!im || j === on) return;
