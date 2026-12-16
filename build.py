@@ -2212,7 +2212,7 @@ def render(site, poem, videos, photos, lang="ko"):
            f'<dt class="thm msp">{t("pointer")}</dt><dd class="thm msp"><div role="group" aria-label="{t("pointer")}">'
            + "".join(f'<button type="button" data-cur="{k}" aria-pressed="{str(k == "dot").lower()}" aria-label="{e(x)}" title="{e(x)}">{PTR_ICONS[k]}</button>'
                      for k, x in zip(("dot", "system"), L["pointer_opts"].split("|")))
-           + f'</div></dd><dt class="thm rst"></dt><dd class="thm rst"><button type="button" class="rst-b">{t("set_reset")}</button></dd></dl>')  # 묶음 이름(role=group)은 dd 안쪽 div에 — dd에 role을 주면 dl에 둘 수 없는 칸이 됨(11/3 Lighthouse 접근성 · axe definition-list)
+           + f'</div></dd><dt class="thm msp"></dt><dd class="thm msp"><button type="button" class="rst-b ksh-b" aria-haspopup="dialog">{e(L["js"]["kb_title"])}</button></dd><dt class="thm rst"></dt><dd class="thm rst"><button type="button" class="rst-b">{t("set_reset")}</button></dd></dl>')  # 묶음 이름(role=group)은 dd 안쪽 div에 — dd에 role을 주면 dl에 둘 수 없는 칸이 됨(11/3 Lighthouse 접근성 · axe definition-list)
     ext = ' target="_blank" rel="noopener"'
     # 메뉴 펼침(11/15 동원 무인양품 캡처 "gnb 마우스 오버하면 저렇게 아래로 간단한 설명 나오는 거 너무 좋은 거 같은데" → 목업 기준/브랜드 시안/메뉴펼침시안_v1 → "b로 가자"):
     # 넓은 창 · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 칸 — 설명 한 줄 + 진짜 사진 카드(이름 아래) · 사진 없는 곳은 줄 친 엽서 · 차례는 1부 첫 여섯 편 제목.

@@ -1740,6 +1740,12 @@
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
       }
+      // 12/17 동원 '1·2 넣어' — '/' 키로도 검색(글 칸에 쓰는 중 · 다른 창이 열린 때는 그냥 '/')
+      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other && !document.querySelector("dialog[open]")
+        && !(ev.target instanceof Element && (ev.target.isContentEditable || ev.target.closest("input, textarea, select")))) {
+        ev.preventDefault();
+        open(closeMobileMenuForSearch() || document.activeElement);
+      }
     });
   }
 
@@ -4316,7 +4322,7 @@
   (() => {
     let dlg = null;
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    const keys = [[mac ? "⌘" : "Ctrl", "K"], ["Esc"], ["←", "→"], [mac ? "⌘" : "Ctrl", "Enter"], ["?"]];  // 11/18 방명록 ⌘+Enter 한 줄
+    const keys = [[mac ? "⌘" : "Ctrl", "K", "·", "/"], ["Esc"], ["←", "→"], [mac ? "⌘" : "Ctrl", "Enter"], ["?"]];  // 11/18 방명록 ⌘+Enter 한 줄
     const open = () => {
       if (!dlg) {
         dlg = document.createElement("dialog");
@@ -4329,7 +4335,7 @@
         keys.forEach((k, i) => {
           const li = document.createElement("li"), sp = document.createElement("span");
           li.append(names[i] || "");
-          k.forEach(x => { const kb = document.createElement("kbd"); kb.textContent = x; sp.append(kb); });
+          k.forEach(x => { if (x === "·") { sp.append(" · "); return; } const kb = document.createElement("kbd"); kb.textContent = x; sp.append(kb); });
           li.append(sp); ul.append(li);
         });
         const p = document.createElement("p"); p.textContent = uiText("kb_close", "Esc로 닫기");
@@ -4338,6 +4344,8 @@
       }
       if (!dlg.open) dlg.showModal();
     };
+    const row = document.querySelector(".colo .ksh-b");  // 12/17 바닥글 설정의 '단축키'(마우스 · 키보드 기기)
+    if (row) row.addEventListener("click", open);
     addEventListener("keydown", ev => {
       if (ev.key !== "?" || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing) return;
       const el = document.activeElement;
