@@ -3693,6 +3693,11 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
   .rca-note{font-size:15px}
 }
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .rca-h1{letter-spacing:-.02em}
+/* 12/17 동원 '로코코 페이지가 명조인 건 말이 안 돼 — 로코코 웹에서 쓰는 글꼴로': 이 칸의 제목도 고딕(Pretendard) 한 벌 ·
+   로코코 웹 값(큰 제목 300 · 나머지 제목 400 · 자간 -0.01em — artrococo apps/web globals.css) */
+main>section#rococo.rca{--serif:var(--sans)}
+main>section#rococo.rca .rca-h1{font-weight:300;letter-spacing:-.01em}
+main>section#rococo.rca :is(.rca-h2,.rca-tr h4,.rca-et){letter-spacing:-.01em}
 /* 움직임 줄이기 — 움직임 없이 같은 내용(고정은 남고 화면만 바로 바뀜) */
 :root[data-motion="reduce"] .rca *,:root[data-motion="reduce"] .rca *::before,:root[data-motion="reduce"] .rca *::after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}
 :root[data-motion="reduce"] .rca .rv,:root[data-motion="reduce"] .rca .hero-phone,:root[data-motion="reduce"] .rca-feat{opacity:1!important;transform:none!important;filter:none!important}
