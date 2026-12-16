@@ -7,23 +7,39 @@
 (() => {
   // 11/21 페이지 이어 받기(Turbo): 이 파일은 처음 한 번만 돌고, 동의 창(#cz)은 같은 판끼리는 그대로 남음(build.py data-turbo-permanent) ·
   // 다른 판으로 가거나(언어 바꾸기) 창이 없던 페이지(404)에서 오면 새 창이 들어오므로 그때 그 창에 다시 붙임(setup) — GA4를 받았는지(st)는 한 번만 셈
-  const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, first: location.href });
+  const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, analyticsGranted: false, lastView: null });
+  const KEY = "consent-ga";
+  const canSendAnalytics = () => st.analyticsGranted && st.loaded && typeof window.gtag === "function";
+  // PAGES(build.py)의 공개 화면과 현행 처리방침만 집계해요.
+  const publicPath = /^\/(?:(?:en|ja|ru|es|fr)\/)?(?:(?:book|photo|video|music|rococo|guestbook|contact|privacy)\/)?$/;
+  const pageFields = () => publicPath.test(location.pathname)
+    ? { page_location: location.origin + location.pathname, page_referrer: "", ignore_referrer: true }
+    : null;
+  const sendAnalytics = (name, data) => {
+    const page = pageFields();
+    if (page && canSendAnalytics()) window.gtag("event", name, { ...data, ...page });
+  };
+  const sendView = () => {
+    const page = pageFields();
+    if (!page) { st.lastView = null; return; }
+    if (!canSendAnalytics() || st.lastView === page.page_location) return;
+    st.lastView = page.page_location;
+    window.gtag("set", page);
+    sendAnalytics("page_view");
+  };
   let api = null;
   const setup = w => {
-  const H = document.documentElement, KEY = "consent-ga", id = w.dataset.ga, cid = w.dataset.clarity || "";  // cid: Microsoft Clarity(11/3 — 파트너 줄 'M', 비면 파트너 하나 그대로)
+  const H = document.documentElement, id = w.dataset.ga, cid = w.dataset.clarity || "";  // cid: Microsoft Clarity(11/3 — 파트너 줄 'M', 비면 파트너 하나 그대로)
   const KEYS = cid ? ["p1", "p2", "g", "c"] : ["p1", "p2", "g"];
   const box = [w.querySelector(".cz-1"), w.querySelector(".cz-2"), w.querySelector(".cz-3")];
   const live = /^(www\.)?namdongwon\.com$/.test(location.hostname) && !navigator.webdriver;
   H.classList.add("cz-js");  // 바닥글 · 처리방침의 '쿠키 설정'은 이 파일이 돌 때만 보임
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : null; } catch (x) { return null; } };
   const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (x) { /* 저장소를 막은 브라우저 — 이번 방문에만 */ } };
-  const ok = v => !!(v && v.p1 && v.p2 && v.g);
+  const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
   const okC = v => !!(cid && v && v.p1 && v.p2 && v.c);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
   let saved = read(), draft = {}, back = null;
-  // 꼬리표 지우기(11/1 관리 화면 세션이 찾음 — GA4로 바뀌며 main.js의 GoatCounter 조건에 묶여 꺼져 있었음): 꼬리표 링크(utm_source · utm_medium · utm_campaign)를 받은 사람이
-  // 주소창 주소를 다시 퍼뜨려도 같은 꼬리표로 쌓이지 않게, GA4가 이 방문을 꼬리표와 함께 받은 뒤(config의 page_location에 처음 주소) 또는 세지 않기로 한 때(거부)에 utm_*만 뺌.
-  // 고르기 전(창이 떠 있는 동안)은 그대로 둠 · 다른 값 · # · 기록 상태는 그대로. GA4 판에서는 여기 한 곳에서만 뺌(main.js는 동의 창이 있으면 건너뜀)
-  const first = st.first;  // 꼬리표가 붙은 처음 주소(갈아 끼운 페이지에서도 처음 연 주소)
+  // 동의를 고른 뒤 공유할 주소에서 utm_*만 걷어요. 분석 주소에서는 쿼리와 해시를 모두 걷어요.
   const unTag = () => {
     if (!/[?&]utm_/i.test(location.search)) return;
     const q = new URLSearchParams(location.search);
@@ -33,8 +49,9 @@
   };
 
   const load = () => {  // GA4 — 구글이 알려 준 꼴(gtag.js · 측정 ID)[출처 support.google.com/analytics/answer/9304153]
-    if (st.loaded || !id) return;
-    const cfg = { page_location: first };  // 꼬리표를 뺀 뒤에도 이 방문은 처음 주소(꼬리표 포함)로 셈[출처 developers.google.com/analytics/devguides/collection/ga4/views — page_location]
+    const page = pageFields();
+    if (st.loaded || !id || !page) return;
+    const cfg = { ...page, send_page_view: false };
     w.dataset.config = JSON.stringify(cfg);  // 시험이 읽는 자리(이 맥 주소는 GA를 받지 않음) — 이 기기 안의 값일 뿐, 보내는 것 없음
     if (!live) { unTag(); return; }
     st.loaded = true;
@@ -66,11 +83,28 @@
     document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_cl(ck|sk)$/.test(n)).forEach(n =>
       ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
   };
-  const wipe = () => {  // 동의를 거두면 GA 쿠키(_ga · _ga_…)를 지움 — 이미 받은 이번 쪽의 GA는 동의 없음으로 돌림
-    if (st.loaded && window.gtag) window.gtag("consent", "update", { analytics_storage: "denied" });
+  const wipe = () => {  // 동의를 거두면 GA 쿠키(_ga · _ga_…)를 지움
     const host = location.hostname.replace(/^www\./, "");
     document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_ga/.test(n)).forEach(n =>
       ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
+  };
+  const applyAnalytics = v => {
+    if (!id) return;
+    const granted = ok(v);
+    const changed = granted !== st.analyticsGranted;
+    // 이미 로드된 태그의 자동 전송도 끄고 나서 저장 동의 상태를 갱신해요.
+    // https://developers.google.com/tag-platform/security/guides/privacy#turn_off_google_analytics
+    window[`ga-disable-${id}`] = !granted;
+    st.analyticsGranted = granted;
+    if (st.loaded && changed && typeof window.gtag === "function") {
+      window.gtag("consent", "update", { analytics_storage: granted ? "granted" : "denied" });
+    }
+    if (granted) { load(); sendView(); }
+    else if (v || changed) { wipe(); unTag(); }
+  };
+  const refreshAnalytics = () => {
+    saved = read();
+    applyAnalytics(saved);
   };
 
   // 단추 짝(동의 안 함 · 동의 / 차단 · 인증) — 고른 쪽이 먹. '모든 파트너'는 파트너 모두(Google · Clarity)를 한꺼번에 — 둘이 같을 때만 그 값이 먹
@@ -143,7 +177,7 @@
     if (w.dataset.czv) v.v = w.dataset.czv;  // 11/19 동의 문구 판 번호(build.py czv — cz_ 문구 · 파트너 지문 8자) · 이 기기 안에만
     saved = v;
     write(v);
-    if (ok(v)) load(); else { wipe(); unTag(); }  // 거부면 GA4가 세지 않으니 바로 뺌
+    applyAnalytics(v);
     if (okC(v)) loadC(); else wipeC();
     close();
   };
@@ -168,9 +202,7 @@
 
   if (okC(saved)) loadC();
   const ask = !saved || (cid && saved.c === undefined);  // 파트너가 늘면(11/3 Clarity) 전에 고른 기기에도 한 번 다시 물음 — 동의 관리 도구(CMP)의 '파트너 목록이 바뀌면 다시 묻기' 관행
-  if (ok(saved) && !ask) load();
-  else if (saved && !ask) unTag();  // 전에 거부한 기기 — 세지 않으니 바로 뺌
-  else if (ok(saved)) load();  // 다시 묻는 동안에도 GA4는 전에 고른 대로
+  applyAnalytics(saved);  // 다시 묻는 동안에도 GA4는 전에 고른 대로
   if (ask && (live || /[?&]consent=show\b/.test(location.search)) && !document.querySelector("main.pp")) {
     const go = () => open(1);
     if (H.classList.contains("intro")) {  // 시집 쪽 첫 방문 — 문 장면이 끝나면(main.js가 intro를 뗌)
@@ -178,7 +210,7 @@
       mo.observe(H, { attributes: true, attributeFilter: ["class"] });
     } else go();
   }
-  return { open, close, w };
+  return { open, close, refreshAnalytics, w };
   };
   const init = () => {
     const w = document.getElementById("cz");
@@ -188,6 +220,11 @@
   };
   init();
   document.addEventListener("turbo:render", init);
+  document.addEventListener("turbo:load", () => { api?.refreshAnalytics(); sendView(); });
+  window.addEventListener("storage", ev => {
+    if (ev.storageArea === localStorage && (ev.key === KEY || ev.key === null)) api?.refreshAnalytics();
+  });
+  window.addEventListener("pageshow", ev => { if (ev.persisted) api?.refreshAnalytics(); });
   // 창을 연 채 페이지가 바뀌면(뒤로 가기 등) 먼저 닫음 — 열림 표시(html.cz-on)와 바깥 inert가 새 페이지에 남지 않게
   document.addEventListener("turbo:before-render", () => { if (api && !api.w.hidden) api.close(); });
   // 바닥글 · 처리방침 '쿠키 설정' — 문서에서 받음(바닥글은 페이지마다 새것 · 창은 그대로 남거나 새로 붙음)
@@ -195,18 +232,16 @@
   // 교보 링크 누름 — 동의한 방문에서만 kyobo_click(spot: '책장에 꽂기-첫화면' 등, 관리 화면이 읽는 이름과 같음)
   document.addEventListener("click", ev => {
     const a = ev.target.closest && ev.target.closest("[data-ga-click]");
-    if (a && st.loaded && window.gtag) window.gtag("event", "kyobo_click", { spot: a.dataset.gaClick });
+    if (a) sendAnalytics("kyobo_click", { spot: a.dataset.gaClick });
   }, true);
 
-  // 찾기 검색어 · 「탁본」 끝까지 읽음(11/7 관리 화면 이벤트 사전 — 동원 '넣기' 두 번) — main.js가 쏘는 ndw-ga 신호를 동의한 방문에서만 GA4로 · 이름은 GA4 권장 이름(search) · 우리 이름(poem_read)
+  // main.js가 보낸 신호는 이벤트마다 허용한 값만 집계해요.
   document.addEventListener("ndw-ga", ev => {
     const d = ev.detail || {};
-    if (!st.loaded || !window.gtag) return;
-    if (d.n === "search") window.gtag("event", "search", { search_term: d.q, results: d.r });
-    else if (d.n === "search_empty") window.gtag("event", "search_empty", { search_term: d.q });  // 11/29 관리 화면 사이트 검색어 — 결과 없음
-    else if (d.n === "search_click") window.gtag("event", "search_click", { search_term: d.q, link_url: d.u });  // 11/29 — 누른 결과(사이트 안은 경로)
-    else if (d.n === "poem_read") window.gtag("event", "poem_read", { lang: d.lang });
-    else if (d.n === "share") window.gtag("event", "share", { method: d.m, content_type: d.t, item_id: d.id });  // 11/19 GA4 권장 share — page(쪽 공유) · photo(사진 링크) · image(「탁본」 그림)
+    if (d.n === "site_search" && Number.isInteger(d.r) && d.r >= 0) sendAnalytics(d.n, { results: d.r });
+    else if (d.n === "site_search_empty" || d.n === "site_search_result_open") sendAnalytics(d.n);
+    else if (d.n === "poem_read" && ["ko", "en", "ja", "ru", "es", "fr"].includes(d.lang)) sendAnalytics(d.n, { lang: d.lang });
+    else if (d.n === "share" && ["web_share", "copy_link", "download"].includes(d.m) && ["page", "photo", "image"].includes(d.t)) sendAnalytics(d.n, { method: d.m, content_type: d.t });
   });
 
 })();
