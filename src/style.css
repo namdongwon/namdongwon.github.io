@@ -2594,7 +2594,8 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx-feedback{display:grid;align-content:start;justify-items:center;width:min(560px,100%);margin:16px 0 0;font:300 12.5px/1.6 var(--sans)}
 .gx-pw.op .gx-feedback{min-height:3lh}
 /* 보내는 중 안내와 기본 높이 65px 보안 확인이 버튼의 세로 자리를 밀지 않게 해요. */
-.gx-pw.op[data-kind=worker] .gx-feedback{min-height:calc(65px + 2lh + 8px)}
+/* 12/16 동원 '너무 위에 있는 거 아니야' — 단추 아래 안내 · 보안 확인 자리(약 110px)가 가운데 맞춤에 들어가 위로 떴음 → 자리를 차지하지 않고 단추 아래에 겹쳐 뜸 */
+.gx-pw.op[data-kind=worker] .gx-feedback{position:absolute;top:100%;left:0;right:0;margin:12px auto 0;min-height:0}
 .gx-feedback .gb3-challenge:not(:empty){margin-top:8px}
 .gx .gx-feedback .gba-err{margin:0;color:var(--ink)}
 .gx .gx-pw .msg{margin:0;min-height:0;font:inherit;letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
