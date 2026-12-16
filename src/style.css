@@ -2448,6 +2448,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 /* 끝 화면 — 칸 안 글자 색을 먹 위로 뒤집음(0.9초) · 먹은 칸 전체(머리 띠는 그대로) */
 .gx[data-mode="end"]{--ink:#f2f1ec;--muted:#c4c3be;--faint:#9b9a96;--line:#4a4a4a;--rule:#2e2e2e;--bg:var(--gx-end)}
 main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(--ink)}
+main>#guestbook.gx[data-worker]{padding-block:0}
 .gx .h2{color:var(--ink)}
 :root:has(.gx[data-mode="end"]) .fog{opacity:0!important}  /* 끝 화면(먹) 위에 흰 안개 띠가 겹치지 않게 */
 .gx>.l,.gx-stage{position:relative;z-index:1}
