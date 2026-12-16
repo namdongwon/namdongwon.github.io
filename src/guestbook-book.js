@@ -155,12 +155,6 @@
       zone.focus({ preventScroll: true });
       scrollTo(zone, effects());
     }
-    const peek = create("a", "gb3-peek");
-    peek.href = "#gb3";
-    peek.innerHTML = '<svg viewBox="0 0 28 18" aria-hidden="true"><path d="M14 4C10 1 6 1 2 2v12c4-1 8 0 12 3 4-3 8-4 12-3V2c-4-1-8-1-12 2v13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-    peek.append(strings.peek);
-    peek.addEventListener("click", event => { event.preventDefault(); scrollToBook(); });
-    hero.append(peek);
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(([entry]) => {
         document.body.classList.toggle("gb3-reading", entry.intersectionRatio >= .36);

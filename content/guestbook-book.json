@@ -1,6 +1,6 @@
 {
   "ko": {
-    "book": "펼친 방명록", "peek": "아래 방명록 펼치기", "loading": "글을 불러오고 있어요.", "loadFailed": "글을 불러오지 못했어요.",
+    "book": "펼친 방명록", "loading": "글을 불러오고 있어요.", "loadFailed": "글을 불러오지 못했어요.",
     "retry": "다시 시도", "waiting": "첫 글을 기다려요", "hidden": "요청에 따라 가려진 글이에요.",
     "first": "처음", "previous": "이전 페이지", "next": "다음 페이지", "last": "끝", "page": "{number}페이지",
     "write": "여기에 글 남기기", "close": "접기", "continue": "이어서 →", "backPart": "앞부분",
@@ -12,7 +12,7 @@
     "invalid": "글을 다시 확인해 주세요.", "rate": "너무 자주 글을 남겼어요. 잠시 뒤 다시 시도해 주세요.", "paused": "지금은 새 글을 받지 않아요.", "failed": "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "storage": "이 기기에 지우기 정보를 보관할 수 없어요."
   },
   "en": {
-    "book": "Open guestbook", "peek": "Open the guestbook below", "loading": "Loading entries…", "loadFailed": "The entries couldn’t be loaded.",
+    "book": "Open guestbook", "loading": "Loading entries…", "loadFailed": "The entries couldn’t be loaded.",
     "retry": "Try again", "waiting": "Waiting for the first entry", "hidden": "An entry has been hidden by request.",
     "first": "First", "previous": "Previous page", "next": "Next page", "last": "Last", "page": "Page {number}",
     "write": "Leave a note here", "close": "Close", "continue": "Continue →", "backPart": "Earlier part",
@@ -24,7 +24,7 @@
     "invalid": "Please check your entry.", "rate": "You’ve posted too frequently. Please try again later.", "paused": "The guestbook is closed to new entries for now.", "failed": "This couldn’t be completed. Please try again later.", "storage": "This device couldn’t store the information needed to delete the entry."
   },
   "ja": {
-    "book": "開いた芳名帳", "peek": "下の芳名帳を開く", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",
+    "book": "開いた芳名帳", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",
     "retry": "もう一度試す", "waiting": "最初の投稿をお待ちしています", "hidden": "申し出により非表示になった投稿があります。",
     "first": "最初", "previous": "前のページ", "next": "次のページ", "last": "最後", "page": "{number}ページ",
     "write": "ここに書く", "close": "閉じる", "continue": "続きを読む →", "backPart": "前の部分",
@@ -36,7 +36,7 @@
     "invalid": "投稿内容を確認してください。", "rate": "投稿の間隔が短すぎます。時間をおいてお試しください。", "paused": "現在、新しい投稿の受付を停止しています。", "failed": "処理できませんでした。時間をおいてお試しください。", "storage": "この端末には削除に必要な情報を保存できませんでした。"
   },
   "es": {
-    "book": "Libro de visitas abierto", "peek": "Abrir el libro de visitas", "loading": "Cargando mensajes…", "loadFailed": "No se pudieron cargar los mensajes.",
+    "book": "Libro de visitas abierto", "loading": "Cargando mensajes…", "loadFailed": "No se pudieron cargar los mensajes.",
     "retry": "Volver a intentar", "waiting": "Esperamos el primer mensaje", "hidden": "Se ha ocultado un mensaje a petición.",
     "first": "Inicio", "previous": "Página anterior", "next": "Página siguiente", "last": "Final", "page": "Pág. {number}",
     "write": "Escribe aquí", "close": "Cerrar", "continue": "Continuar →", "backPart": "Parte anterior",
@@ -48,7 +48,7 @@
     "invalid": "Revisa tu mensaje.", "rate": "Has publicado con demasiada frecuencia. Inténtalo más tarde.", "paused": "Por ahora el libro de visitas no admite nuevos mensajes.", "failed": "No se pudo completar la acción. Inténtalo más tarde.", "storage": "Este dispositivo no pudo guardar la información necesaria para eliminar el mensaje."
   },
   "fr": {
-    "book": "Livre d’or ouvert", "peek": "Ouvrir le livre d’or", "loading": "Chargement des messages…", "loadFailed": "Impossible de charger les messages.",
+    "book": "Livre d’or ouvert", "loading": "Chargement des messages…", "loadFailed": "Impossible de charger les messages.",
     "retry": "Réessayer", "waiting": "En attendant le premier message", "hidden": "Un message a été masqué sur demande.",
     "first": "Début", "previous": "Page précédente", "next": "Page suivante", "last": "Fin", "page": "Page {number}",
     "write": "Écrivez ici", "close": "Fermer", "continue": "Continuer →", "backPart": "Partie précédente",
@@ -60,7 +60,7 @@
     "invalid": "Vérifiez votre message.", "rate": "Vous publiez trop souvent. Réessayez plus tard.", "paused": "Le livre d’or n’accepte pas de nouveaux messages pour le moment.", "failed": "L’action n’a pas abouti. Réessayez plus tard.", "storage": "Cet appareil n’a pas pu conserver les informations nécessaires à la suppression."
   },
   "ru": {
-    "book": "Открытая гостевая книга", "peek": "Открыть гостевую книгу", "loading": "Загружаем записи…", "loadFailed": "Не удалось загрузить записи.",
+    "book": "Открытая гостевая книга", "loading": "Загружаем записи…", "loadFailed": "Не удалось загрузить записи.",
     "retry": "Повторить", "waiting": "Ждём первую запись", "hidden": "Запись скрыта по запросу.",
     "first": "Начало", "previous": "Предыдущая страница", "next": "Следующая страница", "last": "Конец", "page": "Стр. {number}",
     "write": "Напишите здесь", "close": "Закрыть", "continue": "Читать дальше →", "backPart": "Предыдущая часть",

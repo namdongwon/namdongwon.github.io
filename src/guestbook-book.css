@@ -2,14 +2,6 @@
 body.gb3-reading .totop { visibility:hidden; pointer-events:none; opacity:0; }
 body.gb3-reading .fog { opacity:0!important; }
 .gb3-hero-guide { visibility:hidden!important; pointer-events:none; }
-.gb3-peek {
-  position:absolute; z-index:3; inset-inline:0; bottom:max(2px,calc(100% - 100svh + 82px));
-  width:max-content; margin-inline:auto; display:inline-flex; gap:8px; align-items:center; min-height:44px;
-  color:var(--ink); padding:0 12px; text-decoration:none; white-space:nowrap;
-  font:400 14px/1.3 var(--sans); transition:opacity .2s ease;
-}
-.gb3-peek svg { width:25px; height:17px; }
-.gb3-peek:hover { opacity:.7; }
 .gb3 {
   --paper:#f8f8f8; --paper-light:#fbfbfb; --ink-book:#252525; --sub-book:#545454;
   --seam:#686868; --rim:#4c4c4c; --page-edge:#dedede;
@@ -180,7 +172,7 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 .gb3-dialog #gb3-confirm { background:#262626; color:#fff; }
 .gb3-dialog button:hover { opacity:.77; }
-.gb3 :is(button,select,textarea,input,a):focus-visible, .gb3-peek:focus-visible, .gb3-dialog button:focus-visible {
+.gb3 :is(button,select,textarea,input,a):focus-visible, .gb3-dialog button:focus-visible {
   outline:2px solid #333; outline-offset:3px;
 }
 .gb3-dialog {
@@ -205,7 +197,6 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 
 @media(max-width:719px) {
-  .gb3-peek { bottom:max(10px,calc(100% - 100svh + 64px)); }
   .gb3 { --leaf-height:472px; }
     #gb3-options { width:100%; grid-template-columns:repeat(5,minmax(44px,1fr)); }
   .gb3-exhibit {
@@ -232,9 +223,9 @@ body.gb3-reading .fog { opacity:0!important; }
   .gb3-nav { grid-template-columns:repeat(2,44px) minmax(57px,82px) repeat(2,44px); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .gb3 *, .gb3-peek, .gb3-dialog * { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
+  .gb3 *, .gb3-dialog * { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
 }
-:root[data-motion=reduce] :is(.gb3 *, .gb3-peek, .gb3-dialog *) { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
+:root[data-motion=reduce] :is(.gb3 *, .gb3-dialog *) { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
 .gb3-anchor { position:absolute; inset:0 auto auto 0; }
 .gb3-initial { grid-column:1/-1; align-self:center; text-align:center; margin:0; color:#4c4c4c; }
 .gb3-initial button { display:block; margin:12px auto 0; padding:0 12px; border:1px solid #929292; background:#fafafa; border-radius:4px; }
