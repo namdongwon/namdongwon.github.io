@@ -39,13 +39,14 @@
     return Math.abs(lum(s.backgroundColor) - lum(getComputedStyle(document.body).backgroundColor)) > 0.3; };
   const said = (L) => { const w = document.createTreeWalker(L, NodeFilter.SHOW_TEXT);  // 눈에 보이는 글자가 있나 — 읽기 도구용 숨은 글(.sr) · aria-hidden은 빼고 셈(아이콘만 있는 링크는 아이콘)
     for (let n; (n = w.nextNode());) if (n.data.trim() && !n.parentElement.closest(".sr,[aria-hidden=true]")) return true; return false; };
-  const plain = (L) => { if (L.closest(".lsw li,.ppv-l li")) return true;  // 작은 기호(KOR ▾ 같은 펼침 표시)가 붙어도 글자가 있으면 글자 링크
+  const plain = (L) => { if (L.closest(".lsw li,.ppv-l li,.gb3-nav")) return true;  // 작은 기호(KOR ▾ 같은 펼침 표시)가 붙어도 글자가 있으면 글자 링크 · 방명록 넘김 줄은 화살표도 '처음 · 끝'과 같은 고리(12/17)
     return L.getBoundingClientRect().height <= 44 && !L.querySelector("img,video,canvas,picture") && said(L) && !solid(getComputedStyle(L), L.getBoundingClientRect()); };
   let plL = null, plV = false, hold = 0;  // hold — 맨 위 메뉴를 누른 뒤 이 시각까지 고리 대신 작은 점(아래 click)
   const tick = () => {  // 거의 붙어 따라오되 아주 조금 부드럽게(0.38)
     x += (tx - x) * 0.38; y += (ty - y) * 0.38;
     dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
-    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.1) requestAnimationFrame(tick); else run = false;
+    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.1) requestAnimationFrame(tick);
+    else { run = false; x = tx; y = ty; dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`; }  // 멈출 땐 화소에 딱 맞춤 — 소수 자리에 서면 고리 가장자리가 흐리고 삐뚤게 보였음(12/17)
   };
   // 11/21 동원 "마우스 우클릭을 누르면 점이 멈춤 그리고 마우스가 안 보임" — 우클릭 메뉴가 떠 있는 동안은 브라우저가 마우스 자리를 페이지에 안 알려 줘(모든 브라우저 같음)
   // 점이 그 자리에 멈추고 화살표는 숨겨져 있었음 → 메뉴가 뜨면 점은 숨기고 기본 화살표를 보임(.cur-ctx) · 메뉴가 닫히고 마우스가 움직이면 다시 점(누른 채 멈춘 '눌림' 모양도 풀음)
@@ -74,7 +75,8 @@
     const sl = drag && (e.buttons & 1) && !getSelection().isCollapsed;  // 글을 드래그해 고르는 동안 — 글 칸처럼 막대 · 높이는 밑 글자 크기(11/10 동원 "드래그 할 때도 계속 점이거든? 글칸커서처럼")
     if (sl && t && !f) dot.style.setProperty("--tx-h", Math.round(parseFloat(getComputedStyle(t).fontSize) * 1.15) + "px");
     dot.classList.toggle("sl", !!sl && !f);
-    const L = !f && !sl && t && !t.closest(".si") ? t.closest(LINK) : null;  // 랜딩 칸 표시(.si) 위에선 점 그대로 — 큰 원이 5px 막대를 덮었음(11/16)
+    const hit = !f && !sl && t && !t.closest(".si") ? t.closest(LINK) : null;  // 랜딩 칸 표시(.si) 위에선 점 그대로 — 큰 원이 5px 막대를 덮었음(11/16)
+    const L = hit && !hit.matches(":disabled,[aria-disabled=true]") ? hit : null;  // 눌리지 않는 단추 위에선 점 그대로(12/17 동원 '고쳐')
     const held = performance.now() < hold;
     dot.classList.toggle("lk", !!L && !held);
     const ft = !!L && !!L.closest(".colo");  // 12/9 동원 "푸터 … 흰색이 커지는데" → "테두리 고리로" — 먹 바탕 푸터에선 아이콘 · 단추까지 늘 고리(반전 원이 흰 덩어리로 보였음) · 고리는 아이보리(.pd)

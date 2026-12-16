@@ -4342,6 +4342,18 @@
     b.textContent = pg ? pg.textContent.trim() : "";
     bar.append(b);
     const as = names.map((n, i) => { const a = document.createElement("a"); a.href = "#" + els[i].id; a.textContent = n; bar.append(a); return a; });
+    // 12/17 동원 '스크롤 시 부드럽게 이어가야' — 탭마다 따로 긋던 밑줄(툭 건너뜀) 대신 한 줄이 지금 탭으로 미끄러짐
+    const line = document.createElement("i");
+    line.className = "bt-ul";
+    line.setAttribute("aria-hidden", "true");
+    bar.append(line);
+    const under = a => {
+      const first = !line.style.width;  // 처음 자리는 미끄러지지 않고 바로
+      if (first) line.style.transition = "none";
+      line.style.width = a.offsetWidth + "px";
+      line.style.transform = `translateX(${a.offsetLeft}px)`;
+      if (first) { void line.offsetWidth; line.style.transition = ""; }
+    };
     hd.after(bar);
     const topOf = el => el.getBoundingClientRect().top + scrollY;
     const go = el => {
@@ -4372,6 +4384,7 @@
       els.forEach((el, i) => { if (el !== pm && topOf(el) <= y) k = i; });
       if (end) k = els.length - 1;
       as.forEach((a, i) => { a.classList.toggle("on", i === k); if (i === k) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+      under(as[k]);
       if (k !== lastK) {  // 휴대폰(탭이 옆으로 밀리는 줄)에서 지금 탭이 가려지면 보이게
         lastK = k;
         if (bar.scrollWidth > bar.clientWidth + 1) bar.scrollTo({ left: Math.max(0, as[k].offsetLeft - 20), behavior: reduce ? "auto" : "smooth" });
@@ -4382,6 +4395,7 @@
     addEventListener("resize", ask, { passive: true });
     new MutationObserver(ask).observe(hd, { attributes: true, attributeFilter: ["class"] });
     paint();
+    if (document.fonts) document.fonts.ready.then(ask);  // 글꼴이 오면 탭 폭이 달라짐 — 밑줄 다시 맞춤
   })();
   // 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im "이거 왼쪽에 있는 거 우리 랜딩페이지에 좀 넣어보자" → 시안 기준/브랜드 시안/랜딩목차시안_v1 'A 왼쪽 토스 꼴 (권장)'):
   // 2px 막대(짧게 · 지금 칸만 먹) · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름
