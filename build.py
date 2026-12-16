@@ -2592,6 +2592,9 @@ def render(site, poem, videos, photos, lang="ko"):
         if not names_: return it_
         kw_ = (it_[4] if len(it_) > 4 and isinstance(it_[4], str) else "") + "¦" + "¦".join(names_)
         return (*it_[:4], kw_, *it_[5:]) if len(it_) > 4 else (*it_, kw_)
+    # 12/17 동원 화면 — 한국어판에서 'cont'가 0건: 페이지 줄은 여섯 말의 메뉴 이름(Contact · Photo · Music …)으로도 찾음
+    navs_ = [ui_lang(load("ui.json"), l)["nav"] for l in LANGS]
+    ix["sec"] = [add_al(it_, al_(*(n_[k_] for n_ in navs_))) for k_, it_ in enumerate(ix["sec"])]
     for cat_, lst_ in ix.items():
         for i_, it_ in enumerate(lst_):
             if it_[3] in AL and (cat_ in ("sec", "book") or it_[1] == S["name"]): lst_[i_] = add_al(it_, AL[it_[3]])
