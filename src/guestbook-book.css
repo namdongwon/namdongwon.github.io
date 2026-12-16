@@ -94,7 +94,7 @@ body.gb3-reading .fog { opacity:0!important; }
   padding:0 7px; background:transparent; border:0; color:var(--sub-book);
   transition:color .2s ease, opacity .2s ease; font-size:13px;
 }
-.gb3-actions button:hover:not([aria-disabled=true]), .gb3-cont button:hover { text-decoration:underline; text-underline-offset:4px; }
+@media (hover:hover) { .gb3-actions button:hover:not([aria-disabled=true]), .gb3-cont button:hover { text-decoration:underline; text-underline-offset:4px; } }
 .gb3-actions button[aria-disabled=true] { opacity:.78; }
 .gb3-cont { display:flex; justify-content:space-between; align-items:center; gap:3px; min-height:44px; margin-top:3px; }
 .gb3-waiting { color:var(--sub-book); font:400 19px/1.45 var(--serif); margin:0; }
@@ -106,7 +106,7 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3-prompt::before {
   content:""; width:25px; height:1px; background:#8c8c8c; transform:rotate(-34deg); opacity:.85;
 }
-.gb3-prompt:hover span { text-decoration-color:#666; }
+@media (hover:hover) { .gb3-prompt:hover span { text-decoration-color:#666; } }
 .gb3-gutter {
   position:absolute; z-index:1; pointer-events:none; inset:0 auto 0 50%; width:var(--gutter-width,27px); translate:-50% 0;
   background:var(--gutter-fill,linear-gradient(90deg,transparent,#00000016 49%,#00000025 50%,transparent));
@@ -145,7 +145,7 @@ body.gb3-reading .fog { opacity:0!important; }
   background:transparent; border:1px solid transparent; padding:0 7px; border-radius:4px;
   transition:background .2s ease, border-color .2s ease, opacity .2s ease, transform .12s ease;
 }
-.gb3-nav button:hover:not([aria-disabled=true]) { background:#e7e7e7; }
+@media (hover:hover) { .gb3-nav button:hover:not([aria-disabled=true]) { background:#e7e7e7; } }
 .gb3-nav button:active:not([aria-disabled=true]) { transform:scale(.965); }
 .gb3-nav output { text-align:center; font:400 13px/1.35 var(--sans); font-variant-numeric:tabular-nums; }
 .gb3-nav button[aria-disabled=true] { opacity:.43; }
@@ -179,7 +179,7 @@ body.gb3-reading .fog { opacity:0!important; }
   transition:background .2s ease, opacity .2s ease;
 }
 .gb3-dialog #gb3-confirm { background:#262626; color:#fff; }
-.gb3-dialog button:hover { opacity:.77; }
+@media (hover:hover) { .gb3-dialog button:hover { opacity:.77; } }
 .gb3 :is(button,select,textarea,input,a):focus-visible, .gb3-dialog button:focus-visible {
   outline:2px solid #333; outline-offset:3px;
 }
