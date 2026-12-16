@@ -7,7 +7,7 @@
     "consent": "남기신 글을 방명록 저장 서비스(Cloudflare)에 보관하는 데 동의합니다. ({privacy})",
     "report": "신고", "reported": "신고했어요", "reportAsk": "이 글을 신고할까요?", "reportNote": "신고 내용은 운영자가 확인해요.", "reportConfirm": "신고하기", "reportOk": "신고를 남겼어요.",
     "own": "내가 남긴 글", "delete": "지우기", "deleteAsk": "내가 남긴 글을 지울까요?", "deleteNote": "지운 글은 바로 사라져요.", "deleteOk": "내가 남긴 글을 지웠어요.", "cancel": "취소",
-    "checking": "보안 확인 중 · 1/2", "publishing": "방명록에 싣는 중 · 2/2", "published": "방명록에 실렸어요",
+    "checking": "보안 확인 중 · 1/2", "publishing": "방명록에 글 적는 중 · 2/2", "published": "방명록에 적었어요",
     "posted": "글을 남겼어요.", "empty": "글을 한 줄 적어 주세요.", "length": "1,000자까지만 남길 수 있어요.", "needConsent": "보내려면 국외 이전에 동의해 주세요.",
     "link": "링크나 연락처는 올릴 수 없어요.", "word": "올릴 수 없는 표현이 있어요. 글을 고쳐 주세요.", "repeat": "같은 내용이 반복돼요. 글을 고쳐 주세요.", "turnstile": "보안 확인을 마치지 못했어요. 다시 시도해 주세요.",
     "invalid": "글을 다시 확인해 주세요.", "rate": "너무 자주 글을 남겼어요. 잠시 뒤 다시 시도해 주세요.", "paused": "지금은 새 글을 받지 않아요.", "failed": "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "storage": "이 기기에 지우기 정보를 보관할 수 없어요."
@@ -20,7 +20,7 @@
     "consent": "I agree to have my entry stored by the guestbook storage service (Cloudflare). ({privacy})",
     "report": "Report", "reported": "Reported", "reportAsk": "Report this entry?", "reportNote": "The site administrator will review your report.", "reportConfirm": "Report", "reportOk": "Your report was sent.",
     "own": "Your entry", "delete": "Delete", "deleteAsk": "Delete your entry?", "deleteNote": "Your entry will disappear immediately.", "deleteOk": "Your entry was deleted.", "cancel": "Cancel",
-    "checking": "Security check · 1/2", "publishing": "Posting to the guestbook · 2/2", "published": "Posted",
+    "checking": "Security check · 1/2", "publishing": "Writing in the guestbook · 2/2", "published": "Written in the guestbook",
     "posted": "Your entry was posted.", "empty": "Write a note first.", "length": "Entries can be up to 1,000 characters.", "needConsent": "Please agree to the international transfer before posting.",
     "link": "Links and contact details can’t be posted.", "word": "Please revise the wording in your entry.", "repeat": "Your entry repeats earlier text. Please revise it.", "turnstile": "The security check didn’t complete. Please try again.",
     "invalid": "Please check your entry.", "rate": "You’ve posted too frequently. Please try again later.", "paused": "The guestbook is closed to new entries for now.", "failed": "This couldn’t be completed. Please try again later.", "storage": "This device couldn’t store the information needed to delete the entry."
@@ -33,7 +33,7 @@
     "consent": "投稿内容を芳名帳の保存サービス（Cloudflare）に保存することに同意します。（{privacy}）",
     "report": "報告", "reported": "報告済み", "reportAsk": "この投稿を報告しますか？", "reportNote": "サイト管理者が報告を確認します。", "reportConfirm": "報告する", "reportOk": "報告を送信しました。",
     "own": "自分の投稿", "delete": "削除", "deleteAsk": "自分の投稿を削除しますか？", "deleteNote": "投稿はすぐに削除されます。", "deleteOk": "投稿を削除しました。", "cancel": "キャンセル",
-    "checking": "安全確認中 · 1/2", "publishing": "芳名帳に掲載中 · 2/2", "published": "掲載しました",
+    "checking": "安全確認中 · 1/2", "publishing": "芳名帳に記帳中 · 2/2", "published": "記帳しました",
     "posted": "投稿が掲載されました。", "empty": "メッセージを書いてください。", "length": "投稿は1,000文字までです。", "needConsent": "投稿するには国外移転への同意が必要です。",
     "link": "リンクや連絡先は投稿できません。", "word": "掲載できない表現があります。文面を修正してください。", "repeat": "同じ内容が繰り返されています。文面を修正してください。", "turnstile": "セキュリティ確認を完了できませんでした。もう一度お試しください。",
     "invalid": "投稿内容を確認してください。", "rate": "投稿の間隔が短すぎます。時間をおいてお試しください。", "paused": "現在、新しい投稿の受付を停止しています。", "failed": "処理できませんでした。時間をおいてお試しください。", "storage": "この端末には削除に必要な情報を保存できませんでした。"
@@ -46,7 +46,7 @@
     "consent": "Acepto que el servicio de almacenamiento del libro de visitas (Cloudflare) guarde mi mensaje. ({privacy})",
     "report": "Denunciar", "reported": "Denunciado", "reportAsk": "¿Quieres denunciar este mensaje?", "reportNote": "La administración del sitio revisará tu denuncia.", "reportConfirm": "Denunciar", "reportOk": "Se ha enviado tu denuncia.",
     "own": "Tu mensaje", "delete": "Eliminar", "deleteAsk": "¿Quieres eliminar tu mensaje?", "deleteNote": "Tu mensaje desaparecerá de inmediato.", "deleteOk": "Tu mensaje se ha eliminado.", "cancel": "Cancelar",
-    "checking": "Verificación de seguridad · 1/2", "publishing": "Publicando en el libro de visitas · 2/2", "published": "Publicado",
+    "checking": "Verificación de seguridad · 1/2", "publishing": "Escribiendo en el libro de visitas · 2/2", "published": "Escrito en el libro de visitas",
     "posted": "Tu mensaje se ha publicado.", "empty": "Escribe un mensaje.", "length": "El límite es de 1.000 caracteres.", "needConsent": "Acepta la transferencia internacional antes de publicar.",
     "link": "No se pueden publicar enlaces ni datos de contacto.", "word": "Revisa la redacción de tu mensaje.", "repeat": "El mensaje repite un texto anterior. Revísalo.", "turnstile": "No se completó la comprobación de seguridad. Vuelve a intentarlo.",
     "invalid": "Revisa tu mensaje.", "rate": "Has publicado con demasiada frecuencia. Inténtalo más tarde.", "paused": "Por ahora el libro de visitas no admite nuevos mensajes.", "failed": "No se pudo completar la acción. Inténtalo más tarde.", "storage": "Este dispositivo no pudo guardar la información necesaria para eliminar el mensaje."
@@ -59,7 +59,7 @@
     "consent": "J’accepte que le service de stockage du livre d’or (Cloudflare) conserve mon message. ({privacy})",
     "report": "Signaler", "reported": "Signalé", "reportAsk": "Signaler ce message ?", "reportNote": "L’équipe du site examinera le signalement.", "reportConfirm": "Signaler", "reportOk": "Votre signalement a été envoyé.",
     "own": "Votre message", "delete": "Supprimer", "deleteAsk": "Supprimer votre message ?", "deleteNote": "Votre message disparaîtra immédiatement.", "deleteOk": "Votre message a été supprimé.", "cancel": "Annuler",
-    "checking": "Contrôle de sécurité · 1/2", "publishing": "Publication dans le livre d’or · 2/2", "published": "Publié",
+    "checking": "Contrôle de sécurité · 1/2", "publishing": "Écriture dans le livre d’or · 2/2", "published": "Écrit dans le livre d’or",
     "posted": "Votre message est publié.", "empty": "Écrivez un message.", "length": "La limite est de 1 000 caractères.", "needConsent": "Acceptez le transfert international avant de publier.",
     "link": "Les liens et les coordonnées ne peuvent pas être publiés.", "word": "Veuillez revoir la formulation de votre message.", "repeat": "Ce message reprend un texte déjà publié. Veuillez le modifier.", "turnstile": "La vérification de sécurité n’a pas abouti. Réessayez.",
     "invalid": "Vérifiez votre message.", "rate": "Vous publiez trop souvent. Réessayez plus tard.", "paused": "Le livre d’or n’accepte pas de nouveaux messages pour le moment.", "failed": "L’action n’a pas abouti. Réessayez plus tard.", "storage": "Cet appareil n’a pas pu conserver les informations nécessaires à la suppression."
@@ -72,7 +72,7 @@
     "consent": "Даю согласие на сохранение моей записи в сервисе хранения гостевой книги (Cloudflare). ({privacy})",
     "report": "Пожаловаться", "reported": "Жалоба отправлена", "reportAsk": "Пожаловаться на эту запись?", "reportNote": "Администратор сайта рассмотрит жалобу.", "reportConfirm": "Пожаловаться", "reportOk": "Жалоба отправлена.",
     "own": "Ваша запись", "delete": "Удалить", "deleteAsk": "Удалить вашу запись?", "deleteNote": "Запись исчезнет сразу.", "deleteOk": "Ваша запись удалена.", "cancel": "Отмена",
-    "checking": "Проверка безопасности · 1/2", "publishing": "Публикация в гостевой книге · 2/2", "published": "Запись опубликована",
+    "checking": "Проверка безопасности · 1/2", "publishing": "Записываем в гостевую книгу · 2/2", "published": "Записано в гостевую книгу",
     "posted": "Ваша запись опубликована.", "empty": "Напишите сообщение.", "length": "Допустимо не более 1 000 символов.", "needConsent": "Для публикации дайте согласие на международную передачу данных.",
     "link": "Ссылки и контактные данные публиковать нельзя.", "word": "Измените формулировку записи.", "repeat": "Запись повторяет прежний текст. Пожалуйста, измените её.", "turnstile": "Проверка безопасности не завершилась. Попробуйте ещё раз.",
     "invalid": "Проверьте свою запись.", "rate": "Вы публикуете слишком часто. Попробуйте позже.", "paused": "Новые записи пока не принимаются.", "failed": "Не удалось выполнить действие. Попробуйте позже.", "storage": "На устройстве не удалось сохранить данные, необходимые для удаления записи."

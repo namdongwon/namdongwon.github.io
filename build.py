@@ -2132,7 +2132,7 @@ def render(site, poem, videos, photos, lang="ko"):
             agreement = t("gb_xfer_agree", privacy=priv)
         card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
-                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
+                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required></textarea>'
                 + f'<button type="button" class="gx-go" tabindex="-1" aria-hidden="true">{arw_up}</button>'
                 + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
                 + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
