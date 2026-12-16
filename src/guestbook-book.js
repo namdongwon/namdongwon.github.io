@@ -504,7 +504,7 @@
         const node = toast;
         if (!node) return;
         node.classList.remove("on");
-        toastGone = setTimeout(() => node.remove(), 400);
+        toastGone = setTimeout(() => node.remove(), 500);
       }, delay);
     }
     signal.addEventListener("abort", () => { clearTimeout(toastTimer); clearTimeout(toastGone); toast?.remove(); }, { once: true });
