@@ -2171,6 +2171,7 @@
   const gxAgain = gx && gx.querySelector(".gx-again"), gxPill = gx && gx.querySelector(".gx-pill");
   const gxEmptyTxt = gxAsk ? gxAsk.textContent : "";
   let gxSent = null;  // 보낸 뒤 그리기 — 아래 넘김 코드가 채움
+  let openGuestbookComposer, scrollGuestbook;
   if (gbf) {
     const gbSend = gbf.querySelector(".send"), gbMsg = gbf.querySelector(".msg"), gbPromise = gbMsg.textContent;  // 단추 아래 상태 줄(평소엔 비어 있음 · 보내는 동안 상태를 적었다가 되돌림)
     // 글자 수(11/2 엽서 한 장) — 글 칸 아래 '0 / 200'을 켜고 칠 때마다 셈 · 보낸 뒤 비우면 다시 0
@@ -2183,6 +2184,7 @@
     // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
     const DK = "gb-draft", WEEK = 7 * 864e5, CUT = 10;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
+    let restoreGuestbookDraft = () => {};
     if (gbTa) {
       let snap = "";
       try {
@@ -2194,7 +2196,12 @@
       back.className = "gbback";
       back.hidden = true;
       back.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8H7"/></svg><span></span>';
-      const say = k => { back.lastChild.textContent = k === "undo" ? uiText("gb_undo", "지운 글 되돌리기") : uiText("gb_back", "쓰던 글 되돌리기"); back.hidden = false; };
+      let fromPreviousVisit = false;
+      const say = k => {
+        fromPreviousVisit = k === "back";
+        back.lastChild.textContent = k === "undo" ? uiText("gb_undo", "지운 글 되돌리기") : uiText("gb_back", "쓰던 글 되돌리기");
+        back.hidden = false;
+      };
       const row = document.createElement("div");
       row.className = "gbrow";
       (gbCnt || gbTa.closest("label") || gbTa).before(row);
@@ -2206,10 +2213,16 @@
         if (v.length >= snap.length) { snap = v; dSet(v); back.hidden = true; }
         else if (!v.trim() || v.length <= snap.length - CUT) say("undo");
       });
-      back.addEventListener("click", () => {
+      const restore = () => {
         gbTa.value = snap;
         gbTa.dispatchEvent(new Event("input", { bubbles: true }));
         back.hidden = true;
+      };
+      restoreGuestbookDraft = () => {
+        if (fromPreviousVisit && !back.hidden && !gbTa.value) restore();
+      };
+      back.addEventListener("click", () => {
+        restore();
         gbTa.focus({ preventScroll: true });
         gbTa.setSelectionRange(snap.length, snap.length);
       });
@@ -2236,20 +2249,22 @@
     }
     // 키보드가 '남기기'를 가리지 않게(11/14 — 402 실측: 글 칸을 누르면 남기기가 키보드 밑 130~150px): 키보드가 올라와 보이는 칸(visualViewport)이 줄면
     // 남기기 아래끝이 키보드 위 12px에 오도록 쪽을 내림 — 글 칸 위끝이 보이는 칸 위 16px 아래에 남는 만큼만(그래서 커서는 늘 보임) · 쓰는 동안 칸이 길어져도 같은 셈 · 위로는 올리지 않음
+    let waitingToOpenComposer = false, fitGuestbookInput = () => {};
     if (gbTa && window.visualViewport) {
       const vv = visualViewport;
       let full = vv.height, tm = 0;
       const fit = smooth => {
-        if (document.activeElement !== gbTa || vv.height > full - 100) return;  // 키보드가 없으면(컴퓨터 · 하드웨어 자판) 그대로
+        if (waitingToOpenComposer || document.activeElement !== gbTa || vv.height > full - 100) return;  // 키보드가 없으면(컴퓨터 · 하드웨어 자판) 그대로
         const top = vv.offsetTop, d = Math.min(gbSend.getBoundingClientRect().bottom + 12 - (top + vv.height), gbTa.getBoundingClientRect().top - (top + 16));
         if (d > 4) scrollBy({ top: d, behavior: smooth && !gxCalm() ? "smooth" : "auto" });
       };
+      fitGuestbookInput = fit;
       on(vv, "resize", () => { if (document.activeElement !== gbTa) full = vv.height; clearTimeout(tm); tm = setTimeout(() => fit(true), 80); });
       gbTa.addEventListener("input", () => fit(false));
     }
     gbSend.addEventListener("touchstart", () => {}, { passive: true });  // 아이폰 누름 모양(문의 단추와 같음)
     // 알약 ↔ 글 칸(12/8 E): 누르거나 Tab으로 들어가면 펼침 · Esc나 빈 채로 밖으로 나가면 다시 알약 · 펼칠 때만 안내 한 줄 · 동의 칸이 내려옴
-    const gxOpen = () => { if (!gxPill) return; gxPill.classList.add("open"); gbf.classList.add("op"); };
+    const gxOpen = () => { if (!gxPill || waitingToOpenComposer) return; gxPill.classList.add("open"); gbf.classList.add("op"); };
     const gxClose = () => { if (gxPill && !gbTa.value.trim() && !gxPill.classList.contains("sending") && !gbf.contains(document.activeElement)) { gxPill.classList.remove("open"); gbf.classList.remove("op"); } };
     if (gxPill && gbTa) {
       gbTa.addEventListener("focus", gxOpen);
@@ -2258,6 +2273,24 @@
       gxPill.addEventListener("click", ev => { if (!gxPill.classList.contains("open") && ev.target !== gbTa) gbTa.focus(); });
       const go = gbf.querySelector(".gx-go");
       if (go) go.addEventListener("click", () => gbTa.focus());
+      if (gbWorker) {
+        on(gxPill, "transitionend", event => {
+          if (event.target === gxPill && event.propertyName === "height") fitGuestbookInput(false);
+        });
+        openGuestbookComposer = () => {
+          if (waitingToOpenComposer) return;
+          restoreGuestbookDraft();
+          waitingToOpenComposer = true;
+          // 터치 브라우저는 누르는 동작에 바로 초점을 줘야 화면 키보드를 띄울 수 있어요.
+          if (matchMedia("(pointer: coarse)").matches) gbTa.focus({ preventScroll: true });
+          scrollGuestbook(null, !gxCalm(), () => {
+            waitingToOpenComposer = false;
+            gxOpen();
+            gbTa.focus({ preventScroll: true });
+            fitGuestbookInput(false);
+          });
+        };
+      }
     }
     // 보내는 동안: 칸이 56px 동그라미로 줄고 가는 원이 한 바퀴 그려진 뒤 사라짐(1.25초) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 바로
     const fold = () => {
@@ -2399,7 +2432,10 @@
   // 12/8 방명록 E — 실린 글 한 편씩 종이 한 장(넘김 ← → · 키보드 · 휴대폰 밀기 · n / N + 칸 선 · 남은 장만큼 아래 더미 · 마지막 장 뒤 먹 끝 화면 + 알약)
   // 글은 빌드가 그린 목록(.gx-src — 스크립트가 없으면 그대로 보임)에서 옮김(글자는 textContent로만) · 1편이면 화살표 · 더미 · n / N 숨김(data-one — 권장안)
   // 메뉴 펼침 '글 남기기'(#write) · '최근 인사'(#recent) · '모든 인사'(#all)는 이 화면의 그 자리로
-  if (gbWorker && window.mountGuestbookBook) window.mountGuestbookBook(gx, UI.guestbookBook, SIG);
+  if (gbWorker && window.mountGuestbookBook) window.mountGuestbookBook(gx, UI.guestbookBook, SIG, {
+    openComposer: openGuestbookComposer,
+    scrollTo: (...args) => scrollGuestbook(...args),
+  });
   if (gx && !gbWorker) {
     const src = [...gx.querySelectorAll(".gx-src > li")], N = src.length;
     const sheets = gx.querySelector(".gx-sheets"), unders = [...gx.querySelectorAll(".gx-under")];
@@ -4102,15 +4138,23 @@
     // 넘기는 0.8초 동안 들어온 휠도 버려졌음(마우스 딸깍 0.35초 간격 세 번 → 한 칸). → 새 몸짓 알아보기에 '휠 값이 갑자기 커짐(관성은 줄기만 함) · 방향 바뀜'을 더하고,
     // 넘기는 중에 온 새 몸짓도 받음 — 아래 move가 지금 자리에서 이어 감(fullPage.js 가속 알아보기와 같은 생각)
     let busy = false, armed = true, lastWheel = 0, lastAbs = 0, lastDir = 0, movedAt = -1e9, raf = 0, target = 0, motionDir = 0, pend = 0;  // pend — 미끄러지는 중 받아 둔 다음 한 칸(11/24)
+    let guestbookMoving = false;
     isStepScrolling = () => busy;
     // 넘기는 중에 새로 밀면(11/15 동원 "다시 올릴 때 버벅이는 느낌" — 실측: 내린 직후 위로 밀면 내려가던 0.8초를 다 마친 뒤 돌아섬 · 연달아 밀면 칸 끝에서 0까지 느려졌다 다시 빨라짐):
     // 지금 자리에서 바로 새 목표로 이어 감 — 같은 방향이면 다음 칸까지 멈추지 않고 · 반대면 그 자리에서 돌아섬 · 이어 갈 땐 처음부터 빠른 꼴(ease-out 0.7초)
     const easeOut = t => 1 - Math.pow(1 - t, 3);
-    const go = (to, fn = ease, D = 800) => {
+    const go = (to, fn = ease, D = 800, arrived) => {
       cancelAnimationFrame(raf);
       busy = true; target = to; motionDir = Math.sign(to - scrollY);
       const from = scrollY, t0 = performance.now();
-      const step = n => { const k = Math.min(1, (n - t0) / D); scrollTo(0, from + (to - from) * fn(k)); if (k < 1) raf = requestAnimationFrame(step); else { busy = false; if (pend) { const d = pend; pend = 0; movedAt = performance.now(); move(d); } } };  // 받아 둔 한 칸이 있으면 멈추자마자 이어 감
+      const step = n => {
+        const k = Math.min(1, (n - t0) / D);
+        scrollTo(0, from + (to - from) * fn(k));
+        if (k < 1) { raf = requestAnimationFrame(step); return; }
+        busy = false;
+        arrived?.();
+        if (pend) { const d = pend; pend = 0; movedAt = performance.now(); move(d); }
+      };
       raf = requestAnimationFrame(step);
     };
     const next = (y, d) => {
@@ -4137,6 +4181,23 @@
       return Math.max(up[i], y - reach);
     };
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
+    scrollGuestbook = (element, animate, arrived) => {
+      const padding = parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
+      const to = element ? Math.max(0, element.getBoundingClientRect().top + scrollY - padding) : 0;
+      const finish = () => { guestbookMoving = false; arrived?.(); };
+      guestbookMoving = true;
+      pend = 0;
+      armed = false;
+      movedAt = performance.now();
+      if (animate && Math.abs(to - scrollY) > 1) {
+        go(to, ease, dur(to), finish);
+      } else {
+        cancelAnimationFrame(raf);
+        busy = false;
+        scrollTo({ top: to, behavior: "instant" });
+        finish();
+      }
+    };
     const move = dir => {
       const d = Math.sign(dir);
       if (!d) return;
@@ -4153,7 +4214,15 @@
     const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(shown)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (guestbookMoving) {
+        e.preventDefault();
+        lastWheel = movedAt = performance.now();
+        lastAbs = Math.abs(e.deltaY);
+        lastDir = Math.sign(e.deltaY) || lastDir;
+        return;
+      }
+      if (blocked(e.target)) return;
       e.preventDefault();
       const now = performance.now(), gap = now - lastWheel, a = Math.abs(e.deltaY), dir = Math.sign(e.deltaY);
       if (!dir) return;  // 휠 값 0(트랙패드 쓸기 처음 · 끝에 옴)은 몸짓으로 치지 않음 — 둘째 쓸기의 첫 0이 몸짓을 먹어 한 칸에서 멈추던 것(11/24)
@@ -4174,7 +4243,8 @@
       if (e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
       const dir = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) ? -1 : 0;
       if (!dir || (e.target instanceof Element && e.target.closest("button, a, summary") && e.key === " ")) return;
-      e.preventDefault(); move(dir);
+      e.preventDefault();
+      if (!guestbookMoving) move(dir);
     });
   })();
   // 넓은 창 시집 첫 화면의 숨긴 박물관 라벨(#home.scene .lab — 화면 읽기용으로만 남김) 안 링크 둘은 Tab에서 뺌: 보이지 않는 곳에 초점이 두 번 멈췄음(11/18 키보드 점검) · 라벨이 보이는 폭에선 되돌림

@@ -96,7 +96,7 @@
     return { records, cursor: body.nextCursor, hidden: body.hasHidden === true };
   }
 
-  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal) {
+  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { openComposer, scrollTo }) {
     const zone = document.getElementById("gb3");
     if (!zone || !strings) return;
     const get = id => document.getElementById(id);
@@ -105,10 +105,11 @@
     const status = get("gb3-status"), dialog = get("gb3-dialog");
     const originalForm = hero.querySelector("form.gbf"), originalInput = get("gx-t");
     const originalConsent = originalForm.elements.xfer, originalMsg = originalForm.querySelector(".msg");
+    const send = originalForm.querySelector("button[type=submit]");
     const desktop = matchMedia("(min-width:720px)"), motion = matchMedia("(prefers-reduced-motion:reduce)");
     const local = mine(), added = new Map(), removed = new Set(), reported = new Set();
     let posts = [], slots = [], index = 0, cursor = null;
-    let draft = "", consented = false, editor = false, syncing = false, submitting = false;
+    let submitting = false;
     let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
     let refitAfterSubmit = false;
     const shownPart = new Map(), segmentCache = new Map();
@@ -150,9 +151,9 @@
       node.addEventListener("click", handler);
       return node;
     }
-    function scrollToBook(animate = true) {
+    function scrollToBook() {
       zone.focus({ preventScroll: true });
-      zone.scrollIntoView({ block: "start", behavior: animate && effects() ? "smooth" : "instant" });
+      scrollTo(zone, effects());
     }
     const peek = create("a", "gb3-peek");
     peek.href = "#gb3";
@@ -171,73 +172,16 @@
       }, { once: true });
     }
 
-    function sync(source) {
-      if (source === "hero") {
-        draft = originalInput.value;
-        consented = originalConsent.checked;
-        const form = sheets.querySelector(".gb3-form");
-        if (form) {
-          form.elements.message.value = draft;
-          form.elements.xfer.checked = consented;
-        }
-      } else {
-        originalInput.value = draft;
-        originalConsent.checked = consented;
-        syncing = true;
-        originalInput.dispatchEvent(new Event("input", { bubbles: true }));
-        syncing = false;
-      }
-    }
     originalForm.dataset.workerReady = "1";
-    originalInput.dispatchEvent(new Event("input"));
+    send.disabled = !originalInput.value.trim();
     on(originalForm, "input", () => {
-      if (syncing) return;
       originalMsg.textContent = "";
       originalInput.removeAttribute("aria-invalid");
-      sync("hero");
     });
     on(originalForm, "submit", event => {
       event.preventDefault();
-      sync("hero");
-      submit(originalForm, originalInput, originalConsent, originalMsg);
+      submit();
     });
-
-    function editorMarkup() {
-      const form = create("form", "gb3-form");
-      form.setAttribute("aria-label", strings.write);
-      const input = create("textarea");
-      input.name = "message"; input.required = true; input.maxLength = 1000;
-      input.placeholder = strings.placeholder; input.setAttribute("aria-label", strings.placeholder);
-      input.value = draft;
-      const label = create("label");
-      const checkbox = create("input");
-      checkbox.type = "checkbox"; checkbox.name = "xfer"; checkbox.required = true; checkbox.checked = consented;
-      label.append(checkbox, originalConsent.nextElementSibling.cloneNode(true));
-      const hp = originalForm.elements._gotcha.cloneNode();
-      hp.value = "";
-      const tools = create("div");
-      const send = create("button", "", strings.send); send.type = "submit";
-      tools.append(send, button(strings.close, () => {
-        if (submitting) return;
-        editor = false;
-        render();
-        sheets.querySelector(".gb3-prompt")?.focus({ preventScroll: true });
-      }));
-      const help = create("p", "gb3-form-status");
-      help.setAttribute("role", "status");
-      form.append(input, hp, label, create("div", "gb3-challenge"), tools, help);
-      form.addEventListener("input", () => {
-        draft = input.value; consented = checkbox.checked;
-        help.textContent = ""; input.removeAttribute("aria-invalid");
-        sync("book");
-      });
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        draft = input.value; consented = checkbox.checked;
-        submit(form, input, checkbox, help);
-      });
-      return form;
-    }
 
     function leaf(slot, side, interactive = true, measuring = null) {
       const page = create("div", "gb3-leaf");
@@ -250,22 +194,10 @@
       if (!slot) return page;
       if (slot.kind === "waiting") body.append(create("p", "gb3-waiting", strings.waiting));
       if (slot.kind === "write") {
-        if (editor && interactive) {
-          body.classList.add("is-editor");
-          body.append(editorMarkup());
-        } else {
-          const action = button("", () => {
-            if (pending) return;
-            editor = true;
-            render();
-            const input = sheets.querySelector(".gb3-form textarea");
-            input?.focus({ preventScroll: true });
-            if (effects()) input?.form.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 185 });
-          });
-          action.className = "gb3-prompt";
-          action.append(create("span", "", strings.write));
-          body.append(action);
-        }
+        const action = button("", () => { if (!pending && !submitting) openComposer(); });
+        action.className = "gb3-prompt";
+        action.append(create("span", "", strings.write));
+        body.append(action);
       }
       if (slot.kind !== "post") return page;
       const post = slot.post;
@@ -495,7 +427,7 @@
     on(object, "pointerdown", event => {
       skipTap = false;
       if (event.pointerType === "mouse" || !event.isPrimary || pending ||
-        event.target.closest("textarea,input,label,a,.gb3-actions,.gb3-cont,.gb3-form")) return;
+        event.target.closest("textarea,input,label,a,.gb3-actions,.gb3-cont")) return;
       gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
     });
     on(object, "pointerup", event => {
@@ -528,9 +460,10 @@
       return ["link", "contact", "word", "repeat", "empty", "length", "turnstile", "invalid"].includes(error.reason)
         ? (error.reason === "contact" ? "link" : error.reason) : "failed";
     }
-    async function submit(form, input, checkbox, message) {
+    async function submit() {
       if (submitting) return;
-      const text = draft.trim();
+      const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
+      const text = input.value.trim();
       const failure = validate(text, checkbox);
       if (failure) {
         message.textContent = strings[failure];
@@ -540,7 +473,6 @@
         return;
       }
       settle();
-      const send = form.querySelector("button[type=submit]");
       submitting = true;
       send.disabled = true;
       input.readOnly = true;
@@ -560,9 +492,6 @@
         added.set(post.id, post);
         if (!posts.some(existing => existing.id === post.id)) posts.push(post);
         form.reset();
-        if (form !== originalForm) originalForm.reset();
-        draft = ""; consented = false; editor = false;
-        sync("book");
         originalInput.removeAttribute("aria-invalid");
         originalInput.blur();
         originalForm.classList.remove("op");
@@ -571,7 +500,7 @@
         prompt.textContent = strings.promptHero;
         rebuild({ latestPage: true });
         status.textContent = saved ? strings.posted : strings.posted + " " + strings.storage;
-        scrollToBook(form === originalForm);
+        scrollToBook();
       } catch (error) {
         if (!signal.aborted) {
           message.textContent = strings[reason(error)];
@@ -580,12 +509,9 @@
         }
       } finally {
         submitting = false;
-        send.disabled = false;
         input.readOnly = false;
         originalForm.dataset.workerReady = "1";
-        syncing = true;
-        originalInput.dispatchEvent(new Event("input"));
-        syncing = false;
+        send.disabled = !originalInput.value.trim();
         if (refitAfterSubmit) {
           refitAfterSubmit = false;
           reflow(true);
@@ -648,22 +574,15 @@
         refitAfterSubmit = true;
         return;
       }
-      const writingForm = sheets.querySelector(".gb3-form");
-      const focused = document.activeElement;
-      const isWritingFocus = writingForm?.contains(focused);
-      const selection = focused === writingForm?.elements.message ? [focused.selectionStart, focused.selectionEnd] : null;
-      const id = anchor(), writePage = Boolean(writingForm) || slots[index]?.kind === "write";
+      const writing = sheets.querySelector(".gb3-prompt");
+      const writingFocused = writing?.matches(":focus");
+      const id = anchor(), writePage = writingFocused || slots[index]?.kind === "write";
       width = object.clientWidth;
       segmentCache.clear();
       shownPart.clear();
       settle();
       if (slots.length) rebuild({ id, writePage });
-      if (isWritingFocus) {
-        const replacement = sheets.querySelector(".gb3-form");
-        const control = replacement?.elements[focused.name] || replacement?.querySelector("button[type=submit]");
-        control?.focus({ preventScroll: true });
-        if (selection) control?.setSelectionRange?.(...selection);
-      }
+      if (writingFocused) sheets.querySelector(".gb3-prompt")?.focus({ preventScroll: true });
     }
     if ("ResizeObserver" in window) {
       const resized = new ResizeObserver(() => reflow());

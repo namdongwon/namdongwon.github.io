@@ -77,7 +77,7 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3-leaf-body {
   flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; justify-content:center; overflow-wrap:anywhere;
 }
-.gb3-leaf-body.is-long, .gb3-leaf-body.is-editor { justify-content:flex-start; }
+.gb3-leaf-body.is-long { justify-content:flex-start; }
 .gb3-text {
   margin:0; color:var(--ink-book); font:400 clamp(20px,1.72vw,27px)/1.64 var(--serif);
   letter-spacing:-.021em; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;
@@ -174,22 +174,12 @@ body.gb3-reading .fog { opacity:0!important; }
   background:linear-gradient(90deg,#0000002f,transparent 32% 80%,#0000001b);
 }
 
-.gb3-form { display:grid; align-content:start; gap:8px; color:var(--ink-book); max-width:100%; width:100%; }
-.gb3-form textarea {
-  min-height:110px; height:clamp(110px,14vh,145px); width:100%; resize:none; border:1px solid #a3a3a3;
-  background:#ffffff4f; border-radius:4px; color:inherit; font:400 17px/1.55 var(--serif); padding:10px;
-}
-.gb3-form label { min-height:44px; display:flex; align-items:center; gap:9px; font:400 14px/1.45 var(--sans); }
-.gb3-form input { flex:0 0 auto; width:20px; height:20px; accent-color:#282828; }
-.gb3-form label a { color:inherit; }
-.gb3-form p { min-height:22px; margin:0; font:400 14px/1.5 var(--sans); }
-.gb3-form div { display:flex; gap:8px; }
-.gb3-form button, .gb3-dialog button {
+.gb3-dialog button {
   min-width:64px; border:1px solid #969696; border-radius:4px; background:transparent; padding:0 13px;
   transition:background .2s ease, opacity .2s ease;
 }
-.gb3-form button[type=submit], .gb3-dialog #gb3-confirm { background:#262626; color:#fff; }
-.gb3-form button:hover, .gb3-dialog button:hover { opacity:.77; }
+.gb3-dialog #gb3-confirm { background:#262626; color:#fff; }
+.gb3-dialog button:hover { opacity:.77; }
 .gb3 :is(button,select,textarea,input,a):focus-visible, .gb3-peek:focus-visible, .gb3-dialog button:focus-visible {
   outline:2px solid #333; outline-offset:3px;
 }
@@ -252,7 +242,5 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3-challenge:empty { display:none; }
 .gb3-challenge { max-width:100%; min-width:0; }
 .gb3-challenge iframe { max-width:100%; }
-.gb3-form button:disabled { cursor:default; opacity:.6; }
 .gb3-turn-face.flip { pointer-events:none; }
 .gb3-owner { font:400 12px/1.4 var(--sans); display:inline-flex; align-items:center; margin-inline-end:5px; }
-.gb3-form-status:empty { min-height:0; }

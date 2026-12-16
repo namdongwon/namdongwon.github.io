@@ -2542,7 +2542,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
               f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
     ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, "emptyHero": L["gb_empty"],
-                        "promptHero": L["gb_ask"], "placeholder": L["mm_write"], "send": L["gb_send"],
+                        "promptHero": L["gb_ask"],
                         "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 
     # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
