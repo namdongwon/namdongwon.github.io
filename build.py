@@ -898,9 +898,11 @@ PL_JS = ('(function(){var H=document.documentElement;if(H.classList.contains("in
          'el.innerHTML="<style>@keyframes plln{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style><div style=\\"font:400 22px/1 Didot,\'Bodoni 72\',\'Bodoni MT\',serif;letter-spacing:.1em;color:"+ink+";text-align:center\\">NAMDONGWON'
          '<small style=\\"display:block;margin-top:9px;font:600 9px/1 -apple-system,\'Apple SD Gothic Neo\',sans-serif;letter-spacing:.38em;color:"+mu+"\\">CREATIVE STUDIO</small></div>'
          '<div style=\\"position:relative;width:120px;height:2px;background:"+ln+";overflow:hidden\\"><i style=\\"position:absolute;left:0;top:0;bottom:0;width:40%;background:"+ink+(rm?";transform:translateX(75%)":";animation:plln 1.2s linear infinite")+"\\"></i></div>";'
-         'H.appendChild(el)},400);function done(){ok=1;clearTimeout(t);if(!el)return;var e=el;el=null;e.style.opacity="0";setTimeout(function(){e.remove()},500)}'
-         'document.addEventListener("DOMContentLoaded",done);setTimeout(done,4000)})();')
+         'H.appendChild(el)},400);function done(){ok=1;clearTimeout(t);if(!el)return;var e=el;el=null;e.style.pointerEvents="none";e.style.opacity="0";setTimeout(function(){e.remove()},500)}'
+         'document.addEventListener("ndw-book-ready",done,{once:true});document.addEventListener("DOMContentLoaded",done);setTimeout(done,4000)})();')
 HEAD_JS, HEAD_JS_PLAIN = (x[:x.rindex("</script>")] + PL_JS + "</script>" for x in (HEAD_JS, HEAD_JS_PLAIN))
+# 시집 본문과 스타일이 도착하면 메인 스크립트가 늦어도 첫 화면을 사용할 수 있어요.
+BOOK_READY_JS = '<script data-turbo-eval="false">document.dispatchEvent(new Event("ndw-book-ready"));</script>'
 # 쪽 넘김 미리 받기(11/4 동원 '넣기 (권장)' — Speculation Rules · 구글 검색 · Shopify가 씀): 같은 사이트 쪽 링크에 마우스를 올리거나 누르기 시작하면 그 쪽 HTML을 미리 받아 둠(moderate).
 # 미리 '그리기'(prerender)가 아니라 '받기'(prefetch) — 그리기는 원형 전환(cto) · 문 장면 · 들어오는 장면이 손님이 보기 전에 끝나 버림. 받기는 스크립트를 돌리지 않아 통계 · 동의에도 닿지 않음.
 # 지원: 크롬 · 엣지 · 안드로이드 크롬 · 사파리는 받기를 만드는 중(2026-05 WebKit 트렁크) — 모르는 브라우저는 이 줄을 그냥 넘김. 파일(점 있는 주소) · 새 탭 · 내려받기는 뺌
@@ -921,6 +923,7 @@ PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", 
 # 이벤트 속성 대신 쓰는 작은 스크립트(12/6 제안 11 — CSP에서 'unsafe-hashes' 빼기): 같은 글이라 쪽마다 해시 하나
 # · main.js를 못 받으면 .js · .intro를 빼서 글이 숨은 채로 남지 않게(전엔 <script onerror>) — main.js 태그 바로 뒤에 두어 오류 알림보다 먼저 붙음
 MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js","intro")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
+PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
 # · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
 TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
 CSP_HOSTS = {
@@ -2647,9 +2650,11 @@ def render(site, poem, videos, photos, lang="ko"):
         # 첫 화면 두 길(10/29 동원 'A' — 새 눈 비평 고침 2 · 10/24 '같은 무게'): 「탁본」 읽기 · 책장에 꽂기를 한자리에 — 휴대폰은 책 옆 아래(.ps · 책 아랫선),
         # 컴퓨터 · 태블릿은 작은 제목 아래 한 줄(.pl). 한 번에 하나만 보여 읽기 도구도 한 번만 읽음(.hs · .hsl과 같은 방식)
         # 12/9 동원 "시 탁본 읽기 이거 없애줘" — 첫 화면 「탁본」 읽기 링크 뺌(메뉴 셋째 칸도 같은 날 '시집 옆면'으로) · 「탁본」은 아래로 내려 읽음 · 찾기 · 바닥글 길은 그대로
+        shared, copy_fail = (e(L["js"][key]) for key in ("shared", "copy_fail"))
         return (f'<p class="paths {k}"><span class="buyrow">'
-                f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} ↗</a>'
-                f'<button type="button" class="buy shr" hidden>{t("share")}{SHARE_ICON}</button><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')  # 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1) · 자바스크립트가 있을 때만 보임(main.js)
+                f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} <span class="ar ne" aria-hidden="true">↗</span></a>'
+                f'<button type="button" class="buy shr" data-shared="{shared}" data-copy-fail="{copy_fail}">{t("share")}{SHARE_ICON}</button>'
+                f'<span class="share-status" role="status"></span><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')
 
     # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
@@ -3110,7 +3115,7 @@ def render(site, poem, videos, photos, lang="ko"):
 <link rel="apple-touch-icon" href="{P}apple-touch-icon.png?v={ICON_V}">
 <link rel="manifest" href="{"/" + lang + "/" if tr_ else "/"}manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="NAM DONGWON">
-{TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}
+{TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}{PAGE_SHARE_JS}
 {SPEC_RULES}
 {preload if bpg else logo_pre}<link rel="stylesheet" href="{P}assets/style.css">
 <script type="application/ld+json">{ld_js}</script>{crumb}{pg_ld}
@@ -3122,7 +3127,7 @@ def render(site, poem, videos, photos, lang="ko"):
   <nav aria-label="{t("nav_label")}">{nav}</nav><div class="act">{act}</div></header>
 <nav class="mnu" id="mnu" aria-label="{t("nav_label")}" hidden><ol>{mnu}</ol>{mlang}</nav>{mega}
 <main id="main">
-{h1}{body}</main>
+{h1}{body}</main>{BOOK_READY_JS if bpg else ""}
 <footer class="foot">{colo}</footer>
 <button type="button" class="totop" aria-label="{t("totop")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button><button type="button" class="totop tobot" aria-label="{t("tobot")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button>
 {sheet if bpg else ""}
@@ -3254,7 +3259,7 @@ def page_privacy(site, lang, ver=None):
         ckp = f'<p class="ckp"><button type="button" class="cz-open">{e(Lp["cz_open"])}</button></p>\n'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{TURBO_HEAD}<title>{e(site["logo"])} — {g(P["title"])}{" · " + fday(ver) if ver else ""}</title><meta name="robots" content="noindex">
+{TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {g(P["title"])}{" · " + fday(ver) if ver else ""}</title><meta name="robots" content="noindex">
 <link rel="canonical" href="{e(base)}{"/" + lang if tr_ else ""}/privacy/"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{R}favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="{R}assets/style.css">
 <script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
@@ -3311,7 +3316,7 @@ def page_404(site, ja=True):
              'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{TURBO_HEAD}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
+{TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce")}}catch(x){{}}{CUR_EARLY}</script></head>
 <body><main class="nf">
 <p class="label">404</p>

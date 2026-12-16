@@ -29,28 +29,7 @@
   const uiText = (k, d, v = {}) => (UI[k] || d).replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m));
   // 불러오는 중 고리(11/6 동원 "로딩중인 게 있다면 이런 표시" → 목업 불러오는중표시시안_v1 → "B로 가자" — '맨 위로' · 당겨서 새로 고침과 같은 먹 고리) — 화면 읽기에는 숨김(곁의 글 · 상태 줄이 알림)
   const spinEl = (extra = "") => { const x = document.createElement("span"); x.className = "spin" + (extra ? " " + extra : ""); x.setAttribute("aria-hidden", "true"); return x; };
-  // 공유 · 링크 복사(11/14 휴대폰 점검 — 동원 "UIUX적으로 고칠 부분" → '공유 단추 무반응'): 앱 안 브라우저는 공유 시트가 있어도 막거나(NotAllowedError)
-  // 클립보드를 막는 곳이 있어, 누르고도 아무 일이 없었음 → 공유 시트를 닫은 것(AbortError)이 아니면 복사로 · 클립보드가 막히면 잠깐 고른 글로 복사
-  // (연락하기 '복사'와 같은 대비) · 그래도 안 되면 '복사하지 못했습니다' — 어떤 경우에도 누른 사람에게 답을 줌
-  const copyText = async t => {
-    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (x) { /* 아래 대비로 */ }
-    const ta = Object.assign(document.createElement("textarea"), { value: t });
-    ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";  // 16px — 아이폰이 확대하지 않게
-    document.body.append(ta); ta.select(); ta.setSelectionRange(0, t.length);
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (x) { /* 못 함 */ }
-    ta.remove();
-    return ok;
-  };
-  // GA4 권장 이벤트 share(11/19 어드민 세션 전달 · 동원 카드 '표 데이터에서 더 받을 칸' — method · content_type · item_id): 공유가 실제로 된 때만 ndw-ga 신호 →
-  // consent.js가 동의한 방문에서만 GA4로(찾기 search와 같은 길). method: web_share(공유 시트로 보냄) · copy_link(주소 복사) · download(그림 저장) — 시트를 닫은 것(AbortError)은 안 셈
-  const gaShare = (method, type) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type } }));
-  const shareOrCopy = async (data, sheet = true, contentType = null) => {
-    if (sheet && navigator.share) { try { await navigator.share(data); if (contentType) gaShare("web_share", contentType); return "sheet"; } catch (x) { if (x && x.name === "AbortError") return "sheet"; } }
-    const ok = await copyText(data.url);
-    if (ok && contentType) gaShare("copy_link", contentType);
-    return ok ? "shared" : "copy_fail";
-  };
+  const { gaShare, shareOrCopy } = window.ndwShare;
   // 화면에 한 번 들어오면 fn을 부르고 그만 봄
   const once = (els, fn, opt) => {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -3877,21 +3856,6 @@
     s.setAttribute("aria-hidden", "true");
     s.textContent = ch;
     a.append(s);
-  });
-
-  // 공유(11/4 동원 'A 단추 줄 끝' — 목업 공유단추시안_v1): 휴대폰은 기본 공유 시트(Web Share API — 카카오톡 · 메시지 …), 공유 시트가 없으면 주소를 복사하고 2초 동안 '링크를 복사했습니다'
-  document.querySelectorAll(".buy.shr").forEach(b => {
-    b.hidden = false;
-    b.addEventListener("click", async () => {
-      const title = (document.querySelector('meta[property="og:title"]') || {}).content || document.title;
-      const url = (document.querySelector('link[rel="canonical"]') || {}).href || location.href;
-      const r = await shareOrCopy({ title, url }, true, "page");
-      if (r === "sheet") return;
-      const lab = b.firstChild, was = lab.textContent;
-      lab.textContent = r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다");
-      window.ndwFade(b);
-      setTimeout(() => { lab.textContent = was; window.ndwFade(b); }, 2000);
-    });
   });
 
   // 맨 위로(11/1 밤 — 고야드 실측): 360px 넘게 내리면 오른쪽 아래 동그라미가 나타나고, 누르면 맨 위로(동작 줄이기면 바로).
