@@ -2125,7 +2125,12 @@ def render(site, poem, videos, photos, lang="ko"):
                       else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf
                       else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
         note = "" if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
-        agreement = e(gb_labels["consent"]).replace("{privacy}", priv) if worker else t("gb_xfer_agree", privacy=priv)
+        if worker:
+            agreement = e(gb_labels["consent"])
+            for link in ("({privacy})", "（{privacy}）"):
+                agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", priv) + "</span>")
+        else:
+            agreement = t("gb_xfer_agree", privacy=priv)
         card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
                 + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required placeholder="{t("mm_write")}"></textarea>'
