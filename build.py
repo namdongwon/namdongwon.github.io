@@ -2124,7 +2124,7 @@ def render(site, poem, videos, photos, lang="ko"):
         form_start = ('<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">' if worker
                       else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf
                       else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
-        note = e(gb_labels["note"]) if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
+        note = "" if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
         agreement = e(gb_labels["consent"]).replace("{privacy}", priv) if worker else t("gb_xfer_agree", privacy=priv)
         card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
@@ -2133,7 +2133,8 @@ def render(site, poem, videos, photos, lang="ko"):
                 + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
                 + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
                 + '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
-                + f'<div class="gx-fine"><p class="gbn">{note}</p>'
+                + '<div class="gx-fine">'
+                + (f'<p class="gbn">{note}</p>' if note else "")
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
