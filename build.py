@@ -2429,7 +2429,8 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<details class="{classes}"><summary><span class="sr">{t("lng_pick")}: </span>'
                 f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{lang_items}</ul></details>')
 
-    langs = language_picker(LANG_NAME[lang], "lsw", GLOBE_ICON)
+    # 12/17 바닥글 언어: 휴대폰은 말 이름(모바일 통합 시안), 768px 이상은 운영처럼 KOR 세 글자(시안 "768px 이상은 약자 그대로")
+    langs = language_picker(f'<span class="ls-n">{LANG_NAME[lang]}</span><span class="ls-s">{LANG3[lang]}</span>', "lsw", GLOBE_ICON)
     # 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
     # 한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남) + 바닥 한 줄(저작권 | 둘러보기 8 | 안내 …… 아이콘 셋 | 설정 ∧ | 언어 ∧).
     # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
