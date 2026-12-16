@@ -664,12 +664,12 @@
     "fr": "Jusqu’à 1 000 caractères · les messages plus longs, par e-mail"
   },
   "gb_note": {
-    "ko": "남기신 글은 Formspree(미국)를 거쳐 남동원의 메일함으로 와요. 실리지 않은 글은 30일 안에 지우고, 글의 저작권은 쓰신 분께 있어요. {privacy}",
-    "en": "Notes travel through Formspree (United States) to Dongwon Nam’s mailbox. Notes not published are deleted within 30 days, and you keep the copyright. {privacy}",
-    "ja": "メッセージはFormspree（米国）を経由して、ナム・ドンウォンのメールボックスに届きます。掲載されなかったメッセージは30日以内に削除し、著作権は書いた方にあります。{privacy}",
-    "ru": "Записи передаются через Formspree (США) на почту Нам Донвона. Неопубликованные записи удаляются в течение 30 дней; авторские права остаются за вами. {privacy}",
-    "es": "Las notas llegan al correo de Dongwon Nam a través de Formspree (Estados Unidos). Las que no se publican se borran en un plazo de 30 días, y los derechos de autor son tuyos. {privacy}",
-    "fr": "Les mots passent par Formspree (États-Unis) jusqu’à la boîte mail de Dongwon Nam. Ceux qui ne sont pas publiés sont supprimés sous 30 jours, et vous en gardez les droits d’auteur. {privacy}"
+    "ko": "남기신 글은 Formspree(미국)를 거쳐 남동원의 메일함으로 와요. 실리지 않은 글은 30일 안에 지워요. {privacy}",
+    "en": "Notes travel through Formspree (United States) to Dongwon Nam’s mailbox. Notes not published are deleted within 30 days. {privacy}",
+    "ja": "メッセージはFormspree（米国）を経由して、ナム・ドンウォンのメールボックスに届きます。掲載されなかったメッセージは30日以内に削除します。{privacy}",
+    "ru": "Записи передаются через Formspree (США) на почту Нам Донвона. Неопубликованные записи удаляются в течение 30 дней. {privacy}",
+    "es": "Las notas llegan al correo de Dongwon Nam a través de Formspree (Estados Unidos). Las que no se publican se borran en un plazo de 30 días. {privacy}",
+    "fr": "Les mots passent par Formspree (États-Unis) jusqu’à la boîte mail de Dongwon Nam. Ceux qui ne sont pas publiés sont supprimés sous 30 jours. {privacy}"
   },
   "gb_privacy": {
     "ko": "개인정보 처리방침",
@@ -2514,12 +2514,12 @@
     "fr": "SEOUL, KOREA"
   },
   "gb_note_g": {
-    "ko": "실리지 않은 글은 30일 안에 지우고, 글의 저작권은 쓰신 분께 있어요.",
-    "en": "Notes not published are deleted within 30 days, and you keep the copyright.",
-    "ja": "掲載されなかったメッセージは30日以内に削除し、著作権は書いた方にあります。",
-    "ru": "Неопубликованные записи удаляются в течение 30 дней; авторские права остаются за вами.",
-    "es": "Las notas que no se publican se borran en un plazo de 30 días, y los derechos de autor son tuyos.",
-    "fr": "Les mots qui ne sont pas publiés sont supprimés sous 30 jours, et vous en gardez les droits d’auteur."
+    "ko": "실리지 않은 글은 30일 안에 지워요.",
+    "en": "Notes not published are deleted within 30 days.",
+    "ja": "掲載されなかったメッセージは30日以内に削除します。",
+    "ru": "Неопубликованные записи удаляются в течение 30 дней.",
+    "es": "Las notas que no se publican se borran en un plazo de 30 días.",
+    "fr": "Les mots qui ne sont pas publiés sont supprimés sous 30 jours."
   },
   "next_k": {
     "ko": "다음 페이지",
