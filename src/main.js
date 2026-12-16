@@ -2179,8 +2179,8 @@
     // 쓰던 글 지켜 두기(11/3 동원 '다정한 UX 7가지' ① → 'A 조용히 되살림') → 11/5 되돌리기 화살표로 바꿈(동원 "화살표로 되돌리기라던가" → 목업 기준/브랜드 시안/방명록임시저장시안_v3_되돌리기.png
     // → 버튼 "C 되돌리기로 넣기 (권장)" · "쓰다가 지웠을때도"): 쓴 글은 이 기기의 브라우저 저장소(localStorage gb-draft — 쿠키 아님 · 서버로 보내지 않음)에 둠.
     // 다시 열면 칸은 비어 있고 '↶ 쓰던 글 되돌리기' — 누를 때만 글이 뜸(같이 쓰는 기기에서 다음 사람 화면에 바로 뜨지 않게 · Gmail 실행취소 · 아이폰 메모 되돌리기 꼴).
-    // 12/16 동원 '되돌리는 거 조건 잘 확인해야겠다' — 단추는 칸이 비었을 때만('↶ 지운 글 되돌리기'). 글이 있을 때 누르면 새로 쓴 글이 덮였음(전: 10자 넘게 지우면 떠서 새 글을 써도 남음).
-    // 간직하는 것은 지우기 전의 글(snap) — 늘어날 때만 바꾸고, 지우는 동안엔 그대로.
+    // 12/17 동원 '바로 직전에 지운 거 되돌리기' — 지우면 '↶ 지운 글 되돌리기'(지우기 직전 글) · 새 글을 쓰면 사라짐(누르면 새 글이 덮이지 않게).
+    // 지움은 자모 길이(NFD)로 셈 — 한글은 받침 · 모음부터 지워져 글자 수가 그대로일 수 있음.
     // 보내면(reset) 지움 · 7일 지나면 지움(같이 쓰는 PC 대비) · 저장소가 막힌 브라우저(사생활 보호 창 등)도 지운 글 되돌리기는 이 쪽에 있는 동안 됨
     // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
     const DK = "gb-draft", WEEK = 7 * 864e5;
@@ -2209,15 +2209,19 @@
       if (gbCnt) row.appendChild(gbCnt);
       row.appendChild(back);
       if (snap && !gbTa.value) say("back");
-      let last = gbTa.value.length;
+      const size = s => s.normalize("NFD").length;
+      let prev = gbTa.value, cut = false;  // cut — 지우는 중(snap = 지우기 직전 글)
       gbTa.addEventListener("input", () => {
-        const v = gbTa.value, grew = v.length >= last;
-        last = v.length;
-        if (!v.trim()) { if (snap) say("undo"); return; }
-        back.hidden = true;
-        if (grew) { snap = v; dSet(v); }
+        const v = gbTa.value, d = size(v) - size(prev);
+        if (d < 0 && !cut) { cut = true; snap = prev; }
+        else if (d > 0) cut = false;
+        prev = v;
+        if (cut && snap && v !== snap) say("undo"); else back.hidden = true;
+        if (!cut) snap = v || snap;
+        dSet(v.trim() ? v : snap);  // 다시 열었을 때: 남겨 둔 글, 다 지웠으면 지우기 직전 글
       });
       const restore = () => {
+        cut = false;
         gbTa.value = snap;
         gbTa.dispatchEvent(new Event("input", { bubbles: true }));
         back.hidden = true;
@@ -2230,7 +2234,7 @@
         gbTa.focus({ preventScroll: true });
         gbTa.setSelectionRange(snap.length, snap.length);
       });
-      gbf.addEventListener("reset", () => { snap = ""; dSet(""); back.hidden = true; });
+      gbf.addEventListener("reset", () => { snap = ""; prev = ""; cut = false; dSet(""); back.hidden = true; });
     }
     if (gbTa && gbCnt) {
       // 12/16 동원 '150자까지인데 151자까지 써진다' — 한글 조합 중에는 브라우저의 maxlength가 늦게 걸림 → 넘는 순간 조합을 끝내고 잘라냄
