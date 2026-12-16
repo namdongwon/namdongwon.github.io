@@ -4019,6 +4019,7 @@
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
     const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이")
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
+    const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -4032,7 +4033,7 @@
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
       const s = [[0, ""]];
-      if (!home) ((book && book.stops && book.stops()) || (page && page.stops && page.stops()) || []).forEach(v => s.push([v, ""]));  // 사진 · 음악 · 방명록은 첫 화면 → 바닥글
+      if (!home) ((book && book.stops && book.stops()) || (page && page.stops && page.stops()) || []).forEach(v => s.push([v, ""]));
       else {
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
@@ -4046,6 +4047,21 @@
       }
       let n = me.nextElementSibling;
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
+      }
+      if (guestbook) {
+        const bar = document.querySelector("header.top");
+        const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+        // 마우스 기기는 올릴 때도 띠를 숨겨요. 포인터나 초점으로 띠가 열려 있으면 그 높이를 비워요.
+        const shown = bar && !bar.classList.contains("hide") && (scrollY > 120 || bar.contains(document.activeElement));
+        const inset = fine ? (shown ? topH() : 0) : th;
+        const top = at(guestbook), head = top - inset, height = guestbook.offsetHeight;
+        s.push([head, ""]);
+        // 낮은 창에서도 책 아랫부분과 페이지 단추를 바닥글 전에 볼 수 있게 해요.
+        if (height > innerHeight) {
+          const bottom = top + height - innerHeight, step = Math.max(1, innerHeight - inset);
+          for (let y = head + step; y < bottom; y += step) s.push([y, ""]);
+          s.push([bottom, ""]);
+        }
       }
       const f = document.querySelector("footer.foot, .colo"); if (f) s.push([f.getBoundingClientRect().top + scrollY - th, ""]);
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -4075,13 +4091,19 @@
       // 페이지 끝은 거리와 상관없이 갈 수 있게(11/15 동원 "맨 아래 까지 안 내려가는 느낌" — 실측: 끝에 닿은 뒤 글꼴 · 그림이 늦게 와 18px 길어지면 띠 높이 안이라 '같은 칸'으로 버려졌음)
       const end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       const span = innerHeight * .78, reach = home ? innerHeight * 1.25 + topH() : Infinity;  /* 12/13 동원 "스크롤 내리면 바로 가득차야하는데 흰색" — 연표 한 장 ↔ 다섯 칸 사이(985px)가 화면+띠(938)보다 멀어 45px 덜 가 멈췄음 → 다음 자리가 화면의 1.25배 안이면 끝까지 */  // 한 몸짓 최대 거리 — 화면 + 띠(11/24 문 한 장: 칸 사이가 정확히 화면 높이라 띠 높이만큼 모자라면 낮은 창에서 9px씩 어긋난 채 이어졌음)  // 연표 안 한 몸짓 — 연도 하나씩(약 190px)이면 답답했음 → 화면 78% 안의 가장 먼 연도 머리까지(한 화면에 연도 서넛이 지나감)
+      const rect = guestbook && guestbook.getBoundingClientRect();
+      // 책 안의 짧은 마지막 구간도 양쪽 방향에서 각각 한 번씩 멈춰요.
+      const inGuestbook = rect && (d > 0
+        ? rect.top + scrollY <= y + 2 && rect.bottom + scrollY > y + innerHeight + 2
+        : rect.top + scrollY < y - 2 && rect.bottom + scrollY > y);
+      const gap = inGuestbook ? 2 : tol;
       if (d > 0) {
-        let i = s.findIndex(v => v > y + tol);
+        let i = s.findIndex(v => v > y + gap);
         if (i < 0) return end > y + 1 ? Math.min(end, y + reach) : y;
         if (YS.has(s[i])) while (i + 1 < s.length && YS.has(s[i + 1]) && s[i + 1] <= y + span) i++;
         return Math.min(s[i], y + reach);
       }
-      const up = s.filter(v => v < y - tol);
+      const up = s.filter(v => v < y - gap);
       if (!up.length) return Math.max(0, y - reach);
       let i = up.length - 1;
       if (YS.has(up[i])) while (i > 0 && YS.has(up[i - 1]) && up[i - 1] >= y - span) i--;
