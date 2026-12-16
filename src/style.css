@@ -1896,7 +1896,7 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
 .ksh li span{display:flex;flex:none;gap:6px}
 .ksh kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:6px;background:var(--bg);font:500 12.5px/1 var(--sans);color:var(--ink)}
 .ksh p{margin:16px 0 0;font:400 12.5px/1 var(--sans);color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){:root:not([data-motion="reduce"]) .ksh[open]{animation:mfd .2s var(--e2,ease) both}}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion="reduce"]) .ksh[open]{animation:mfd .2s var(--e2,ease) backwards}  /* 12/17 backwards — 끝난 뒤 transform이 남으면 팝업 안 마우스 점(position:fixed)이 팝업 기준이 되어 밖으로 나가고 스크롤 막대가 생김(동원 '마우스 안 보임') */}
 /* 시집 페이지 위 탭 줄(11/18 동원 UX 넷 시안 ② "b를 넣는 건 좋은데 gnb 자리는 어디로 간거야" → GNB 자리 시안 ②B_GNB자리 → 버튼 "B 탭 줄 넣기 (권장)" — 애플 제품 페이지 짜임):
    넓은 창(768~)에서 첫 화면(책)을 지나면 나타남 · GNB가 보이면 그 바로 아래, 내려서 GNB가 숨으면 맨 위로 같은 움직임(.25s) · 지금 칸만 먹 + 밑줄 · main.js가 만듦 */
 .bt{position:fixed;left:0;right:0;top:var(--bt-y,var(--top));z-index:9;display:flex;align-items:center;gap:20px;height:44px;padding:0 20px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--barline);font:500 13px/1 var(--sans);color:var(--muted);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,transform .25s var(--e2,ease)}  /* 휴대폰(11/18 'A 위 탭 줄') — 옆으로 밀리는 한 줄 · '시집' 이름 뺌 */
@@ -4037,6 +4037,16 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
 @media (hover:hover) and (pointer:fine){.js .colo :is(dt,dd).msp{display:block}}
 .colo .rst-b{position:relative;width:auto!important;height:auto!important;margin:0!important;padding:0;border:0;background:none!important;font:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .2s ease,text-decoration-color .18s ease}
 @media (hover:hover){.colo .rst-b:hover{color:var(--ink);text-decoration-color:currentColor}}
+
+/* 12/17 동원 '라인이 삐뚤빼뚤' — 바닥글 줄 맞춤(실측): 크기 다른 '가' 셋은 밑선을 맞추고, 움직임 스위치 · 언어 'KOR'은 줄 가운데로, 빈 이름 칸이 만들던 넓은 틈 없앰 */
+.colo .fsz button+button span{position:relative;top:-1.2px}
+.colo .fsz button+button+button span{top:-2.4px}
+.foot .colo.ff .lsw{display:flex}
+@media (min-width:768px){
+  .js .foot .colo.ff .ctl dt:empty{display:none}
+  .js .foot .colo.ff .ctl dd.mot{display:flex;align-items:center}
+  .js .foot .colo.ff .ctl dd.mot label{vertical-align:top}
+}
 
 /* 12/17 '준비 중' 페이지(site.json soon) — 유튜브 · 음악 · 로코코 */
 #video.wait,#music.wait,#rococo.wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;box-sizing:border-box;max-width:none;min-height:calc(100svh - var(--top));margin:0;padding:64px 20px;text-align:center;background:none}
