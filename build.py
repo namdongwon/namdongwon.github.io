@@ -2126,8 +2126,10 @@ def render(site, poem, videos, photos, lang="ko"):
         note = "" if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
         if worker:
             agreement = e(gb_labels["consent"])
+            more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
+            short = f'<a href="~R~privacy/" aria-label="{t("gb_privacy")} {more}">{more}</a>'
             for link in ("({privacy})", "（{privacy}）"):
-                agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", priv) + "</span>")
+                agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
         else:
             agreement = t("gb_xfer_agree", privacy=priv)
         card = (form_start
