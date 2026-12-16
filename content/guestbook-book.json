@@ -2,7 +2,7 @@
   "ko": {
     "book": "펼친 방명록", "peek": "아래 방명록 펼치기", "loading": "글을 불러오고 있어요.", "loadFailed": "글을 불러오지 못했어요.",
     "retry": "다시 시도", "waiting": "첫 글을 기다려요", "hidden": "요청에 따라 가려진 글이에요.",
-    "first": "처음", "previous": "이전 쪽", "next": "다음 쪽", "last": "끝", "page": "{number}쪽",
+    "first": "처음", "previous": "이전 페이지", "next": "다음 페이지", "last": "끝", "page": "{number}페이지",
     "write": "여기에 글 남기기", "close": "접기", "continue": "이어서 →", "backPart": "앞부분",
     "consent": "남긴 글을 Cloudflare에 옮겨 보관하는 데 동의합니다 ({privacy}).", "note": "보낸 글은 바로 실려요. 글의 저작권은 쓰신 분께 있어요.",
     "report": "신고", "reported": "신고했어요", "reportAsk": "이 글을 신고할까요?", "reportNote": "신고 내용은 운영자가 확인해요.", "reportConfirm": "신고하기", "reportOk": "신고를 남겼어요.",
