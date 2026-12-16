@@ -227,9 +227,10 @@
 
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
   if (motion) {
+    const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio)")];
     const sels = ["main :is(section,article) > .label", "#poem .h2", ".pbook", "#me .h2", ".tagl", ".bio", ".years li", ".now", "#photo .head", "#photo .caps",
       "#photo .nav2", ".bhead", ".btext", ".btoc h3", ".btoc .parts > div", ".btoc .parts > details", ".btoc .tail", ".ch2", ".big", ".vt", ".sub", ".toc li", ".empty", ".pastnone", "#contact .h2", ".lead", ".ask > *", ".sns", ".colo", "#palette .h2", ".pal", ".pk"];
-    const seen = new Set();
+    const seen = new Set(aboutIntro);
     sels.forEach(sel => document.querySelectorAll(sel).forEach(el => {
       if (seen.has(el)) return;
       seen.add(el);
@@ -238,9 +239,7 @@
     }));
     once([...document.querySelectorAll(".rv, .nt")], el => el.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });  // .nt — '준비 중' 점은 보일 때 세 번만 숨 쉼
 
-    const toc = document.querySelector("#toc.bx-toc");
-    if (toc && !/^#t\d+$/.test(location.hash)) {
-      const items = [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")];
+    const revealTogether = items => {
       const reveal = () => {
         observer.disconnect();
         items.forEach(el => el.classList.add("in"));
@@ -253,12 +252,23 @@
         el.style.setProperty("--i", i);
         observer.observe(el);
       });
-      // 찾기로 제목에 곧바로 가면 초점을 받은 내용을 바로 읽을 수 있게 해요.
+      return reveal;
+    };
+    if (aboutIntro.length) revealTogether(aboutIntro);
+
+    const toc = document.querySelector("#toc.bx-toc");
+    if (toc && !/^#t\d+$/.test(location.hash)) {
+      const items = [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")];
+      const reveal = revealTogether(items);
+      const showRows = () => {
+        items.forEach(el => el.classList.remove("rv"));
+        reveal();
+      };
+      // 찾기나 깊은 링크로 곧바로 가면 해당 제목을 바로 읽을 수 있게 해요.
+      docOn("bx-goto", event => { if (/^#t\d+$/.test(event.detail)) showRows(); });
+      addEventListener("hashchange", () => { if (/^#t\d+$/.test(location.hash)) showRows(); });
       on(toc, "focusin", event => {
-        if (event.target.matches(".bx-part li, .toc-tail li")) {
-          items.forEach(el => el.classList.remove("rv"));
-          reveal();
-        }
+        if (event.target.matches(".bx-part li, .toc-tail li")) showRows();
       });
     }
   }
