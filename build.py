@@ -2157,8 +2157,7 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<p class="gx-hint"><span class="gx-kb">{t("gb_hint_kb")} · </span>{t("gb_hint_swipe")}</p></div>'
             f'<button type="button" class="gx-arw gx-next" aria-label="{t("gb_next")}">{arw("M1 7h41.5M36.5 1l6 6-6 6")}</button></div>'
             f'<button type="button" class="gx-skip">{t("mm_write")} <span aria-hidden="true">→</span></button></div>') if gbook else ""
-    hero_guide = f'<p class="gx-ask gb3-hero-guide" aria-hidden="true">{t("gb_empty")}</p>' if worker else ""
-    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if worker or gbook else t("gb_empty")}</p>{hero_guide}'
+    invite = (f'<section class="gx-inv" id="write" aria-label="{t("gb_write")}"><div class="gx-msg"><p class="gx-ask">{t("gb_ask") if worker or gbook else t("gb_empty")}</p>'
               f'<p class="gx-done" role="status" tabindex="-1"></p></div>{card}<div class="gx-wait"></div></section>')
     guest = f'<div class="gx-stage" data-clarity-mask="true">{"" if worker else deck}{invite}</div>{"" if worker else body}'
     book_guest = ""
@@ -2546,7 +2545,7 @@ def render(site, poem, videos, photos, lang="ko"):
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
               f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
-    ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, "emptyHero": L["gb_empty"],
+    ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, 
                         "promptHero": L["gb_ask"],
                         "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 

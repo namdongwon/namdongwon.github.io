@@ -384,7 +384,7 @@
         posts = [...received.reverse(), ...(older ? posts : added.values())];
         const marker = get("gb3-hidden");
         marker.hidden = older ? marker.hidden && !isHidden : !isHidden;
-        prompt.textContent = posts.length ? strings.promptHero : strings.emptyHero;
+        prompt.textContent = strings.promptHero;
         rebuild({ id, latestPage: !older });
         if (older) move(all ? 0 : index - step());
       } catch {
@@ -606,7 +606,6 @@
           added.delete(post.id);
           removed.add(post.id);
           posts = posts.filter(entry => entry.id !== post.id);
-          if (!posts.length && readState === "ready") prompt.textContent = strings.emptyHero;
           if (!posts.length && readState !== "ready") load();
           else rebuild({ id: anchor() });
           done = strings.deleteOk;

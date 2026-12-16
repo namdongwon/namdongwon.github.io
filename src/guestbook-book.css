@@ -1,7 +1,6 @@
 /* Approved white plinth and silver pen from the third-round guestbook. */
 body.gb3-reading .totop { visibility:hidden; pointer-events:none; opacity:0; }
 body.gb3-reading .fog { opacity:0!important; }
-.gb3-hero-guide { visibility:hidden!important; pointer-events:none; }
 .gb3 {
   --paper:#f8f8f8; --paper-light:#fbfbfb; --ink-book:#252525; --sub-book:#545454;
   --seam:#686868; --rim:#4c4c4c; --page-edge:#dedede;
