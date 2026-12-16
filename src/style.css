@@ -4020,3 +4020,14 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
 .bk3-h{left:20px;right:20px;bottom:max(24px,env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 13px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.66)}
 @media (min-width:768px){.bk3-x{right:40px;top:32px}.bk3-tt{left:44px;top:40px}.bk3-h{bottom:44px}}
 @media (prefers-reduced-motion:reduce){.bk3 *{transition:none!important}}:root[data-motion="reduce"] .bk3 *{transition:none!important}
+
+/* 12/17 동원 'B안' — 아직 안 나온 유튜브 · 음악 · 로코코 메뉴 판은 같은 안내만(시안 기준/브랜드 시안/메뉴준비중_시안_v1.png) · 휴대폰 메뉴 펼침(.mnu .mx)은 왼쪽 정렬 */
+.mm-row a.mm-c.mm-sn{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;height:210px;margin:0;padding:0;text-align:center;text-decoration:none;color:inherit}
+.mm-sn .mm-k{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:600 12px/1 var(--sans);letter-spacing:0;color:var(--ink)}
+.mm-sn .mm-k i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.mm-sn .mm-n{margin:0;font:400 26px/1.4 var(--serif);color:var(--ink);word-break:keep-all}
+.mm-sn .mm-d{margin:0;padding-bottom:6px;border-bottom:1.5px solid var(--line);font:600 13px/1 var(--sans);color:var(--muted)}
+@media (hover:hover){.mm-sn:hover .mm-d{color:var(--ink);border-bottom-color:var(--ink)}}
+.mnu .mx .mm-row a.mm-c.mm-sn{flex:none;align-items:flex-start;gap:12px;height:auto;padding:4px 0 8px;text-align:left}
+.mnu .mx .mm-sn .mm-n{font-size:18px}
+.mnu .mx .mm-sn .mm-k{display:inline-flex;align-items:center;gap:6px;margin:0}

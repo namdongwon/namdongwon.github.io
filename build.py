@@ -2309,12 +2309,21 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<b aria-hidden="true">{arrow}</b></span></a>'
                 f'</div></div>')  # 12/13 동원 "방명록 화살표도 없애"
 
+    def mm_wait(k_, key_, href):
+        # 12/17 동원 'B안' — 영상 · 곡 · 앱이 아직 없는 동안 유튜브 · 음악 · 로코코 판은 같은 안내만('● 준비 중' · 한 줄 · 그 페이지로) · 나오면 아래 원래 판이 저절로
+        line = t(f"sn_{key_}")
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{line}</p><div class="mm-row mm-xr"><a class="mm-c mm-sn" href="{href}">'
+                f'<span class="mm-k" aria-hidden="true"><i></i>{t("coming")}</span><span class="mm-n">{line}</span>'
+                f'<span class="mm-d">{t(f"sn_{key_}_go")} <span aria-hidden="true">→</span></span></a></div></div>')
+
     def mm_rc(k_, pane):
         # 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
         # 실제 앱 화면(사이트에 둔 캡처 shot)을 폰 틀로 · 이름은 기능 제목 · 위 멘트는 줄 전체에 한 줄(로코코 한 줄 소개 — 칸마다 기능 머리말을 달면 이름과 같은 말이 두 번)
         # · 아래 줄 상태 한 줄(준비 중이면 soon_web · 열면 cta) · 오른쪽 '로코코 →'
         s_ = pane["shots"]
         href = mhref(s_["href"])
+        if RC.get("status", "preparing") == "preparing":
+            return mm_wait(k_, "rococo", href)
         out = []
         for f_ in (RC.get("features") or [])[:5]:
             if not f_.get("shot"):
@@ -2333,6 +2342,8 @@ def render(site, poem, videos, photos, lang="ko"):
         # 줄 전체가 음악 페이지로 가는 링크(재생은 페이지에서 — 메뉴에서 소리가 나지 않게) · 곡이 생기면 재생 원이 먹으로
         def tx(v):
             return e(v.get(lang) or v.get("en") or v.get("ko", "")) if isinstance(v, dict) else e(v or "")
+        if not mu_items:
+            return mm_wait(k_, "music", mhref(pane["player"]["href"]))
         kick = mtext(pane["solo"], "music solo")
         a0 = mu_alb[0] if mu_alb else None
         title = tx(a0.get("title")) if a0 else tx(MU.get("title"))
@@ -2349,6 +2360,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
         # 최신 편 · 장면 모음 · '준비 중' 먹 칸 · 유튜브 네 칸 → 썸네일(next.jpg 366 × 206 · '공개 전 · 지금 편집 중') + 첫 편 줄(영상 페이지 첫 화면과 같은 말 vx_eyebrow · vx_who) ·
         # 아래 줄 '유튜브에서 구독하기 ↗'(채널 한 줄은 12/13 뺌)(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
+        return mm_wait(k_, "video", mhref(pane["hero"]["href"]))  # 이 판은 첫 편 공개 전에만 불림(mm_pane) — 아래 '첫 편 크게'는 B안으로 쉼
         u_ = V["upcoming"]
         kinds_ = L["kinds"]
         kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))

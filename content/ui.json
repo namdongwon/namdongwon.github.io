@@ -945,6 +945,54 @@
       "시리즈": "Série"
     }
   },
+  "sn_video": {
+    "ko": "첫 편을 편집하고 있어요",
+    "en": "We’re editing the first episode",
+    "ja": "第1回を編集しています",
+    "ru": "Монтируем первый выпуск",
+    "es": "Estamos editando el primer episodio",
+    "fr": "Nous montons le premier épisode"
+  },
+  "sn_video_go": {
+    "ko": "미리 둘러보기",
+    "en": "Take a peek",
+    "ja": "ひと足先に見る",
+    "ru": "Заглянуть",
+    "es": "Echar un vistazo",
+    "fr": "Jeter un œil"
+  },
+  "sn_music": {
+    "ko": "첫 앨범을 만들고 있어요",
+    "en": "We’re making the first album",
+    "ja": "最初のアルバムを作っています",
+    "ru": "Работаем над первым альбомом",
+    "es": "Estamos preparando el primer álbum",
+    "fr": "Nous préparons le premier album"
+  },
+  "sn_music_go": {
+    "ko": "음악 페이지",
+    "en": "Music page",
+    "ja": "音楽のページ",
+    "ru": "Страница музыки",
+    "es": "Página de música",
+    "fr": "Page musique"
+  },
+  "sn_rococo": {
+    "ko": "앱을 만들고 있어요",
+    "en": "We’re building the app",
+    "ja": "アプリを作っています",
+    "ru": "Создаём приложение",
+    "es": "Estamos creando la aplicación",
+    "fr": "Nous créons l’application"
+  },
+  "sn_rococo_go": {
+    "ko": "소개 보기",
+    "en": "See the introduction",
+    "ja": "紹介を見る",
+    "ru": "О приложении",
+    "es": "Ver la presentación",
+    "fr": "Voir la présentation"
+  },
   "coming": {
     "ko": "준비 중",
     "en": "Coming soon",
