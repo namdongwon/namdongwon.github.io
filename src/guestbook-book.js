@@ -445,7 +445,7 @@
 
     function validate(text, checkbox) {
       if (!text) return "empty";
-      if (text.length > 1000) return "length";
+      if (text.length > 150) return "length";  // 읽기(위)는 전에 적힌 긴 글도 보이게 1,000 그대로
       if (!checkbox.checked) return "needConsent";
       return "";
     }

@@ -656,12 +656,12 @@
     "fr": "Mot"
   },
   "gb_text_hint": {
-    "ko": "1,000자까지 쓸 수 있어요. 길게 하실 말씀은 메일로 보내 주세요.",
-    "en": "Up to 1,000 characters · longer messages by email",
-    "ja": "1,000字まで · 長くなるときはメールで",
-    "ru": "До 1 000 символов · длинные сообщения — по почте",
-    "es": "Hasta 1000 caracteres · los mensajes largos, por correo",
-    "fr": "Jusqu’à 1 000 caractères · les messages plus longs, par e-mail"
+    "ko": "150자까지 쓸 수 있어요. 길게 하실 말씀은 메일로 보내 주세요.",
+    "en": "Up to 150 characters · longer messages by email",
+    "ja": "150字まで · 長くなるときはメールで",
+    "ru": "До 150 символов · длинные сообщения — по почте",
+    "es": "Hasta 150 caracteres · los mensajes largos, por correo",
+    "fr": "Jusqu’à 150 caractères · les messages plus longs, par e-mail"
   },
   "gb_note": {
     "ko": "남기신 글은 Formspree(미국)를 거쳐 남동원의 메일함으로 와요. 실리지 않은 글은 30일 안에 지워요. {privacy}",
