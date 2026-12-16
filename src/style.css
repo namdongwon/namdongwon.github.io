@@ -2598,6 +2598,35 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx-feedback .gb3-challenge:not(:empty){margin-top:8px}
 .gx .gx-feedback .gba-err{margin:0;color:var(--ink)}
 .gx .gx-pw .msg{margin:0;min-height:0;font:inherit;letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
+.gx .gx-fine .gb3-submit,.gx .gx-fine .gb3-submit:disabled{
+  display:grid;place-items:center;position:relative;isolation:isolate;min-width:44px;height:44px;background:transparent
+}
+.gb3-submit::before{
+  content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);
+  clip-path:inset(0 0 round 999px);transition:clip-path .3s ease,opacity .3s ease
+}
+.gb3-submit:disabled::before{background:var(--line)}
+.gb3-submit-label,.gb3-progress-ring{transition:opacity .24s ease}
+.gb3-progress-ring{
+  grid-area:1/1;position:absolute;inset:0;margin:auto;width:44px;height:44px;
+  pointer-events:none;opacity:0;fill:none;stroke:var(--ink);stroke-width:2
+}
+.gb3-progress-track{stroke:var(--line)}
+.gb3-progress-arc,.gb3-progress-check{stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .5s ease}
+.gb3-progress-arc{transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:100;stroke-dashoffset:100}
+.gb3-progress-check{stroke-dasharray:1;stroke-dashoffset:1}
+.gx-pw[data-gb3-progress] .gb3-submit::before{clip-path:inset(calc((100% - 44px) / 2) calc((100% - 44px) / 2) round 22px);opacity:0}
+.gx-pw[data-gb3-progress] .gb3-submit-label{opacity:0}
+.gx-pw[data-gb3-progress] .gb3-progress-ring{opacity:1}
+.gx-pw[data-gb3-progress="checking"] .gb3-progress-arc{stroke-dashoffset:55}
+.gx-pw[data-gb3-progress="publishing"] .gb3-progress-arc{stroke-dashoffset:15}
+.gx-pw[data-gb3-progress="published"] :is(.gb3-progress-arc,.gb3-progress-check){stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){
+  .gb3-submit,.gb3-submit::before,.gb3-submit *{transition:none!important}
+}
+:root[data-motion="reduce"] .gb3-submit,
+:root[data-motion="reduce"] .gb3-submit::before,
+:root[data-motion="reduce"] .gb3-submit *{transition:none!important}
 .gx .gx-pw .when{margin:0;font:400 16px/1.6 var(--serif);color:var(--muted)}
 .gx-again{position:absolute;left:0;right:0;top:8px;width:max-content;margin:0 auto;white-space:nowrap;z-index:1;border:0;background:none;padding:8px 2px;font:300 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--faint);cursor:pointer;opacity:0;visibility:hidden;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .5s ease,color .2s ease,text-decoration-color .2s ease,visibility 0s .5s}
 .gx-again:hover{color:var(--ink);text-decoration-color:currentColor}

@@ -454,6 +454,21 @@
       return ["link", "contact", "word", "repeat", "empty", "length", "turnstile", "invalid"].includes(error.reason)
         ? (error.reason === "contact" ? "link" : error.reason) : "failed";
     }
+    function showProgress(stage) {
+      originalForm.dataset.gb3Progress = stage;
+      originalMsg.textContent = strings[stage];
+    }
+    function holdPublished() {
+      return new Promise(resolve => {
+        const timer = setTimeout(finish, 800);
+        function finish() {
+          clearTimeout(timer);
+          signal.removeEventListener("abort", finish);
+          resolve();
+        }
+        signal.addEventListener("abort", finish, { once: true });
+      });
+    }
     async function submit() {
       if (submitting) return;
       const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
@@ -471,9 +486,10 @@
       send.disabled = true;
       input.readOnly = true;
       originalForm.dataset.workerReady = "0";
-      message.textContent = strings.sending;
+      showProgress("checking");
       try {
         const token = await challenge(form.querySelector(".gb3-challenge"), zone.dataset.sitekey, signal);
+        showProgress("publishing");
         const result = await request("/posts", "POST", {
           text, lang: document.documentElement.lang, consent: true, turnstile: token, hp: form.elements._gotcha?.value || "",
         });
@@ -485,7 +501,10 @@
         const post = { id: result.id, text };
         added.set(post.id, post);
         if (!posts.some(existing => existing.id === post.id)) posts.push(post);
+        showProgress("published");
+        await holdPublished();
         form.reset();
+        if (signal.aborted) return;
         originalInput.removeAttribute("aria-invalid");
         originalInput.blur();
         originalForm.classList.remove("op");
@@ -502,6 +521,7 @@
           if (input.isConnected) input.focus({ preventScroll: true });
         }
       } finally {
+        delete form.dataset.gb3Progress;
         submitting = false;
         input.readOnly = false;
         originalForm.dataset.workerReady = "1";
