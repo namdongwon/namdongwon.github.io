@@ -913,7 +913,7 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 # · 버튼 '같은 도메인 아래 주소 (권장)' · "지금 구조 만들어"): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
-PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
+PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "back": "book", "write": "guestbook", "rc-feat": "rococo", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
 # 보안 덧막이(11/16 관리 화면 세션 보안 점검 '기준/보안 점검_2026-11-16.md' · 동원 "응, 고쳐"): GitHub Pages는 머리줄을 못 보내 <meta> CSP로.
@@ -2565,8 +2565,26 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
     # 12/13 동원 "없는 데이터가 있는 거 같은데" — 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
-    ix["contact"] += [(tg["contact"], L["label_contact"] if endpoint else L["ask_off"], "", "#contact")] + [(tg["contact"], l["name"], "", l["url"]) for l in links]
+    # 12/17 동원 '검색 내용을 지금 사이트에 맞게' — 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
+    ix["contact"] += ([(tg["contact"], L["label_contact"], "", "#contact")] if endpoint else []) + [(tg["contact"], l["name"], "", l["url"]) for l in links]
     ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
+    # 12/17 지금 화면에 있는데 검색에 없던 것 — 시집 메뉴의 네 칸 · 로코코 기능 · 유튜브의 스틸 · 크레딧 · 방명록 쓰기 · 메일 · 처리방침
+    pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
+    ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in
+                   ((L["mm_front"], "#home", "cover.jpg"), (L["mm_back"], "#back", "back.jpg"), (L["mm_side"], "#back", "spine.jpg"))]
+    ix["book"].append((tg["book"], book["toc"]["label"], "", "#toc", f"{pg_} {book['toc']['label']}", [a_ + "cover.jpg", "ct", pg_]))
+    rn_ = L["nav"][6]
+    ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-icon.png", "", rn_])
+                    for f_ in (RC.get("features") or [])]
+    up_ = videos.get("upcoming") or {}
+    if up_.get("stills"):
+        ft_ = (up_.get(lang) or {}).get("title") or up_.get("title", "")
+        vch_ = t("vx_chaps").split("|")
+        ix["video"] += [(tg["video"], html.unescape(t("vx_stills_h", n=len(up_["stills"]))), "", "#v-stills", ft_, [a_ + "next.jpg", "", ft_]),
+                        (tg["video"], html.unescape(vch_[3]), "", "#v-credits", f"{ft_} {up_.get('creator', '')}", [a_ + "next.jpg", "", ft_])]
+    ix["guestbook"] = [(L["nav"][5], L["mm_write"], "", "#write", f"{L['nav'][5]} {L['mm_write']}", ["pen", "i", L["nav"][5]])]
+    ix["contact"] += [(tg["contact"], L["mail"], "", "#contact", f"{L['mail']} email gmail", ["mail", "i", L["nav_cta"]]),
+                      (tg["contact"], L["gb_privacy"], "", "~R~privacy/", f"{L['gb_privacy']} privacy")]
     # 11/18 다른 이름으로도 찾기(동원 — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑨): 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
     # 다른 판 제목 · 원제 · 만든 이 · 로마자를 그 판 찾을 낱말(다섯째 값) 끝에 '¦'로 이어 붙임 — 보이는 글은 그 판 말 그대로 · main.js가 '¦' 뒤 이름으로 맞으면 결과 밑에 그 이름
     RAW = site  # render가 받은 원고(시험은 자기 폴더에 site.json을 두지 않음 — 11/18 arttest)
@@ -3048,6 +3066,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return "./" if pg == k else R + (f"{pg}/" if pg else "") or "./"
 
         def go(href):  # 칸 자리(#id) → 이 쪽에서 본 주소: 같은 쪽이면 그대로 · 다른 쪽이면 그 쪽 주소(그 쪽 맨 위 칸이면 # 없이 — 시집 쪽은 문 · 첫 화면부터)
+            if href.startswith("~R~"):
+                return R + href[3:]
             if not href.startswith("#") or href == "#main":
                 return href
             pg = page_of(href[1:])
