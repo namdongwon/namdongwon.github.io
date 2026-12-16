@@ -76,6 +76,15 @@
         "ru": "К старым записям гостевой книги, которые остаются в Google Формах и Таблицах компании Google LLC, применяются прежние условия хранения в Google. Неопубликованные записи, полученные через Google Форму, подлежали удалению из обеих систем в течение 30 дней с момента получения. Сведения о конфиденциальности Google доступны на policies.google.com/privacy.",
         "es": "A los registros antiguos del libro de visitas que aún estén en Formularios y Hojas de cálculo de Google LLC se les aplica el aviso anterior de almacenamiento en Google. Según ese aviso, las entradas recibidas mediante el formulario de Google que no se publicaban debían eliminarse de ambos servicios en un plazo de 30 días desde su recepción. Puedes consultar la información de privacidad de Google en policies.google.com/privacy.",
         "fr": "Les anciennes modalités de stockage chez Google s’appliquent aux archives du livre d’or encore conservées dans Google Forms et Google Sheets de Google LLC. Selon ces modalités, les messages reçus par le formulaire Google qui n’étaient pas publiés devaient être supprimés des deux services dans les 30 jours suivant leur réception. Les informations de confidentialité de Google figurent sur policies.google.com/privacy."
+      },
+      {
+        "unless": "youtube",
+        "ko": "YouTube 영상이 제공되면 재생을 눌렀을 때만 재생기가 열려요. 재생기가 열리면 Google(YouTube)이 자체 처리방침에 따라 접속 정보를 처리할 수 있어요. Google의 안내는 policies.google.com/privacy에서 볼 수 있어요.",
+        "en": "When a YouTube video is available, the player loads only if you select Play. Once it loads, Google (YouTube) may process connection information under its privacy policy at policies.google.com/privacy.",
+        "ja": "YouTubeの動画が公開されている場合、再生を選んだときにのみプレーヤーを読み込みます。読み込み後、Google（YouTube）が自社のポリシーに従って接続情報を処理することがあります。詳しくはpolicies.google.com/privacyをご覧ください。",
+        "ru": "Когда видео YouTube доступно, проигрыватель загружается только после нажатия кнопки воспроизведения. После загрузки Google (YouTube) может обрабатывать данные подключения в соответствии со своей политикой на policies.google.com/privacy.",
+        "es": "Cuando haya un vídeo de YouTube disponible, el reproductor solo se carga si pulsas el botón de reproducción. Una vez cargado, Google (YouTube) puede tratar los datos de conexión de acuerdo con su política en policies.google.com/privacy.",
+        "fr": "Lorsqu’une vidéo YouTube est disponible, le lecteur se charge uniquement si vous lancez la lecture. Une fois le lecteur ouvert, Google (YouTube) peut traiter des données de connexion selon sa politique sur policies.google.com/privacy."
       }
     ],
     "4": [
