@@ -1128,7 +1128,7 @@
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
           const url = ((document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname).split("#")[0] + `#v-${pid(cur)}-${k + 1}`;
-          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo");
+          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo", `${pid(cur)}-${k + 1}`);
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
@@ -1940,7 +1940,7 @@
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({ files: [file], title: uiText("share", "「탁본」 — 남동원") });
-            gaShare("web_share", "image");
+            gaShare("web_share", "image", "takbon");
             kept();
             return;
           } catch (err) {
@@ -1973,7 +1973,7 @@
       document.body.append(a);
       a.click();
       a.remove();
-      gaShare("download", "image");
+      gaShare("download", "image", "takbon");
       if (blob) setTimeout(() => URL.revokeObjectURL(url), 10000);
       kept();
     });

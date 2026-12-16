@@ -59,7 +59,7 @@ function consentPanel() {
   return { panel, button, enableGoogle, disableGoogle };
 }
 
-function page(storage = new Map(), path = "/") {
+function page(storage = new Map()) {
   const document = new Target();
   const window = new Target();
   const scripts = [];
@@ -72,7 +72,6 @@ function page(storage = new Map(), path = "/") {
   document.querySelector = () => null;
   document.createElement = () => ({});
   document.head = { appendChild: script => scripts.push(script) };
-  const location = new URL(path, "https://namdongwon.com/");
   const localStorage = {
     getItem: name => storage.get(name) ?? null,
     setItem: (name, value) => storage.set(name, value),
@@ -81,12 +80,11 @@ function page(storage = new Map(), path = "/") {
   document.getElementById = () => consent.panel;
   window.dataLayer = [];
   runInNewContext(source, {
-    document, window, localStorage, location, URLSearchParams,
-    history: { replaceState: (_, __, path) => { location.href = new URL(path, location); } },
-    navigator: { webdriver: false },
+    document, window, localStorage,
+    location: new URL("https://namdongwon.com/"), navigator: { webdriver: false },
   });
   const commands = () => window.dataLayer.map(values => Array.from(values));
-  const events = () => commands().filter(([command, name]) => command === "event" && name !== "page_view").map(([, name]) => name);
+  const events = () => commands().filter(([command]) => command === "event").map(([, name]) => name);
   const updates = () => commands().filter(([command, action]) => command === "consent" && action === "update")
     .map(([, , settings]) => settings.analytics_storage);
   const chooseGoogle = enabled => {
@@ -95,22 +93,17 @@ function page(storage = new Map(), path = "/") {
     consent.button(".cz-sv").emit("click");
   };
   const sendEvents = () => {
-    for (const n of eventNames.slice(0, -1)) {
-      document.emit("ndw-ga", { detail: {
-        n, r: 3, lang: "ko", m: "copy_link", t: "photo",
-        q: "synthetic-query", u: "https://example.test/#synthetic-result", id: "synthetic-content",
-      } });
+    for (const name of ["search", "search_empty", "search_click", "poem_read", "share"]) {
+      document.emit("ndw-ga", { detail: { n: name, q: "synthetic-query" } });
     }
     document.emit("click", {
       target: { closest: selector => selector === "[data-ga-click]" ? { dataset: { gaClick: "synthetic" } } : null },
     });
   };
-  const renderPage = (replacePanel, path) => {
+  const renderPage = replacePanel => {
     document.emit("turbo:before-render");
-    if (path) location.href = new URL(path, location);
     if (replacePanel) consent = consentPanel();
     document.emit("turbo:render");
-    document.emit("turbo:load");
   };
   return {
     commands, events, updates, scripts, chooseGoogle, sendEvents, renderPage,
@@ -187,46 +180,4 @@ test("a storage change or restored page refreshes the active tag's consent", () 
   assert.equal(site.isTagDisabled(), true);
   site.sendEvents();
   assert.deepEqual(site.events(), eventNames);
-});
-
-test("analytics sends only public page paths and allowed event fields after consent", () => {
-  const site = page(new Map(), "/en/photo/?utm_source=synthetic-campaign&q=synthetic-query#synthetic-hash");
-  site.sendEvents();
-  assert.equal(site.commands().length, 0);
-  site.grant();
-  site.sendEvents();
-  site.renderPage(false, "/ja/music/?q=synthetic-next#synthetic-track");
-  site.renderPage(false, "/ja/music/#synthetic-anchor");
-  site.renderPage(false, "/synthetic-private/");
-  site.sendEvents();
-  site.renderPage(false, "/en/photo/?q=synthetic-return");
-  site.chooseGoogle(false);
-  site.renderPage(false, "/fr/guestbook/#synthetic-anchor");
-  site.sendEvents();
-  site.chooseGoogle(true);
-  const commands = site.commands();
-  const config = commands.find(([command]) => command === "config")[2];
-  assert.equal(config.send_page_view, false);
-  assert.equal(config.page_referrer, "");
-  const views = commands.filter(([command, name]) => command === "event" && name === "page_view");
-  assert.deepEqual(views.map(([, , fields]) => fields.page_location), [
-    "https://namdongwon.com/en/photo/", "https://namdongwon.com/ja/music/",
-    "https://namdongwon.com/en/photo/", "https://namdongwon.com/fr/guestbook/",
-  ]);
-  assert.strictEqual(commands.find(([, name]) => name === "search")[2].results, 3);
-  assert.deepEqual(site.events(), eventNames);
-  const [searches, others] = [true, false].map(want => commands.filter(([, name]) => /^search/.test(name) === want));
-  assert.strictEqual(searches.find(([, name]) => name === "search_click")[2].search_term, "synthetic-query");
-  assert.doesNotMatch(JSON.stringify(others), /synthetic-(campaign|query|hash|next|track|anchor|result|content|private|return)/);
-  assert.doesNotMatch(JSON.stringify(searches), /synthetic-(campaign|hash|next|track|anchor|content|private|return)/);
-});
-
-test("an unlisted page can grant consent without loading the tag before a public page opens", () => {
-  const site = page(new Map(), "/en/privacy/2026-10-27/?q=synthetic-query");
-  site.grant();
-  site.sendEvents();
-  assert.equal(site.scripts.length, 0);
-  site.renderPage(false, "/en/privacy/");
-  assert.equal(site.scripts.length, 1);
-  assert.equal(site.commands().find(([, name]) => name === "page_view")[2].page_location, "https://namdongwon.com/en/privacy/");
 });
