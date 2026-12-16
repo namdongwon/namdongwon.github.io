@@ -2179,10 +2179,11 @@
     // 쓰던 글 지켜 두기(11/3 동원 '다정한 UX 7가지' ① → 'A 조용히 되살림') → 11/5 되돌리기 화살표로 바꿈(동원 "화살표로 되돌리기라던가" → 목업 기준/브랜드 시안/방명록임시저장시안_v3_되돌리기.png
     // → 버튼 "C 되돌리기로 넣기 (권장)" · "쓰다가 지웠을때도"): 쓴 글은 이 기기의 브라우저 저장소(localStorage gb-draft — 쿠키 아님 · 서버로 보내지 않음)에 둠.
     // 다시 열면 칸은 비어 있고 '↶ 쓰던 글 되돌리기' — 누를 때만 글이 뜸(같이 쓰는 기기에서 다음 사람 화면에 바로 뜨지 않게 · Gmail 실행취소 · 아이폰 메모 되돌리기 꼴).
-    // 쓰다가 10자 넘게 지우거나 다 비우면 '↶ 지운 글 되돌리기' — 간직하는 것은 가장 길었던 판(snap) · 다시 그보다 길게 쓰면 그 판으로 바뀌고 버튼은 숨음.
+    // 12/16 동원 '되돌리는 거 조건 잘 확인해야겠다' — 단추는 칸이 비었을 때만('↶ 지운 글 되돌리기'). 글이 있을 때 누르면 새로 쓴 글이 덮였음(전: 10자 넘게 지우면 떠서 새 글을 써도 남음).
+    // 간직하는 것은 지우기 전의 글(snap) — 늘어날 때만 바꾸고, 지우는 동안엔 그대로.
     // 보내면(reset) 지움 · 7일 지나면 지움(같이 쓰는 PC 대비) · 저장소가 막힌 브라우저(사생활 보호 창 등)도 지운 글 되돌리기는 이 쪽에 있는 동안 됨
     // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
-    const DK = "gb-draft", WEEK = 7 * 864e5, CUT = 10;
+    const DK = "gb-draft", WEEK = 7 * 864e5;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
     let restoreGuestbookDraft = () => {};
     if (gbTa) {
@@ -2208,10 +2209,13 @@
       if (gbCnt) row.appendChild(gbCnt);
       row.appendChild(back);
       if (snap && !gbTa.value) say("back");
+      let last = gbTa.value.length;
       gbTa.addEventListener("input", () => {
-        const v = gbTa.value;
-        if (v.length >= snap.length) { snap = v; dSet(v); back.hidden = true; }
-        else if (!v.trim() || v.length <= snap.length - CUT) say("undo");
+        const v = gbTa.value, grew = v.length >= last;
+        last = v.length;
+        if (!v.trim()) { if (snap) say("undo"); return; }
+        back.hidden = true;
+        if (grew) { snap = v; dSet(v); }
       });
       const restore = () => {
         gbTa.value = snap;
