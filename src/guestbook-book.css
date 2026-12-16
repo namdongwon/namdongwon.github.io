@@ -151,9 +151,8 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3-nav output { text-align:center; font:400 13px/1.35 var(--sans); font-variant-numeric:tabular-nums; }
 .gb3-nav button[aria-disabled=true] { opacity:.43; }
 .gb3-nav button:is([data-gb3-nav=prev],[data-gb3-nav=next]) { font-size:21px; }
-.gb3-status {
-  position:absolute; inset-inline:12px; inset-block-end:4px;
-  text-align:center; font:400 14px/1.5 var(--sans);
+.gb3-status {  /* 12/16 동원 '이것도 좀 토스트로' — 화면 안내는 아래 토스트, 여기는 읽어 주기 전용 */
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
 .gb3-measure { position:absolute; inset:0 auto auto 0; z-index:-3; visibility:hidden; pointer-events:none; }
 .gb3-leaf-motion { position:absolute; z-index:3; inset:0; pointer-events:none; transform-style:preserve-3d; }

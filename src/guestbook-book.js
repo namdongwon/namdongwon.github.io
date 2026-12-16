@@ -392,7 +392,10 @@
           if (!older && !posts.length) {
             readState = "failed";
             render();
-          } else status.textContent = strings.loadFailed;
+          } else {
+            status.textContent = strings.loadFailed;
+            notify(strings.loadFailed, "alert", 4200);
+          }
         }
       } finally {
         reading = false;
@@ -459,6 +462,13 @@
     function showProgress(stage) {
       originalForm.dataset.gb3Progress = stage;
       originalMsg.textContent = strings[stage];
+      showToast(strings[stage], stage);
+    }
+    function notify(text, kind, ms) {  // 결과 한 줄 — kind: published(체크) · alert(!)
+      showToast(text, kind);
+      hideToast(ms);
+    }
+    function showToast(text, stage) {
       clearTimeout(toastTimer);
       clearTimeout(toastGone);
       if (!toast?.isConnected) {
@@ -467,12 +477,12 @@
         toast.setAttribute("aria-hidden", "true");
         toast.innerHTML = '<svg viewBox="0 0 44 44" focusable="false"><circle class="track" cx="22" cy="22" r="19"/>'
           + '<circle class="arc" cx="22" cy="22" r="19" pathLength="100"/><circle class="disc" cx="22" cy="22" r="21"/>'
-          + '<path class="check" d="M13 22l6 6 12-12" pathLength="1"/></svg><span></span>';
+          + '<path class="check" d="M13 22l6 6 12-12" pathLength="1"/><path class="bang" d="M22 12v13M22 32v.1"/></svg><span></span>';
         document.body.append(toast);
         void toast.offsetWidth;  // 처음 뜰 때도 transition이 걸리게
       }
       toast.dataset.stage = stage;
-      toast.querySelector("span").textContent = strings[stage];
+      toast.querySelector("span").textContent = text;
       toast.classList.add("on");
     }
     function hideToast(delay = 0) {
@@ -500,6 +510,7 @@
       if (submitting) return;
       const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
       const text = input.value.trim();
+      delete form.dataset.gb3Toasted;  // 다음 안내(동의 · 빈 글)는 칸 곁에 보이게
       const failure = validate(text, checkbox);
       if (failure) {
         message.textContent = strings[failure];
@@ -539,13 +550,16 @@
         originalMsg.textContent = "";
         prompt.textContent = strings.promptHero;
         rebuild({ latestPage: true });
-        status.textContent = saved ? "" : strings.storage;  // 성공 말은 토스트 한 곳만(같은 말 두 번 X) · 저장 못 함 안내만 남김
+        status.textContent = saved ? "" : strings.storage;  // 읽어 주기용(화면엔 토스트) · 성공 말은 토스트 한 곳만
         scrollToBook();
-        hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게
+        if (saved) hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게
+        else notify(strings.storage, "alert", 4200);
       } catch (error) {
         hideToast();
         if (!signal.aborted) {
           message.textContent = strings[reason(error)];
+          form.dataset.gb3Toasted = "1";
+          notify(strings[reason(error)], "alert", 4200);
           input.setAttribute("aria-invalid", "true");
           if (input.isConnected) input.focus({ preventScroll: true });
         }
@@ -581,6 +595,7 @@
       const description = get("gb3-dialog-description");
       const cancel = get("gb3-cancel");
       control.disabled = cancel.disabled = true;
+      let done = "";
       try {
         const path = `/posts/${encodeURIComponent(post.id)}`;
         if (kind === "delete") {
@@ -594,16 +609,18 @@
           if (!posts.length && readState === "ready") prompt.textContent = strings.emptyHero;
           if (!posts.length && readState !== "ready") load();
           else rebuild({ id: anchor() });
-          status.textContent = strings.deleteOk;
+          done = strings.deleteOk;
         } else {
           await request(path + "/report", "POST");
           reported.add(post.id);
           render();
-          status.textContent = strings.reportOk;
+          done = strings.reportOk;
         }
         confirmation = null;
         if (dialog.open) dialog.close();
         object.focus({ preventScroll: true });
+        status.textContent = done;  // 읽어 주기용
+        notify(done, "published", 2600);  // 팝업이 닫힌 뒤에 — 열려 있으면 팝업 뒤에 가려짐
       } catch {
         if (!signal.aborted) description.textContent = strings.failed;
       } finally {
