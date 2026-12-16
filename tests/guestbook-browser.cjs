@@ -135,7 +135,7 @@ async function createContext(browser, sizes, originals, fixture) {
   const mobile = width === 402;
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile,
-    reducedMotion: "reduce", colorScheme: "light", serviceWorkers: "block",
+    reducedMotion: fixture.reducedMotion || "reduce", colorScheme: "light", serviceWorkers: "block",
   });
   await context.addInitScript(() => {
     // The same scheme and interaction defaults apply to the old and new screenshots.
@@ -215,7 +215,7 @@ async function createContext(browser, sizes, originals, fixture) {
 const book = page => page.locator("#gb3");
 const leaves = page => book(page).locator("#gb3-pages .gb3-leaf");
 const postText = page => book(page).locator("#gb3-pages .gb3-text");
-const inline = page => book(page).locator(".gb3-form");
+const composer = page => page.locator("#guestbook form.gbf");
 
 async function stable(page) {
   await page.evaluate(async () => {
@@ -295,13 +295,28 @@ async function ready(page, expected) {
   await stable(page);
 }
 
-async function openInline(page, mobile) {
-  if (mobile && !(await book(page).locator(".gb3-prompt").count())) {
+async function bookPrompt(page, mobile) {
+  const prompt = book(page).locator("#gb3-pages .gb3-prompt");
+  if (mobile && !(await prompt.count())) {
     await book(page).locator('[data-gb3-nav="next"]').click();
   }
-  await book(page).locator(".gb3-prompt").click();
-  await inline(page).locator("textarea").waitFor();
+  await book(page).locator("#gb3-leaf-motion").waitFor({ state: "hidden" });
+  return prompt;
+}
+
+async function composerReady(page) {
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#gx-t");
+    const box = input.getBoundingClientRect();
+    return document.activeElement === input && input.closest(".gx-pill").classList.contains("open") &&
+      box.top >= 0 && box.bottom <= innerHeight;
+  });
   await stable(page);
+}
+
+async function openComposer(page, mobile) {
+  await (await bookPrompt(page, mobile)).click();
+  await composerReady(page);
 }
 
 async function fillForm(form, text) {
@@ -450,8 +465,8 @@ async function runSize(browser, sizes, originals, texts) {
     await go(page, enabled);
     await ready(page, newest);
     await scroll(page, "#gb3");
-    await openInline(page, mobile);
-    const form = inline(page);
+    await openComposer(page, mobile);
+    const form = composer(page);
     await fillForm(form, normal);
     await screenshot(page, key, "후 쓰는 중");
     await fillForm(form, rejected);
@@ -467,6 +482,15 @@ async function runSize(browser, sizes, originals, texts) {
     const posted = requests.findLast(entry => entry.method === "POST" && entry.pathname === "/posts");
     check(`${key} 새 글 바로 맨 앞·Turnstile 합성 토큰·동의`, (await postText(page).first().textContent()) === normal &&
       posted?.body?.turnstile === "turnstile-synthetic-qa" && posted?.body?.consent === true);
+    const bookLanding = await book(page).evaluate(node => {
+      const bounds = node.getBoundingClientRect();
+      const post = node.querySelector('.gb3-leaf[data-post="mine-synthetic"]').getBoundingClientRect();
+      return { y: scrollY, bookTop: bounds.top, postTop: post.top, postBottom: post.bottom,
+        viewportHeight: innerHeight, focus: document.activeElement.id };
+    });
+    check(`${key} 게시 뒤 책에 초점과 최근 글 표시`,
+      bookLanding.focus === "gb3" && bookLanding.bookTop >= -4 && bookLanding.bookTop < 100 &&
+      bookLanding.postTop >= 0 && bookLanding.postBottom <= bookLanding.viewportHeight, bookLanding);
     const owner = leaves(page).first();
     await owner.getByRole("button", { name: /지우기/ }).click();
     await page.locator("#gb3-cancel").click();
@@ -563,9 +587,8 @@ async function runSize(browser, sizes, originals, texts) {
   await task(`${key} 작성 중 화면 폭 변경`, () => withPage({ posts: list(texts) }, async ({ page }) => {
     await go(page, enabled);
     await ready(page, newest);
-    if (mobile) await book(page).locator('[data-gb3-nav="next"]').click();
-    await book(page).getByRole("button", { name: "여기에 글 남기기" }).click();
-    const form = book(page).locator(".gb3-form");
+    await openComposer(page, mobile);
+    const form = composer(page);
     await form.locator("textarea").fill(normal);
     await form.locator('[name="xfer"]').check();
     await form.locator("textarea").focus();
@@ -574,6 +597,67 @@ async function runSize(browser, sizes, originals, texts) {
     check(`${key} 큰 폭과 좁은 폭 사이에서도 초안·동의·입력 초점 유지`,
       await form.locator("textarea").inputValue() === normal && await form.locator('[name="xfer"]').isChecked() &&
       await form.locator("textarea").evaluate(node => document.activeElement === node));
+  }));
+
+  await task(`${key} 책에서 첫 화면 작성으로 이동`, () => withPage({ posts: list([newest]), reducedMotion: "no-preference" }, async ({ page }) => {
+    await go(page, enabled);
+    await ready(page, newest);
+    const form = composer(page), input = form.locator("textarea");
+    await input.click();
+    await fillForm(form, normal);
+    await input.blur();
+    const prompt = await bookPrompt(page, mobile);
+    await prompt.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    if (mobile) await prompt.tap();
+    else {
+      await prompt.click();
+      await page.mouse.wheel(0, 120);
+    }
+    await composerReady(page);
+    const after = await page.evaluate(() => scrollY);
+    check(`${key} ${mobile ? "터치" : "클릭·이동 중 휠"}: 첫 화면 작성 위치·초안·동의 유지`,
+      before > 100 && (mobile ? after < before - height / 2 : after < 100) &&
+      await input.inputValue() === normal && await form.getByRole("checkbox").isChecked() &&
+      !(await book(page).locator("form").count()) && await prompt.count() === 1, { before, after });
+    await screenshot(page, key, "책에서 첫 화면 글 칸으로");
+    if (mobile) {
+      await page.evaluate(() => {
+        const viewport = window.visualViewport;
+        Object.defineProperty(viewport, "height", { configurable: true, value: 430 });
+        viewport.dispatchEvent(new Event("resize"));
+      });
+      await page.waitForFunction(() => {
+        const input = document.querySelector("#gx-t").getBoundingClientRect();
+        const { offsetTop, height } = window.visualViewport;
+        return input.top >= offsetTop && input.bottom <= offsetTop + height;
+      });
+      const fit = await page.evaluate(() => {
+        const { top, bottom } = document.querySelector("#gx-t").getBoundingClientRect();
+        return { top, bottom, visualHeight: window.visualViewport.height };
+      });
+      check(`${key} 모의 화면 키보드로 가용 높이가 줄어도 글 칸이 보임`, true, fit);
+    } else {
+      await prompt.focus();
+      await page.keyboard.press("PageDown");
+      await prompt.press("Enter");
+      await composerReady(page);
+      check(`${key} 한 칸 이동 중 Enter로 돌아와도 초안·동의 유지`, await input.inputValue() === normal &&
+        await form.getByRole("checkbox").isChecked() && !(await book(page).locator("form").count()));
+    }
+  }));
+
+  await task(`${key} 저장한 작성 초안 불러오기`, () => withPage({ posts: list([newest]) }, async ({ page }) => {
+    await go(page, enabled);
+    await page.evaluate(text => localStorage.setItem("gb-draft", JSON.stringify({ t: text, at: Date.now() })), normal);
+    await go(page, enabled);
+    await ready(page, newest);
+    const form = composer(page);
+    const input = form.locator("textarea");
+    check(`${key} 명시적으로 쓰기 전에는 이전 초안이 입력칸에 나타나지 않음`, (await input.inputValue()) === "");
+    await openComposer(page, mobile);
+    check(`${key} 책의 쓰기 단추를 누르면 저장한 초안과 입력 초점 복구`,
+      (await input.inputValue()) === normal && await input.evaluate(node => document.activeElement === node));
   }));
 }
 
