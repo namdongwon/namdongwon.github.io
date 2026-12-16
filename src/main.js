@@ -2241,7 +2241,13 @@
         if (/[\uDC00-\uDFFF]/.test(v[from] || "")) from--;  // 그림 글자를 반으로 자르지 않게
         gbTa.value = v.slice(0, from) + v.slice(at);
         if (typing) { gbTa.focus({ preventScroll: true }); gbTa.setSelectionRange(from, from); }
+        full();
       };
+      // 12/16 동원 'A안' — 150자에서 막고, 더 쓰려 하면 아래 토스트로 알림(토스트는 guestbook-book.js가 띄움)
+      const full = text => { if (gbWorker) gbf.dispatchEvent(new CustomEvent("gb:limit", { detail: text || "" })); };
+      gbTa.addEventListener("beforeinput", ev => {
+        if (limit && !ev.isComposing && /^insert(?!FromPaste|FromDrop)/.test(ev.inputType) && gbTa.value.length >= limit && gbTa.selectionStart === gbTa.selectionEnd) full();
+      });
       const n = gbCnt.querySelector("span"), count = () => {
         clip();
         n.textContent = gbTa.value.length.toLocaleString(H.lang);
@@ -2255,7 +2261,11 @@
         const add = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
         const over = gbTa.value.length - (gbTa.selectionEnd - gbTa.selectionStart) + add.length - max;
         if (!max || over <= 0) return;
-        setTimeout(() => { gbMsg.textContent = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) }); gbMsg.classList.add("cut"); });
+        setTimeout(() => {
+          const cut = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) });
+          if (gbWorker) { full(cut); return; }
+          gbMsg.textContent = cut; gbMsg.classList.add("cut");
+        });
       });
       gbTa.addEventListener("input", ev => { if (ev.inputType !== "insertFromPaste" && gbMsg.classList.contains("cut")) { gbMsg.textContent = gbPromise; gbMsg.classList.remove("cut"); } });
       count();

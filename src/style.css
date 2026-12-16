@@ -2542,6 +2542,13 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx-ask,.gx-done{grid-area:1/1;margin:0;font:400 34px/1.6 var(--serif);letter-spacing:-.02em;color:var(--ink);word-break:keep-all;transition:opacity .35s ease,color .9s ease}
 .gx-done{visibility:hidden;outline:none}
 .gx-pw{position:relative;margin-top:44px;width:100%;gap:0;display:flex;flex-direction:column;align-items:center}
+/* 12/16 동원 '입력 칸을 누르면 … 이 글은 사라지는 거로' — 쓰는 칸을 펼치면 첫 화면 문구가 흐려지며 접힘(칸을 닫으면 다시) */
+#guestbook[data-worker] .gx-ask{max-height:240px;overflow:hidden;transition:opacity .25s ease,max-height .45s var(--gx-e),color .9s ease}
+#guestbook[data-worker] .gx-inv:has(.gx-pw.op) .gx-ask{opacity:0;max-height:0}
+#guestbook[data-worker] .gx-pw{transition:margin-top .45s var(--gx-e)}
+#guestbook[data-worker] .gx-pw.op{margin-top:0}
+@media(prefers-reduced-motion:reduce){#guestbook[data-worker] :is(.gx-ask,.gx-pw){transition:none}}
+:root[data-motion="reduce"] #guestbook[data-worker] :is(.gx-ask,.gx-pw){transition:none}
 .gx-pw.rise{animation:gx-rise .8s ease both;animation-delay:var(--pd,.35s)}
 .gx-pill{position:relative;width:440px;max-width:100%;height:56px;border:1px solid var(--line);border-radius:28px;background:var(--bg);box-shadow:0 1px 2px rgba(17,17,17,.05),0 14px 32px -20px var(--gx-sh);overflow:hidden;cursor:text;transition:width .55s var(--gx-e),height .55s var(--gx-e),border-radius .55s var(--gx-e),border-color .3s ease,box-shadow .3s ease,background-color .9s ease}
 .gx-pill:hover{border-color:var(--faint)}

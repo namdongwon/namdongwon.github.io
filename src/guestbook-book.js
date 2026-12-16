@@ -508,6 +508,7 @@
       }, delay);
     }
     signal.addEventListener("abort", () => { clearTimeout(toastTimer); clearTimeout(toastGone); toast?.remove(); }, { once: true });
+    on(originalForm, "gb:limit", event => { if (!submitting) notify(event.detail || strings.length, "alert", 3000); });
     function holdPublished() {
       return new Promise(resolve => {
         const timer = setTimeout(finish, 800);
