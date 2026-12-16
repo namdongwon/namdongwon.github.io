@@ -1,3 +1,683 @@
+(() => {
+  const siteverifyScript = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  let turnstileLoading;
+
+  function loadTurnstile() {
+    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
+    return turnstileLoading ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = siteverifyScript;
+      script.async = true;
+      const finish = () => {
+        clearTimeout(timeout);
+        if (window.turnstile?.render) resolve(window.turnstile);
+        else {
+          script.remove();
+          turnstileLoading = undefined;
+          reject(new Error("turnstile"));
+        }
+      };
+      const timeout = setTimeout(finish, 12000);
+      script.addEventListener("load", finish, { once: true });
+      script.addEventListener("error", finish, { once: true });
+      document.head.append(script);
+    });
+  }
+
+  async function challenge(container, sitekey, signal) {
+    const service = await loadTurnstile();
+    signal.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      let widget, finished = false;
+      const finish = (token) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        signal.removeEventListener("abort", aborted);
+        queueMicrotask(() => {
+          if (widget != null) service.remove(widget);
+          container.replaceChildren();
+        });
+        if (token) resolve(token);
+        else reject(new Error("turnstile"));
+      };
+      const aborted = () => finish();
+      const timer = setTimeout(aborted, 180000);
+      signal.addEventListener("abort", aborted, { once: true });
+      try {
+        widget = service.render(container, {
+          sitekey, action: "guestbook_post", execution: "execute", appearance: "interaction-only",
+          "response-field": false, callback: finish,
+          "expired-callback": aborted, "timeout-callback": aborted, "error-callback": aborted,
+        });
+        if (!finished) service.execute(container);
+      } catch {
+        finish();
+      }
+    });
+  }
+
+  function mine() {
+    const key = "gb-mine";
+    const cache = new Map();
+    const loaded = () => {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || "{}");
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      } catch { return {}; }
+    };
+    const get = (id) => {
+      const tokens = loaded().tokens;
+      const token = cache.get(id) || (tokens && Object.hasOwn(tokens, id) ? tokens[id] : null);
+      return typeof token === "string" && token.length > 0 ? token : null;
+    };
+    const write = (id, token) => {
+      if (token) cache.set(id, token);
+      else cache.delete(id);
+      const value = loaded();
+      value.tokens = Object.assign(Object.create(null), value.tokens);
+      if (token) value.tokens[id] = token;
+      else delete value.tokens[id];
+      if (!Object.keys(value.tokens).length) delete value.tokens;
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch { return false; }
+    };
+    return { get, write };
+  }
+
+  function readPosts(body) {
+    if (!Array.isArray(body?.posts) || (body.nextCursor !== null &&
+      (typeof body.nextCursor !== "string" || !body.nextCursor || body.nextCursor.length > 512))) throw new Error("read");
+    const records = body.posts.map(({ id, text }) => {
+      if (typeof id !== "string" || !/^[\w-]{1,72}$/.test(id) || typeof text !== "string" ||
+        !text.trim() || Array.from(text).length > 1000) throw new Error("read");
+      return { id, text };
+    });
+    return { records, cursor: body.nextCursor, hidden: body.hasHidden === true };
+  }
+
+  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { openComposer, scrollTo }) {
+    const zone = document.getElementById("gb3");
+    if (!zone || !strings) return;
+    const get = id => document.getElementById(id);
+    const object = get("gb3-object"), sheets = get("gb3-pages"), turnLayer = get("gb3-leaf-motion");
+    const nav = zone.querySelector(".gb3-nav"), prompt = hero.querySelector(".gx-ask");
+    const status = get("gb3-status"), dialog = get("gb3-dialog");
+    const originalForm = hero.querySelector("form.gbf"), originalInput = get("gx-t");
+    const originalConsent = originalForm.elements.xfer, originalMsg = originalForm.querySelector(".msg");
+    const send = originalForm.querySelector("button[type=submit]");
+    const desktop = matchMedia("(min-width:720px)"), motion = matchMedia("(prefers-reduced-motion:reduce)");
+    const local = mine(), added = new Map(), removed = new Set(), reported = new Set();
+    let posts = [], slots = [], index = 0, cursor = null;
+    let submitting = false;
+    let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
+    let refitAfterSubmit = false;
+    const shownPart = new Map(), segmentCache = new Map();
+    const effects = () => !motion.matches && document.documentElement.dataset.motion !== "reduce";
+    const step = () => desktop.matches ? 2 : 1;
+    const normalized = i => Math.floor(i / step()) * step();
+    const last = () => normalized(slots.length - 1), latest = () => normalized(Math.max(0, posts.length - 1));  // 가장 새 글이 있는 쪽
+    const on = (node, event, handler) => node.addEventListener(event, handler, { signal });
+
+    async function request(path, method = "GET", data) {
+      signal.throwIfAborted();
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      const timeout = setTimeout(abort, 12000);
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        const response = await fetch(new URL(path, zone.dataset.worker), {
+          method, credentials: "omit", redirect: "error", cache: "no-store", signal: controller.signal,
+          ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+        });
+        const body = await response.json();
+        if (!response.ok) throw Object.assign(new Error("request"), { status: response.status, reason: body?.reason, limit: body?.limit, retryAt: body?.retryAt });
+        return body;
+      } finally {
+        clearTimeout(timeout);
+        signal.removeEventListener("abort", abort);
+      }
+    }
+
+    function create(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function button(text, handler) {
+      const node = create("button", "", text);
+      node.type = "button";
+      node.addEventListener("click", handler);
+      return node;
+    }
+    function scrollToBook() {
+      zone.focus({ preventScroll: true });
+      scrollTo(zone, effects());
+    }
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        document.body.classList.toggle("gb3-reading", entry.intersectionRatio >= .36);
+      }, { threshold: .36 });
+      observer.observe(zone);
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+        document.body.classList.remove("gb3-reading");
+      }, { once: true });
+    }
+
+    originalForm.dataset.workerReady = "1";
+    send.disabled = !originalInput.value.trim();
+    on(originalForm, "input", () => {
+      originalMsg.textContent = "";
+      originalInput.removeAttribute("aria-invalid");
+    });
+    on(originalForm, "submit", event => {
+      event.preventDefault();
+      submit();
+    });
+
+    function leaf(slot, side, interactive = true, measuring = null) {
+      const page = create("div", "gb3-leaf");
+      page.dataset.side = side;
+      if (slot) page.dataset.slot = slot.kind;
+      const body = create("div", "gb3-leaf-body");
+      const folio = create("span", "gb3-folio", slot?.folio == null ? "" : String(slot.folio).padStart(2, "0"));
+      page.append(body, folio);
+      if (!interactive) page.inert = true;
+      if (!slot) return page;
+      if (slot.kind !== "post") return page;
+      const post = slot.post;
+      page.dataset.post = post.id;
+      const parts = measuring ? null : split(post);
+      const piece = Math.min(shownPart.get(post.id) || 0, (parts?.length || 1) - 1);
+      const text = measuring ? measuring.text : parts[piece];
+      const before = measuring ? measuring.before : piece > 0;
+      const after = measuring ? measuring.after : piece < parts.length - 1;
+      if (before || after || measuring) body.classList.add("is-long");
+      body.append(create("p", "gb3-text", text));
+      if (before || after) {
+        const row = create("div", "gb3-cont");
+        const turnPart = delta => {
+          if (pending) return;
+          const outgoing = leaf(slot, side, false);
+          shownPart.set(post.id, piece + delta);
+          render();
+          animate(outgoing, leaf(slot, side, false), delta, step() === 2 ? side : "");
+          object.focus({ preventScroll: true });
+        };
+        row.append(before ? button(strings.backPart, () => turnPart(-1)) : create("span", ""));
+        if (after) row.append(button(strings.continue, () => turnPart(1)));
+        body.append(row);
+      }
+      const actions = create("div", "gb3-actions");
+      if (local.get(post.id)) actions.append(create("span", "gb3-owner", strings.own),
+        button(strings.delete, event => ask("delete", post, event.currentTarget)));
+      const flag = button(reported.has(post.id) ? strings.reported : strings.report, event => {
+        if (!reported.has(post.id)) ask("report", post, event.currentTarget);
+      });
+      if (reported.has(post.id)) flag.setAttribute("aria-disabled", "true");
+      actions.append(flag);
+      page.append(actions);
+      return page;
+    }
+
+    function split(post) {
+      if (segmentCache.has(post.id)) return segmentCache.get(post.id);
+      const raw = post.text;
+      const slot = { kind: "post", post, folio: 1 };
+      const measure = create("div", "gb3-measure");
+      measure.style.width = `${object.clientWidth / step()}px`;
+      object.append(measure);
+      function fits(text, before, after) {
+        const page = leaf(slot, "left", false, { text, before, after });
+        measure.replaceChildren(page);
+        const body = page.firstElementChild;
+        const edge = body.getBoundingClientRect().bottom - 2;
+        return body.scrollHeight <= body.clientHeight && [...body.children].every(child => child.getBoundingClientRect().bottom <= edge);
+      }
+      const boundaries = [0];
+      if ("Segmenter" in Intl) {
+        for (const token of new Intl.Segmenter(document.documentElement.lang).segment(raw)) boundaries.push(token.index + token.segment.length);
+      } else {
+        for (const symbol of raw) boundaries.push(boundaries.at(-1) + symbol.length);
+      }
+      const parts = [];
+      let offset = 0;
+      while (offset < raw.length) {
+        if (fits(raw.slice(offset), offset > 0, false)) { parts.push(raw.slice(offset)); break; }
+        let lo = boundaries.findIndex(value => value > offset), hi = boundaries.length - 1, best = lo;
+        while (lo <= hi) {
+          const middle = (lo + hi) >> 1;
+          if (fits(raw.slice(offset, boundaries[middle]), offset > 0, true)) { best = middle; lo = middle + 1; }
+          else hi = middle - 1;
+        }
+        const max = boundaries[best];
+        const word = boundaries.slice(0, best + 1).findLast(value =>
+          value > offset + (max - offset) * .81 && /\s/.test(raw[value - 1]));
+        const end = word && fits(raw.slice(offset, word), offset > 0, true) ? word : max;
+        parts.push(raw.slice(offset, end));
+        offset = end;
+      }
+      measure.remove();
+      segmentCache.set(post.id, parts);
+      return parts;
+    }
+
+    function slotsForPosts() {
+      // 12/17 동원 '이것도 없애자' — 책의 '여기에 글 남기기' 칸을 뺌(글쓰기는 첫 화면 칸). 넓은 창은 두 쪽씩이라 홀수면 빈 오른쪽 쪽
+      slots = posts.map((post, i) => ({ kind: "post", post, folio: i + 1 }));
+      if (!slots.length) slots.push({ kind: "waiting", folio: 1 });
+      if (step() === 2 && slots.length % 2 === 1) slots.push({ kind: "blank", folio: slots.length + 1 });
+    }
+    function position() {
+      const labels = slots.slice(index, index + step()).filter(Boolean).map(slot => slot.folio);
+      return strings.page.replace("{number}", labels.join("–") || "1");
+    }
+    const anchor = () => slots[index]?.post?.id || slots[index + (step() - 1)]?.post?.id;
+    function rebuild({ latestPage = false, id = null } = {}) {
+      slotsForPosts();
+      const found = id == null ? -1 : slots.findIndex(slot => slot?.post?.id === id);
+      index = latestPage || found === -1 ? latest() : normalized(found);
+      render();
+    }
+    function render() {
+      if (readState !== "ready" && !posts.length) {
+        const pane = create("div", "gb3-initial");
+        pane.append(create("p", "", readState === "loading" ? strings.loading : strings.loadFailed));
+        if (readState === "failed") pane.append(button(strings.retry, () => load()));
+        sheets.replaceChildren(pane);
+        nav.hidden = true;
+        return;
+      }
+      sheets.replaceChildren(...Array.from({ length: step() }, (_, i) => leaf(slots[index + i], i ? "right" : "left")));
+      nav.hidden = false;
+      get("gb3-position").textContent = position();
+      for (const control of nav.querySelectorAll("[data-gb3-nav]")) {
+        const toStart = ["first", "prev"].includes(control.dataset.gb3Nav);
+        control.setAttribute("aria-disabled", String(toStart ? index === 0 && !cursor : index === last()));
+      }
+    }
+
+    function settle() {
+      if (!pending) return;
+      clearTimeout(pending);
+      pending = null;
+      turnLayer.hidden = true;
+      turnLayer.replaceChildren();
+      render();
+    }
+    function face(page, reverse = false) {
+      const wrapper = create("div", `gb3-turn-face${reverse ? " flip" : ""}`);
+      wrapper.append(page);
+      return wrapper;
+    }
+    function animate(outgoing, incoming, direction, half) {
+      if (!effects()) { render(); return; }
+      const back = direction < 0;
+      const turning = create("div", `gb3-turn${half ? " is-" + half + "-half" : " is-single"}${back ? " is-back" : ""}`);
+      // The reverse face gets the destination page. It never reuses the front's text.
+      turning.append(face(outgoing), face(incoming, true));
+      turnLayer.replaceChildren(turning);
+      turnLayer.hidden = false;
+      turning.getBoundingClientRect();
+      turning.classList.add("is-turning");
+      turning.style.setProperty("--angle", `${direction * (half ? -180 : -133)}deg`);
+      pending = setTimeout(settle, 660);
+    }
+    function move(target) {
+      if (pending || submitting || nav.hidden) return;
+      const end = Math.max(0, Math.min(normalized(target), last()));
+      if (end === index) return;
+      const previous = index;
+      const direction = end > index ? 1 : -1;
+      index = end;
+      if (!effects()) { render(); return; }
+      if (step() === 1) {
+        sheets.replaceChildren(leaf(slots[end], "left", false));
+        animate(leaf(slots[previous], "left", false), leaf(slots[end], "left", false), direction, "");
+        return;
+      }
+      const forward = direction > 0;
+      const half = forward ? "right" : "left";
+      const out = forward ? previous + 1 : previous;
+      const back = forward ? end : end + 1;
+      sheets.replaceChildren(leaf(slots[forward ? previous : end], "left", false),
+        leaf(slots[forward ? end + 1 : previous + 1], "right", false));
+      animate(leaf(slots[out], half, false), leaf(slots[back], forward ? "left" : "right", false), direction, half);
+    }
+
+    async function load(older = false, all = false) {
+      if (reading || signal.aborted) return;
+      reading = true;
+      sheets.setAttribute("aria-busy", "true");
+      const id = anchor();
+      if (!older) { readState = "loading"; render(); }
+      let next = older ? cursor : null;
+      const knownCursors = new Set();
+      const names = new Map(older ? posts.map(post => [post.id, post]) : []);
+      let received = [], isHidden = false;
+      try {
+        do {
+          const suffix = next ? `?cursor=${encodeURIComponent(next)}` : "";
+          const body = readPosts(await request("/posts" + suffix));
+          isHidden ||= body.hidden;
+          for (const entry of body.records) if (!names.has(entry.id) && !removed.has(entry.id) && !added.has(entry.id)) {
+            names.set(entry.id, entry);
+            received.push(entry);
+          }
+          next = body.cursor;
+          if (next && knownCursors.has(next)) throw new Error("read");
+          knownCursors.add(next);
+        } while (all && next && !signal.aborted);
+        signal.throwIfAborted();
+        cursor = next;
+        readState = "ready";
+        posts = [...received.reverse(), ...(older ? posts : added.values())];
+        const marker = get("gb3-hidden");
+        marker.hidden = older ? marker.hidden && !isHidden : !isHidden;
+        prompt.textContent = strings.promptHero;
+        rebuild({ id, latestPage: !older });
+        if (older) move(all ? 0 : index - step());
+      } catch {
+        if (!signal.aborted) {
+          if (!older && !posts.length) {
+            readState = "failed";
+            render();
+          } else {
+            status.textContent = strings.loadFailed;
+            notify(strings.loadFailed, "alert", 4200);
+          }
+        }
+      } finally {
+        reading = false;
+        sheets.setAttribute("aria-busy", "false");
+      }
+    }
+    function navigate(target) {
+      if (pending || reading || submitting || nav.hidden) return;
+      status.textContent = "";
+      if (cursor && (target === "first" || target === "prev" && index === 0)) {
+        load(true, target === "first");
+        return;
+      }
+      const destinations = { first: 0, prev: index - step(), next: index + step(), last: last() };
+      move(destinations[target]);
+    }
+    for (const control of nav.querySelectorAll("[data-gb3-nav]")) {
+      on(control, "click", () => navigate(control.dataset.gb3Nav));
+    }
+    on(zone, "keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open ||
+        !["ArrowLeft", "ArrowRight"].includes(event.key) || event.target.closest("textarea,input")) return;
+      event.preventDefault();
+      navigate(event.key === "ArrowLeft" ? "prev" : "next");
+    });
+    on(object, "pointerdown", event => {
+      skipTap = false;
+      if (event.pointerType === "mouse" || !event.isPrimary || pending ||
+        event.target.closest("textarea,input,label,a,.gb3-actions,.gb3-cont")) return;
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    on(object, "pointerup", event => {
+      if (gesture?.id !== event.pointerId) return;
+      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+      gesture = null;
+      if (Math.abs(dx) > 43 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
+        skipTap = true;
+        navigate(dx < 0 ? "next" : "prev");
+      }
+    });
+    on(object, "pointercancel", () => { gesture = null; });
+    object.addEventListener("click", event => {
+      if (!skipTap || event.detail === 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      skipTap = false;
+    }, { capture: true, signal });
+
+    function validate(text, checkbox) {
+      if (!text) return "empty";
+      if (text.length > 150) return "length";  // 읽기(위)는 전에 적힌 긴 글도 보이게 1,000 그대로
+      if (!checkbox.checked) return "needConsent";
+      return "";
+    }
+    function reason(error) {
+      if (error.status === 429) return "rate";
+      if (error.status === 503 && error.reason === "paused") return "paused";
+      if (error.message === "turnstile") return "turnstile";
+      return ["link", "contact", "word", "repeat", "empty", "length", "turnstile", "invalid"].includes(error.reason)
+        ? (error.reason === "contact" ? "link" : error.reason) : "failed";
+    }
+    /* 12/16 동원 'A안 토스트로' — 진행 표시는 화면 아래 토스트 하나가 '보안 확인 중 → 싣는 중 → 실렸어요'로 이어져요. 읽어 주기는 .msg(role=status)가 그대로 함 */
+    let toast = null, toastTimer = 0, toastGone = 0;
+    // 12/16 동원 '본인에게 해당되는 내용 띄워주면 되지' — 걸린 제한과 다시 되는 때를 그대로. 서버가 안 알려 주면 두 기준을 함께
+    const code429 = error => error.status === 429;
+    function failureText(error) {
+      const code = reason(error), at = Number(error.retryAt);
+      if (code !== "rate" || !Number.isFinite(at)) return strings[code];
+      if (error.limit === "minute") return strings.rateMinute.replace("{n}", String(Math.min(60, Math.max(1, Math.ceil((at - Date.now()) / 1000)))));
+      if (error.limit === "day") {
+        const when = new Date(at), today = when.toDateString() === new Date().toDateString();
+        return strings.rateDay.replace("{when}", new Intl.DateTimeFormat(document.documentElement.lang,
+          { ...(today ? {} : { month: "long", day: "numeric" }), hour: "numeric", minute: "2-digit" }).format(when));
+      }
+      return strings[code];
+    }
+    function showProgress(stage) {
+      originalForm.dataset.gb3Progress = stage;
+      originalMsg.textContent = strings[stage];
+      showToast(strings[stage], stage);
+    }
+    function notify(text, kind, ms) {  // 결과 한 줄 — kind: published(체크) · alert(!)
+      showToast(text, kind);
+      hideToast(ms);
+    }
+    function showToast(text, stage) {
+      clearTimeout(toastTimer);
+      clearTimeout(toastGone);
+      if (!toast?.isConnected) {
+        toast = document.createElement("div");
+        toast.className = "gb3-toast";
+        toast.setAttribute("aria-hidden", "true");
+        toast.innerHTML = '<svg viewBox="0 0 44 44" focusable="false"><circle class="track" cx="22" cy="22" r="19"/>'
+          + '<circle class="arc" cx="22" cy="22" r="19" pathLength="100"/><circle class="disc" cx="22" cy="22" r="21"/>'
+          + '<path class="check" d="M13 22l6 6 12-12" pathLength="1"/><path class="bang" d="M22 12v13M22 32v.1"/></svg><span></span>';
+        document.body.append(toast);
+        void toast.offsetWidth;  // 처음 뜰 때도 transition이 걸리게
+      }
+      toast.dataset.stage = stage;
+      fill(stage, text);
+      toast.classList.add("on");
+    }
+    /* 12/17 동원 '퍼센트로' — 진짜 진행률은 알 수 없어 단계마다 목표(확인 60 · 적기 95 · 끝 100)까지 차오름 */
+    let pct = 0, pctFrame = 0;
+    function fill(stage, label) {
+      cancelAnimationFrame(pctFrame);
+      const goal = { checking: 60, publishing: 95, published: 100 }[stage];
+      const arc = toast.querySelector(".arc"), span = toast.querySelector("span");
+      if (goal === undefined) { span.textContent = label; return; }
+      if (stage === "checking") pct = 0;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+      const tick = () => {
+        pct = still ? goal : Math.min(goal, pct + Math.max((goal - pct) * (stage === "published" ? .3 : .025), .12));
+        arc.style.strokeDashoffset = String(100 - pct);
+        span.textContent = stage === "published" ? label : label + " · " + Math.round(pct) + "%";
+        if (pct < goal && toast?.isConnected) pctFrame = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+    function hideToast(delay = 0) {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        const node = toast;
+        if (!node) return;
+        node.classList.remove("on");
+        toastGone = setTimeout(() => node.remove(), 500);
+      }, delay);
+    }
+    signal.addEventListener("abort", () => { clearTimeout(toastTimer); clearTimeout(toastGone); toast?.remove(); }, { once: true });
+    on(originalForm, "gb:limit", event => { if (!submitting) notify(event.detail || strings.length, "alert", 3000); });
+    function holdPublished() {
+      return new Promise(resolve => {
+        const timer = setTimeout(finish, 800);
+        function finish() {
+          clearTimeout(timer);
+          signal.removeEventListener("abort", finish);
+          resolve();
+        }
+        signal.addEventListener("abort", finish, { once: true });
+      });
+    }
+    async function submit() {
+      if (submitting) return;
+      const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
+      const text = input.value.trim();
+      delete form.dataset.gb3Toasted;  // 다음 안내(동의 · 빈 글)는 칸 곁에 보이게
+      const failure = validate(text, checkbox);
+      if (failure) {
+        message.textContent = strings[failure];
+        const control = failure === "needConsent" ? checkbox : input;
+        control.setAttribute("aria-invalid", "true");
+        control.focus({ preventScroll: true });
+        return;
+      }
+      settle();
+      submitting = true;
+      send.disabled = true;
+      input.readOnly = true;
+      originalForm.dataset.workerReady = "0";
+      showProgress("checking");
+      try {
+        const token = await challenge(form.querySelector(".gb3-challenge"), zone.dataset.sitekey, signal);
+        showProgress("publishing");
+        const result = await request("/posts", "POST", {
+          text, lang: document.documentElement.lang, consent: true, turnstile: token, hp: form.elements._gotcha?.value || "",
+        });
+        if (!/^[\w-]{1,72}$/.test(result?.id || "") || typeof result.deleteToken !== "string" || !result.deleteToken) {
+          throw new Error("response");
+        }
+        if (signal.aborted) return;
+        const saved = local.write(result.id, result.deleteToken);
+        const post = { id: result.id, text };
+        added.set(post.id, post);
+        if (!posts.some(existing => existing.id === post.id)) posts.push(post);
+        showProgress("published");
+        await holdPublished();
+        form.reset();
+        if (signal.aborted) return;
+        originalInput.removeAttribute("aria-invalid");
+        originalInput.blur();
+        originalForm.classList.remove("op");
+        originalForm.querySelector(".gx-pill").classList.remove("open");
+        originalMsg.textContent = "";
+        prompt.textContent = strings.promptHero;
+        rebuild({ latestPage: true });
+        status.textContent = saved ? "" : strings.storage;  // 읽어 주기용(화면엔 토스트) · 성공 말은 토스트 한 곳만
+        scrollToBook();
+        if (saved) hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게
+        else notify(strings.storage, "alert", 4200);
+      } catch (error) {
+        hideToast();
+        if (!signal.aborted) {
+          const text = failureText(error);
+          message.textContent = text;
+          form.dataset.gb3Toasted = "1";
+          notify(text, "alert", code429(error) ? 7000 : 4200);
+          input.setAttribute("aria-invalid", "true");
+          if (input.isConnected) input.focus({ preventScroll: true });
+        }
+      } finally {
+        delete form.dataset.gb3Progress;
+        submitting = false;
+        input.readOnly = false;
+        originalForm.dataset.workerReady = "1";
+        send.disabled = !originalInput.value.trim();
+        if (refitAfterSubmit) {
+          refitAfterSubmit = false;
+          reflow(true);
+        }
+      }
+    }
+
+    function ask(kind, post, control) {
+      confirmation = { kind, post, control };
+      get("gb3-dialog-title").textContent = strings[kind + "Ask"];
+      get("gb3-dialog-description").textContent = strings[kind + "Note"];
+      get("gb3-confirm").textContent = kind === "delete" ? strings.delete : strings.reportConfirm;
+      dialog.showModal();
+      get("gb3-cancel").focus();
+    }
+    on(get("gb3-cancel"), "click", () => dialog.close());
+    on(dialog, "close", () => {
+      confirmation?.control.focus({ preventScroll: true });
+      confirmation = null;
+    });
+    on(get("gb3-confirm"), "click", async event => {
+      if (!confirmation) return;
+      const { kind, post } = confirmation, control = event.currentTarget;
+      const description = get("gb3-dialog-description");
+      const cancel = get("gb3-cancel");
+      control.disabled = cancel.disabled = true;
+      let done = "";
+      try {
+        const path = `/posts/${encodeURIComponent(post.id)}`;
+        if (kind === "delete") {
+          const deleteToken = local.get(post.id);
+          if (!deleteToken) throw new Error("token");
+          await request(path, "DELETE", { deleteToken });
+          local.write(post.id, null);
+          added.delete(post.id);
+          removed.add(post.id);
+          posts = posts.filter(entry => entry.id !== post.id);
+          if (!posts.length && readState !== "ready") load();
+          else rebuild({ id: anchor() });
+          done = strings.deleteOk;
+        } else {
+          await request(path + "/report", "POST");
+          reported.add(post.id);
+          render();
+          done = strings.reportOk;
+        }
+        confirmation = null;
+        if (dialog.open) dialog.close();
+        object.focus({ preventScroll: true });
+        status.textContent = done;  // 읽어 주기용
+        notify(done, "published", 2600);  // 팝업이 닫힌 뒤에 — 열려 있으면 팝업 뒤에 가려짐
+      } catch {
+        if (!signal.aborted) description.textContent = strings.failed;
+      } finally {
+        control.disabled = cancel.disabled = false;
+      }
+    });
+    let width = object.clientWidth, height = object.clientHeight;
+    function reflow(force = false) {
+      if (signal.aborted || !force && width === object.clientWidth && height === object.clientHeight) return;
+      if (submitting) {
+        refitAfterSubmit = true;
+        return;
+      }
+      const id = anchor();
+      width = object.clientWidth;
+      height = object.clientHeight;
+      segmentCache.clear();
+      shownPart.clear();
+      settle();
+      if (slots.length) rebuild({ id });
+    }
+    if ("ResizeObserver" in window) {
+      const resized = new ResizeObserver(() => reflow());
+      resized.observe(object);
+      signal.addEventListener("abort", () => resized.disconnect(), { once: true });
+    }
+    on(desktop, "change", () => reflow(true));
+    on(motion, "change", () => { if (!effects()) settle(); });
+    signal.addEventListener("abort", () => { clearTimeout(pending); }, { once: true });
+    document.fonts?.ready.then(() => reflow(true));
+    load();
+  };
+})();
+
 // namdongwon.com — 움직임 C(큰 장면 + 결) · 사진 넘기기 · 문의 폼
 // 장면: 문(첫 방문 한 번) · 탁본 · 기록 / 결: 이름을 자모로 쳐 나감 · 칸 요소가 차례로 떠오름 · 맨 위 띠 — 칸 사이 셔터는 10/25 뺌
 // '동작 줄이기'를 켠 사람과 IntersectionObserver가 없는 브라우저는 움직임 없이 다 보이게 둔다
@@ -1128,7 +1808,7 @@
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
           const url = ((document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname).split("#")[0] + `#v-${pid(cur)}-${k + 1}`;
-          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo");
+          const r = await shareOrCopy({ url }, matchMedia("(hover: none)").matches, "photo", `${pid(cur)}-${k + 1}`);
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
@@ -1477,16 +2157,21 @@
     const gaSent = new Set();
     const gaSearch = (q, n) => {
       const t = q.trim().slice(0, 100);
-      if (!t || gaSent.has(t)) return;
+      if (!t || gaSent.has(t) || /@|\d[\d\s-]{6,}\d/.test(t)) return;  // 메일 주소 · 전화번호 꼴은 보내지 않음(GA4 정책 — 개인 식별 정보 금지)
       gaSent.add(t);
-      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search", r: n } }));
-      if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search_empty" } }));
+      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search", q: t, r: n } }));
+      // 11/29 사이트 검색어 데이터 설계(관리 화면 — 동원 "권장대로 1~4"): 결과가 0이면 search_empty도 — GA4 맞춤 측정기준 없이 이벤트 이름만으로 '결과 없음'을 셈
+      if (n === 0) document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_empty", q: t } }));
     };
-    const gaClick = () => {
-      if (!inp.value.trim()) return;
-      clearTimeout(gaT);
-      gaSearch(inp.value, res.querySelectorAll("a").length);
-      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "site_search_result_open" } }));
+    // 결과 줄 누름(search_click) — 그때 칸의 검색어(같은 거르기) + 갈 곳(사이트 안은 경로 · 바깥은 주소 그대로) · 최근 검색어 줄 누름은 빼고 결과 줄만
+    // 12/17 동원 '운영처럼 보내기' — NW-59 · 60의 검색어 뺌을 되돌림(어드민 '사이트 검색어'가 끊기지 않게)
+    const gaClick = a => {
+      const t = inp.value.trim().slice(0, 100);
+      if (!t || /@|\d[\d\s-]{6,}\d/.test(t)) return;
+      let u = a.getAttribute("href") || "";
+      try { const l = new URL(a.href); if (l.origin === location.origin) u = l.pathname + l.hash; } catch (x) { /* 그대로 */ }
+      clearTimeout(gaT); gaSearch(t, res.querySelectorAll("a").length);  // 1.5초 전에 눌러도 search가 먼저 남게(같은 말은 한 번)
+      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_click", q: t, u: u.slice(0, 200) } }));
     };
     const SR_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5" stroke-linecap="round"/></svg>';  // 찾기 칸 돋보기와 같은 선
     // 페이지 줄(맨 위 메뉴의 칸)은 돋보기 대신 32px 사각 그림 + 설명 한 줄(11/16 시안 찾기결과그림시안_v1 A) — 그림 · 설명은 build.py가 여섯째 값으로
@@ -1696,7 +2381,7 @@
       const a = ev.target.closest("a, button[data-q]");
       if (!a) return;
       if (a.dataset.q) { inp.value = a.dataset.q; run(); inp.focus(); return; }
-      if (res.contains(a)) { gaClick(); remember(a.dataset.t || inp.value); }  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
+      if (res.contains(a)) { gaClick(a); remember(a.dataset.t || inp.value); }  // 눌러 간 결과의 제목을 최근 검색어로(11/16 — 전엔 친 말 'ㅁㅇ'이 남았음)
       const href = a.getAttribute("href") || "";
       if (!href.startsWith("#") && a.target !== "_blank") {  // 사이트 안 다른 쪽(10/31 쪽 나누기 — book/#toc 등): 창을 닫고 쌓아 둔 기록 칸을 그 쪽 주소로 바꿔 옮김(뒤로 가기는 찾기 전 자리로)
         ev.preventDefault();
@@ -1935,7 +2620,7 @@
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({ files: [file], title: uiText("share", "「탁본」 — 남동원") });
-            gaShare("web_share", "image");
+            gaShare("web_share", "image", "takbon");
             kept();
             return;
           } catch (err) {
@@ -1968,7 +2653,7 @@
       document.body.append(a);
       a.click();
       a.remove();
-      gaShare("download", "image");
+      gaShare("download", "image", "takbon");
       if (blob) setTimeout(() => URL.revokeObjectURL(url), 10000);
       kept();
     });
@@ -2179,10 +2864,11 @@
     // 쓰던 글 지켜 두기(11/3 동원 '다정한 UX 7가지' ① → 'A 조용히 되살림') → 11/5 되돌리기 화살표로 바꿈(동원 "화살표로 되돌리기라던가" → 목업 기준/브랜드 시안/방명록임시저장시안_v3_되돌리기.png
     // → 버튼 "C 되돌리기로 넣기 (권장)" · "쓰다가 지웠을때도"): 쓴 글은 이 기기의 브라우저 저장소(localStorage gb-draft — 쿠키 아님 · 서버로 보내지 않음)에 둠.
     // 다시 열면 칸은 비어 있고 '↶ 쓰던 글 되돌리기' — 누를 때만 글이 뜸(같이 쓰는 기기에서 다음 사람 화면에 바로 뜨지 않게 · Gmail 실행취소 · 아이폰 메모 되돌리기 꼴).
-    // 쓰다가 10자 넘게 지우거나 다 비우면 '↶ 지운 글 되돌리기' — 간직하는 것은 가장 길었던 판(snap) · 다시 그보다 길게 쓰면 그 판으로 바뀌고 버튼은 숨음.
+    // 12/17 동원 '바로 직전에 지운 거 되돌리기' — 지우면 '↶ 지운 글 되돌리기'(지우기 직전 글) · 새 글을 쓰면 사라짐(누르면 새 글이 덮이지 않게).
+    // 지움은 자모 길이(NFD)로 셈 — 한글은 받침 · 모음부터 지워져 글자 수가 그대로일 수 있음.
     // 보내면(reset) 지움 · 7일 지나면 지움(같이 쓰는 PC 대비) · 저장소가 막힌 브라우저(사생활 보호 창 등)도 지운 글 되돌리기는 이 쪽에 있는 동안 됨
     // (12/8 E — 되돌리기 단추는 펼친 글 칸 아래 띠, 글자 수 옆)
-    const DK = "gb-draft", WEEK = 7 * 864e5, CUT = 10;
+    const DK = "gb-draft", WEEK = 7 * 864e5;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
     let restoreGuestbookDraft = () => {};
     if (gbTa) {
@@ -2208,12 +2894,19 @@
       if (gbCnt) row.appendChild(gbCnt);
       row.appendChild(back);
       if (snap && !gbTa.value) say("back");
+      const size = s => s.normalize("NFD").length;
+      let prev = gbTa.value, cut = false;  // cut — 지우는 중(snap = 지우기 직전 글)
       gbTa.addEventListener("input", () => {
-        const v = gbTa.value;
-        if (v.length >= snap.length) { snap = v; dSet(v); back.hidden = true; }
-        else if (!v.trim() || v.length <= snap.length - CUT) say("undo");
+        const v = gbTa.value, d = size(v) - size(prev);
+        if (d < 0 && !cut) { cut = true; snap = prev; }
+        else if (d > 0) cut = false;
+        prev = v;
+        if (cut && snap && v !== snap) say("undo"); else back.hidden = true;
+        if (!cut) snap = v || snap;
+        dSet(v.trim() ? v : snap);  // 다시 열었을 때: 남겨 둔 글, 다 지웠으면 지우기 직전 글
       });
       const restore = () => {
+        cut = false;
         gbTa.value = snap;
         gbTa.dispatchEvent(new Event("input", { bubbles: true }));
         back.hidden = true;
@@ -2226,12 +2919,32 @@
         gbTa.focus({ preventScroll: true });
         gbTa.setSelectionRange(snap.length, snap.length);
       });
-      gbf.addEventListener("reset", () => { snap = ""; dSet(""); back.hidden = true; });
+      gbf.addEventListener("reset", () => { snap = ""; prev = ""; cut = false; dSet(""); back.hidden = true; });
     }
     if (gbTa && gbCnt) {
+      // 12/16 동원 '150자까지인데 151자까지 써진다' — 한글 조합 중에는 브라우저의 maxlength가 늦게 걸림 → 넘는 순간 조합을 끝내고 잘라냄
+      const limit = +gbTa.getAttribute("maxlength") || 0;
+      const clip = () => {
+        if (!limit || gbTa.value.length <= limit) return;
+        const typing = document.activeElement === gbTa;
+        const at = typing ? gbTa.selectionStart : gbTa.value.length;  // 방금 친 자리 — 거기서 넘친 만큼만 뺌(가운데 끼울 때 맨 끝 글자가 지워지지 않게)
+        if (typing) gbTa.blur();  // 조합을 끝내야 잘라낸 글자가 다시 들어오지 않음
+        const v = gbTa.value;
+        let from = Math.max(0, at - (v.length - limit));
+        if (/[\uDC00-\uDFFF]/.test(v[from] || "")) from--;  // 그림 글자를 반으로 자르지 않게
+        gbTa.value = v.slice(0, from) + v.slice(at);
+        if (typing) { gbTa.focus({ preventScroll: true }); gbTa.setSelectionRange(from, from); }
+        full();
+      };
+      // 12/16 동원 'A안' — 150자에서 막고, 더 쓰려 하면 아래 토스트로 알림(토스트는 guestbook-book.js가 띄움)
+      const full = text => { if (gbWorker) gbf.dispatchEvent(new CustomEvent("gb:limit", { detail: text || "" })); };
+      gbTa.addEventListener("beforeinput", ev => {
+        if (limit && !ev.isComposing && /^insert(?!FromPaste|FromDrop)/.test(ev.inputType) && gbTa.value.length >= limit && gbTa.selectionStart === gbTa.selectionEnd) full();
+      });
       const n = gbCnt.querySelector("span"), count = () => {
+        clip();
         n.textContent = gbTa.value.length.toLocaleString(H.lang);
-        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", gbTa.value.length >= 900); }  // E — 비어 있으면 남기기 꺼짐 · 900자부터 숫자가 먹
+        if (gxPill) { gbSend.disabled = !gbTa.value.trim() || gxPill.classList.contains("sending") || (gbWorker && gbf.dataset.workerReady !== "1"); gxPill.classList.toggle("near", limit > 0 && gbTa.value.length >= limit - 15); }  // E — 비어 있으면 남기기 꺼짐 · 끝 15자부터 숫자가 먹
       };
       gbTa.addEventListener("input", count);
       gbf.addEventListener("reset", () => setTimeout(count));
@@ -2241,7 +2954,11 @@
         const add = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
         const over = gbTa.value.length - (gbTa.selectionEnd - gbTa.selectionStart) + add.length - max;
         if (!max || over <= 0) return;
-        setTimeout(() => { gbMsg.textContent = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) }); gbMsg.classList.add("cut"); });
+        setTimeout(() => {
+          const cut = uiText("gb_cut", "붙여 넣은 글 중 {max}자까지만 담겼습니다. 뒤의 {n}자는 메일로 보내 주세요.", { max: max.toLocaleString(H.lang), n: over.toLocaleString(H.lang) });
+          if (gbWorker) { full(cut); return; }
+          gbMsg.textContent = cut; gbMsg.classList.add("cut");
+        });
       });
       gbTa.addEventListener("input", ev => { if (ev.inputType !== "insertFromPaste" && gbMsg.classList.contains("cut")) { gbMsg.textContent = gbPromise; gbMsg.classList.remove("cut"); } });
       count();
@@ -2338,7 +3055,7 @@
       const gbX = gbf.querySelector(".gba input");
       if (gbX && !gbX.checked) {
         let xe = gbf.querySelector(".gba-err");
-        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbX.closest("label").after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
+        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbMsg.after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
         xe.textContent = uiText("gb_xfer_msg", "보내려면 국외 이전에 동의해 주세요."); xe.hidden = false; gbX.setAttribute("aria-invalid", "true"); gbX.focus();
         return;
       }
@@ -3043,8 +3760,8 @@
     }
     // ④ 스틸 띠
     const trk = q(".trk2"), sls = qa(".sl"), dts = qa(".dots button"), stRoll = q(".st-cnt .roll"), stPg = q(".st-pg i"), strip2 = q(".strip2");
-    const stills = q("#v-stills"), autoButton = q(".st-auto");
-    let si = 0, auto = 0, stIn = false, stHov = false, stPaused = false;
+    const stills = q("#v-stills");
+    let si = 0, auto = 0, stIn = false, stHov = false;
     const goS = (i, user) => {
       if (!sls.length) return;
       si = (i + sls.length) % sls.length;
@@ -3059,27 +3776,21 @@
       clearTimeout(auto);
       if (!stPg) return;
       stPg.classList.remove("run"); void stPg.offsetWidth;
-      if (dead || calm() || document.hidden || !stIn || stHov || stPaused || stills?.contains(document.activeElement)) return;
+      if (dead || calm() || document.hidden || !stIn || stHov || stills?.contains(document.activeElement)) return;
       stPg.classList.add("run");
       auto = setTimeout(() => { if (!dead && !calm()) goS(si + 1, true); }, 4200);
     };
-    if (stills && autoButton) {
-      const updateMotion = () => { autoButton.disabled = calm(); startAuto(); };
-      autoButton.hidden = false;
-      autoButton.addEventListener("click", () => {
-        stPaused = !stPaused;
-        autoButton.textContent = stPaused ? autoButton.dataset.resume : autoButton.dataset.pause;
-        startAuto();
-      });
+    if (stills) {
       stills.addEventListener("focusin", startAuto);
       stills.addEventListener("focusout", () => queueMicrotask(startAuto));
-      stills.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
-      stills.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
+      strip2?.addEventListener("mouseenter", () => { stHov = true; startAuto(); });
+      strip2?.addEventListener("mouseleave", () => { stHov = false; startAuto(); });
       docOn("visibilitychange", startAuto);
-      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", updateMotion);
-      new MutationObserver(updateMotion).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
-      OFF.push(() => clearTimeout(auto));
-      updateMotion();
+      on(matchMedia("(prefers-reduced-motion: reduce)"), "change", startAuto);
+      const motionObserver = new MutationObserver(startAuto);
+      motionObserver.observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+      OFF.push(() => { motionObserver.disconnect(); clearTimeout(auto); });
+      startAuto();
     }
     if (strip2 && "IntersectionObserver" in window) new IntersectionObserver(es => { stIn = es[0].isIntersecting; startAuto(); }, { threshold: .45 }).observe(strip2);
     const sp = q(".arw.sp"), sn = q(".arw.sn");
@@ -4111,17 +4822,13 @@
       for (; n; n = n.nextElementSibling) if (n.offsetHeight > 120) s.push([n.offsetTop - th, ""]);
       }
       if (guestbook) {
-        const bar = document.querySelector("header.top");
-        const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-        // 마우스 기기는 올릴 때도 띠를 숨겨요. 포인터나 초점으로 띠가 열려 있으면 그 높이를 비워요.
-        const shown = bar && !bar.classList.contains("hide") && (scrollY > 120 || bar.contains(document.activeElement));
-        const inset = fine ? (shown ? topH() : 0) : th;
-        const top = at(guestbook), head = top - inset, height = guestbook.offsetHeight;
-        s.push([head, ""]);
+        // The book scene reserves its own header space only while the header is visible.
+        const top = at(guestbook), height = guestbook.offsetHeight;
+        s.push([top, ""]);
         // 낮은 창에서도 책 아랫부분과 페이지 단추를 바닥글 전에 볼 수 있게 해요.
         if (height > innerHeight) {
-          const bottom = top + height - innerHeight, step = Math.max(1, innerHeight - inset);
-          for (let y = head + step; y < bottom; y += step) s.push([y, ""]);
+          const bottom = top + height - innerHeight;
+          for (let y = top + innerHeight; y < bottom; y += innerHeight) s.push([y, ""]);
           s.push([bottom, ""]);
         }
       }
@@ -4182,7 +4889,7 @@
     };
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
     scrollGuestbook = (element, animate, arrived) => {
-      const padding = parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
+      const padding = element === guestbook ? 0 : parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
       const to = element ? Math.max(0, element.getBoundingClientRect().top + scrollY - padding) : 0;
       const finish = () => { guestbookMoving = false; arrived?.(); };
       guestbookMoving = true;
