@@ -2426,6 +2426,13 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
 }
 
+/* 12/17 동원 '지금 고치기' — 휴대폰 첫 화면에 '시집 보기'가 다 들어오게: 첫 칸 높이를 화면 + 시계 줄(50px)까지로 묶고, 모자라면 인물만 줄어듦(넉넉하면 전과 같음) · 키 600px 밑(가로로 눕힌 폰)은 전처럼 */
+@media (max-width:767px) and (min-height:600px){
+  .tk{display:flex;flex-direction:column;max-height:calc(100svh - var(--top) + 50px)}
+  .tk-p{flex:0 1 auto;min-height:180px;align-self:center;object-fit:contain;object-position:50% 0}
+  .tk-s .s{align-self:flex-start}
+}
+
 /* 아주 좁은 폭(≤359px) — 연표 글칸이 220px로 좁아 ‘출간’ 한 낱말이 따로 떨어짐 → 연도를 글 위로 올려 글이 전체 폭을 씀 */
 @media (max-width:359px){
   .hub .yt-h{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "m"}

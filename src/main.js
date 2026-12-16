@@ -2109,10 +2109,13 @@
       const y = scrollY;
       fogT.classList.toggle("on", y > 8);
       fogT.classList.toggle("up", top.classList.contains("hide"));
-      fogB.classList.toggle("on", innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight);  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
+      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-btn");  // 12/17 휴대폰 첫 화면 '시집 보기'가 안개 자리에 있는 동안은 아래 안개를 걷음(단추가 덮여 안 보였음)
+      fogB.classList.toggle("on", innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
+        && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
     };
     const toph = () => H.style.setProperty("--toph", top.offsetHeight + "px");
     toph(); fog();
+    if (document.fonts) document.fonts.ready.then(fog);  // 글꼴이 바뀌며 단추 자리가 달라진 뒤 한 번 더
     addEventListener("scroll", () => requestAnimationFrame(fog), { passive: true });  // 띠 숨김(sc)이 먼저 정해진 뒤에
     addEventListener("resize", () => { toph(); fog(); }, { passive: true });
     sc();  // 쪽 가운데에서 다시 열어도(새로 고침 · #주소) 처음부터 맞게 — 연락하기 상자의 테두리 · 먹 채움이 이 표시를 따름(10/29 고침 2)
