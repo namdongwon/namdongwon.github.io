@@ -624,12 +624,12 @@
     "fr": "Laisser un mot"
   },
   "gb_when": {
-    "ko": "모든 글을 읽고, 월요일에 일부를 골라 실어요.",
-    "en": "Every note is read, and a few are chosen on Mondays to appear here.",
-    "ja": "すべてのメッセージを読み、月曜日に一部を選んで掲載します。",
-    "ru": "Все записи прочитываются; по понедельникам несколько из них выбираются для публикации здесь.",
-    "es": "Se leen todas las notas y, cada lunes, se eligen algunas para publicarlas aquí.",
-    "fr": "Chaque mot est lu, et quelques-uns sont choisis le lundi pour paraître ici."
+    "ko": "남긴 글은 바로 실려요.",
+    "en": "Your note appears as soon as you leave it.",
+    "ja": "残したメッセージはすぐに掲載されます。",
+    "ru": "Ваша запись появляется сразу после отправки.",
+    "es": "Tu nota se publica en cuanto la dejas.",
+    "fr": "Votre mot paraît dès que vous le laissez."
   },
   "gb_name": {
     "ko": "이름",

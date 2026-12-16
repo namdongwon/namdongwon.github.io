@@ -2753,7 +2753,8 @@ def render(site, poem, videos, photos, lang="ko"):
         # 12/14 어드민 대조 9 · 10번: 두 단 연표(12/13)가 '가는 곳'(url)과 각주 번호를 잃었던 것 — 줄 글을 링크로 감싸고 각주가 있으면 번호
         if r["note"]:
             yf += 1
-        study = k["text"].strip().endswith(" 독학")
+        col = k.get("col")  # 12/17 어드민 칸 — "study" 혼자 배운 것 · "made" 낸 것·만든 것 · 없으면 전처럼 글 끝 ' 독학'
+        study = col == "study" if col in ("study", "made") else k["text"].strip().endswith(" 독학")
         yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(study_name(r["text"], lang) if study else r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), study))
     def ytrow(i, y, rows):
         cell = lambda study: "".join(f'<p id="{k}">{x}</p>' for k, x, st in rows if st is study)  # noqa: E731
