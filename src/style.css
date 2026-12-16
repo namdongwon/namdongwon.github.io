@@ -2596,6 +2596,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gbf .agree:active{transform:none}
 .gx .gx-fine .agree input{margin-top:2px;width:13px;height:13px;accent-color:var(--ink);flex:none;cursor:pointer}
 .gx .gx-fine .gb3-privacy{white-space:nowrap}
+.gx .gx-fine .gb3-privacy a{text-decoration:none}  /* 12/17 동원 '자세히에 밑줄 빼' — 올리면 글자색이 진해짐(아래) */
 .gx .gx-fine a{color:inherit;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .gx .gx-fine a:hover{color:var(--ink)}
 .gx .gx-fine a:focus-visible,.gx .gx-fine input:focus-visible{outline:1px solid currentColor;outline-offset:2px}
