@@ -9,7 +9,7 @@ body.gb3-reading .fog { opacity:0!important; }
   /* Leave room for the header, page controls, status and section padding. */
   --exhibit-fit:calc(100svh - var(--top,56px) - 117px);
   --exhibit-before:clamp(32px,calc((100svh - 640px) * .45),86px);
-  --exhibit-after:clamp(54px,calc((100svh - 640px) * .65),110px);
+  --exhibit-after:clamp(62px,calc((100svh - 640px) * .65),110px);
   --leaf-height:clamp(300px,calc(var(--exhibit-fit) - var(--exhibit-before) - var(--exhibit-after)),var(--leaf-max));
   --ease-book:cubic-bezier(.33,.67,.33,1);
   display:block; background:#f6f6f6; color:#242424; padding:0 0 35px; min-height:100svh;
@@ -194,6 +194,10 @@ body.gb3-reading .fog { opacity:0!important; }
 /* White museum plinth, hardbound cover and silver fountain pen. */
 .gb3-exhibit {
   --room:#ededed; --room-light:linear-gradient(180deg,#f7f7f7,#e8e8e8);
+  --table-top:min(32px,calc(var(--exhibit-before) - 14px));
+  --table-bottom:min(52px,calc(var(--exhibit-after) - 42px));
+  --table-face-height:min(28px,calc(var(--table-bottom) - 4px));
+  --tool-bottom:min(53px,calc(var(--exhibit-after) - 36px));
   --table-surface:linear-gradient(163deg,#fff 0%,#f5f5f5 64%,#ececec);
   --table-face:linear-gradient(180deg,#eaeaea,#d1d1d1);
   --table-shadow:0 32px 48px -24px #0005; --table-border:1px solid #d2d2d2;
