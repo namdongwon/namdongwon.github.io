@@ -2056,7 +2056,7 @@
       "gb_xfer_msg": "送信するには、国外移転への同意が必要です。",
       "new_tab": "（新しいタブ）",
       "si_years": "年表",
-      "gb_ask": "芳名帳にひとこと残していきませんか？",
+      "gb_ask": "芳名帳に一筆いかがですか？",
       "gb_end": "すべて読み終えました — ひとこと残していきませんか？",
       "gb_reread": "最初から読み直す",
       "gb_nth": "{n}件目",
@@ -3064,7 +3064,7 @@
   "gb_ask": {
     "ko": "방명록 한 줄 남기시겠어요?",
     "en": "Would you like to leave a line in the guestbook?",
-    "ja": "芳名帳にひとこと残していきませんか？",
+    "ja": "芳名帳に一筆いかがですか？",
     "ru": "Хотите оставить строку в гостевой книге?",
     "es": "¿Quieres dejar una línea en el libro de visitas?",
     "fr": "Vous laissez un mot dans le livre d’or ?"
