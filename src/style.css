@@ -2163,6 +2163,19 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-l p+p::before{content:"·";margin:0 .45em}
 .hub .yt .tt{display:inline;white-space:normal}
 .hub .yt .tt .tt{display:inline-block}  /* 12/13 동원 "시집 『문을 열고 나오면 / 살아 있는 것들로 가득 차 있다』 출간 이렇게" — 한 줄에 안 들어가면 제목의 정한 자리에서 꺾음 */
+/* 한국어 연표 한 줄 시안 — 1512px부터 1920px까지 키우고, 1920px부터 폭과 글자 크기를 유지해요. */
+@media (width > 1512px){
+  html:lang(ko) .hub .years.chron{
+    --timeline-extra-width:calc(100vw - 1512px);
+    --timeline-heading-size:min(26px,calc(22px + var(--timeline-extra-width) * 4 / 408));
+    /* 바깥 폭 1632px에서 기존 좌우 여백 20px씩을 빼면 연표 폭은 1592px이에요. */
+    max-width:min(1632px,calc(1360px + var(--timeline-extra-width) * 272 / 408));
+  }
+  html:lang(ko) .hub .yt-h{font-size:var(--timeline-heading-size)}
+  html:lang(ko) .hub .yt-y{font-size:calc(var(--timeline-heading-size) * 12.5 / 22 * var(--fs))}
+  /* 21.168px은 1512px에서 기존 본문 1.4vw의 값이에요. */
+  html:lang(ko) .hub .yt p{font-size:min(26px,calc(21.168px + var(--timeline-extra-width) * 4.832 / 408))}
+}
 .js .hub.mo .yt-h,.js .hub.mo .yt-r{opacity:0;transform:translateY(6px);transition:opacity .45s ease-in-out,transform .45s ease-in-out;transition-delay:calc(var(--i,0) * 60ms)}
 .js .hub.mo .yt.in .yt-h,.js .hub.mo .yt.in .yt-r{opacity:1;transform:none}
 #contact{min-height:calc(100svh - var(--top))}  /* 12/13 첫 화면에 바닥글 안 비치게(음악 · 사진과 같은 결) */
