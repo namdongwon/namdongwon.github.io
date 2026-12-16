@@ -2541,7 +2541,7 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 .gx-pill.near .cnt span{color:var(--ink)}
 .gx-bar .gbback{padding:6px 12px;font:400 12.5px/1 var(--sans);white-space:nowrap;transition:background-color .2s ease,border-color .2s ease}
 .gx-bar .gbback:active{transform:scale(.97)}
-.gx .gx-fine .send{justify-self:end;height:40px;margin:4px 4px 5px;padding:0 22px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:400 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background-color .25s ease,color .25s ease}  /* 12/16 동원 — 동의 뒤 남기기 */
+.gx .gx-fine .send{justify-self:center;height:40px;margin:0;padding:0 22px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:400 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background-color .25s ease,color .25s ease}
 .gx .gx-fine .send:hover{transform:translateY(-1px);box-shadow:0 8px 16px -8px rgba(17,17,17,.6)}
 .gx .gx-fine .send:active{transform:scale(.96);background:var(--ink);color:var(--bg)}
 .gx .gx-fine .send:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
@@ -2567,8 +2567,13 @@ main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(-
 .gx .gx-fine a{color:inherit;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .gx .gx-fine a:hover{color:var(--ink)}
 .gx .gx-fine a:focus-visible,.gx .gx-fine input:focus-visible{outline:1px solid currentColor;outline-offset:2px}
-.gx .gx-fine .gba-err{margin:0;font:400 12.5px/1.5 var(--sans);color:var(--ink)}
-.gx .gx-pw .msg{margin:16px 0 0;min-height:0;font:300 12.5px/1.6 var(--sans);letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
+.gx-feedback{display:grid;align-content:start;justify-items:center;width:min(560px,100%);margin:16px 0 0;font:300 12.5px/1.6 var(--sans)}
+.gx-pw.op .gx-feedback{min-height:3lh}
+/* 보내는 중 안내와 기본 높이 65px 보안 확인이 버튼의 세로 자리를 밀지 않게 해요. */
+.gx-pw.op[data-kind=worker] .gx-feedback{min-height:calc(65px + 2lh + 8px)}
+.gx-feedback .gb3-challenge:not(:empty){margin-top:8px}
+.gx .gx-feedback .gba-err{margin:0;color:var(--ink)}
+.gx .gx-pw .msg{margin:0;min-height:0;font:inherit;letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
 .gx .gx-pw .when{margin:0;font:400 16px/1.6 var(--serif);color:var(--muted)}
 .gx-again{position:absolute;left:0;right:0;top:8px;width:max-content;margin:0 auto;white-space:nowrap;z-index:1;border:0;background:none;padding:8px 2px;font:300 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--faint);cursor:pointer;opacity:0;visibility:hidden;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .5s ease,color .2s ease,text-decoration-color .2s ease,visibility 0s .5s}
 .gx-again:hover{color:var(--ink);text-decoration-color:currentColor}
@@ -2673,7 +2678,7 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   #guestbook .gx-bar .cnt{font-size:var(--m-14);color:var(--muted)}
   /* 쓰던 글 되돌리기 — 12.5px · 28px 높이 → 14px · 44px */
   #guestbook .gx-bar .gbback{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:var(--m-14)}
-  #guestbook.gx .gx-fine .send{height:48px;padding:0 24px;border-radius:24px;font-size:var(--m-16)}
+  #guestbook.gx .gx-fine .send{height:48px;margin-top:4px;padding:0 24px;border-radius:24px;font-size:var(--m-16)}
 
   /* 안내 · 동의 — 11px 옅은 가운데 글 · 13px 상자 → 14px 진한 회색 · 왼쪽 정렬 · 24px 상자 · 줄 전체 44px */
   #guestbook .gx-fine{justify-items:stretch;gap:4px;width:100%;max-width:none}
@@ -2682,7 +2687,7 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   #guestbook.gx .gx-fine .agree{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 2px;
                                font:400 var(--m-14)/1.6 var(--sans);color:var(--muted)}
   #guestbook.gx .gx-fine .agree input{width:22px;height:22px;margin:0}
-  #guestbook.gx .gx-fine .gba-err,#guestbook.gx .gx-pw .msg{font-size:var(--m-14)}
+  #guestbook.gx .gx-feedback{font-size:var(--m-14)}
   #guestbook .gx-again{min-height:44px;font-size:var(--m-14)}
 
   /* 글이 실린 뒤(읽기 화면) — 11~13px 번호 · 꼬리표 · 쪽수 · 넘김 선을 14px · 44px로 (지금은 6개 언어 모두 빈 상태라 화면 확인은 미확인) */
