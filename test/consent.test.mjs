@@ -121,7 +121,7 @@ function page(storage = new Map(), path = "/") {
   };
 }
 
-const eventNames = ["site_search", "site_search_empty", "site_search_result_open", "poem_read", "share", "kyobo_click"];
+const eventNames = ["search", "search_empty", "search_click", "poem_read", "share", "kyobo_click"];
 
 test("withdrawal suppresses every site event and disables the tag until re-consent", () => {
   const site = page();
@@ -213,9 +213,12 @@ test("analytics sends only public page paths and allowed event fields after cons
     "https://namdongwon.com/en/photo/", "https://namdongwon.com/ja/music/",
     "https://namdongwon.com/en/photo/", "https://namdongwon.com/fr/guestbook/",
   ]);
-  assert.strictEqual(commands.find(([, name]) => name === "site_search")[2].results, 3);
+  assert.strictEqual(commands.find(([, name]) => name === "search")[2].results, 3);
   assert.deepEqual(site.events(), eventNames);
-  assert.doesNotMatch(JSON.stringify(commands), /synthetic-(campaign|query|hash|next|track|anchor|result|content|private|return)/);
+  const [searches, others] = [true, false].map(want => commands.filter(([, name]) => /^search/.test(name) === want));
+  assert.strictEqual(searches.find(([, name]) => name === "search_click")[2].search_term, "synthetic-query");
+  assert.doesNotMatch(JSON.stringify(others), /synthetic-(campaign|query|hash|next|track|anchor|result|content|private|return)/);
+  assert.doesNotMatch(JSON.stringify(searches), /synthetic-(campaign|hash|next|track|anchor|content|private|return)/);
 });
 
 test("an unlisted page can grant consent without loading the tag before a public page opens", () => {
