@@ -2608,7 +2608,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gb3-submit:disabled::before{background:var(--line)}
 .gb3-submit-label,.gb3-progress-ring{transition:opacity .24s ease}
 .gb3-progress-ring{
-  grid-area:1/1;position:absolute;inset:0;margin:auto;width:44px;height:44px;
+  position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);
   pointer-events:none;opacity:0;fill:none;stroke:var(--ink);stroke-width:2
 }
 .gb3-progress-track{stroke:var(--line)}
