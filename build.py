@@ -2137,9 +2137,9 @@ def render(site, poem, videos, photos, lang="ko"):
                 # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
                 # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
-                + ('<div class="gb3-challenge"></div>' if worker else "")
                 + f'<button class="send" type="submit"{" disabled" if worker else ""}>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
-                + '<p class="msg" role="status"></p>'  # 보내면 main.js가 상태를 적음(12/14 동원 '이거 빼' — 전의 약속 한 줄은 비움)
+                + '<div class="gx-feedback"><p class="msg" role="status"></p>'
+                + ('<div class="gb3-challenge"></div>' if worker else "") + '</div>'
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
         card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
