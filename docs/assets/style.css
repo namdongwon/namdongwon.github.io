@@ -310,7 +310,7 @@ html.sr-on .ma-dock,html.mnu-on .ma-dock,html.pv-on .ma-dock{visibility:hidden}
 .mm-wt{overflow:hidden;font:400 calc(17px * var(--fs))/1.2 var(--sans);color:var(--faint);white-space:nowrap;text-overflow:ellipsis}
 .mm-wt i{display:inline-block;width:1px;height:20px;margin-right:12px;background:var(--ink);vertical-align:-4px;animation:mmcar 1.1s ease-in-out infinite alternate}
 @keyframes mmcar{from{opacity:1}to{opacity:0}}
-.mm-wb b{display:grid;flex:none;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--rule);transition:background-color .25s ease}
+.mm-wb b{display:grid;flex:none;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);transition:background-color .25s ease}  
 .mm-wb b svg{width:16px;height:16px;fill:none;stroke:var(--bg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mm-wc:hover .mm-wb{box-shadow:0 0 0 1px var(--ink),0 6px 20px rgba(0,0,0,.08)}.mm-wc:hover .mm-wb b{background:var(--ink)}
 .mm-xf>span:first-child{color:var(--muted)}
