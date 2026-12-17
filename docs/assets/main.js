@@ -1284,8 +1284,8 @@
       if (!mm.classList.contains("vis")) {
         mm.style.top = Math.max(0, mmTop.getBoundingClientRect().bottom) + "px";
         mm.classList.add("vis"); void mm.offsetHeight;  // 보이게 한 뒤 한 번 재야 불투명 0에서 0.28초로 나타남
-        mm.removeAttribute("inert"); mm.removeAttribute("aria-hidden");
       }
+      mm.removeAttribute("inert"); mm.removeAttribute("aria-hidden");  // 12/17 닫히는 0.3초 안(.vis가 아직 남은 때)에 다시 올려도 열리게 — 전엔 .vis가 남아 있으면 이 줄을 건너뛰어 판이 투명 · inert인 채였음
       go(p);
       cur = k;
     };
@@ -1474,7 +1474,7 @@
     paintCur();
   }
   // 12/17 '설정 처음대로' — 화면 밝게 · 움직임 기기 설정 · 글자 보통 · 마우스 점(각 단추를 누른 것과 같게)
-  const rst = document.querySelector(".colo .rst-b");
+  const rst = document.querySelector(".colo .rst-b:not(.ksh-b)");  // 12/17 첫 `.rst-b`는 '단축키'(ksh-b)라 거기에 붙던 것을 진짜 '설정 처음대로'로
   if (rst) rst.addEventListener("click", () => {
     if (mot && mot.checked) mot.click();
     [".colo button[data-th=light]", ".colo button[data-fs=m]", ".colo button[data-cur=dot]"].forEach(q => { const b = document.querySelector(q); if (b) b.click(); });
