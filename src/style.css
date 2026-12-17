@@ -2938,6 +2938,7 @@ html.bx-lock{overflow:hidden}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  /* 12/13 색 교보 마크 — 먹 단추 안 흰 바탕 */
 .bx-buy .cta{gap:12px}.bx-buy .kchip{flex:none}  /* '· in Korean' 꼬리는 흰 칸 밖 먹 바탕 위(build.py) · 320에서 왼쪽 글이 흰 칸에 붙지 않게(12/14) */
 @media (max-width:359px){.bx-buy .cta{gap:8px;padding:0 12px}}  /* 긴 꼬리(러 · 프)는 두 줄로 접혀 단추 안에 */
+@media (max-width:359px){html:lang(ru) .bx-buy .cts .kbr{display:none}}  /* 12/17 러시아어 320: '· на корейском' 꼬리가 줄지 못해 화살표 ↗가 단추 밖(26px)으로 잘림 → 꼬리는 단추 밑 안내 글에 같은 말이 있어 뺌(aria-label에는 남음) */
 .bx-buy .cta .ar,.bx-rd .cta .ar{display:inline-block;margin-left:4px;transition:transform .45s var(--bx-o)}
 @media (hover:hover){.bx-buy .cta:hover,.bx-rd .cta:hover{background:#2e2e2e}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
 .js .bx-buy .cta:active,.js .bx-rd .cta:active{transform:scale(.985);opacity:.82}
