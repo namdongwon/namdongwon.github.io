@@ -2422,10 +2422,9 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-more{display:block;margin-top:6px}
   .gp-more .gp-go{display:none}
   .gp-t{display:block;font:400 var(--m-15)/1.45 var(--sans);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* 시집 칸 — 책갈피 막대를 가운데에서 오른쪽 끝으로 옮겨 글이 넓게 씀 → 제목 2줄 · 다른 칸과 같은 높이(위 검은 띠와 실은 그대로) */
-  .gp-back i{left:auto;right:28px;transform:none}
-  .gp-book .gp-tx{right:60px}
+  /* 시집 칸 — 책갈피 막대는 가운데(위 검은 띠에서 내려오는 선이 막대로 이어짐 · 12/18 동원 '가운데에 있어야지') · 제목은 2줄 · 다른 칸과 같은 높이 */
   .gp-book .gp-t{white-space:normal;text-wrap:balance}
+  .gp-book .gp-back i{height:48%;background:linear-gradient(#fff 0 12.5%,#050505 12.5% 100%)}  /* 부제가 두 줄로 길어지는 언어(영 · 일 · 스 · 불)에서 글과 안 겹치게 막대만 조금 짧게 — 흰 부분은 전과 같은 길이(카드의 6%) */
   /* 로코코 칸 — 표장을 오른쪽 위로 올려 부제와 겹치지 않게 */
   .gp-rl{top:18px;transform:none}
   .gp-rl img{width:56px;height:56px}
