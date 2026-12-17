@@ -1462,6 +1462,23 @@
     } catch (x) { /* 표가 깨지면 점 없이 */ }
   }
   // 글자 크기(11/3 '다정한 UX' ④ A): 보통 · 크게 · 더 크게 — html data-fs="l" · "xl"(빌드 fs_css가 읽는 글자 크기에 --fs를 곱함) · 이 기기에만 기억(localStorage fs — 쿠키 아님) · 머리 스크립트가 첫 그림 전에 붙임
+  // 12/17 마우스 모양(점 · 기본 화살표) — 이 기기에만 기억(localStorage cursor) · 점은 cursor.js가 data-cursor를 보고 바로 켜고 끔
+  const ptr = document.querySelectorAll(".msp button[data-cur]");
+  if (ptr.length) {
+    const paintCur = () => ptr.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cur === (H.getAttribute("data-cursor") || "dot"))));
+    ptr.forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.cur === "system") H.setAttribute("data-cursor", "system"); else H.removeAttribute("data-cursor");
+      try { localStorage.setItem("cursor", b.dataset.cur); } catch (x) { /* 사생활 모드 등 — 이번 쪽에만 */ }
+      paintCur();
+    }));
+    paintCur();
+  }
+  // 12/17 '설정 처음대로' — 화면 밝게 · 움직임 기기 설정 · 글자 보통 · 마우스 점(각 단추를 누른 것과 같게)
+  const rst = document.querySelector(".colo .rst-b");
+  if (rst) rst.addEventListener("click", () => {
+    if (mot && mot.checked) mot.click();
+    [".colo button[data-th=light]", ".colo button[data-fs=m]", ".colo button[data-cur=dot]"].forEach(q => { const b = document.querySelector(q); if (b) b.click(); });
+  });
   const fsz = document.querySelectorAll(".fsz button[data-fs]");
   if (fsz.length) {
     const paintFs = () => { const v = H.getAttribute("data-fs") || "m"; fsz.forEach(b => b.setAttribute("aria-pressed", b.dataset.fs === v)); };
@@ -2403,6 +2420,12 @@
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
       }
+      // 12/17 동원 '1·2 넣어' — '/' 키로도 검색(글 칸에 쓰는 중 · 다른 창이 열린 때는 그냥 '/')
+      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other && !document.querySelector("dialog[open]")
+        && !(ev.target instanceof Element && (ev.target.isContentEditable || ev.target.closest("input, textarea, select")))) {
+        ev.preventDefault();
+        open(closeMobileMenuForSearch() || document.activeElement);
+      }
     });
   }
 
@@ -2704,11 +2727,18 @@
     bar.children[1].textContent = go + " →"; bar.children[1].href = alt.getAttribute("href");
     bar.children[1].addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; ev.preventDefault(); alt.click(); });
     bar.children[2].setAttribute("aria-label", close);
+    // 12/17 띠 높이를 --lsug로 — 휴대폰 첫 화면이 그만큼 인물을 줄여 '시집 보기'가 화면 밖으로 밀리지 않게
+    const tall = () => H.style.setProperty("--lsug", (bar.isConnected ? bar.offsetHeight : 0) + "px");
+    const drop = () => { bar.remove(); tall(); };
     bar.children[2].addEventListener("click", () => {
-      if (reduce) { bar.remove(); return; }
-      bar.classList.add("out"); setTimeout(() => bar.remove(), 180);
+      if (reduce) { drop(); return; }
+      bar.classList.add("out"); setTimeout(drop, 180);
     });
     hd.after(bar);
+    tall();
+    addEventListener("resize", tall, { passive: true });
+    if (document.fonts) document.fonts.ready.then(tall);
+    OFF.push(() => H.style.removeProperty("--lsug"));
   })();
 
   // 얇은 스크롤 막대(12/13 동원 "이 스크롤바도 최대한 얇게 … 대신에 마우스 대려고 하면 커지고") — 마우스가 있는 기기만: 브라우저 막대를 감추고 2px 막대를 그림 ·
@@ -2756,7 +2786,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     // 12/14 동원 "아래 대고 있으면 위에 gnb는 계속 나와야지 왜 사라지니": 메뉴 판이 열려 있는 동안(마우스가 판 위 — 띠 높이 + 40보다 아래)에는 띠를 숨기지 않음
     const mmOn = () => { const p = document.getElementById("mm"); return !!p && p.classList.contains("vis") && !p.hasAttribute("inert"); };
     docOn("pointermove", ev => {
@@ -2789,10 +2819,13 @@
       const y = scrollY;
       fogT.classList.toggle("on", y > 8);
       fogT.classList.toggle("up", top.classList.contains("hide"));
-      fogB.classList.toggle("on", innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight);  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
+      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-btn");  // 12/17 휴대폰 첫 화면 '시집 보기'가 안개 자리에 있는 동안은 아래 안개를 걷음(단추가 덮여 안 보였음)
+      fogB.classList.toggle("on", innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
+        && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
     };
     const toph = () => H.style.setProperty("--toph", top.offsetHeight + "px");
     toph(); fog();
+    if (document.fonts) document.fonts.ready.then(fog);  // 글꼴이 바뀌며 단추 자리가 달라진 뒤 한 번 더
     addEventListener("scroll", () => requestAnimationFrame(fog), { passive: true });  // 띠 숨김(sc)이 먼저 정해진 뒤에
     addEventListener("resize", () => { toph(); fog(); }, { passive: true });
     sc();  // 쪽 가운데에서 다시 열어도(새로 고침 · #주소) 처음부터 맞게 — 연락하기 상자의 테두리 · 먹 채움이 이 표시를 따름(10/29 고침 2)
@@ -4790,7 +4823,7 @@
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
     const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
-    const page = document.querySelector("#photo.wallp, #video.vx, #rococo.rca, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이")
+    const page = document.querySelector("#photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이") · '준비 중' 세 페이지도(12/17)
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4969,7 +5002,7 @@
   (() => {
     let dlg = null;
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    const keys = [[mac ? "⌘" : "Ctrl", "K"], ["Esc"], ["←", "→"], [mac ? "⌘" : "Ctrl", "Enter"], ["?"]];  // 11/18 방명록 ⌘+Enter 한 줄
+    const keys = [[mac ? "⌘" : "Ctrl", "K", "·", "/"], ["Esc"], ["←", "→"], [mac ? "⌘" : "Ctrl", "Enter"], ["?"]];  // 11/18 방명록 ⌘+Enter 한 줄
     const open = () => {
       if (!dlg) {
         dlg = document.createElement("dialog");
@@ -4982,7 +5015,7 @@
         keys.forEach((k, i) => {
           const li = document.createElement("li"), sp = document.createElement("span");
           li.append(names[i] || "");
-          k.forEach(x => { const kb = document.createElement("kbd"); kb.textContent = x; sp.append(kb); });
+          k.forEach(x => { if (x === "·") { sp.append(" · "); return; } const kb = document.createElement("kbd"); kb.textContent = x; sp.append(kb); });
           li.append(sp); ul.append(li);
         });
         const p = document.createElement("p"); p.textContent = uiText("kb_close", "Esc로 닫기");
@@ -4991,6 +5024,8 @@
       }
       if (!dlg.open) dlg.showModal();
     };
+    const row = document.querySelector(".colo .ksh-b");  // 12/17 바닥글 설정의 '단축키'(마우스 · 키보드 기기)
+    if (row) row.addEventListener("click", open);
     addEventListener("keydown", ev => {
       if (ev.key !== "?" || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing) return;
       const el = document.activeElement;
@@ -5019,6 +5054,18 @@
     b.textContent = pg ? pg.textContent.trim() : "";
     bar.append(b);
     const as = names.map((n, i) => { const a = document.createElement("a"); a.href = "#" + els[i].id; a.textContent = n; bar.append(a); return a; });
+    // 12/17 동원 '스크롤 시 부드럽게 이어가야' — 탭마다 따로 긋던 밑줄(툭 건너뜀) 대신 한 줄이 지금 탭으로 미끄러짐
+    const line = document.createElement("i");
+    line.className = "bt-ul";
+    line.setAttribute("aria-hidden", "true");
+    bar.append(line);
+    const under = a => {
+      const first = !line.style.width;  // 처음 자리는 미끄러지지 않고 바로
+      if (first) line.style.transition = "none";
+      line.style.width = a.offsetWidth + "px";
+      line.style.transform = `translateX(${a.offsetLeft}px)`;
+      if (first) { void line.offsetWidth; line.style.transition = ""; }
+    };
     hd.after(bar);
     const topOf = el => el.getBoundingClientRect().top + scrollY;
     const go = el => {
@@ -5049,6 +5096,7 @@
       els.forEach((el, i) => { if (el !== pm && topOf(el) <= y) k = i; });
       if (end) k = els.length - 1;
       as.forEach((a, i) => { a.classList.toggle("on", i === k); if (i === k) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+      under(as[k]);
       if (k !== lastK) {  // 휴대폰(탭이 옆으로 밀리는 줄)에서 지금 탭이 가려지면 보이게
         lastK = k;
         if (bar.scrollWidth > bar.clientWidth + 1) bar.scrollTo({ left: Math.max(0, as[k].offsetLeft - 20), behavior: reduce ? "auto" : "smooth" });
@@ -5059,6 +5107,115 @@
     addEventListener("resize", ask, { passive: true });
     new MutationObserver(ask).observe(hd, { attributes: true, attributeFilter: ["class"] });
     paint();
+    if (document.fonts) document.fonts.ready.then(ask);  // 글꼴이 오면 탭 폭이 달라짐 — 밑줄 다시 맞춤
+  })();
+  // 12/17 동원 '넣어' — 시집 뒤표지를 누르면 입체 책이 떠오르고 끌어서 돌려 봄(시안 기준/브랜드 시안/시집_입체책팝업_시안_v1.mp4)
+  (() => {
+    const open = document.querySelector("#bookcard button.obj");
+    if (!open || typeof HTMLDialogElement !== "function") return;
+    const thumb = open.querySelector("img.bk");
+    let dlg = null, stage, box, shade, raf = 0, P = 0, ry = 180, rx = 0, ryT = 180, rxT = 0, spin = 0, anim = null, drag = null, BW = 0, BH = 0;
+    const still = () => reduce || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mix = (a, b, k) => a + (b - a) * k, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const size = () => {
+      BW = Math.max(120, Math.round(Math.min(360, innerWidth * 0.62, (innerHeight - 230) * 128 / 188)));
+      BH = Math.round(BW * 188 / 128);
+      box.style.setProperty("--w", BW + "px"); box.style.setProperty("--h", BH + "px"); box.style.setProperty("--t", Math.round(BW * 9 / 128) + "px");
+    };
+    const render = () => {
+      const a = thumb.getBoundingClientRect();
+      const x = mix(a.left + a.width / 2, innerWidth / 2, P), y = mix(a.top + a.height / 2, innerHeight / 2 - 6, P), s = mix(a.height / BH, 1, P);
+      stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+      box.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      shade.style.cssText = `width:${BW * s * 1.06}px;height:${BW * s * 0.12}px;transform:translate(${x - BW * s * 0.53}px,${y + BH * s / 2 + 6}px);opacity:${P}`;
+    };
+    const loop = now => {
+      raf = 0;
+      let more = !!drag;
+      if (anim) {  // 떠오르기 · 돌아가기
+        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.back ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+        P = mix(anim.p0, anim.p1, u); ry = ryT = mix(anim.ry0, anim.ry1, u); rx = rxT = mix(anim.rx0, 0, u);
+        if (k < 1) more = true; else { const done = anim.done; anim = null; if (done) done(); }
+      } else if (!drag) {
+        if (Math.abs(spin) > 0.05) { ryT += spin; spin *= 0.93; more = true; } else spin = 0;  // 놓은 뒤 잠깐 더 돎
+        ry += (ryT - ry) * 0.22; rx += (rxT - rx) * 0.22;
+        if (Math.abs(ryT - ry) + Math.abs(rxT - rx) > 0.05) more = true; else { ry = ryT; rx = rxT; }
+      }
+      if (dlg && dlg.open) { render(); if (more) kick(); }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const fly = (p1, ry1, back, done) => {
+      spin = 0;
+      if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
+      anim = { t0: performance.now(), ms: back ? 500 : 650, p0: P, p1, ry0: ry, ry1, rx0: rx, back, done }; kick();
+    };
+    const finish = () => { thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = ""; }); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
+    const close = () => {
+      if (!dlg || !dlg.open || (anim && anim.back)) return;
+      dlg.classList.remove("on");
+      fly(0, 180 + 360 * Math.round((ry - 180) / 360), true, () => { dlg.close(); finish(); });  // 가까운 뒤표지 쪽으로 돌며 제자리로
+    };
+    const build = () => {
+      dlg = document.createElement("dialog");
+      dlg.className = "bk3";
+      dlg.setAttribute("aria-modal", "true");  // 시집 페이지의 한 칸씩 넘김이 뒤에서 움직이지 않게
+      dlg.setAttribute("aria-label", uiText("bk3_open", "책 돌려 보기"));
+      const mk = (tag, cls, txt) => { const x = document.createElement(tag); x.className = cls; if (txt) x.textContent = txt; return x; };
+      const dim = mk("div", "bk3-dim"), x = mk("button", "bk3-x", "×"), tt = mk("p", "bk3-tt"), h = mk("p", "bk3-h");
+      shade = mk("div", "bk3-sh"); stage = mk("div", "bk3-stage"); box = mk("div", "bk3-box");
+      ["f", "b", "s", "e", "t", "u"].forEach(c => box.append(mk("i", c)));
+      stage.append(box);
+      x.type = "button"; x.setAttribute("aria-label", uiText("bk3_close", "닫기"));
+      const name = document.getElementById("bx-bt");
+      tt.textContent = name ? name.innerText.replace(/[『』«»“”]/g, "").trim() : "";
+      h.textContent = matchMedia("(hover: hover) and (pointer: fine)").matches ? uiText("bk3_hint", "끌어서 돌려 보세요 · ← → 키 · Esc 닫기") : uiText("bk3_swipe", "손가락으로 밀어 돌려 보세요");
+      dlg.append(dim, shade, stage, x, tt, h);
+      document.body.append(dlg);
+      x.addEventListener("click", close);
+      dlg.addEventListener("cancel", e => { e.preventDefault(); close(); });
+      dlg.addEventListener("close", finish);
+      dlg.addEventListener("wheel", e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+      dlg.addEventListener("keydown", e => {
+        if (e.key === "Escape" || e.key === "Tab" || e.key === "Enter" || e.key === " ") { e.stopPropagation(); return; }
+        const d = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
+        e.stopPropagation();
+        if (!d || anim) return;
+        e.preventDefault(); spin = 0; ryT += d[0]; rxT = clamp(rxT + d[1], -35, 35); kick();
+      });
+      dlg.addEventListener("pointerdown", e => {
+        if (e.button || anim || e.target === x) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ry, rx, last: e.clientX, moved: false, out: e.target === dim };
+        spin = 0; dlg.setPointerCapture(e.pointerId); dlg.classList.add("drag");
+      });
+      dlg.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+        ry = ryT = drag.ry + dx * 0.5; rx = rxT = clamp(drag.rx - dy * 0.3, -35, 35);
+        spin = still() ? 0 : clamp((e.clientX - drag.last) * 0.5, -14, 14); drag.last = e.clientX;
+        kick();
+      });
+      const up = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const tap = !drag.moved && drag.out && e.type === "pointerup";
+        drag = null; dlg.classList.remove("drag");
+        if (tap) close(); else kick();  // 책 밖 빈 곳을 그냥 누르면 닫힘
+      };
+      dlg.addEventListener("pointerup", up);
+      dlg.addEventListener("pointercancel", up);
+    };
+    open.addEventListener("click", () => {
+      if (!dlg) build();
+      if (dlg.open) return;
+      size(); P = 0; ry = ryT = 180; rx = rxT = 0;
+      dlg.showModal();
+      thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = "hidden"; });
+      render();
+      void dlg.offsetWidth; dlg.classList.add("on");
+      fly(1, 180, false);
+    });
+    addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
+    OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
   })();
   // 랜딩(소개) 페이지 칸 표시(11/16 동원 toss.im "이거 왼쪽에 있는 거 우리 랜딩페이지에 좀 넣어보자" → 시안 기준/브랜드 시안/랜딩목차시안_v1 'A 왼쪽 토스 꼴 (권장)'):
   // 2px 막대(짧게 · 지금 칸만 먹) · 올리면 가리킨 막대가 길어지고 이웃도 물결처럼 · 옆에 칸 이름
