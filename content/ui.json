@@ -624,12 +624,12 @@
     "fr": "Laisser un mot"
   },
   "gb_when": {
-    "ko": "모든 글을 읽고, 월요일에 일부를 골라 실어요.",
-    "en": "Every note is read, and a few are chosen on Mondays to appear here.",
-    "ja": "すべてのメッセージを読み、月曜日に一部を選んで掲載します。",
-    "ru": "Все записи прочитываются; по понедельникам несколько из них выбираются для публикации здесь.",
-    "es": "Se leen todas las notas y, cada lunes, se eligen algunas para publicarlas aquí.",
-    "fr": "Chaque mot est lu, et quelques-uns sont choisis le lundi pour paraître ici."
+    "ko": "남긴 글은 바로 실려요.",
+    "en": "Your note appears as soon as you leave it.",
+    "ja": "残したメッセージはすぐに掲載されます。",
+    "ru": "Ваша запись появляется сразу после отправки.",
+    "es": "Tu nota se publica en cuanto la dejas.",
+    "fr": "Votre mot paraît dès que vous le laissez."
   },
   "gb_name": {
     "ko": "이름",
@@ -944,6 +944,86 @@
       "작품": "Œuvre",
       "시리즈": "Série"
     }
+  },
+  "sn_video": {
+    "ko": "첫 편을 편집하고 있어요",
+    "en": "We’re editing the first episode",
+    "ja": "第1回を編集しています",
+    "ru": "Монтируем первый выпуск",
+    "es": "Estamos editando el primer episodio",
+    "fr": "Nous montons le premier épisode"
+  },
+  "sn_video_go": {
+    "ko": "미리 둘러보기",
+    "en": "Take a peek",
+    "ja": "ひと足先に見る",
+    "ru": "Заглянуть",
+    "es": "Echar un vistazo",
+    "fr": "Jeter un œil"
+  },
+  "sn_music": {
+    "ko": "첫 앨범을 만들고 있어요",
+    "en": "We’re making the first album",
+    "ja": "最初のアルバムを作っています",
+    "ru": "Работаем над первым альбомом",
+    "es": "Estamos preparando el primer álbum",
+    "fr": "Nous préparons le premier album"
+  },
+  "sn_music_go": {
+    "ko": "음악 페이지",
+    "en": "Music page",
+    "ja": "音楽のページ",
+    "ru": "Страница музыки",
+    "es": "Página de música",
+    "fr": "Page musique"
+  },
+  "sn_rococo": {
+    "ko": "앱을 만들고 있어요",
+    "en": "We’re building the app",
+    "ja": "アプリを作っています",
+    "ru": "Создаём приложение",
+    "es": "Estamos creando la aplicación",
+    "fr": "Nous créons l’application"
+  },
+  "sn_rococo_go": {
+    "ko": "소개 보기",
+    "en": "See the introduction",
+    "ja": "紹介を見る",
+    "ru": "О приложении",
+    "es": "Ver la presentación",
+    "fr": "Voir la présentation"
+  },
+  "pointer": {
+    "ko": "마우스",
+    "en": "Pointer",
+    "ja": "ポインター",
+    "ru": "Курсор",
+    "es": "Puntero",
+    "fr": "Pointeur"
+  },
+  "pointer_opts": {
+    "ko": "점|기본 화살표",
+    "en": "Dot|System arrow",
+    "ja": "点|標準の矢印",
+    "ru": "Точка|Обычная стрелка",
+    "es": "Punto|Flecha normal",
+    "fr": "Point|Flèche standard"
+  },
+  "set_reset": {
+    "ko": "설정 처음대로",
+    "en": "Reset settings",
+    "ja": "設定を初期状態に",
+    "ru": "Сбросить настройки",
+    "es": "Restablecer ajustes",
+    "fr": "Réinitialiser les réglages"
+  },
+  "sn_video_ch": {
+    "ko": "유튜브 채널",
+    "en": "YouTube channel",
+    "ja": "YouTubeチャンネル",
+    "ru": "Канал на YouTube",
+    "es": "Canal de YouTube",
+    "fr": "Chaîne YouTube"
   },
   "coming": {
     "ko": "준비 중",
@@ -1843,6 +1923,10 @@
       "si_label": "이 페이지 칸",
       "si_items": "처음|소개|지금|기록|다음 페이지",
       "bt_label": "이 페이지 탭",
+      "bk3_open": "책 돌려 보기",
+      "bk3_hint": "끌어서 돌려 보세요 · ← → 키 · Esc 닫기",
+      "bk3_swipe": "손가락으로 밀어 돌려 보세요",
+      "bk3_close": "닫기",
       "bt_items": "표지|차례|시 {poem}|이달의 한 줄|팔레트|뒤표지",
       "kb_title": "단축키",
       "kb_items": "검색 열기|열린 창 닫기|사진 넘기기(사진 창에서)|방명록 남기기(글 칸에서)|이 안내",
@@ -1927,6 +2011,10 @@
       "si_label": "Sections on this page",
       "si_items": "Top|About|Now|Records|Next page",
       "bt_label": "Tabs on this page",
+      "bk3_open": "Turn the book around",
+      "bk3_hint": "Drag to turn · ← → keys · Esc to close",
+      "bk3_swipe": "Swipe to turn the book",
+      "bk3_close": "Close",
       "bt_items": "Cover|Contents|{poem}|Line of the month|Palette|Back cover",
       "kb_title": "Keyboard shortcuts",
       "kb_items": "Open search|Close what’s open|Next or previous photo (in the photo viewer)|Send a guestbook note (in the text box)|This guide",
@@ -2011,6 +2099,10 @@
       "si_label": "このページの項目",
       "si_items": "はじめに|紹介|いま|記録|次のページ",
       "bt_label": "このページのタブ",
+      "bk3_open": "本を回して見る",
+      "bk3_hint": "ドラッグで回転 · ← → キー · Esc で閉じる",
+      "bk3_swipe": "指でなぞって回せます",
+      "bk3_close": "閉じる",
       "bt_items": "表紙|目次|詩{poem}|今月の一行|パレット|裏表紙",
       "kb_title": "ショートカット",
       "kb_items": "検索を開く|開いている画面を閉じる|写真を送る(写真画面で)|ゲストブックに送る(入力欄で)|この案内",
@@ -2095,6 +2187,10 @@
       "si_label": "Разделы страницы",
       "si_items": "Начало|Обо мне|Сейчас|Записи|Следующая",
       "bt_label": "Вкладки страницы",
+      "bk3_open": "Повернуть книгу",
+      "bk3_hint": "Потяните, чтобы повернуть · ← → · Esc — закрыть",
+      "bk3_swipe": "Проведите пальцем, чтобы повернуть",
+      "bk3_close": "Закрыть",
       "bt_items": "Обложка|Содержание|{poem}|Строка месяца|Палитра|Задняя обложка",
       "kb_title": "Сочетания клавиш",
       "kb_items": "Открыть поиск|Закрыть открытое окно|Листать фото (в просмотре фото)|Отправить запись в гостевую книгу (в поле ввода)|Эта подсказка",
@@ -2179,6 +2275,10 @@
       "si_label": "Secciones de la página",
       "si_items": "Inicio|Sobre mí|Ahora|Registros|Siguiente",
       "bt_label": "Pestañas de la página",
+      "bk3_open": "Girar el libro",
+      "bk3_hint": "Arrastra para girar · teclas ← → · Esc para cerrar",
+      "bk3_swipe": "Desliza el dedo para girar",
+      "bk3_close": "Cerrar",
       "bt_items": "Portada|Índice|{poem}|Verso del mes|Paleta|Contraportada",
       "kb_title": "Atajos de teclado",
       "kb_items": "Abrir la búsqueda|Cerrar lo que está abierto|Pasar fotos (en el visor)|Enviar la nota al libro de visitas (en el cuadro)|Esta guía",
@@ -2263,6 +2363,10 @@
       "si_label": "Sections de la page",
       "si_items": "Début|À propos|En ce moment|Archives|Suivante",
       "bt_label": "Onglets de la page",
+      "bk3_open": "Tourner le livre",
+      "bk3_hint": "Faites glisser pour tourner · touches ← → · Échap pour fermer",
+      "bk3_swipe": "Balayez pour tourner",
+      "bk3_close": "Fermer",
       "bt_items": "Couverture|Sommaire|{poem}|Vers du mois|Palette|Quatrième de couverture",
       "kb_title": "Raccourcis clavier",
       "kb_items": "Ouvrir la recherche|Fermer ce qui est ouvert|Faire défiler les photos (dans la visionneuse)|Envoyer un mot au livre d’or (dans le champ)|Ce guide",
