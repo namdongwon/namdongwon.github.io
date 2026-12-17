@@ -124,6 +124,7 @@ button{font:inherit;color:inherit}
 /* 일본어판은 'メニュー' · '連絡する'가 넓어(실측 320에서 단추와 겹침 · 390에서도 8px 걸침) 430보다 좁으면 9px · 0.1em, 360보다 좁으면 이름을 숨김(쪽 제목 · 바닥글 표장은 그대로) */
 @media (max-width:429px){.js:lang(ja) .top .logo{font-size:9px;letter-spacing:.1em}}
 @media (max-width:359px){.js:lang(ja) .top .logo{display:none}}
+@media (max-width:359px){.js:is(:lang(es),:lang(ru)) .top .logo{font-size:9px;letter-spacing:.06em}}  /* 12/17 320px 스페인어 · 러시아어는 'Menú' · 'Меню'가 로고와 겹쳤음(402는 괜찮음) */
 .top nav{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px;font:600 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}  /* 한글 메뉴 자간 .12 → .04em(10/29 동원 'B 이름은 그대로' — 새 눈 비평 그 밖 2: 한글은 자간을 벌리면 낱말 덩어리가 깨짐) */
 .top nav a{position:relative;padding:6px 0}
 .top nav a::before,.top .act a::before,.js .top .sq::before,.top .mb::before,.top .logo::before{content:"";position:absolute;inset:-10px -6px}
@@ -1842,7 +1843,7 @@ main.nf h1.h2{margin-top:0}
 
 .colo .fsz button span{font:400 13px/1 var(--sans)}.colo .fsz button+button span{font-size:16px}.colo .fsz button+button+button span{font-size:19px}
 /* 언어 안내 띠(11/6 '이런 섬세한 ux' → 언어안내시안_v1 'A 헤더 아래 띠') — 헤더 아래 흐름 안(내리면 함께 지나감 · 첫 화면을 덮지 않음) · 옅은 바탕 한 줄 · 좁으면 두 줄 */
-.lsug{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;min-height:40px;padding:8px 48px;background:var(--ph);font:400 12.5px/1.5 var(--sans);color:var(--ink);text-align:center;transition:opacity .3s ease-in-out}
+.lsug{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;min-height:40px;padding:8px 48px;background:var(--ph);font:400 12.5px/1.5 var(--sans);color:var(--ink);text-align:center;transition:opacity .3s ease-in-out}
 .lsug.out{opacity:0}
 .lsug a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
 .lsug .lsx{position:absolute;right:8px;top:50%;translate:0 -50%;width:32px;height:32px;border:0;border-radius:var(--btn-r);background:none;color:var(--faint);font:300 18px/1 var(--sans);cursor:pointer}
