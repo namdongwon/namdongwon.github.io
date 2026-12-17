@@ -1870,7 +1870,7 @@ def render(site, poem, videos, photos, lang="ko"):
         mp_scrub = (f'<div class="mp-scrub" tabindex="0" role="slider" aria-label="{t("mp_pick")}" aria-valuemin="1"'
                     f' aria-valuemax="{total}" aria-valuenow="1" style="--mp-band:linear-gradient(90deg,{band})">'
                     f'<i aria-hidden="true"></i><b aria-hidden="true" style="left:{50 / total:.4f}%"></b></div>')
-        mp_hint = f'<p class="mp-hint" aria-hidden="true">{t("wall_label", n=total)}</p>'
+        mp_hint = ""  # 12/17 동원 '컴퓨터에는 이런 문구 없잖아' — 휴대폰 사진 안내 문구 뺌(띠의 이름표 aria-label은 그대로)
 
     # 영상 칸 — 최신 한 편 크게 + 지난 편은 차례처럼(편 번호 없음)
     ch, items, kinds = {**S["channel"], "url": link_url(site, S["channel"]["link"])}, V["items"], L["kinds"]
