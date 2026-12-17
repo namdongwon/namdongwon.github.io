@@ -1805,7 +1805,6 @@ main.nf h1.h2{margin-top:0}
   main.nf h1.h2{margin-top:14px;font-size:clamp(26px,7.4vw,32px);line-height:1.3;word-break:keep-all}
   .nf .lead{max-width:24em;margin-top:12px;font-size:var(--m-17);line-height:1.65;text-wrap:pretty}
   .nf .lead[lang]{margin-top:36px;padding-top:28px;border-top:1px solid var(--rule)}
-  .nf .nf-lang{display:block;margin-bottom:10px;font:600 var(--m-14)/1.3 var(--sans);letter-spacing:.06em;color:var(--muted)}
   .nf p:has(>.buy){margin-top:16px}
   .nf .buy{align-items:center;min-height:44px;padding:0;border-bottom:0;font-size:var(--m-16);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
   .nf .buy::before{inset:0 -4px}
@@ -4057,3 +4056,6 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
 .wait-n{margin:0;font:600 12.5px/1.5 var(--sans);letter-spacing:.12em;color:var(--muted)}
 .wait-l{margin-top:8px;padding-bottom:6px;border-bottom:1.5px solid var(--line);font:600 14px/1 var(--sans);color:var(--muted);text-decoration:none;transition:color .2s ease,border-color .2s ease}
 @media (hover:hover){.wait-l:hover{color:var(--ink);border-bottom-color:var(--ink)}}
+
+/* 12/17 동원 '컴퓨터와 휴대폰 차이 고쳐' — 404는 동의 스크립트가 없어 '쿠키 설정'을 눌러도 아무 일이 없음 → 컴퓨터처럼 휴대폰에서도 안 보임 */
+#nf-foot li:has(.cz-open),#nf-foot .cz-open{display:none!important}
