@@ -271,11 +271,13 @@ def cf_beacon(site):
     return tok
 
 
-def cf_tag(site):
-    # 비콘 한 줄 — 공식 꼴(type="module" · 2026-07-13부터) · 닫는 body 바로 앞 · 모든 쪽(본 쪽 · 처리방침 · 404) · 쪽마다 하나
+def cf_consent(site):
+    # 12/17 동원 안 L2-A(개인정보 보호법 제28조의8 제1항 제1호 — 국외 이전 별도 동의): Cloudflare 비콘은 쪽 HTML에 박지 않고, 동의 창 파트너 줄 'C · Cloudflare Web Analytics'에서
+    # 인증한 방문만 consent.js가 비콘 스크립트를 붙임(Clarity와 같은 길 · 창 #cz의 data-cf에 토큰). 동의 창은 GA4와 함께 뜨므로 GA4가 켜져 있어야 함
     tok = cf_beacon(site)
-    # 11/20 늘 제 줄에(앞에도 줄 바꿈) — 스테이징(Cloudflare Pages) 빌드가 방문 셈을 막으려 비콘이 든 줄을 통째로 지워, 처리방침은 같은 줄의 cursor.js까지 사라져 커서 점이 안 나왔음(동원 "이거 마우스가 동그라미가 아닌데?")
-    return f'\n<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{tok}"}}\'></script>\n' if tok else ""
+    if tok and not ga4(site):
+        raise SystemExit("Cloudflare Web Analytics는 GA4 동의 창을 함께 씀 — analytics.ga4가 비어 있으면 동의 창이 없어 방문을 셀 수 없음")
+    return tok
 
 
 def ga4(site):
@@ -449,7 +451,7 @@ def guestbook_worker(site):
     return origin, sitekey
 
 
-def consent_html(L, gid, site_label, cid=""):  # cid: Clarity 프로젝트 ID(11/3) — 있으면 파트너가 둘
+def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝트 ID(11/3) · fid: Cloudflare Web Analytics 비콘 토큰(12/17 파트너 줄 'C') — 있을 때마다 파트너가 하나씩 늘어남
     # 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — 고야드(Didomi)처럼 세 단계: 첫 창 · 동의 관리 · 파트너 선택.
     # 글은 ui.json cz_…(고야드 · Didomi · IAB 원문 바탕 — 기준/레퍼런스/동의 창_고야드 · 프라다 원문_2026-11-01.md) · 움직임은 consent.js · 처음엔 숨김(consent.js가 엶)
     g = lambda k: e(L[k])  # noqa: E731
@@ -472,7 +474,7 @@ def consent_html(L, gid, site_label, cid=""):  # cid: Clarity 프로젝트 ID(11
     def head(n, title, back=""):
         return f'<div class="cz-h">{back}<h2 id="cz-t{n}">{title}</h2><button type="button" class="cz-c" aria-label="{g("cz_close")}">×</button></div>'
     site = e(site_label)
-    partner = f'<button type="button" class="cz-pt">{g("cz_partner2" if cid else "cz_partner")}</button>'  # 고야드처럼 파트너 선택 창을 바로 엶
+    partner = f'<button type="button" class="cz-pt">{g("cz_partner" + {1: "", 2: "2", 3: "3"}[1 + bool(cid) + bool(fid)])}</button>'  # 고야드처럼 파트너 선택 창을 바로 엶 · 파트너 수(Google + Clarity + Cloudflare 중 켜진 것)
     privacy = f'<a href="~R~privacy/">{g("cz_privacy")}</a>'
     policy = f'<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">{g("cz_v_policy_l")}</a>'
     vendor = "Google Analytics Products"
@@ -489,24 +491,27 @@ def consent_html(L, gid, site_label, cid=""):  # cid: Clarity 프로젝트 ID(11
     back = f'<button type="button" class="cz-bk" aria-label="{g("cz_back")}">←</button>'
     policy_c = f'<a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">{g("cz_v_policy_l")}</a>'
 
-    def vrow(letter, key, name, pol):  # 파트너 한 줄(알파벳 머리 · 이름 + 차단/인증 · 펼치면 동의에 따른 처리 · 처리정책) — G Google(11/1) · M Microsoft Clarity(11/3)
+    policy_f = f'<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">{g("cz_v_policy_l")}</a>'
+
+    def vrow(letter, key, name, pol, note=""):  # 파트너 한 줄(알파벳 머리 · 이름 + 차단/인증 · 펼치면 동의에 따른 처리 · (국외 이전 알림) · 처리정책) — G Google(11/1) · M Microsoft Clarity(11/3) · C Cloudflare(12/17)
         return (f'<p class="cz-lt">{letter}</p><div class="cz-r cz-vr" data-k="{key}">{opener(name)}{radio(name, g("cz_v_no"), g("cz_v_ok"))}'
                 f'<div class="cz-d" hidden><div class="cz-vc">{opener(g("cz_v_consent"))}<span class="cz-rr"></span><ul class="cz-d" hidden><li>{g("cz_p2")}</li><li>{g("cz_p1")}</li></ul></div>'
-                f'<p>{pol}</p></div></div>')
+                f'{f"<p>{note}</p>" if note else ""}<p>{pol}</p></div></div>')
     l3 = (f'<div class="cz-box cz-3" role="dialog" aria-modal="true" aria-labelledby="cz-t3" hidden>{head(3, g("cz_v_title").replace("{site}", site), back)}'
           f'<p class="cz-t">{g("cz_v_text")}</p><a class="cz-sk" href="#cz-sv3">{g("cz_v_skip")}</a>'
           f'<div class="cz-va"><b>{g("cz_v_all")}</b>{radio(L["cz_v_all"], g("cz_v_no"), g("cz_v_ok"))}</div><div class="cz-vl">'
           + vrow("G", "g", vendor, g("cz_v_policy").replace("{policy}", policy))
-          + (vrow("M", "c", "Microsoft Clarity", g("cz_v_policy_c").replace("{policy}", policy_c)) if cid else "") + '</div>'
+          + (vrow("M", "c", "Microsoft Clarity", g("cz_v_policy_c").replace("{policy}", policy_c)) if cid else "")
+          + (vrow("C", "f", "Cloudflare Web Analytics", g("cz_v_policy_f").replace("{policy}", policy_f), g("cz_v_notice_f")) if fid else "") + '</div>'
           f'{opener(g("cz_user"), " cz-u")}<div class="cz-d cz-ui" hidden data-none="{g("cz_user_none")}" data-at="{g("cz_user_at")}"></div>'
           f'<div class="cz-sr"><button type="button" class="cz-sv" id="cz-sv3" aria-label="{g("cz_save_aria")}">{g("cz_save")}</button></div></div>')
-    ca = f' data-clarity="{e(cid)}"' if cid else ""
+    ca = (f' data-clarity="{e(cid)}"' if cid else "") + (f' data-cf="{e(fid)}"' if fid else "")
     # 11/18 동의 창 문단에 rd-extra — 읽기 모드 단추를 띄울지 셀 때(Readability isProbablyReaderable) 닫힌(hidden) 창 안 문단까지 세어
     # 글이 거의 없는 음악 · 인스타그램 쪽에도 단추가 뜨고, 열면 바닥글만 나왔음(실측). 클래스만 더함 — 모양 · 동작 · 화면 읽기는 그대로
     inner = re.sub(r'<p( class="([^"]*)")?>', lambda m: f'<p class="{(m.group(2) + " ") if m.group(2) else ""}rd-extra">', l1 + l2 + l3)
-    # 동의 문구 판 번호(11/19 어드민 세션 전달 · 동원 카드 — 문구를 바꾼 뒤 '어느 판을 본 선택인지' 가름): ui.json의 cz_ 문구 여섯 판 + 파트너 목록(G · M)의 지문 8자 —
+    # 동의 문구 판 번호(11/19 어드민 세션 전달 · 동원 카드 — 문구를 바꾼 뒤 '어느 판을 본 선택인지' 가름): ui.json의 cz_ 문구 여섯 판 + 파트너 목록(G · M · F — 12/17 Cloudflare 더함)의 지문 8자 —
     # 문구를 고치면 저절로 바뀜(손으로 올릴 번호 없음). consent.js가 고를 때 localStorage 'consent-ga'의 v에 같이 둠(이 기기 안에만 · 보내지 않음)
-    czv = hashlib.sha256((json.dumps({k: v for k, v in load("ui.json").items() if k.startswith("cz_")}, ensure_ascii=False, sort_keys=True) + ("|G" if gid else "") + ("|M" if cid else "")).encode("utf-8")).hexdigest()[:8]
+    czv = hashlib.sha256((json.dumps({k: v for k, v in load("ui.json").items() if k.startswith("cz_")}, ensure_ascii=False, sort_keys=True) + ("|G" if gid else "") + ("|M" if cid else "") + ("|F" if fid else "")).encode("utf-8")).hexdigest()[:8]
     return f'<div class="cz" id="cz" data-ga="{e(gid)}"{ca} data-czv="{czv}" data-turbo-permanent hidden>{inner}</div>\n'
 
 
@@ -3203,7 +3208,7 @@ def render(site, poem, videos, photos, lang="ko"):
 <script id="ui" type="application/json">{ui_js}</script>
 {f'<script src="{P}assets/turbo.js" defer data-turbo-eval="false"></script>{chr(10)}' if k in TURBO_PG else ""}<script src="{P}assets/main.js" defer data-turbo-eval="false"></script>{MAIN_ERR_JS}
 <script src="{P}assets/cursor.js" defer data-turbo-eval="false"></script>
-{consent_html(L, ga, urlparse(base).netloc or base, clarity(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}{cf_tag(site)}</body>
+{consent_html(L, ga, urlparse(base).netloc or base, clarity(site), cf_consent(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}</body>
 </html>
 """
         html_ = re.sub(r'href="(#[\w-]+)"', lambda m: f'href="{go(m.group(1))}"', html_)  # 칸 사이 링크(첫 화면 '「탁본」 읽기' · 차례 · 찾기 추천 …)를 쪽 주소로
@@ -3332,7 +3337,7 @@ def page_privacy(site, lang, ver=None):
     if ga:
         Lp = ui_lang(load("ui.json"), lang)
         # 동의 창 안 '처리방침' 링크(~R~privacy/)는 그 판의 처리방침으로 — 영어 · 일본어판은 '../'(/en/privacy/ · /ja/privacy/) · 한국어판은 R(11/1 영어판이 한국어 처리방침으로 가던 것 고침)
-        cz = (consent_html(Lp, ga, urlparse(base).netloc or base, clarity(site)).replace('href="~R~privacy/"', f'href="/{lang + "/" if tr_ else ""}privacy/"').replace("~R~", up if tr_ else R)
+        cz = (consent_html(Lp, ga, urlparse(base).netloc or base, clarity(site), cf_consent(site)).replace('href="~R~privacy/"', f'href="/{lang + "/" if tr_ else ""}privacy/"').replace("~R~", up if tr_ else R)
               .replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{R}assets/consent.js" defer data-turbo-eval="false"></script>\n')  # 11/21 이어 받기 — 메뉴 페이지와 같은 창(처리방침 링크 뿌리부터 · 판 표시)
         ckp = f'<p class="ckp"><button type="button" class="cz-open">{e(Lp["cz_open"])}</button></p>\n'
     return f"""<!doctype html>
@@ -3347,7 +3352,7 @@ def page_privacy(site, lang, ver=None):
 {ckp}{toc}{secs}
 {"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}
 <p class="back"><a class="buy" href="{up}">{g(P["back"])}</a>{"" if sels else oth}</p>
-</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script>{cf_tag(site)}</body></html>
+</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script></body></html>
 """
 
 
@@ -3404,7 +3409,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}{cf_tag(site)}</body></html>
+{five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}</body></html>
 """
 
 

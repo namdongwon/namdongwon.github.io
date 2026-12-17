@@ -1346,6 +1346,14 @@
     "es": "nuestros 2 socios",
     "fr": "nos 2 partenaires"
   },
+  "cz_partner3": {
+    "ko": "3개 파트너사",
+    "en": "our 3 partners",
+    "ja": "3社のパートナー",
+    "ru": "наши 3 партнёра",
+    "es": "nuestros 3 socios",
+    "fr": "nos 3 partenaires"
+  },
   "cz_list_h": {
     "ko": "이 사이트와 파트너사가 다음 데이터 처리를 수행합니다:",
     "en": "This site and its partner do the following data processing:",
@@ -1625,6 +1633,22 @@
     "ru": "Подробнее о Microsoft Clarity и о том, как этот сервис обрабатывает данные, можно узнать в его {policy}.",
     "es": "Puedes obtener más información sobre Microsoft Clarity y cómo trata los datos en su {policy}.",
     "fr": "Pour en savoir plus sur Microsoft Clarity et son traitement des données, consultez la {policy} de Microsoft."
+  },
+  "cz_v_policy_f": {
+    "ko": "{policy}에서 Cloudflare Web Analytics 및 해당 데이터의 처리에 대해 자세히 알아볼 수 있습니다.",
+    "en": "You can learn more about Cloudflare Web Analytics and how it processes data in its {policy}.",
+    "ja": "Cloudflare Web Analyticsとそのデータ処理の詳細については、{policy}をご覧ください。",
+    "ru": "Подробнее о Cloudflare Web Analytics и о том, как этот сервис обрабатывает данные, можно узнать в его {policy}.",
+    "es": "Puedes obtener más información sobre Cloudflare Web Analytics y cómo trata los datos en su {policy}.",
+    "fr": "Pour en savoir plus sur Cloudflare Web Analytics et son traitement des données, consultez la {policy} de Cloudflare."
+  },
+  "cz_v_notice_f": {
+    "ko": "동의하시면 Cloudflare, Inc.(미국)로 정보가 옮겨집니다. 옮겨지는 정보는 접속 정보(IP 주소, 브라우저 정보), 본 페이지 주소, 들어온 곳, 페이지가 열리는 속도입니다. 페이지를 열 때 인터넷으로 옮겨지며, 방문 수를 세는 데 쓰입니다. 보유 기간은 개인정보 처리방침의 보유 기간 항목을 참고하십시오. 동의 창에서 '동의 안 함'을 고르시면 옮겨지지 않으며, 사이트를 이용하는 데 달라지는 것은 없습니다.",
+    "en": "If you agree, information is transferred to Cloudflare, Inc. (United States). What is transferred: connection details (IP address, browser information), the page address, where you came from and how fast the page loads. When and how: when a page opens, over the internet. Purpose: counting visits. For how long it is kept, see the retention period section of the privacy policy. How to refuse: choose \"Disagree\" in this window; nothing is transferred, and using the site works the same.",
+    "ja": "同意すると、Cloudflare, Inc.（米国）に情報が移転されます。移転される情報は、接続情報（IPアドレス、ブラウザ情報）、閲覧したページのアドレス、参照元、ページの表示速度です。ページを開くときに、インターネットを通じて移転され、アクセス数の計測に利用されます。保有期間は、プライバシーポリシーの保有期間の項目をご覧ください。同意の画面で「同意しない」を選ぶと移転されず、サイトのご利用に変わりはありません。",
+    "ru": "Если вы согласитесь, сведения будут переданы в Cloudflare, Inc. (США). Передаются сведения о подключении (IP-адрес, сведения о браузере), адрес просмотренной страницы, сайт-источник перехода и скорость загрузки страницы. Они передаются через интернет, когда вы открываете страницу, и используются для подсчёта посещений. Срок хранения указан в разделе о сроках хранения политики конфиденциальности. Чтобы отказаться, выберите в этом окне «Отклонить»: сведения передаваться не будут, а пользоваться сайтом можно по-прежнему.",
+    "es": "Si aceptas, los datos se transfieren a Cloudflare, Inc. (Estados Unidos). Los datos transferidos son los de conexión (dirección IP y datos del navegador), la dirección de la página vista, el sitio de procedencia y la velocidad de carga de la página. Se transfieren a través de internet al abrir una página y se utilizan para contar las visitas. El plazo de conservación figura en el apartado correspondiente de la política de privacidad. Para rechazarlo, elige «No aceptar» en esta ventana: no se transfiere nada y el uso del sitio no cambia.",
+    "fr": "Si vous acceptez, des données sont transférées à Cloudflare, Inc. (États-Unis). Il s’agit des données de connexion (adresse IP, informations sur le navigateur), de l’adresse de la page consultée, du site de provenance et de la vitesse de chargement de la page. Elles sont transférées via Internet à l’ouverture d’une page et servent à compter les visites. La durée de conservation figure dans la section correspondante de la politique de confidentialité. Pour refuser, choisissez « Refuser » dans cette fenêtre : rien n’est transféré, et l’utilisation du site ne change pas."
   },
   "cz_v_policy_l": {
     "ko": "개인정보 처리정책",

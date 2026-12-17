@@ -1,6 +1,7 @@
 {
   "ko": {
     "book": "펼친 방명록", "loading": "글을 불러오고 있어요.", "loadFailed": "글을 불러오지 못했어요.",
+    "gate": "방명록 글을 불러오면 접속 정보(IP 주소·브라우저 정보)가 국외(미국 등)의 방명록 저장 서비스(Cloudflare, Inc.)로 전송돼요. 글을 보여 드리는 데 쓰이고, 동의하지 않으셔도 사이트의 다른 곳은 그대로 보실 수 있어요. ({privacy})", "gateButton": "동의하고 글 보기",
     "retry": "다시 시도", "waiting": "첫 글을 기다려요", "hidden": "요청에 따라 가려진 글이에요.",
     "first": "처음", "previous": "이전 페이지", "next": "다음 페이지", "last": "끝", "page": "{number}페이지",
     "write": "여기에 글 남기기", "close": "접기", "continue": "이어서 →", "backPart": "앞부분",
@@ -14,6 +15,7 @@
   },
   "en": {
     "book": "Open guestbook", "loading": "Loading entries…", "loadFailed": "The entries couldn’t be loaded.",
+    "gate": "Loading the entries sends your connection details (IP address, browser information) to the guestbook storage service (Cloudflare, Inc.) outside Korea, in the United States and elsewhere. They are used to show you the entries, and the rest of the site works the same if you do not agree. ({privacy})", "gateButton": "Agree and read entries",
     "retry": "Try again", "waiting": "Waiting for the first entry", "hidden": "An entry has been hidden by request.",
     "first": "First", "previous": "Previous page", "next": "Next page", "last": "Last", "page": "Page {number}",
     "write": "Leave a note here", "close": "Close", "continue": "Continue →", "backPart": "Earlier part",
@@ -27,6 +29,7 @@
   },
   "ja": {
     "book": "開いた芳名帳", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",
+    "gate": "投稿を読み込むと、接続情報（IPアドレス、ブラウザ情報）が国外（米国など）のゲストブック保存サービス（Cloudflare, Inc.）に送信されます。投稿を表示するために使われ、同意されなくてもサイトのほかの部分はそのままご覧いただけます。({privacy})", "gateButton": "同意して読む",
     "retry": "もう一度試す", "waiting": "最初の投稿をお待ちしています", "hidden": "申し出により非表示になった投稿があります。",
     "first": "最初", "previous": "前のページ", "next": "次のページ", "last": "最後", "page": "{number}ページ",
     "write": "ここに書く", "close": "閉じる", "continue": "続きを読む →", "backPart": "前の部分",
@@ -40,6 +43,7 @@
   },
   "es": {
     "book": "Libro de visitas abierto", "loading": "Cargando mensajes…", "loadFailed": "No se pudieron cargar los mensajes.",
+    "gate": "Al cargar los mensajes, los datos de conexión (dirección IP y datos del navegador) se envían al servicio de almacenamiento del libro de visitas (Cloudflare, Inc.), fuera de Corea, en Estados Unidos y otros países. Se usan para mostrarte los mensajes, y el resto del sitio funciona igual si no aceptas. ({privacy})", "gateButton": "Aceptar y leer",
     "retry": "Volver a intentar", "waiting": "Esperamos el primer mensaje", "hidden": "Se ha ocultado un mensaje a petición.",
     "first": "Inicio", "previous": "Página anterior", "next": "Página siguiente", "last": "Final", "page": "Pág. {number}",
     "write": "Escribe aquí", "close": "Cerrar", "continue": "Continuar →", "backPart": "Parte anterior",
@@ -53,6 +57,7 @@
   },
   "fr": {
     "book": "Livre d’or ouvert", "loading": "Chargement des messages…", "loadFailed": "Impossible de charger les messages.",
+    "gate": "Le chargement des messages envoie vos données de connexion (adresse IP, informations sur le navigateur) au service de stockage du livre d’or (Cloudflare, Inc.), hors de Corée, aux États-Unis et ailleurs. Elles servent à vous afficher les messages, et le reste du site fonctionne de la même façon si vous ne consentez pas. ({privacy})", "gateButton": "Accepter et lire",
     "retry": "Réessayer", "waiting": "En attendant le premier message", "hidden": "Un message a été masqué sur demande.",
     "first": "Début", "previous": "Page précédente", "next": "Page suivante", "last": "Fin", "page": "Page {number}",
     "write": "Écrivez ici", "close": "Fermer", "continue": "Continuer →", "backPart": "Partie précédente",
@@ -66,6 +71,7 @@
   },
   "ru": {
     "book": "Открытая гостевая книга", "loading": "Загружаем записи…", "loadFailed": "Не удалось загрузить записи.",
+    "gate": "При загрузке записей сведения о подключении (IP-адрес, сведения о браузере) передаются сервису хранения гостевой книги (Cloudflare, Inc.) за пределами Кореи — в США и другие страны. Они нужны, чтобы показать вам записи; если вы не согласны, остальная часть сайта работает как обычно. ({privacy})", "gateButton": "Согласиться и читать",
     "retry": "Повторить", "waiting": "Ждём первую запись", "hidden": "Запись скрыта по запросу.",
     "first": "Начало", "previous": "Предыдущая страница", "next": "Следующая страница", "last": "Конец", "page": "Стр. {number}",
     "write": "Напишите здесь", "close": "Закрыть", "continue": "Читать дальше →", "backPart": "Предыдущая часть",
