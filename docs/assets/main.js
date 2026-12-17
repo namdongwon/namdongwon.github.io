@@ -4077,6 +4077,17 @@
       setSt(false);
       st.addEventListener("click", () => { const o = st.getAttribute("aria-expanded") !== "true"; setSt(o); if (o && lsw) lsw.open = false; });
       if (lsw) lsw.addEventListener("toggle", () => { if (lsw.open) setSt(false); });
+      // 12/18 동원 "설정도 마우스 대면 저 번역하는 것처럼 바로 나오게" — 언어(KOR)와 같은 방식: 마우스를 올리면 바로 펼침 · 단추와 펼친 칸을 한 구역으로 보고 벗어나면 0.25초 뒤 접음 ·
+      // 올려서 열린 채 단추나 칸 안을 누르면 '고정'(누른 채 쓰는 중이라 마우스가 나가도 안 접음 — 다시 단추를 누르면 접음) · 키보드 · 손가락은 그대로 누름으로
+      {
+        let tm = 0, hov = false;
+        const mouse = ev => ev.pointerType === "mouse" && matchMedia("(hover: hover)").matches;
+        const zoneIn = ev => { if (!mouse(ev)) return; clearTimeout(tm); if (st.getAttribute("aria-expanded") !== "true") { setSt(true); hov = true; if (lsw) lsw.open = false; } };
+        const zoneOut = ev => { if (!mouse(ev) || !hov) return; clearTimeout(tm); tm = setTimeout(() => { if (hov) { hov = false; setSt(false); } }, 250); };
+        [st, fold].forEach(el => { el.addEventListener("pointerenter", zoneIn); el.addEventListener("pointerleave", zoneOut); });
+        st.addEventListener("click", ev => { const was = hov && st.getAttribute("aria-expanded") === "true"; hov = false; clearTimeout(tm); if (was) ev.stopImmediatePropagation(); }, true);  // 올려서 열린 채 누르면 닫지 않고 고정
+        fold.addEventListener("click", () => { hov = false; clearTimeout(tm); });
+      }
       docOn("keydown", ev => { if (ev.key === "Escape" && st.getAttribute("aria-expanded") === "true" && ffc.contains(document.activeElement)) { setSt(false); st.focus(); } });
     }
     if (nm) nm.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calmF() ? "auto" : "smooth" }); });
