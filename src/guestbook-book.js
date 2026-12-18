@@ -294,6 +294,7 @@
         text.append(tail);
         pane.append(text, button(strings.gateButton, () => { window.__gbReadOk = true; load(); }));
         sheets.replaceChildren(pane);
+        sheets.setAttribute("aria-busy", "false");  // 12/18 안내 칸은 기다리는 중이 아님 — 첫 HTML의 true가 남아 화면 읽기 프로그램이 안내 · 단추를 건너뛸 수 있었음(글을 불러오면 load()가 다시 true)
         nav.hidden = true;
         return;
       }
