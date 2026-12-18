@@ -1,19 +1,20 @@
 /* 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — GA4는 동의한 방문만 셈.
    세 단계(고야드 · Didomi와 같은 길): 첫 창 .cz-1 → '자세히 알아보기 →' 동의 관리 .cz-2 → '파트너 보기' 파트너 선택 .cz-3(첫 창의 '1개 파트너사'도 여기로)
-   고른 것은 이 기기 localStorage 'consent-ga'에만 {p1 콘텐츠 성과 측정, p2 기기에 정보 저장 및/또는 액세스, g Google Analytics Products, (c Clarity), at 고른 때, v 동의 문구 판 번호(11/19)}
+   고른 것은 이 기기 localStorage 'consent-ga'에만 {p1 콘텐츠 성과 측정, p2 기기에 정보 저장 및/또는 액세스, g Google Analytics Products, (c Clarity), (f Cloudflare Web Analytics — 12/17), at 고른 때, v 동의 문구 판 번호(11/19)}
    GA4는 p1 · p2 · g가 모두 동의일 때, namdongwon.com 주소에서만 받음
    창은 고르기 전에만 저절로 뜸(namdongwon.com · 이 맥 시험은 ?consent=show) · 시집 쪽 첫 방문은 문 장면이 끝난 뒤 · 처리방침 쪽은 저절로 뜨지 않음(읽고 고르시게)
    사람에게 보일 글자는 쪽 HTML(ui.json cz_…)에만 — 글꼴 줄이기가 쪽에서 글자를 모음 */
 (() => {
   // 11/21 페이지 이어 받기(Turbo): 이 파일은 처음 한 번만 돌고, 동의 창(#cz)은 같은 판끼리는 그대로 남음(build.py data-turbo-permanent) ·
   // 다른 판으로 가거나(언어 바꾸기) 창이 없던 페이지(404)에서 오면 새 창이 들어오므로 그때 그 창에 다시 붙임(setup) — GA4를 받았는지(st)는 한 번만 셈
-  const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, analyticsGranted: false, first: location.href });
+  const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, loadedF: false, analyticsGranted: false, first: location.href });
   const KEY = "consent-ga";
   const canSendAnalytics = () => st.analyticsGranted && st.loaded && typeof window.gtag === "function";
   let api = null;
   const setup = w => {
   const H = document.documentElement, id = w.dataset.ga, cid = w.dataset.clarity || "";  // cid: Microsoft Clarity(11/3 — 파트너 줄 'M', 비면 파트너 하나 그대로)
-  const KEYS = cid ? ["p1", "p2", "g", "c"] : ["p1", "p2", "g"];
+  const fid = w.dataset.cf || "";  // fid: Cloudflare Web Analytics 비콘 토큰(12/17 — 파트너 줄 'C' · 제28조의8 제1항 제1호 별도 동의 · 쪽 HTML에는 비콘 줄이 없음)
+  const KEYS = ["p1", "p2", "g", ...(cid ? ["c"] : []), ...(fid ? ["f"] : [])];
   const box = [w.querySelector(".cz-1"), w.querySelector(".cz-2"), w.querySelector(".cz-3")];
   const live = /^(www\.)?namdongwon\.com$/.test(location.hostname) && !navigator.webdriver;
   H.classList.add("cz-js");  // 바닥글 · 처리방침의 '쿠키 설정'은 이 파일이 돌 때만 보임
@@ -21,6 +22,7 @@
   const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (x) { /* 저장소를 막은 브라우저 — 이번 방문에만 */ } };
   const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
   const okC = v => !!(cid && v && v.p1 && v.p2 && v.c);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
+  const okF = v => !!(fid && v && v.p1 === true && v.p2 === true && v.f === true);  // Cloudflare도 같음 — 옛 저장 값(f 없음)은 동의로 치지 않음
   let saved = read(), draft = {}, back = null;
   // 꼬리표 지우기(11/1 관리 화면 세션이 찾음 — GA4로 바뀌며 main.js의 GoatCounter 조건에 묶여 꺼져 있었음): 꼬리표 링크(utm_source · utm_medium · utm_campaign)를 받은 사람이
   // 주소창 주소를 다시 퍼뜨려도 같은 꼬리표로 쌓이지 않게, GA4가 이 방문을 꼬리표와 함께 받은 뒤(config의 page_location에 처음 주소) 또는 세지 않기로 한 때(거부)에 utm_*만 뺌.
@@ -62,6 +64,20 @@
     s.src = "https://www.clarity.ms/tag/" + encodeURIComponent(cid);
     document.head.appendChild(s);
   };
+  const loadF = () => {  // Cloudflare Web Analytics — 공식 꼴(beacon.min.js · type="module" · data-cf-beacon) · 동의 뒤에만 받음(쪽 HTML에 박지 않음 · 쿠키 · 기기 저장소는 쓰지 않음)
+    if (st.loadedF || !fid) return;
+    w.dataset.cfBeacon = JSON.stringify({ token: fid });  // 시험이 읽는 자리(이 맥 주소는 비콘을 받지 않음) — 이 기기 안의 값일 뿐, 보내는 것 없음
+    if (!live) return;
+    st.loadedF = true;  // 한 번만 — 페이지 이어 받기(Turbo)로 쪽이 바뀌어도 다시 받지 않음
+    const s = document.createElement("script");
+    s.type = "module";
+    s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    s.setAttribute("data-cf-beacon", JSON.stringify({ token: fid }));
+    document.head.appendChild(s);
+  };
+  const wipeF = () => {  // 동의를 거두면 새로 받지 않음 — 이미 받은 비콘은 쪽을 다시 열 때(문서 새로 읽기)부터 끊김(Cloudflare가 거두기 신호를 주지 않음)
+    delete w.dataset.cfBeacon;
+  };
   const wipeC = () => {  // 동의를 거두면 Clarity 쿠키(_clck · _clsk)를 지우고 이번 쪽의 Clarity도 거절로[출처 learn.microsoft.com/clarity/setup-and-installation/consent-mode — clarity('consent', false)]
     if (st.loadedC && window.clarity) window.clarity("consent", false);
     const host = location.hostname.replace(/^www\./, "");
@@ -94,7 +110,7 @@
 
   // 단추 짝(동의 안 함 · 동의 / 차단 · 인증) — 고른 쪽이 먹. '모든 파트너'는 파트너 모두(Google · Clarity)를 한꺼번에 — 둘이 같을 때만 그 값이 먹
   const groups = k => [...w.querySelectorAll(k === "all" ? ".cz-va .cz-rd" : `.cz-r[data-k="${k}"] .cz-rd`)];
-  const partners = () => (cid ? ["g", "c"] : ["g"]);
+  const partners = () => ["g", ...(cid ? ["c"] : []), ...(fid ? ["f"] : [])];
   const paint = () => {
     const all = partners().every(k => draft[k] === draft.g) ? draft.g : undefined;
     [...KEYS, "all"].forEach(k => groups(k).forEach(gr => gr.querySelectorAll("[role=radio]").forEach(b => {
@@ -164,6 +180,7 @@
     write(v);
     applyAnalytics(v);
     if (okC(v)) loadC(); else wipeC();
+    if (okF(v)) loadF(); else wipeF();
     close();
   };
   box[0].querySelector(".cz-x").addEventListener("click", () => decide(Object.fromEntries(KEYS.map(k => [k, false]))));  // 동의 없이 계속하기
@@ -173,7 +190,7 @@
   box[1].querySelector(".cz-vb").addEventListener("click", () => show(3));
   box[2].querySelector(".cz-bk").addEventListener("click", () => show(2));
   w.querySelectorAll(".cz-sv").forEach(b => b.addEventListener("click", () =>
-    decide({ p1: draft.p1 === true, p2: draft.p2 === true, g: draft.g !== false, ...(cid ? { c: draft.c !== false } : {}) })));  // 파트너를 고르지 않았으면 목적 고른 대로
+    decide({ p1: draft.p1 === true, p2: draft.p2 === true, g: draft.g !== false, ...(cid ? { c: draft.c !== false } : {}), ...(fid ? { f: draft.f !== false } : {}) })));  // 파트너를 고르지 않았으면 목적 고른 대로
   const shut = () => (saved ? close() : show(1));  // × · Esc — 고른 적이 없으면 첫 창으로(고야드와 같음)
   w.querySelectorAll(".cz-c").forEach(b => b.addEventListener("click", shut));
   // 11/20 동원 "상자가 아니라 다른 곳 마우스 눌러도 나갈 수 있게 … 웹사이트에 이런 비슷한 거 있으면 전부 다": 상자 바깥 바탕을 누르면 ×와 같음
@@ -186,7 +203,8 @@
   if (sk) sk.addEventListener("click", ev => { ev.preventDefault(); w.querySelector("#cz-sv3").focus(); });  // "저장"으로 건너뛰기 — 주소에 #를 남기지 않게
 
   if (okC(saved)) loadC();
-  const ask = !saved || (cid && saved.c === undefined);  // 파트너가 늘면(11/3 Clarity) 전에 고른 기기에도 한 번 다시 물음 — 동의 관리 도구(CMP)의 '파트너 목록이 바뀌면 다시 묻기' 관행
+  if (okF(saved)) loadF();
+  const ask = !saved || (cid && saved.c === undefined) || (fid && saved.f === undefined);  // 파트너가 늘면(11/3 Clarity · 12/17 Cloudflare) 전에 고른 기기에도 한 번 다시 물음 — 동의 관리 도구(CMP)의 '파트너 목록이 바뀌면 다시 묻기' 관행
   applyAnalytics(saved);  // 다시 묻는 동안에도 GA4는 전에 고른 대로
   if (ask && (live || /[?&]consent=show\b/.test(location.search)) && !document.querySelector("main.pp")) {
     const go = () => open(1);
