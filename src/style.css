@@ -2435,8 +2435,22 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
 }
 
-/* 12/17 동원 '지금 고치기' — 휴대폰 첫 화면에 '시집 보기'가 다 들어오게: 첫 칸 높이를 화면 + 시계 줄(50px)까지로 묶고, 모자라면 인물만 줄어듦(넉넉하면 전과 같음) · 키 600px 밑(가로로 눕힌 폰)은 전처럼 */
-@media (max-width:767px) and (min-height:600px){
+/* 12/18 동원 '첫 화면 사진을 크게 · V4-b' — 휴대폰(520px 이하) 첫 화면: 얼굴을 크게 가운데에 두고 이름을 사이에 끼움(nam은 머리카락 뒤 왼쪽 · dongwon은 목 뒤 오른쪽 · 이름은 인물 뒤 층 그대로)
+   402px 시안의 값을 화면 폭에 비례(--u = 폭/402)해 모든 폰 폭에서 같은 모양 · 이 칸의 높이는 사진 + 글 흐름(언어마다 소개 글이 길어도 아래로 밀림) */
+@media (max-width:520px){
+  .tk{--u:calc(100vw / 402);grid-template-areas:"w" "s" "ab" "l" "c";grid-template-rows:calc(var(--u) * 552) auto auto auto auto;padding-top:0}  /* 첫 줄 = 사진이 흐려지기 시작하는 높이까지(사진은 이 줄 밖으로 겹쳐 내려옴) → CREATIVE STUDIO가 흐려지는 사진 위에 앉음 */
+  .tk-w{grid-area:w;position:static;font-size:calc(var(--u) * 68)}
+  .tk-w span{position:absolute;display:block;white-space:nowrap}
+  .tk-w span:nth-child(1){left:var(--mpad-l);top:calc(var(--u) * 138)}
+  .tk-w span:nth-child(2){right:var(--mpad-r);top:calc(var(--u) * 240)}
+  .tk-p{grid-area:auto;position:absolute;z-index:1;left:calc(var(--u) * -17);top:calc(var(--u) * 60);justify-self:auto;margin:0;height:calc(var(--u) * 680);width:auto;max-width:none;
+        -webkit-mask-image:linear-gradient(#000 calc(var(--u) * 460),transparent calc(var(--u) * 600));mask-image:linear-gradient(#000 calc(var(--u) * 460),transparent calc(var(--u) * 600))}
+  .tk-s .s{margin-top:0;align-self:start}
+  .tk-s .ab{position:relative;z-index:1}
+}
+
+/* 12/17 동원 '지금 고치기' — 휴대폰 첫 화면에 '시집 보기'가 다 들어오게: 첫 칸 높이를 화면 + 시계 줄(50px)까지로 묶고, 모자라면 인물만 줄어듦(넉넉하면 전과 같음) · 키 600px 밑(가로로 눕힌 폰)은 전처럼 · 12/18 520px 이하는 위 새 첫 화면으로 바뀜 */
+@media (min-width:521px) and (max-width:767px) and (min-height:600px){
   .tk{display:flex;flex-direction:column;max-height:calc(100svh - var(--top) - var(--lsug,0px) + 50px)}  /* --lsug: 언어 안내 띠 높이(main.js) */
   .tk-p{flex:0 1 auto;min-height:180px;align-self:center;object-fit:contain;object-position:50% 0}
   .tk-s .s{align-self:flex-start}
