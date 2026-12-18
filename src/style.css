@@ -1090,6 +1090,7 @@ html.sr-on{overflow:hidden}
 /* 11/6 넓힘(동원 'A 사이트 결' — 점검에서 눌러도 반응 없던 FAQ 질문 줄 · 움직임 스위치 · 남기기까지): 펼침 줄(summary) · 스위치 글(label) · [role=button]도 · 남기기는 먹 반전에 더해 눌림 */
 :where(a,button,summary,label,[role=button]){transition:transform .12s cubic-bezier(.2,0,0,1),opacity .12s cubic-bezier(.2,0,0,1)}  /* 11/28 색 · 테두리 전환은 맨 끝 '툭 끊김 전수' 묶음(움직임 줄이기면 꺼짐) */
 .js :where(a,button,summary,label,[role=button]):active{transform:scale(.97);transition:none}
+.js .gp:active{transform:none}  /* 12/18 동원 '시집 카드를 누르면 기존 크기보다 작아져 · 그것을 하기 싫어' — 홈의 큰 카드 다섯(.gp)은 누름 반응 없음(눌러도 크기 그대로 · 바로 넘어감) · 작은 단추 · 링크는 그대로 */
 .js .top .logo:active{transform:none}  /* 표장(로고)은 누름 반응 없음(11/16 동원 "gnb 가장 왼쪽에 있는 거 클릭하면 뭔가 크기 작아졌다가 … 다른 사이트 보니까 없더라고" — 11/6 올림 반응 뺀 데 이어) · 휴대폰은 가운데 맞춤 그대로 */
 :is(.nf,.pp) :where(a,button):active{transform:scale(.97);transition:none}  /* 하11 — 404 · 처리방침 쪽은 main.js가 없어(.js 없음) 누름 모양이 빠졌던 것 · 아이폰은 body ontouchstart(build.py)가 있어야 :active를 그림 · a는 인라인이라 줄어듦이 안 보이는 글 링크도 있어 아래 inline-block */
 .nf .nfp a{display:inline-block}  /* .buy는 이미 inline-flex */
