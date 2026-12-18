@@ -2136,7 +2136,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if worker:
             agreement = e(gb_labels["consent"])
             more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
-            short = f'<a href="~R~privacy/" aria-label="{t("gb_privacy")} {more}">{more}</a>'
+            short = f'<a href="~R~privacy/#s3" aria-label="{t("gb_privacy")} {more}">{more}</a>'  # 12/18 동원 '자세히를 누르면 내용에 해당하는 부분으로' — 처리방침 맨 위가 아니라 ③ 국외로 옮겨지는 정보(#s3 · 여섯 언어 모두 같은 번호)
             for link in ("({privacy})", "（{privacy}）"):
                 agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
         else:
