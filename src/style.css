@@ -3982,14 +3982,14 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   #photo .mp-stage img.mp-switching:not(.is-loaded){opacity:0;transition:none}  /* 12/16 Lighthouse — 첫 사진은 소스가 준비되는 대로 · 선택을 바꿀 때만 페이드 */
   #photo .mp-stage:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
-  /* ② 조작 줄 — ← · N / 100 · → (44×44) */
+  /* ② 조작 줄 — ← · → (44×44 · 12/18 가운데 'N / 100' 숫자는 눈에서 뺌) */
   #photo .mp-ctl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:14px 0 0}
   #photo .mp-ctl button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);
                         font:400 18px/1 "ARW",var(--serif);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s,border-color .25s}
   #photo .mp-ctl button:disabled{opacity:.35;cursor:default}
   #photo .mp-ctl button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-  #photo .mp-n{margin:0;text-align:center;font:400 20px/1.3 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}
-  #photo .mp-n small{margin-left:4px;font:400 16px/1.3 var(--serif);color:var(--muted)}
+  #photo .mp-n{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}  /* 12/18 동원 '27/100 이런 숫자 빼자' — 눈에는 안 보이고 화면 읽기 프로그램만 읽음(aria-live 그대로) */
+  #photo .mp-next{grid-column:3}  /* 숫자가 줄 밖으로 나가 → → 를 오른쪽 칸에 */
 
   /* ③ 색띠 — 옆으로 밀어 고르는 줄(색 칸 44×48 · 고른 칸은 64로 솟고 아래 잉크 선) */
   #photo .xs-bar{display:flex;align-items:flex-end;gap:2px;width:auto;height:72px;min-height:0;margin:18px calc(-1 * var(--mpad-l)) 0;
