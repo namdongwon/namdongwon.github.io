@@ -2207,7 +2207,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-video::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:1;background:linear-gradient(rgba(0,0,0,.5),transparent);pointer-events:none}
 .gp-cr{position:absolute;left:12px;right:12px;top:12px;z-index:1;text-align:right;font:300 11px/1.5 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .gp-tx{position:absolute;left:20px;right:20px;bottom:16px;z-index:1;display:block}
-.gp-lab{display:flex;align-items:center;gap:8px;font:600 11px/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.gp-lab{display:none;align-items:center;gap:8px;font:600 11px/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}  /* 12/18 동원 "02 — 사진에서 —사진 빼보자" → 시안 D '번호줄 없음'(번호 · 선 · 이름 줄 통째로 뺌 · 카드 제목과 '○○ 보기'가 이미 이름을 말함) — 되살리려면 display:flex */
 .gp-lab i{width:16px;height:1px;background:currentColor;opacity:0;transition:opacity .35s ease-in-out}  /* 12/13 동원 "01 - 에서 - 는 마우스 갖다 대지 않는 한 안 보였으면" */
 .gp.on .gp-lab i,.gp:focus-visible .gp-lab i{opacity:.35}
 @media (hover:hover){.gp:hover .gp-lab i{opacity:.35}}
