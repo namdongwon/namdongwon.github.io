@@ -2275,12 +2275,11 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-more .gp-go{display:none}
   .gp-t{display:block;font:400 var(--m-15)/1.45 var(--sans);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   
-  .gp-back i{left:auto;right:28px;transform:none}
-  .gp-book .gp-tx{right:60px}
   .gp-book .gp-t{white-space:normal;text-wrap:balance}
+  .gp-book .gp-back i{height:48%;background:linear-gradient(#fff 0 12.5%,#050505 12.5% 100%)}  
   
-  .gp-rl{top:18px;transform:none}
-  .gp-rl img{width:56px;height:56px}
+  .gp-rl{inset:0;transform:none;display:block}  
+  .gp-rl img{position:absolute;left:50%;top:44%;width:auto;height:96%;transform:translate(-50%,-50%)}
   
   .gp-photo::after,.gp-video::after{background:linear-gradient(rgba(0,0,0,0) 6%,rgba(0,0,0,.64) 42%,rgba(0,0,0,.84))}
   
@@ -2289,7 +2288,20 @@ main>#me.hub{display:block;padding:0 0 64px}
 }
 
 
-@media (max-width:767px) and (min-height:600px){
+@media (max-width:520px){
+  .tk{--u:calc(100vw / 402);grid-template-areas:"w" "s" "ab" "l" "c";grid-template-rows:calc(var(--u) * 552) auto auto auto auto;padding-top:0}  
+  .tk-w{grid-area:w;position:static;font-size:calc(var(--u) * 68)}
+  .tk-w span{position:absolute;display:block;white-space:nowrap}
+  .tk-w span:nth-child(1){left:var(--mpad-l);top:calc(var(--u) * 138)}
+  .tk-w span:nth-child(2){right:var(--mpad-r);top:calc(var(--u) * 240)}
+  .tk-p{grid-area:auto;position:absolute;z-index:1;left:calc(var(--u) * -17);top:calc(var(--u) * 60);justify-self:auto;margin:0;height:calc(var(--u) * 680);width:auto;max-width:none;
+        -webkit-mask-image:linear-gradient(#000 calc(var(--u) * 460),transparent calc(var(--u) * 600));mask-image:linear-gradient(#000 calc(var(--u) * 460),transparent calc(var(--u) * 600))}
+  .tk-s .s{margin-top:0;align-self:start}
+  .tk-s .ab{position:relative;z-index:1}
+}
+
+
+@media (min-width:521px) and (max-width:767px) and (min-height:600px){
   .tk{display:flex;flex-direction:column;max-height:calc(100svh - var(--top) - var(--lsug,0px) + 50px)}  
   .tk-p{flex:0 1 auto;min-height:180px;align-self:center;object-fit:contain;object-position:50% 0}
   .tk-s .s{align-self:flex-start}
