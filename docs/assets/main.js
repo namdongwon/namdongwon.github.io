@@ -687,6 +687,16 @@
   // 창(window) · 문서(document)에 붙이는 듣기는 모두 signal로 묶어 한 번에 떼고(겹쳐 쌓이지 않게) · 도는 타이머 · 관찰자 · 그리기 고리도 함께 멈춤.
   // 요소에 붙인 듣기는 요소가 body와 함께 버려져 따로 뗄 것이 없음
   const ASSET = document.currentScript ? new URL("./", document.currentScript.src).href : "assets/";
+  // 12/18 동원 '③ 국외로… 나오면서 그라데이션 줄은 좋은데 사라질 때 너무 툭 끊겨' — 이동한 줄의 옅은 바탕(.hit)이 올 때는 1.4초에 번지는데(.hit 안의 transition)
+  // 클래스를 떼면 그 transition도 같이 사라져 툭 꺼졌음 → 뗄 때 요소에 transition을 잠깐 직접 달아 같은 1.4초로 사라지게(움직임 줄이기면 바로)
+  const flashHit = el => {
+    el.classList.add("hit");
+    setTimeout(() => {
+      const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!still) { el.style.transition = "background 1.4s ease"; setTimeout(() => { el.style.transition = ""; }, 1500); }
+      el.classList.remove("hit");
+    }, 1600);
+  };
   const boot = (via = false) => {  // via: Turbo로 갈아 끼워 연 페이지
   const AC = new AbortController(), SIG = AC.signal, IV = [], OB = [], OFF = [];
   let dead = false;
@@ -2347,7 +2357,7 @@
         if (b) { b.focus({ preventScroll: true }); b.click(); }
         return;
       }
-      if (!sec && !big) { el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1600); }
+      if (!sec && !big) flashHit(el);
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });
     };
@@ -3425,8 +3435,7 @@
         let y = Math.max(0, tocTop() - barH());
         if (at + li.offsetHeight > y + innerHeight) y = at - innerHeight / 2;
         scrollTo({ top: y, behavior: instant || calm() ? "auto" : "smooth" });
-        li.classList.add("hit");
-        setTimeout(() => li.classList.remove("hit"), 1600);
+        flashHit(li);
       };
       bxs.goRow = goRow;
       docOn("bx-goto", ev => {  // 찾기 결과 #t48 · #toc — 차례 화면 자리로(그 줄을 화면 가운데로 끌면 탭 줄 아래 한 화면이 어긋남)
@@ -3657,7 +3666,7 @@
         if (!el) return;
         ev.preventDefault();
         openReader(pm.contains(a) ? null : a, faceOf(el));
-        if (el !== pm) { el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1600); }
+        if (el !== pm) flashHit(el);
       });
       docOn("bx-goto", ev => {
         const el = want((ev.detail || "").replace(/^#/, ""));
@@ -4471,7 +4480,7 @@
     const hit = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     const fold = hit && hit.closest("details");
     if (fold && !fold.open) { fold.open = true; hit.scrollIntoView({ block: "center" }); }  // 접힌 부 안의 줄이면 펼친 뒤 그 줄로
-    if (hit && !hit.matches("section, article")) { hit.classList.add("hit"); setTimeout(() => hit.classList.remove("hit"), 1600); }
+    if (hit && !hit.matches("section, article")) flashHit(hit);
   }
 
   // 뒤로 가기로 창 닫기(10/28 사용 편의 점검 ① — 찾기 · 「탁본」 한 장 · 게시물 사진 창을 연 채 뒤로 가면 사이트를 떠났음).

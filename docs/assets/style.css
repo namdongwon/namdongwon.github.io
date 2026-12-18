@@ -1050,6 +1050,7 @@ html.sr-on{overflow:hidden}
 
 :where(a,button,summary,label,[role=button]){transition:transform .12s cubic-bezier(.2,0,0,1),opacity .12s cubic-bezier(.2,0,0,1)}  
 .js :where(a,button,summary,label,[role=button]):active{transform:scale(.97);transition:none}
+.js .gp:active{transform:none}  
 .js .top .logo:active{transform:none}  
 :is(.nf,.pp) :where(a,button):active{transform:scale(.97);transition:none}  
 .nf .nfp a{display:inline-block}  
@@ -2082,7 +2083,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-video::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:1;background:linear-gradient(rgba(0,0,0,.5),transparent);pointer-events:none}
 .gp-cr{position:absolute;left:12px;right:12px;top:12px;z-index:1;text-align:right;font:300 calc(11px * var(--fs))/1.5 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .gp-tx{position:absolute;left:20px;right:20px;bottom:16px;z-index:1;display:block}
-.gp-lab{display:flex;align-items:center;gap:8px;font:600 calc(11px * var(--fs))/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.gp-lab{display:none;align-items:center;gap:8px;font:600 calc(11px * var(--fs))/1 var(--sans);letter-spacing:.04em;font-variant-numeric:tabular-nums}  
 .gp-lab i{width:16px;height:1px;background:currentColor;opacity:0;transition:opacity .35s ease-in-out}  
 .gp.on .gp-lab i,.gp:focus-visible .gp-lab i{opacity:.35}
 @media (hover:hover){.gp:hover .gp-lab i{opacity:.35}}
@@ -2096,17 +2097,14 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp.on{flex-grow:2.9}
   .gp-tx{left:22px;right:22px;bottom:30px}
   .gp-nm{display:block;opacity:0;white-space:nowrap;transition:opacity .35s ease-in-out}
-  .gp-st{display:grid;margin-top:16px}
-  .gp-big,.gp-more{grid-area:1/1;align-self:end;transition:opacity .35s ease-in-out}
+  
+  .gp-st{display:block;margin-top:16px}
   .gp-big{font-size:clamp(17px,1.7vw,24px);white-space:nowrap}
-  .gp-more{display:block;width:min(640px,34vw);opacity:0;pointer-events:none}
+  .gp-more{display:block;max-height:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease-in-out,max-height .45s ease-in-out}
   .gp.on .gp-nm{opacity:1;transition-delay:.25s}
-  .gp.on .gp-big{opacity:0}
-  .gp.on .gp-more{opacity:1;transition-delay:.25s}
-  .gp-t{display:block;font:400 clamp(22px,1.6vw,30px)/1.5 var(--serif);word-break:keep-all;text-wrap:balance}
-  .gp-go{display:inline-block;margin-top:16px;padding-bottom:8px;border-bottom:1px solid currentColor;font:600 calc(14px * var(--fs))/1 var(--sans)}
-  .gp-go i{margin-left:8px;font-style:normal;display:inline-block;transition:transform .3s ease-in-out}
-  .gp:hover .gp-go i{transform:translateX(4px)}
+  .gp.on .gp-more{max-height:96px;opacity:1;transition-delay:.12s}
+  .gp-t{display:block;margin-top:8px;font:400 calc(17px * var(--fs))/1.5 var(--serif);word-break:keep-all;text-wrap:balance}
+  .gp-go{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
 .gp-book,.gp-rococo{background:#fff;color:#111;box-shadow:inset 0 0 0 1px var(--rule)}
@@ -2146,7 +2144,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-st{display:block;margin-top:10px}
   .gp-big,.gp-more{grid-area:auto}
   .gp-big{white-space:normal;font-size:clamp(20px,2.5vw,24px);line-height:1.2}
-  .gp-more{width:auto;opacity:1;pointer-events:auto;margin-top:8px}
+  .gp-more{width:auto;max-height:none;opacity:1;pointer-events:auto;margin-top:8px}
   .gp.on .gp-big{opacity:1}  
   .gp-go{display:none}
   .gp-t{font:400 clamp(14px,1.6vw,16px)/1.5 var(--sans);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
@@ -2474,7 +2472,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gbf .agree:active{transform:none}
 .gx .gx-fine .agree input{margin-top:2px;width:13px;height:13px;accent-color:var(--ink);flex:none;cursor:pointer}
 .gx .gx-fine .gb3-privacy{white-space:nowrap}
-.gx .gx-fine .gb3-privacy a{text-decoration:none}  
+.gx .gx-fine .gb3-privacy a,.gx .gx-fine .gb3-privacy a:hover{text-decoration:none}  
 .gx .gx-fine a{color:inherit;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .gx .gx-fine a:hover{color:var(--ink)}
 .gx .gx-fine a:focus-visible,.gx .gx-fine input:focus-visible{outline:1px solid currentColor;outline-offset:2px}
