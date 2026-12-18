@@ -2627,7 +2627,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gbf .agree:active{transform:none}
 .gx .gx-fine .agree input{margin-top:2px;width:13px;height:13px;accent-color:var(--ink);flex:none;cursor:pointer}
 .gx .gx-fine .gb3-privacy{white-space:nowrap}
-.gx .gx-fine .gb3-privacy a{text-decoration:none}  /* 12/17 동원 '자세히에 밑줄 빼' — 올리면 글자색이 진해짐(아래) */
+.gx .gx-fine .gb3-privacy a,.gx .gx-fine .gb3-privacy a:hover{text-decoration:none}  /* 12/17 동원 '자세히에 밑줄 빼' — 올리면 글자색이 진해짐(아래) · 12/18 올릴 때만 밑줄이 나오던 원인: 921번 줄 전역 규칙(main a:not([class]):hover = 우선순위 0,3,3)이 이 규칙(0,3,1)을 이김 → :hover도 함께 지정(0,4,1) */
 .gx .gx-fine a{color:inherit;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .gx .gx-fine a:hover{color:var(--ink)}
 .gx .gx-fine a:focus-visible,.gx .gx-fine input:focus-visible{outline:1px solid currentColor;outline-offset:2px}
