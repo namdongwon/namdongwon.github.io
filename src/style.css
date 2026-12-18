@@ -2221,17 +2221,14 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp.on{flex-grow:2.9}
   .gp-tx{left:22px;right:22px;bottom:30px}
   .gp-nm{display:block;opacity:0;white-space:nowrap;transition:opacity .35s ease-in-out}
-  .gp-st{display:grid;margin-top:16px}
-  .gp-big,.gp-more{grid-area:1/1;align-self:end;transition:opacity .35s ease-in-out}
+  /* 12/18 동원 "휴대폰처럼 제목 아래에 작은 글이 마우스 올림에 나오게"(시안 C) — 제목은 그대로 두고 부제(명조 17px)가 제목 아래로 부드럽게 펼쳐짐(칸 아래 붙음이라 제목이 위로 밀려 오름) · '○○ 보기 →' 줄은 뺌(칸 전체가 링크 · 이름은 화면 읽기 도구용으로만 남김) */
+  .gp-st{display:block;margin-top:16px}
   .gp-big{font-size:clamp(17px,1.7vw,24px);white-space:nowrap}
-  .gp-more{display:block;width:min(640px,34vw);opacity:0;pointer-events:none}
+  .gp-more{display:block;max-height:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease-in-out,max-height .45s ease-in-out}
   .gp.on .gp-nm{opacity:1;transition-delay:.25s}
-  .gp.on .gp-big{opacity:0}
-  .gp.on .gp-more{opacity:1;transition-delay:.25s}
-  .gp-t{display:block;font:400 clamp(22px,1.6vw,30px)/1.5 var(--serif);word-break:keep-all;text-wrap:balance}
-  .gp-go{display:inline-block;margin-top:16px;padding-bottom:8px;border-bottom:1px solid currentColor;font:600 14px/1 var(--sans)}
-  .gp-go i{margin-left:8px;font-style:normal;display:inline-block;transition:transform .3s ease-in-out}
-  .gp:hover .gp-go i{transform:translateX(4px)}
+  .gp.on .gp-more{max-height:96px;opacity:1;transition-delay:.12s}
+  .gp-t{display:block;margin-top:8px;font:400 17px/1.5 var(--serif);word-break:keep-all;text-wrap:balance}
+  .gp-go{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* 12/13 칸 채우기 1번 — 다섯 칸이 모두 가득 찬 면. 시집은 책 뒷표지 그대로(흰 바탕 · 검은 띠 · 세로선 — 어두운 화면에서도 책은 흼), 음악은 짙은 면
    12/14 동원 "A 흰 바탕" — 로코코는 흰 면(검정에선 로고의 짙은 파랑이 안 보임 · 어두운 화면에서도 흼) */
@@ -2273,7 +2270,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-st{display:block;margin-top:10px}
   .gp-big,.gp-more{grid-area:auto}
   .gp-big{white-space:normal;font-size:clamp(20px,2.5vw,24px);line-height:1.2}
-  .gp-more{width:auto;opacity:1;pointer-events:auto;margin-top:8px}
+  .gp-more{width:auto;max-height:none;opacity:1;pointer-events:auto;margin-top:8px}
   .gp.on .gp-big{opacity:1}  /* 눌러 초점이 가면 .on이 붙어 이름이 사라지던 것(마우스용 겹침 교체)을 막음 */
   .gp-go{display:none}
   .gp-t{font:400 clamp(14px,1.6vw,16px)/1.5 var(--sans);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
