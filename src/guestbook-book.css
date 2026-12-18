@@ -243,6 +243,9 @@ body.gb3-reading .fog { opacity:0!important; }
 .gb3-anchor { position:absolute; inset:0 auto auto 0; }
 .gb3-initial { grid-column:1/-1; align-self:center; text-align:center; margin:0; color:#4c4c4c; }
 .gb3-initial button { display:block; margin:12px auto 0; padding:0 12px; border:1px solid #929292; background:#fafafa; border-radius:4px; }
+.gb3-gate p { max-width:32em; margin:0 auto; line-height:1.7; font-size:.92em; }
+.gb3-gate a { text-decoration:underline; text-underline-offset:2px; }
+.gb3-gate button { min-height:36px; }
 .gb3-hidden { text-align:center; margin:0; padding:12px; color:#444; font:400 14px/1.45 var(--sans); }
 .gb3-challenge:empty { display:none; }
 .gb3-challenge { max-width:100%; min-width:0; }

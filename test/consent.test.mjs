@@ -30,9 +30,10 @@ class Target {
   focus() {}
 }
 
-function consentPanel() {
+function consentPanel(cf = "") {
   const panel = new Target();
   panel.dataset.ga = id;
+  if (cf) panel.dataset.cf = cf;
   const buttons = new Map();
   const button = selector => {
     if (!buttons.has(selector)) buttons.set(selector, new Target());
@@ -59,7 +60,7 @@ function consentPanel() {
   return { panel, button, enableGoogle, disableGoogle };
 }
 
-function page(storage = new Map()) {
+function page(storage = new Map(), cf = "") {
   const document = new Target();
   const window = new Target();
   const scripts = [];
@@ -70,13 +71,13 @@ function page(storage = new Map()) {
   document.cookie = "";
   document.contains = () => false;
   document.querySelector = () => null;
-  document.createElement = () => ({});
+  document.createElement = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
   document.head = { appendChild: script => scripts.push(script) };
   const localStorage = {
     getItem: name => storage.get(name) ?? null,
     setItem: (name, value) => storage.set(name, value),
   };
-  let consent = consentPanel();
+  let consent = consentPanel(cf);
   document.getElementById = () => consent.panel;
   window.dataLayer = [];
   runInNewContext(source, {
@@ -102,13 +103,14 @@ function page(storage = new Map()) {
   };
   const renderPage = replacePanel => {
     document.emit("turbo:before-render");
-    if (replacePanel) consent = consentPanel();
+    if (replacePanel) consent = consentPanel(cf);
     document.emit("turbo:render");
   };
   return {
     commands, events, updates, scripts, chooseGoogle, sendEvents, renderPage,
     grant: () => consent.button(".cz-yes").emit("click"),
     isTagDisabled: () => window[disableFlag] === true,
+    cfScripts: () => scripts.filter(s => /cloudflareinsights/.test(s.src || "")),
     notifyStorage: () => window.emit("storage", { key, storageArea: localStorage }),
     restorePage: () => window.emit("pageshow", { persisted: true }),
   };
@@ -180,4 +182,31 @@ test("a storage change or restored page refreshes the active tag's consent", () 
   assert.equal(site.isTagDisabled(), true);
   site.sendEvents();
   assert.deepEqual(site.events(), eventNames);
+});
+
+// 12/17 Cloudflare Web Analytics 비콘(파트너 f) — 동의(p1 · p2 · f)가 있을 때만 beacon.min.js를 붙임 · 쪽에는 비콘 줄이 없음
+const cfToken = "0123456789abcdef0123456789abcdef";
+const cfAllow = JSON.stringify({ p1: true, p2: true, g: true, f: true });
+const cfNo = JSON.stringify({ p1: true, p2: true, g: true, f: false });
+const cfOld = JSON.stringify({ p1: true, p2: true, g: true });  // Cloudflare를 더하기 전에 고른 기기 — f 없음
+
+test("cloudflare beacon is added only after consent and only once", () => {
+  const none = page(new Map(), cfToken);
+  assert.equal(none.cfScripts().length, 0, "no beacon before any choice");
+  none.grant();
+  const [s] = none.cfScripts();
+  assert.equal(none.cfScripts().length, 1);
+  assert.equal(s.type, "module");
+  assert.equal(s.src, "https://static.cloudflareinsights.com/beacon.min.js");
+  assert.equal(s.attrs["data-cf-beacon"], JSON.stringify({ token: cfToken }));
+  none.renderPage(false);
+  none.renderPage(true);
+  assert.equal(none.cfScripts().length, 1, "Turbo navigation must not add a second beacon");
+});
+
+test("cloudflare beacon is skipped when refused, when f is missing, or when no token is configured", () => {
+  assert.equal(page(new Map([[key, cfNo]]), cfToken).cfScripts().length, 0);
+  assert.equal(page(new Map([[key, cfOld]]), cfToken).cfScripts().length, 0, "old stored value is not Cloudflare consent");
+  assert.equal(page(new Map([[key, cfAllow]])).cfScripts().length, 0, "no token, no beacon");
+  assert.equal(page(new Map([[key, cfAllow]]), cfToken).cfScripts().length, 1, "stored consent loads it on return");
 });
