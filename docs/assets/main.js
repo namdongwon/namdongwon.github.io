@@ -632,7 +632,7 @@
     });
     on(get("gb3-confirm"), "click", async event => {
       if (!confirmation) return;
-      const { kind, post } = confirmation, control = event.currentTarget;
+      const { kind, post } = confirmation, mine = confirmation, control = event.currentTarget;  // mine: 12/18 요청 중 Esc로 닫고 다른 글 창을 열어도 이 요청이 새 창을 닫지 않게
       const description = get("gb3-dialog-description");
       const cancel = get("gb3-cancel");
       control.disabled = cancel.disabled = true;
@@ -648,7 +648,12 @@
           removed.add(post.id);
           posts = posts.filter(entry => entry.id !== post.id);
           if (!posts.length && readState !== "ready") load();
-          else rebuild({ id: anchor() });
+          else {
+            // 12/18 지운 글이 보던 쪽 첫 칸이면 anchor()가 지운 글을 가리켜 맨 끝 쪽으로 튀었음 → 지운 글을 뺀 가장 가까운 글(뒤쪽 먼저, 없으면 앞쪽)을 기준으로
+            const keep = anchor() !== post.id ? anchor()
+              : [...slots.slice(index), ...slots.slice(0, index).reverse()].map(slot => slot?.post?.id).find(id => id && id !== post.id);
+            rebuild({ id: keep });
+          }
           done = strings.deleteOk;
         } else {
           await request(path + "/report", "POST");
@@ -656,13 +661,18 @@
           render();
           done = strings.reportOk;
         }
-        confirmation = null;
-        if (dialog.open) dialog.close();
-        object.focus({ preventScroll: true });
+        if (confirmation === mine) {
+          confirmation = null;
+          if (dialog.open) dialog.close();
+        }
+        if (!dialog.open) object.focus({ preventScroll: true });
         status.textContent = done;  // 읽어 주기용
         notify(done, "published", 2600);  // 팝업이 닫힌 뒤에 — 열려 있으면 팝업 뒤에 가려짐
       } catch {
-        if (!signal.aborted) description.textContent = strings.failed;
+        if (!signal.aborted) {
+          if (confirmation === mine && dialog.open) description.textContent = strings.failed;
+          else notify(strings.failed, "alert", 4200);  // 창을 이미 닫았거나 다른 글 창이 열려 있으면 토스트로
+        }
       } finally {
         control.disabled = cancel.disabled = false;
       }

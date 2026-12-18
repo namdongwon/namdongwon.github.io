@@ -149,6 +149,7 @@
   // 11/21 페이지 이어 받기(Turbo — 소개 ↔ 시집): body가 통째로 바뀌므로 점 · 말풍선을 새 body로 옮겨 둠(점이 끊기지 않고 그 자리에 그대로) — 새 페이지를 받지 않으니 화살표도 안 나옴
   document.addEventListener("turbo:before-render", (e) => {
     hideTip(); unink(); fld = null;
+    if (dot) dot.classList.remove("tx");  // 12/18 글 칸 위에서 쪽을 넘기면 fld만 비워 I빔(tx)이 굳던 것 — 다음 움직임에서 다시 정함
     const nb = e.detail && e.detail.newBody;
     if (!nb) return;
     if (dot) nb.appendChild(dot);
