@@ -930,12 +930,16 @@ MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListene
 PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
 # · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
 TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
+# 12/18 처리방침 점검 제안 2(동원 '2번만 진행' — 기준/처리방침 정리 제안 목록): 안 쓰는 곳은 허용하지 않음 — Clarity(*.clarity.ms · c.bing.com)는 analytics.clarity를 켠 때만,
+# 구글 폼(docs.google.com — connect · form-action)은 방명록 Worker가 없어 구글 폼으로 받는 쪽일 때만. main()이 켜짐을 CSP_CFG에 적음
+CSP_CFG = {"clarity": False, "gform": False}
 CSP_HOSTS = {
-    "script": "https://www.googletagmanager.com https://*.clarity.ms https://static.cloudflareinsights.com https://www.youtube.com",
-    "connect": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.clarity.ms https://cloudflareinsights.com https://docs.google.com",
-    "img": "https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://*.clarity.ms https://c.bing.com",
+    "script": "https://www.googletagmanager.com https://static.cloudflareinsights.com https://www.youtube.com",
+    "connect": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://cloudflareinsights.com",
+    "img": "https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com",
     "frame": "https://www.youtube-nocookie.com https://www.youtube.com",
 }
+CSP_CLARITY = {"script": " https://*.clarity.ms", "connect": " https://*.clarity.ms", "img": " https://*.clarity.ms https://c.bing.com"}
 
 
 def csp_hashes(h):
@@ -959,9 +963,11 @@ def csp_meta(h, join=False, worker=None):
     s = " ".join(sorted(scripts)) + ((" 'unsafe-hashes' " + " ".join(sorted(hands))) if hands else "")
     challenge = f" {TURNSTILE_ORIGIN}" if worker else ""
     api = f" {worker[0]}" if worker else ""
-    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}{challenge}; style-src 'self' 'unsafe-inline'; "
-           f"img-src 'self' data: blob: {CSP_HOSTS['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{api}{challenge}; "
-           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com")
+    cl = CSP_CLARITY if CSP_CFG["clarity"] else {"script": "", "connect": "", "img": ""}
+    gf = " https://docs.google.com" if (CSP_CFG["gform"] and not worker) else ""
+    pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}{cl['script']}{challenge}; style-src 'self' 'unsafe-inline'; "
+           f"img-src 'self' data: blob: {CSP_HOSTS['img']}{cl['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{cl['connect']}{gf}{api}{challenge}; "
+           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'{gf}")
     return f'<meta http-equiv="Content-Security-Policy" content="{pol}">'
 
 
@@ -3632,6 +3638,7 @@ def main():
     print_build_tools()
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
     worker = guestbook_worker(site)
+    CSP_CFG["clarity"], CSP_CFG["gform"] = bool(clarity(site)), bool(gform(site))  # 12/18 보안 허용 목록(CSP)에 켜진 서비스만(csp_meta가 읽음)
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
