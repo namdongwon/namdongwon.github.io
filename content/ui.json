@@ -3654,12 +3654,12 @@
     "fr": "Application web « Rococo » en attente de lancement"
   },
   "tl_learned": {
-    "ko": "혼자 배운 것",
-    "en": "Self-taught",
-    "ja": "独学で学んだこと",
-    "ru": "Самостоятельное изучение",
-    "es": "Estudios por mi cuenta",
-    "fr": "Appris en autodidacte"
+    "ko": "배운 것",
+    "en": "Studies",
+    "ja": "学んだこと",
+    "ru": "Изучено",
+    "es": "Estudios",
+    "fr": "Études"
   },
   "tl_made": {
     "ko": "낸 것 · 만든 것",

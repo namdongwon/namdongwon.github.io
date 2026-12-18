@@ -1993,6 +1993,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .hi{text-align:center;padding:calc(64px * 2) 20px 0}
 .hub .hi .label{justify-content:center;margin-top:0;letter-spacing:.12em;color:var(--faint)}
 .hub .hi .label::after{display:none}
+.hub .hi .label{visibility:hidden}  /* 12/18 동원 "소개 빼는 시안"(B 제자리 유지) — 맨 위 작은 '소개' 글씨는 안 보임 · 자리는 그대로 둬 About Me 높이는 전과 같음 · 되살리려면 이 줄을 지움 */
 .hub .hi .h2{margin-top:22px}
 .hub .hi .bio{max-width:30em;margin:30px auto 0;font-family:var(--serif);font-size:16.5px;line-height:1.9;word-break:keep-all;color:var(--ink)}
 .hflow{position:relative}
