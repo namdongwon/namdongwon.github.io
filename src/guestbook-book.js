@@ -110,9 +110,8 @@
     const local = mine(), added = new Map(), removed = new Set(), reported = new Set();
     let posts = [], slots = [], index = 0, cursor = null;
     let submitting = false;
-    // 12/17 동원 '열 때 연결 막기'(처리방침 L1): 책을 열어도 동의 전에는 Cloudflare로 아무 요청도 가지 않음 — 읽기 동의(단추)를 누른 뒤에만 글을 불러옴.
-    // 동의는 이 쪽을 다시 열 때까지(메모리) 기억 · 기기 저장소에는 적지 않음 · 글을 보내면(보내기 동의) 같은 받는 곳이라 그 뒤부터는 바로 불러옴
-    let reading = false, readState = window.__gbReadOk ? "loading" : "gate", pending = null, confirmation = null, gesture = null, skipTap = false;
+    // 12/19 동원 '안내 칸(동의하고 글 보기) 굳이 있어야 하나' → 없앰: 책을 열면 글을 바로 불러옴(처리방침 ③ — 글을 볼 때 접속 정보가 Cloudflare Workers로 처리 · 동의는 글을 남길 때 체크칸 하나). 12/17 L1(열 때 연결 막기)을 되돌린 것
+    let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
     let refitAfterSubmit = false;
     const shownPart = new Map(), segmentCache = new Map();
     const effects = () => !motion.matches && document.documentElement.dataset.motion !== "reduce";
@@ -284,20 +283,6 @@
       render();
     }
     function render() {
-      if (readState === "gate" && !posts.length) {
-        const pane = create("div", "gb3-initial gb3-gate");
-        const text = create("p", "");
-        const [head, tail = ""] = strings.gate.split(/[(（]\{privacy\}[)）]/);
-        text.append(head);
-        const link = document.querySelector(".gb3-privacy a");  // 쓰기 칸의 동의 문장에 있는 '자세히' 링크를 그대로 빌림
-        if (link) text.append("(", link.cloneNode(true), ")");
-        text.append(tail);
-        pane.append(text, button(strings.gateButton, () => { window.__gbReadOk = true; load(); }));
-        sheets.replaceChildren(pane);
-        sheets.setAttribute("aria-busy", "false");  // 12/18 안내 칸은 기다리는 중이 아님 — 첫 HTML의 true가 남아 화면 읽기 프로그램이 안내 · 단추를 건너뛸 수 있었음(글을 불러오면 load()가 다시 true)
-        nav.hidden = true;
-        return;
-      }
       if (readState !== "ready" && !posts.length) {
         const pane = create("div", "gb3-initial");
         pane.append(create("p", "", readState === "loading" ? strings.loading : strings.loadFailed));
@@ -591,8 +576,6 @@
         rebuild({ latestPage: true });
         status.textContent = saved ? "" : strings.storage;  // 읽어 주기용(화면엔 토스트) · 성공 말은 토스트 한 곳만
         scrollToBook();
-        window.__gbReadOk = true;  // 글을 보낼 때 이미 같은 받는 곳(Cloudflare)으로의 전송에 동의하셨으므로 나머지 글도 이어서 불러옴
-        if (readState === "gate") load();
         if (saved) hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게
         else notify(strings.storage, "alert", 4200);
       } catch (error) {
@@ -702,7 +685,6 @@
     on(motion, "change", () => { if (!effects()) settle(); });
     signal.addEventListener("abort", () => { clearTimeout(pending); }, { once: true });
     document.fonts?.ready.then(() => reflow(true));
-    if (readState === "gate") render();
-    else load();
+    load();
   };
 })();
