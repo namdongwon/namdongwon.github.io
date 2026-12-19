@@ -714,7 +714,6 @@
     const mmEl = document.getElementById("mm");
     if (mmEl) {
       const xs = [];
-      let cur = null;
       mnu.querySelectorAll("li").forEach(li => {
         const a = li.querySelector("a[data-pg]"), k = a && a.dataset.pg;
         const row = a && mmEl.querySelector(`.mm-in[data-pg="${k}"] .mm-row`), mk = a && head.querySelector(`.mmk[data-mk="${k}"]`);
@@ -734,11 +733,9 @@
           box.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false");
         };
         xs.push(set);
-        if (a.getAttribute("aria-current") === "page") cur = set;
         b.addEventListener("click", () => { const on = box.hidden; xs.forEach(f => f(false)); set(on); });
       });
-      // 메뉴를 열면 지금 페이지 칸이 펼쳐진 채(11/18 동원 UX 다음 시안 ① 'A 펼쳐진 채 열림 (권장)' — 기준/브랜드 시안/UX다음넷시안_v1: '시집 뒷면'까지 두 번 → 한 번)
-      if (cur) mb.addEventListener("click", () => { if (!mnu.hidden) { xs.forEach(f => f(false)); cur(true); } });
+      // 12/19 동원 '시집 누른 다음에 이거 열리게 하지 말고 오른쪽 화살표 누를 때만 열리게' — 메뉴를 열 때 지금 페이지 칸을 펼쳐 두던 것(11/18 'A 펼쳐진 채 열림')을 뺌: 칸은 이름 옆 화살표를 눌렀을 때만 펼침
       mnu.addEventListener("click", ev => {
         const a = ev.target.closest(".mx a[href]");
         if (a && a.pathname === location.pathname && a.hash) menu(false);
