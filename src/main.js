@@ -1243,6 +1243,8 @@
     view.addEventListener("pointerdown", e => { ptype = e.pointerType; }, true);
     view.addEventListener("click", e => {
       if (e.detail && zm.z <= 1 && !e.target.closest("img,video,button,a")) { shut(); return; }  // 11/20 동원 "다른 곳 마우스 눌러도 나갈 수 있게 … 비슷한 거 있으면 전부 다" — 사진 밖 빈 바탕을 누르면 닫힘(사진을 누르면 지금처럼 단추 · 글 숨김)
+      // 12/20 동원 "클릭하면 2배 · 한 번 더 클릭하면 원래대로"(컴퓨터 사진 확대 — 차이 15) — 마우스로 사진을 누르면 그 자리로 2배 · 커진 동안 마우스를 움직이면 그쪽이 보임 · 다시 누르면 원래대로(단추 · 글도 돌아옴)
+      if (ptype === "mouse" && e.detail && e.target.closest("img")) { const was = zm.z > 1; zoomAt(e.clientX, e.clientY, 2); if (was) pv.classList.remove("bare"); return; }
       if (ptype !== "touch" || !e.detail) { pv.classList.toggle("bare"); return; }
       if (tapT && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { clearTimeout(tapT); tapT = 0; zoomAt(e.clientX, e.clientY); return; }
       tapX = e.clientX; tapY = e.clientY;
@@ -1303,16 +1305,21 @@
       return true;
     };
     const zReset = () => { if (zm.img) { zm.z = 1; zDraw(); zm.img = null; } };
-    const zoomAt = (cx, cy) => {
+    const zoomAt = (cx, cy, k = 2.5) => {
       if (zm.z > 1) { zReset(); return; }
       if (!zStart()) return;
       const px = cx - zm.r.left, py = cy - zm.r.top;
       if (px < 0 || py < 0 || px > zm.r.width || py > zm.r.height) { zm.img = null; return; }  // 사진 밖 빈자리 두 번 톡은 그대로 둠
-      zm.z = 2.5; zm.x = px * (1 - zm.z); zm.y = py * (1 - zm.z);
+      zm.z = k; zm.x = px * (1 - zm.z); zm.y = py * (1 - zm.z);
       pv.classList.add("bare");
       zDraw();
     };
     const tp = (t, r) => [t.clientX - r.left, t.clientY - r.top];
+    view.addEventListener("pointermove", e => {  // 12/20 마우스로 커진 사진 — 커서가 있는 곳이 사진의 그 자리(누른 자리와 같은 식)
+      if (e.pointerType !== "mouse" || zm.z <= 1 || !zm.img || zm.g) return;
+      zm.x = (e.clientX - zm.r.left) * (1 - zm.z); zm.y = (e.clientY - zm.r.top) * (1 - zm.z);
+      zDraw();
+    });
     view.addEventListener("touchstart", e => {
       if (e.touches.length === 2 && zStart()) {
         const [a, b] = [...e.touches].map(t => tp(t, zm.r));
