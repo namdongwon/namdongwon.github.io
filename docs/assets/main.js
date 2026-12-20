@@ -1783,11 +1783,31 @@
     const upd = () => {
       const k = Math.min(n, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) + 1);
       cnt.textContent = `${k} / ${n}`;
-      if (prev) { prev.setAttribute("aria-disabled", k <= 1); next.setAttribute("aria-disabled", k >= n); }
+      if (prev) { prev.setAttribute("aria-disabled", k <= 1 && cur <= 0); next.setAttribute("aria-disabled", k >= n && cur >= posts.length - 1); }  // 12/21 디버깅 20 — 게시물 끝 장에서도 이웃 게시물이 있으면 켜 둠(첫 · 마지막 게시물에서만 꺼짐)
       [...dots.children].forEach((d, j) => d.classList.toggle("on", j === k - 1));
       place();
     };
-    const step = d => view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    // 12/21 디버깅 20 — 사진 창에서 이전 · 다음 사진으로 넘기기(지금 게시물 100개가 모두 한 장이라 1 / 1에서 막혀 있었음):
+    // 게시물 안 장이 남았으면 전처럼 옆으로 넘기고, 게시물의 끝 장이면 이웃 게시물의 첫(뒤로 가면 마지막) 장을 엶 · 바뀌는 0.3초 동안 사진 · 글이 흐려졌다 돌아옴(툭 끊김 0)
+    let hopT = 0;
+    const hop = d => {
+      const j = cur + d, b = document.querySelector(`#photo .pop[data-i="${j}"]`);
+      if (!b || !posts[j] || hopT) return;
+      const keep = document.activeElement === prev || document.activeElement === next ? document.activeElement : null;
+      pv.classList.add("hop");
+      hopT = setTimeout(() => {
+        hopT = 0;
+        if (zm.z > 1) zReset();  // 확대해 둔 채 넘기면 이웃 사진은 처음 크기로
+        open(j, b, d > 0 ? 0 : posts[j].length - 1);
+        if (keep) keep.focus({ preventScroll: true });
+        setTimeout(() => pv.classList.remove("hop"), reduce ? 0 : 160);
+      }, reduce ? 0 : 150);
+    };
+    const step = d => {
+      const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
+      if ((d > 0 && k >= n - 1) || (d < 0 && k <= 0)) { hop(d); return; }
+      view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    };
     const pin = () => { fit(); place(); };  // 사진이 온 뒤 · 창이 보인 뒤 · 화면 크기가 바뀐 뒤
     addEventListener("resize", pin);
     pv.addEventListener("transitionend", e => { if (e.target === pv && e.propertyName === "transform") pin(); });  // 11/23 열림(커지며 0.22초)이 다 끝난 때 한 번 더 — 타이머(360ms)가 늦게 돌면 열리는 중 잰 자리(넘김 단추가 위로 치우침)가 남았음
@@ -1839,6 +1859,7 @@
           const cur = lk.querySelector(".ok-c");
           if (on && !cur) lk.append(okEl()); else if (!on && cur) cur.remove();  // 동원 "종이 비행기는 계속 있는 게 좋지" — 비행기는 그대로, 체크는 글자 뒤
         };
+        let rt = 0;  // 12/21 — 두 번 누르면 첫 번째 2초가 먼저 끝나 두 번째 '복사했습니다'를 일찍 지우던 것(디버깅 13): 새로 누를 때마다 옛 2초를 거둠
         lk.addEventListener("click", async ev => {
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
@@ -1847,7 +1868,8 @@
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
-          setTimeout(() => { done(false); say(uiText("pv_link", "링크 복사")); }, 2000);
+          clearTimeout(rt);
+          rt = setTimeout(() => { done(false); say(uiText("pv_link", "링크 복사")); }, 2000);
         });
         return lk;
       };
@@ -1934,6 +1956,8 @@
     view.addEventListener("pointerdown", e => { ptype = e.pointerType; }, true);
     view.addEventListener("click", e => {
       if (e.detail && zm.z <= 1 && !e.target.closest("img,video,button,a")) { shut(); return; }  // 11/20 동원 "다른 곳 마우스 눌러도 나갈 수 있게 … 비슷한 거 있으면 전부 다" — 사진 밖 빈 바탕을 누르면 닫힘(사진을 누르면 지금처럼 단추 · 글 숨김)
+      // 12/20 동원 "클릭하면 2배 · 한 번 더 클릭하면 원래대로"(컴퓨터 사진 확대 — 차이 15) — 마우스로 사진을 누르면 그 자리로 2배 · 커진 동안 마우스를 움직이면 그쪽이 보임 · 다시 누르면 원래대로(단추 · 글도 돌아옴)
+      if (ptype === "mouse" && e.detail && e.target.closest("img")) { const was = zm.z > 1; zoomAt(e.clientX, e.clientY, 2); if (was) pv.classList.remove("bare"); return; }
       if (ptype !== "touch" || !e.detail) { pv.classList.toggle("bare"); return; }
       if (tapT && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { clearTimeout(tapT); tapT = 0; zoomAt(e.clientX, e.clientY); return; }
       tapX = e.clientX; tapY = e.clientY;
@@ -1994,16 +2018,21 @@
       return true;
     };
     const zReset = () => { if (zm.img) { zm.z = 1; zDraw(); zm.img = null; } };
-    const zoomAt = (cx, cy) => {
+    const zoomAt = (cx, cy, k = 2.5) => {
       if (zm.z > 1) { zReset(); return; }
       if (!zStart()) return;
       const px = cx - zm.r.left, py = cy - zm.r.top;
       if (px < 0 || py < 0 || px > zm.r.width || py > zm.r.height) { zm.img = null; return; }  // 사진 밖 빈자리 두 번 톡은 그대로 둠
-      zm.z = 2.5; zm.x = px * (1 - zm.z); zm.y = py * (1 - zm.z);
+      zm.z = k; zm.x = px * (1 - zm.z); zm.y = py * (1 - zm.z);
       pv.classList.add("bare");
       zDraw();
     };
     const tp = (t, r) => [t.clientX - r.left, t.clientY - r.top];
+    view.addEventListener("pointermove", e => {  // 12/20 마우스로 커진 사진 — 커서가 있는 곳이 사진의 그 자리(누른 자리와 같은 식)
+      if (e.pointerType !== "mouse" || zm.z <= 1 || !zm.img || zm.g) return;
+      zm.x = (e.clientX - zm.r.left) * (1 - zm.z); zm.y = (e.clientY - zm.r.top) * (1 - zm.z);
+      zDraw();
+    });
     view.addEventListener("touchstart", e => {
       if (e.touches.length === 2 && zStart()) {
         const [a, b] = [...e.touches].map(t => tp(t, zm.r));
@@ -2447,280 +2476,6 @@
     });
   }
 
-  // 「탁본」 한 장 — 시를 길게 누르면(2.2초) 검은 먹 종이가 올라오고 흰 글자로 전문이 한 줄씩 찍힘. 그 전에 떼면 되돌아감.
-  // 안내 문구를 누르면(키보드·화면 읽기 프로그램도) 바로 열림 · Esc나 '닫기'로 닫음 · '동작 줄이기'면 움직임 없이 바로
-  const poemBox = document.querySelector(".poem"), hint = document.querySelector(".hint"), sheet = document.querySelector(".sheet");
-  if (poemBox && hint && sheet) {
-    const lines = [...sheet.querySelectorAll(".sp .ln")];
-    const keep = sheet.querySelector(".keep"), close = sheet.querySelector(".close"), kb = sheet.querySelector(".kb");
-    const touch = document.createElement("i");
-    touch.className = "touch";
-    touch.setAttribute("aria-hidden", "true");
-    document.body.append(touch);
-    // viaKey: 키보드로 열었을 때만 닫은 뒤 커서를 안내로 돌려놓음(손가락·마우스로 열었으면 테두리가 남지 않게)
-    let p = 0, pressing = false, auto = false, open = false, ticking = false, last = 0, back = hint, img = null, viaKey = false;
-    // 진행의 앞 35%는 종이가 올라오고, 뒤 65%는 행이 차례로 찍힘
-    const apply = q => {
-      const s = Math.min(1, q / 0.35), e = 1 - Math.pow(1 - s, 3);
-      sheet.style.transform = `translateY(${(1 - e) * 102}%)`;
-      const n = q <= 0.35 ? 0 : Math.ceil((q - 0.35) / 0.65 * lines.length);
-      lines.forEach((l, i) => l.classList.toggle("on", i < n));
-    };
-    // 다 열린 동안 종이 밖은 inert — Tab이 검은 종이 뒤 링크로 새지 않게(10/25 마지막 점검 ⑥). 닫기 시작할 때 먼저 풀어 포커스를 안내로 돌려놓을 수 있게
-    const rest = on => [...document.body.children].forEach(el => { if (el !== sheet && el.tagName !== "SCRIPT") el.inert = on; });
-    // 한 장에 맞춤(10/28 동원 'A 한 장에 맞춤' — 낮은 화면(375×667 · 사파리 548)에서 다 찍힌 뒤 첫 행이 제목 밑에 가려지던 것): 다 찍힌 모습(끝 두 줄까지)으로 재어
-    // 종이가 화면보다 길면 연 사이 → 행간 → 글자(11px 바닥) → 위아래 여백(.tight) → 연 사이 한 번 더, 한 단씩 줄임. 그래도 넘치면 다 찍힌 뒤 맨 아래 대신 첫 행이 보이는 맨 위 그대로
-    const sp = sheet.querySelector(".sp"), stanzas = [...sp.querySelectorAll("p")].slice(1);
-    const gap = v => stanzas.forEach(x => { x.style.marginTop = v; });
-    const FIT = [() => gap("1.2em"), () => gap(".8em"), () => { sp.style.lineHeight = "1.5"; }, () => { sp.style.fontSize = "11px"; }, () => sheet.classList.add("tight"), () => gap(".6em")];
-    let fitOver = 0;
-    const unfit = () => { gap(""); sp.style.lineHeight = sp.style.fontSize = ""; sheet.classList.remove("tight"); };
-    const fit = () => {
-      unfit();
-      const was = sheet.classList.contains("done");
-      sheet.classList.add("done");  // 끝 두 줄이 나온 높이로 잼 — 같은 순간에 되돌려 그려지지 않음
-      const over = () => sheet.scrollHeight - sheet.clientHeight;
-      for (const step of FIT) { if (over() <= 0) break; step(); }
-      fitOver = over();
-      if (!was) sheet.classList.remove("done");
-    };
-    let shutT = 0;  // 닫는 0.72초 타이머 — 그 사이에 다시 열면 먼저 마저 닫음(늦게 온 타이머가 새 종이를 숨겨 쪽이 inert로 굳었음, 12/14)
-    const gone = () => { clearTimeout(shutT); shutT = 0; sheet.style.transition = ""; hide(); };
-    const show = () => { if (shutT) gone(); sheet.hidden = false; H.style.overflow = "hidden"; fit(); };
-    addEventListener("resize", () => { if (!sheet.hidden) fit(); }, { passive: true });  // 돌리거나 주소창이 접히면 다시 맞춤
-    const hide = () => {
-      sheet.hidden = true;
-      unfit();
-      H.style.overflow = "";
-      rest(false);
-      sheet.classList.remove("done");
-      lines.forEach(l => l.classList.remove("on"));
-      p = 0;
-      keep.hidden = false;  // 다음에 열면 다시 '간직하기'부터
-      if (kb) kb.hidden = true;
-      sheet.scrollTop = 0;
-      sheet.classList.remove("sc");
-    };
-    // 시가 위에 붙은 제목 밑으로 지나가는 동안만 제목 아래 그림자(10/27 숨 재기 6)
-    sheet.addEventListener("scroll", () => sheet.classList.toggle("sc", sheet.scrollTop > 2), { passive: true });
-    // 뜬 날(10/27 동원 'B 주소 줄 오른쪽' — 레퍼런스 제안 ④): 간직하는 그림의 주소 줄 오른쪽에 이 기기의 오늘 날짜(2026. 11. 1. 뜸 · Taken November 1, 2026)를 그려 넣음.
-    // 자리는 build.py make_takbon의 주소 줄과 같은 기준선(1080×1920에서 오른쪽 끝 1010 · 기준선 1789) · 글꼴은 시집 이름 줄과 같은 고딕 300 · 27px · 회색. 그리기에 실패하면 날짜 없는 그림. 이름 · 정보는 받지 않음
-    const dated = async () => {
-      const plain = () => fetch(ASSET + "img/takbon.jpg").then(r => r.blob()).catch(() => null);
-      try {
-        const bmp = await createImageBitmap(await (await fetch(ASSET + "img/takbon.jpg")).blob());
-        const sans = H.lang === "ja" ? "JGO, PTD" : H.lang === "ru" ? "RGO, PTD" : "PTD";  // 러시아어판(11/6)은 키릴 판 먼저  // 일본어판(11/1)은 Pretendard JP 판 먼저
-        await document.fonts.load(`300 27px ${sans}`);
-        const c = document.createElement("canvas");
-        c.width = bmp.width;
-        c.height = bmp.height;
-        const g = c.getContext("2d");
-        g.drawImage(bmp, 0, 0);
-        const now = new Date();
-        const d = H.lang === "en" ? now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-          : H.lang === "ja" ? now.toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" })  // 2026年11月1日(일본어판 날짜 꼴)
-          : H.lang === "ru" ? now.toLocaleDateString("ru-RU", { year: "numeric", month: "long", day: "numeric" })  // 1 ноября 2026 г.(11/6)
-          : H.lang === "es" ? now.toLocaleDateString("es-ES", { year: "numeric", month: "long", day: "numeric" })  // 1 de noviembre de 2026(11/10)
-          : H.lang === "fr" ? now.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })  // 1 novembre 2026(11/10)
-          : `${now.getFullYear()}. ${now.getMonth() + 1}. ${now.getDate()}.`;
-        g.font = `300 27px ${sans}, -apple-system, sans-serif`;
-        g.fillStyle = "#626262";
-        g.textAlign = "right";
-        g.textBaseline = "alphabetic";
-        g.fillText(uiText("kept_on", "{d} 뜸", { d }), 1010, 1789);
-        return (await new Promise(r => c.toBlob(r, "image/jpeg", 0.9))) || plain();
-      } catch {
-        return plain();
-      }
-    };
-    // 끝 두 줄(인사 · 다리)이나 교보 단추로 아래 줄이 높아져 종이가 화면보다 길어지면 맨 아래로 — 시의 끝 줄이 아래 줄에 덮이지 않게(10/27 끝 화면 A)
-    const toEnd = () => { if (sheet.scrollHeight > sheet.clientHeight + 1) sheet.scrollTo({ top: sheet.scrollHeight, behavior: reduce ? "auto" : "smooth" }); };
-    const finish = () => {
-      open = true;
-      auto = false;
-      apply(1);
-      sheet.classList.add("done");
-      rest(true);
-      // '간직하기'를 누르는 순간 바로 건넬 수 있게 그림을 미리 만들어 둠(휴대폰 공유 창은 누른 직후에만 열림) — 뜬 날을 그린 그림
-      img = img || dated();
-      fit();  // 글꼴이 늦게 와 높이가 바뀌었을 수도 있어 한 번 더(같은 값이면 그대로)
-      if (fitOver <= 0) toEnd();  // 한 장에 들어가면 그대로 · 맞춰도 넘치면 맨 위(첫 행이 보이게 — 10/28 A)
-      close.focus({ preventScroll: true });
-    };
-    const loop = () => {
-      const now = performance.now(), dt = (now - last) / 1000;
-      last = now;
-      if (!open) p = Math.max(0, Math.min(1, p + (pressing || auto ? dt / (auto ? 0.9 : 1.9) : -dt / 0.6)));
-      apply(p);
-      if (p >= 1 && !open) finish();
-      if (!open && (pressing || auto || p > 0)) requestAnimationFrame(loop);
-      else {
-        ticking = false;
-        if (!open && p === 0) hide();
-      }
-    };
-    const run = () => { if (!ticking) { ticking = true; last = performance.now(); requestAnimationFrame(loop); } };
-    let hold = 0, x0 = 0, y0 = 0;
-    poemBox.addEventListener("pointerdown", ev => {
-      if (open || (ev.pointerType === "mouse" && ev.button !== 0) || ev.target.closest(".end, a, button")) return;  // 12/8 읽기 판 끝 면 · 단추는 빼고
-      pressing = true;
-      viaKey = false;
-      back = hint;
-      x0 = ev.clientX;
-      y0 = ev.clientY;
-      touch.style.left = x0 + "px";
-      touch.style.top = y0 + "px";
-      touch.classList.add("on");
-      clearTimeout(hold);
-      hold = setTimeout(() => {
-        if (!pressing) return;
-        poemBox.classList.add("pressing");
-        show();
-        if (reduce) { p = 1; finish(); } else run();
-      }, 300);
-    });
-    const up = () => {
-      clearTimeout(hold);
-      if (!pressing) return;
-      pressing = false;
-      touch.classList.remove("on");
-      poemBox.classList.remove("pressing");
-      if (p > 0 || ticking) run();
-    };
-    addEventListener("pointerup", up);
-    addEventListener("pointercancel", up);
-    addEventListener("pointermove", ev => { if (pressing && !open && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) up(); }, { passive: true });
-    poemBox.addEventListener("contextmenu", ev => { if (pressing) ev.preventDefault(); });
-    hint.addEventListener("click", ev => {
-      if (open) return;
-      viaKey = ev.detail === 0;  // 키보드(Enter·Space)로 누르면 0
-      back = hint;
-      show();
-      rest(true);  // 여는 0.9초 동안에도 종이 뒤로 Tab이 새지 않게(10/27 숨 재기 5) — 길게 누르는 길은 손가락이 닿아 있는 동안 inert가 터치를 끊을 수 있어 다 열린 뒤 그대로
-      if (reduce) { p = 1; finish(); } else { auto = true; run(); }
-    });
-    const shut = () => {
-      if (!open) return;
-      open = false;
-      rest(false);
-      sheet.classList.remove("done");
-      if (reduce) hide();
-      else {
-        sheet.style.transition = "transform .7s cubic-bezier(.65,0,.35,1)";
-        sheet.style.transform = "translateY(102%)";
-        shutT = setTimeout(gone, 720);
-      }
-      if (viaKey) back.focus();
-      else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    };
-    close.addEventListener("click", shut);
-    addEventListener("keydown", ev => { if (ev.key === "Escape") { if (open) viaKey = true; shut(); } });
-    // 2차 ④ 맨 위에서 아래로 끌면 시트가 손을 따라 내려가고 120px 넘으면 닫힘, 덜 끌면 제자리(11/4 동원 'A 끌면 닫힘' — 갤러리UX열_v1 14 · 사진 보기와 같은 손짓 · drasa.uk 곡선)
-    // 시를 내려 읽는 스크롤과 부딪치지 않게: 시트가 맨 위일 때 아래로 당기는 것만 — 터치 이벤트로 받아 그때만 스크롤을 막음
-    let sy0 = null, sdy = 0;
-    sheet.addEventListener("touchstart", e => { sy0 = open && sheet.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; sdy = 0; }, { passive: true });
-    sheet.addEventListener("touchmove", e => {
-      if (sy0 == null) return;
-      sdy = e.touches[0].clientY - sy0;
-      if (sdy <= 0) { if (sdy < -8) sy0 = null; return; }  // 위로 쓸면 시 읽기 스크롤
-      e.preventDefault();
-      sheet.style.transition = "none";
-      sheet.style.transform = `translateY(${sdy}px)`;
-    }, { passive: false });
-    const sEnd = () => {
-      if (sy0 == null) return;
-      sy0 = null;
-      if (sdy > 120) { shut(); return; }
-      if (sdy > 0) {
-        sheet.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)";
-        sheet.style.transform = "translateY(0%)";  // 열 때 자리(898줄과 같은 값) — 빈 값이면 CSS 기본 102%로 내려가 버림
-        setTimeout(() => { sheet.style.transition = ""; }, 320);
-      }
-    };
-    sheet.addEventListener("touchend", sEnd);
-    sheet.addEventListener("touchcancel", sEnd);
-    // 간직한 뒤(10/27 끝 화면 A) — '간직하기' 자리를 교보 단추로(나가는 길은 사기 · 닫기 둘). 포커스가 간직하기에 있었으면 교보 단추로 옮김
-    const kept = () => {
-      if (!kb || !open) return;
-      const had = document.activeElement === keep;
-      keep.hidden = true;
-      kb.hidden = false;
-      fit();  // 교보 단추로 아래 줄이 높아지면 다시 맞춤(10/28 A)
-      if (fitOver <= 0) toEnd();
-      if (had) kb.focus({ preventScroll: true });
-    };
-    // 간직하기 — 손가락 기기는 공유 창(사진 저장·인스타로 보내기), 마우스 기기나 공유가 안 되면 그림 파일 내려받기(10/27 숨 재기 7 — 맥 Chrome · Safari도 공유 창을 먼저 띄웠음).
-    // 손가락 기기는 CSS의 길게 누르기와 같은 기준(hover:none). 공유 창을 닫기만 했으면(AbortError) '간직하기' 그대로
-    const touchOnly = matchMedia("(hover: none)");
-    const inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|Line\/|; wv\)/i.test(navigator.userAgent);  // 앱 안 브라우저(인스타그램 · 카카오톡 등)는 내려받기가 조용히 막혀 저장 없이 끝났음(10/28 사용 편의 점검 ②)
-    keep.addEventListener("click", async () => {
-      const name = uiText("file", "남동원_탁본.jpg");
-      const blob = img ? await img : null;
-      if (blob && navigator.canShare && touchOnly.matches) {
-        const file = new File([blob], name, { type: "image/jpeg" });
-        if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: uiText("share", "「탁본」 — 남동원") });
-            gaShare("web_share", "image", "takbon");
-            kept();
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-          }
-        }
-      }
-      const url = blob ? URL.createObjectURL(blob) : ASSET + "img/takbon.jpg";  // 뜬 날을 그린 그림, 못 만들었으면 원래 그림
-      if (inApp) {  // 그림을 종이 위에 띄우고 한 줄 — 길게 눌러 사진에 저장(교보 단추는 그 아래 그대로)
-        let fig = sheet.querySelector(".kimg");
-        if (!fig) {
-          fig = document.createElement("figure");
-          fig.className = "kimg";
-          fig.append(document.createElement("figcaption"), document.createElement("img"));  // 안내가 먼저 — 읽고 나서 그림을 길게 누름
-          sheet.querySelector(".sf").before(fig);  // 시 바로 아래 — 아래 줄(.sf)은 가로 칸이라 그 안이면 그림이 눌림
-        }
-        const im = fig.querySelector("img");
-        im.src = url;
-        im.alt = uiText("keep_alt", "뜬 「탁본」 한 장");
-        fig.querySelector("figcaption").textContent = uiText("keep_hold", "그림을 길게 눌러 사진에 저장하세요");
-        kept();
-        // 그림을 다 불러온 뒤 제목 바로 아래로 — 그 전에 맞추면 그림 높이가 0이라 아래 단추 줄 뒤에 가려졌음
-        const show = () => { const st = sheet.querySelector(".st").getBoundingClientRect().bottom - sheet.getBoundingClientRect().top; sheet.scrollTo({ top: Math.max(0, fig.offsetTop - st - 16), behavior: reduce ? "auto" : "smooth" }); };
-        if (im.complete && im.naturalWidth) requestAnimationFrame(show); else im.addEventListener("load", show, { once: true });
-        return;
-      }
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      gaShare("download", "image", "takbon");
-      if (blob) setTimeout(() => URL.revokeObjectURL(url), 10000);
-      kept();
-    });
-  }
-
-  // 시를 복사하면 출처가 따라붙게(11/6 동원 'A 출처 따라붙음' — Apple Books 결): 「탁본」에서 세 줄 이상 고를 때만 끝에 빈 줄 + 출처 한 줄(build.py data-cite)
-  // 한두 줄 · 다른 칸은 고른 그대로(짧은 인용까지 고치면 '멋대로 바꿨다'가 됨)
-  const poemEl = document.querySelector(".poem[data-cite]");
-  if (poemEl) poemEl.addEventListener("copy", ev => {
-    const sel = getSelection(), txt = sel ? sel.toString() : "";
-    if (!ev.clipboardData || txt.split("\n").filter(l => l.trim()).length < 3) return;
-    ev.clipboardData.setData("text/plain", txt.replace(/\s+$/, "") + "\n\n" + poemEl.dataset.cite);
-    ev.preventDefault();
-  });
-
-  // GA4 poem_read(11/7 관리 화면 이벤트 사전 — 동원 '넣기'): 시집 쪽 「탁본」 마지막 줄이 화면에 들어오면 쪽 보기마다 한 번 · 그 쪽 언어판 · 보내기는 consent.js(동의한 방문만)
-  const lastLn = [...document.querySelectorAll(".poem .ln")].pop();
-  if (lastLn && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => {
-      if (!es.some(e => e.isIntersecting)) return;
-      io.disconnect();
-      document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "poem_read", lang: H.lang } }));
-    });
-    io.observe(lastLn);
-  }
-
   // 언어 안내 띠(11/6 동원 "이런 섬세한 ux" → 목업 언어안내시안_v1 → "A 헤더 아래 띠 (권장)"): 기기 언어(navigator.languages — 사는 곳이 아니라 기기에 정한 말)가
   // 이 쪽과 다른 판이면 그 사람의 말로 한 줄 · 자동으로 옮기지 않음(Google 다국어 지침) · 이 기기에서 한 번만(보인 순간 표시 — 닫거나 넘어가면 다시 안 뜸) · 서버로 보내는 것 없음
   // 글은 '안내받는 사람의 말'이라 쪽의 ui 글이 아닌 여기 넷 — 우리 판에 없는 말(독일어 등)이면 한국어판에서만 영어판을 안내
@@ -3060,13 +2815,6 @@
         };
       }
     }
-    // 보내는 동안: 칸이 56px 동그라미로 줄고 가는 원이 한 바퀴 그려진 뒤 사라짐(1.25초) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 바로
-    const fold = () => {
-      if (!gxPill) return Promise.resolve();
-      gxPill.classList.add("sending"); gbf.classList.remove("op"); gbTa.readOnly = true; gbTa.blur();
-      return new Promise(r => gxLater(r, 1250));
-    };
-    const unfold = () => { if (!gxPill) return; gxPill.classList.remove("sending"); gbTa.readOnly = false; gxOpen(); };
     // 11/18 빈 글 안내(동원 버튼 "A 글 칸 아래 한 줄 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑥ · GOV.UK 오류 메시지 꼴): 브라우저 기본 말풍선(브라우저 말 · 회색) 대신
     // 글 칸 바로 아래 그 판의 말 한 줄 · 칸 밑줄 먹 · 초점은 글 칸 · 화면 읽기는 role=alert. 빈칸만 친 글도 막음(required는 빈칸을 글로 봄). 스크립트가 없으면 required 그대로
     // 11/18 ⌘+Enter(맥 밖은 Ctrl+Enter)로 남기기(동원 버튼 "방명록 ⌘+Enter로 남기기 (권장)" — GitHub · Slack · Gmail 댓글 칸 꼴) · 한글을 짜는 중의 Enter는 건너뜀 · 빈 글이면 남기기가 꺼져 있음(E)
@@ -3079,78 +2827,7 @@
       gbTa.setAttribute("aria-describedby", [gbTa.getAttribute("aria-describedby"), "gb-err"].filter(Boolean).join(" "));
       gbTa.addEventListener("input", () => { if (!gbErr.hidden && gbTa.value.trim()) { gbErr.hidden = true; gbTa.removeAttribute("aria-invalid"); } });
     }
-    const showGuestbookOutcome = requested => {
-      const message = requested
-        ? uiText("gb_requested", "전송을 요청했어요. 도착 여부는 확인할 수 없어요")
-        : uiText("gb_ok", "글을 보냈어요.");
-      gbf.reset();
-      gbSend.disabled = true;
-      gbMsg.textContent = gbPromise;
-      if (!gx || !gxDone) { done(gbf, false, message, gbPromise); return; }
-      gx.dataset.sent = "1";
-      gxWords(gxDone, [message]);
-      if (gxSent) gxSent();
-      gxDone.focus({ preventScroll: true });
-    };
-    let submitting = false;
-    const usesGoogleForm = gbf.dataset.kind === "gform";
-    gbf.addEventListener("submit", async ev => {
-      ev.preventDefault();
-      if (gbWorker || submitting || gxPill?.classList.contains("sending")) return;
-      if (gbTa && !gbTa.value.trim()) {
-        gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
-        gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
-        return;
-      }
-      // 국외 이전 별도 동의(11/18 밤 · build.py .gba) — 안 고르면 그 칸 아래 한 줄 + 칸으로 초점(글은 그대로)
-      const gbX = gbf.querySelector(".gba input");
-      if (gbX && !gbX.checked) {
-        let xe = gbf.querySelector(".gba-err");
-        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbMsg.after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
-        xe.textContent = uiText("gb_xfer_msg", "보내려면 국외 이전에 동의해 주세요."); xe.hidden = false; gbX.setAttribute("aria-invalid", "true"); gbX.focus();
-        return;
-      }
-      const sentTxt = gbTa ? gbTa.value : "";  // 11/18 '보낸 글' 칸에 쓸 글(reset 전에 잡아 둠)
-      // 시험 서버(staging.* · *.pages.dev)에서는 보내지 않음 — 시험 글이 진짜 받은 글에 섞이지 않게
-      if (/^staging\.|\.pages\.dev$/.test(location.hostname)) { gbMsg.textContent = uiText("gb_staging", "스테이징 서버라 보내지 않았습니다 — 운영 사이트에서만 보내집니다."); return; }
-      if (usesGoogleForm && navigator.onLine === false) {
-        gbMsg.textContent = uiText("gb_offline", "인터넷에 연결되지 않아 글을 보내지 못했어요.");
-        return;
-      }
-      submitting = true;
-      gbMsg.textContent = uiText("sending", "보내는 중…");
-      gbSend.disabled = true;
-      const folded = fold();
-      try {
-        if (usesGoogleForm) {
-          // Google Forms에서는 응답을 읽을 수 없어 접수 여부를 확인할 수 없어요.
-          const fd = new FormData(gbf), hp = gbf.querySelector(".hp");
-          if (!(hp && hp.value)) {
-            const body = new URLSearchParams();
-            [...gbf.querySelectorAll("input[name^='entry.'], textarea[name^='entry.']")].forEach(x => body.append(x.name, fd.get(x.name) || ""));
-            await fetch(gbf.dataset.endpoint, { method: "POST", mode: "no-cors", body });
-            gbMine.add(sentTxt, true);
-          }
-          await folded;
-          showGuestbookOutcome(true);
-          return;
-        }
-        const r = await fetch(gbf.dataset.endpoint, { method: "POST", body: new FormData(gbf), headers: { Accept: "application/json" } });
-        await folded;
-        if (r.ok) { gbMine.add(sentTxt, false); showGuestbookOutcome(false); return; }
-        unfold();
-        gbMsg.textContent = r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.") : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
-      } catch {
-        await folded;
-        unfold();
-        gbMsg.textContent = usesGoogleForm
-          ? uiText("gb_unconfirmed", "도착 여부를 확인하지 못했어요. 쓰신 글은 그대로 있어요.")
-          : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
-      } finally {
-        submitting = false;
-      }
-      gbSend.disabled = !(gbTa && gbTa.value.trim());
-    });
+    // 12/20 옛 방명록 폼 보내기(구글 폼 · formspree · 국외 이전 동의 안내)를 지움 — 구글 폼은 12/17에 응답 받기를 껐고 새 방명록(Worker)은 guestbook-book.js가 보냄
   }
 
   // 11/18 방명록 '내가 남긴 글'(동원 버튼 "B 기다림 줄 + 내 글 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/④): 보낸 글은 이 기기에만(localStorage gb-mine · 서버로 안 보냄)
@@ -3467,225 +3144,6 @@
         if (document.readyState === "complete") again(); else addEventListener("load", again, { once: true });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
       }
-    }
-
-    // ③ 「탁본」 펼쳐 읽기 — 같은 .poem · .ln을 면(한 연)으로 감싸 넘김(길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 링크는 그대로)
-    const pm = document.getElementById("poem"), box = pm && pm.querySelector(".poem"), pr = pm && pm.querySelector(":scope > .r");
-    const readRow = toc && toc.querySelector(".bx-read");
-    if (pm && box && pr) {
-      const mk = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
-      const h2 = pr.querySelector(".h2"), hint = pr.querySelector(".hint"), title = h2 ? h2.textContent.trim() : "";
-      pm.classList.add("bx-rd");
-      pm.setAttribute("role", "dialog");
-      pm.setAttribute("aria-modal", "true");
-      pm.inert = true;
-      const top = mk("div", "rd-top"), tt = mk("p", "rd-t");
-      if (h2) tt.append(h2);
-      tt.append(mk("span", "", pm.dataset.pages || ""));
-      const x = mk("button", "x");
-      x.type = "button";
-      x.append(mk("span", "", uiText("bx_close", "닫기")), mk("i"));
-      x.lastChild.setAttribute("aria-hidden", "true");
-      top.append(tt);
-      if (hint) top.append(hint);
-      top.append(x);
-      const body = mk("div", "rd-body"), rr = mk("aside", "rd-rail"), vt = mk("span", "rd-vt", ((document.getElementById("bx-bt") || {}).innerText || "").replace(/\s+/g, " ").trim());  // 줄바꿈(<br>)은 빈칸으로
-      vt.setAttribute("aria-hidden", "true");
-      const ticks = mk("ol", "ticks"), stage = mk("div", "stage");
-      rr.append(vt, ticks);
-      // 면 — 연(p) 하나가 한 면 · 첫 면엔 '3부의 첫 편' + 큰 제목 · 마지막은 끝 면(두 문장 · 사기 · 차례로 · 각주 · 읽은 사람의 한 줄 · 쪽)
-      const sts = [...box.children].filter(n => n.tagName === "P");
-      const faces = sts.map((p, k) => {
-        const f = mk("div", "face"), fc = mk("p", "fc", `(${k + 1})`);
-        fc.setAttribute("aria-hidden", "true");
-        f.dataset.k = k;
-        f.setAttribute("role", "group");
-        f.setAttribute("aria-label", uiText("bx_stn", "{n}연", { n: k + 1 }));
-        box.insertBefore(f, p);
-        f.append(fc);
-        let n0 = 0;
-        if (k === 0) {
-          const fk = mk("p", "fk", pm.dataset.first || ""), fh = mk("p", "fh", title);
-          fh.setAttribute("aria-hidden", "true");
-          f.append(fk, fh);
-          n0 = 0;
-        }
-        f.append(p);
-        p.classList.add("st");
-        p.querySelectorAll(".ln").forEach((ln, i) => ln.style.setProperty("--i", i + n0));
-        return f;
-      });
-      const end = mk("div", "face end");
-      end.dataset.k = faces.length;
-      end.setAttribute("role", "group");
-      end.setAttribute("aria-label", uiText("bx_end", "끝"));
-      const efc = mk("p", "fc", "(+)");
-      efc.setAttribute("aria-hidden", "true");
-      end.append(efc, mk("p", "en1", pm.dataset.end1 || ""), mk("p", "en2", pm.dataset.end2 || ""));
-      if (pm.dataset.buyUrl) {
-        const a = mk("a", "cta");
-        a.href = pm.dataset.buyUrl; a.target = "_blank"; a.rel = "noopener";
-        a.setAttribute("data-ga-click", pm.dataset.gaEnd || "책장에 꽂기-읽기끝");  // 판 꼬리(-ja …)는 빌드가 다른 교보 단추와 같은 규칙으로
-        const ar = mk("span", "ar", "↗"); ar.setAttribute("aria-hidden", "true");
-        const cts = mk("span", "cts", pm.dataset.where || ""); cts.append(ar);
-        a.append(mk("span", "ctl", pm.dataset.buy || ""), cts);
-        end.append(a);
-      }
-      const back = mk("button", "back", uiText("bx_back", "차례로 돌아가기"));
-      back.type = "button";
-      end.append(back);
-      pr.querySelectorAll(":scope > .pnotes, :scope > .rdl, :scope > .pgno").forEach(n => end.append(n));
-      box.append(end);
-      faces.push(end);
-      stage.append(box);
-      body.append(rr, stage);
-      const bot = mk("div", "rd-bot"), rc = mk("p", "rc"), rb = mk("b"), of = mk("span", "of", `/ ${String(sts.length).padStart(2, "0")}`);
-      const pre = mk("span", "", uiText("bx_st", "연") + " ");
-      rc.append(pre, rb, " ", of);
-      const bar = mk("div", "bar"), bi = mk("i");
-      bar.setAttribute("aria-hidden", "true");
-      bar.append(bi);
-      const nav = mk("div", "nav"), prev = mk("button", "", "←"), next = mk("button", "", "→");
-      prev.type = next.type = "button";
-      prev.setAttribute("aria-label", uiText("bx_prev", "앞 면"));
-      next.setAttribute("aria-label", uiText("bx_next", "다음 면"));
-      nav.append(prev, next);
-      bot.append(rc, bar, nav);
-      pr.prepend(top);
-      pr.append(body, bot);
-      const tk = faces.map((f, k) => {
-        const li = mk("li"), b = mk("button");
-        b.type = "button";
-        b.setAttribute("aria-label", k < sts.length ? uiText("bx_stn", "{n}연", { n: k + 1 }) : uiText("bx_end", "끝"));
-        if (k === sts.length) b.classList.add("tk-end");
-        li.append(b); ticks.append(li);
-        return b;
-      });
-      const NF = faces.length;
-      let k = 0, from = null, isOpen = false;
-      const faceX = i => faces[i].offsetLeft;
-      const show = (i, instant) => {
-        k = clamp(i, 0, NF - 1);
-        stage.scrollLeft = stage.scrollTop = pm.scrollTop = pr.scrollTop = 0;  // 깊은 링크로 줄이 화면에 끌려와도 면 자리는 넘김이 정함
-        if (instant) box.style.transition = "none";
-        box.style.transform = `translate3d(${-faceX(k)}px,0,0)`;
-        if (instant) { void box.offsetWidth; box.style.transition = ""; }
-        faces.forEach((f, j) => { f.classList.toggle("on", j === k); f.inert = j !== k; });
-        tk.forEach((b, j) => { b.classList.toggle("on", j === k); if (j === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-        rb.textContent = k < sts.length ? String(k + 1).padStart(2, "0") : uiText("bx_end", "끝");
-        pre.hidden = of.hidden = k >= sts.length;  // 끝 면은 '끝'만
-        bar.style.setProperty("--f", ((k + 1) / NF).toFixed(4));
-        prev.disabled = k === 0;
-        next.disabled = k === NF - 1;
-      };
-      const rectInset = el => {
-        const r = el.getBoundingClientRect();
-        if (!r.width || r.bottom < 0 || r.top > innerHeight) return "inset(45% 45% 45% 45%)";
-        return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
-      };
-      let tmr = 0;
-      const openReader = (el, at) => {
-        clearTimeout(tmr);
-        from = el && el.getBoundingClientRect && el.getBoundingClientRect().width ? el : readRow;
-        const was = isOpen;
-        isOpen = true;
-        pm.inert = false;
-        pm.classList.add("bx-on");
-        H.classList.add("bx-lock");
-        if (!was) { faces.forEach(f => f.classList.remove("on")); show(at || 0, true); } else show(at || 0);
-        if (was) return;
-        if (calm()) { pm.classList.add("bx-in"); x.focus({ preventScroll: true }); return; }
-        pm.style.transition = "none";
-        pm.style.clipPath = rectInset(from || pm);
-        void pm.offsetWidth;
-        pm.style.transition = "clip-path .8s cubic-bezier(.76,0,.24,1)";
-        pm.style.clipPath = "inset(0px 0px 0px 0px)";
-        requestAnimationFrame(() => pm.classList.add("bx-in"));
-        tmr = setTimeout(() => { if (!dead) x.focus({ preventScroll: true }); }, 820);
-      };
-      const closeReader = () => {
-        if (!isOpen) return;
-        isOpen = false;
-        clearTimeout(tmr);
-        pm.classList.remove("bx-in");
-        const done = () => {
-          pm.classList.remove("bx-on");
-          pm.inert = true;
-          H.classList.remove("bx-lock");
-          pm.style.clipPath = pm.style.transition = "";
-          if (from && from.focus) from.focus({ preventScroll: true });
-        };
-        if (calm()) { done(); return; }
-        pm.style.transition = "clip-path .7s cubic-bezier(.76,0,.24,1) .12s";
-        pm.style.clipPath = rectInset(from || readRow || pm);
-        tmr = setTimeout(() => { if (!dead) done(); }, 840);
-      };
-      bxs.openReader = openReader;
-      x.addEventListener("click", closeReader);
-      back.addEventListener("click", () => { closeReader(); });
-      prev.addEventListener("click", () => show(k - 1));
-      next.addEventListener("click", () => show(k + 1));
-      tk.forEach((b, j) => b.addEventListener("click", () => show(j)));
-      docOn("keydown", ev => {
-        if (!isOpen || ev.defaultPrevented) return;
-        const sh = document.querySelector(".sheet");
-        if (sh && !sh.hidden) return;  // 탁본 한 장이 열려 있으면 그쪽 몫
-        if (ev.key === "Escape") { ev.preventDefault(); closeReader(); }
-        else if (ev.key === "ArrowRight" && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) { ev.preventDefault(); show(k + 1); }
-        else if (ev.key === "ArrowLeft" && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) { ev.preventDefault(); show(k - 1); }
-      });
-      // 끌어 넘김 — 손가락 · 펜만(마우스로 끌면 글을 고름 — 세 줄 복사 출처) · 50px 넘으면 넘김 · 끝에서는 저항 0.3 · 짧게 톡 누르면 오른쪽 반 = 다음, 왼쪽 반 = 앞(줄 밖에서)
-      let px = null, dx = 0, t0 = 0;
-      stage.addEventListener("pointerdown", ev => {
-        if (ev.target.closest("a, button") || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-        px = ev.clientX; dx = 0; t0 = performance.now();
-      });
-      stage.addEventListener("pointermove", ev => {
-        if (px === null || ev.pointerType === "mouse") return;
-        dx = ev.clientX - px;
-        if (Math.abs(dx) < 8) return;
-        stage.classList.add("drag");
-        const edge = (k === 0 && dx > 0) || (k === NF - 1 && dx < 0);
-        box.style.transform = `translate3d(${(-faceX(k) + dx * (edge ? .3 : 1)).toFixed(1)}px,0,0)`;
-      }, { passive: true });
-      const up = ev => {
-        if (px === null) return;
-        const quick = performance.now() - t0 < 280, drag = stage.classList.contains("drag");
-        stage.classList.remove("drag");
-        px = null;
-        if (drag && Math.abs(dx) > 50) show(k + (dx < 0 ? 1 : -1));
-        else if (!drag && quick && Math.abs(dx) < 6 && !ev.target.closest(".ln, a, button") && !(getSelection() && String(getSelection()))) {
-          const r = stage.getBoundingClientRect();
-          show(k + (ev.clientX - r.left > r.width / 2 ? 1 : -1));
-        } else show(k);
-      };
-      stage.addEventListener("pointerup", up);
-      stage.addEventListener("pointercancel", up);
-      addEventListener("resize", () => { if (isOpen) show(k, true); }, { passive: true });
-      // 여는 길 — 차례 「탁본」 줄 · 첫 화면 '시 「탁본」 읽기' · 탭 줄 · 메뉴 · 찾기(#l9 · #poem · 각주 #pn1) · 깊은 링크
-      const faceOf = el => { const f = el && el.closest(".face"); return f ? faces.indexOf(f) : 0; };
-      const want = id => { const el = id && document.getElementById(id); return el && (el === pm || pm.contains(el)) ? el : null; };
-      docOn("click", ev => {
-        const a = ev.target.closest && ev.target.closest('a[href*="#"]');
-        if (!a || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-        const u = new URL(a.href, location.href);
-        if (u.pathname !== location.pathname) return;
-        const el = want(decodeURIComponent(u.hash.slice(1)));
-        if (!el) return;
-        ev.preventDefault();
-        openReader(pm.contains(a) ? null : a, faceOf(el));
-        if (el !== pm) flashHit(el);
-      });
-      docOn("bx-goto", ev => {
-        const el = want((ev.detail || "").replace(/^#/, ""));
-        if (el) { ev.preventDefault(); openReader(null, faceOf(el)); }
-        else {
-          const row = document.getElementById((ev.detail || "").replace(/^#/, ""));
-          if (row && row.closest(".bx-part") && bxs.goRow) { ev.preventDefault(); bxs.goRow(row); }
-        }
-      });
-      const h1 = want(decodeURIComponent(location.hash.slice(1)));
-      if (h1) setTimeout(() => { if (!dead) openReader(null, faceOf(h1)); }, 60);
     }
 
     // ④ 사기 — 화면에 22% 들어오면 맞물림
@@ -4499,9 +3957,14 @@
     if (!el || !btn) return;
     const isOpen = () => (by === "class" ? el.classList.contains("open") : !el.hidden);
     let mine = false, popping = false;
+    // 12/20 디버깅 12 — 창을 연 채 새로 고치면 창은 닫히는데 기록 칸만 남아 뒤로 가기 한 번이 헛돎(Turbo가 로드 때 칸의 state를 바꿔 {layer}로는 못 알아봄)
+    // → 창이 쌓은 칸은 탭 저장소에 적어 두고, 새로 고침으로 열렸는데 창이 닫혀 있으면 그 칸을 한 칸 걷음. 창이 닫히면 적은 것을 지움
+    const LK = "ndw-layer", ls = { get: () => { try { return sessionStorage.getItem(LK); } catch (e) { return null; } }, set: v => { try { v ? sessionStorage.setItem(LK, v) : sessionStorage.removeItem(LK); } catch (e) { /* 저장소 막힘 */ } } };
+    const nav0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (ls.get() === w && !isOpen()) { ls.set(null); if (nav0 && nav0.type === "reload") history.back(); }
     new MutationObserver(() => {
-      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
-      else if (!isOpen() && mine) { mine = false; if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
+      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); ls.set(w); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
+      else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
     }).observe(el, { attributes: true, attributeFilter: [by] });
     addEventListener("popstate", () => {
       setTimeout(() => { history.scrollRestoration = "auto"; }, 0);  // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
@@ -4553,57 +4016,6 @@
     };
     addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(upd); } }, { passive: true });
     addEventListener("resize", () => { geo = null; upd(); }, { passive: true });
-    upd();
-  }
-
-  // ③ 「탁본」 칠(← '끌어서 하이라이트 커서') — 마우스로 끌어 고른 낱말이 손을 떼면 칠로 남음(고르는 동안의 선택 색 · 먹 바탕 + 흰 글과 같은 꼴). 복사는 그대로 · 칠한 낱말을 한 번 누르면 지움
-  //   길게 누르기(탁본 한 장)는 8px 넘게 움직이면 풀리는 지금 규칙이라 겹치지 않음 · 낱말은 띄어쓰기 단위로 감쌈(행 id · 글은 그대로 — 찾기 · 깊은 링크 #l9 그대로)
-  const verse = document.querySelector(".poem");
-  if (verse && fine) {
-    verse.querySelectorAll(".ln, .le").forEach(ln => {
-      if (ln.children.length) return;  // 안에 다른 칸(기울임 등)이 있으면 그대로
-      const parts = ln.textContent.split(/(\s+)/);
-      ln.textContent = "";
-      parts.forEach(w => {
-        if (!w) return;
-        if (/^\s+$/.test(w)) { ln.append(w); return; }
-        const s = document.createElement("span");
-        s.className = "w";
-        s.textContent = w;
-        ln.append(s);
-      });
-    });
-    let down = null;
-    verse.addEventListener("mousedown", ev => { if (ev.button === 0) down = [ev.clientX, ev.clientY]; });
-    addEventListener("mouseup", ev => {
-      if (!down) return;
-      const far = Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6, sel = getSelection();
-      down = null;
-      if (!far) {
-        const w = ev.target.closest && ev.target.closest(".poem .w.ink");
-        if (w && sel.isCollapsed) w.classList.remove("ink");
-        return;
-      }
-      if (sel.isCollapsed || !verse.contains(sel.anchorNode)) return;
-      verse.querySelectorAll(".w").forEach(w => { if (sel.containsNode(w, true)) w.classList.add("ink"); });
-    });
-  }
-
-  // ④ 「탁본」 읽기 진행(← '읽은 만큼 차오르는 진행 바') — 시 칸이 화면 위 30% 선을 지나는 동안 맨 위 띠 바로 아래 먹 줄이 차오름(모든 기기)
-  const poemSec = document.querySelector("#poem");
-  if (poemSec && !poemSec.classList.contains("bx-rd")) {  // 12/8 시집 A+D — 읽기 판(.bx-rd)이면 판 아래 진행 막대가 맡음
-    const bar = document.createElement("i");
-    bar.className = "rbar";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
-    let pend = false;
-    const upd = () => {
-      pend = false;
-      const r = poemSec.getBoundingClientRect(), y = innerHeight * .3;
-      bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (y - r.top) / Math.max(1, r.height - y))).toFixed(4)})`;
-      bar.classList.toggle("on", r.top < y && r.bottom > 0);
-    };
-    addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(upd); } }, { passive: true });
     upd();
   }
 
@@ -4699,7 +4111,7 @@
         });
       };
       tick();
-      setTimeout(() => { tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);
+      setTimeout(() => { if (dead) return; tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);  // 12/21 — 첫 1분 안에 페이지를 떠났어도 이 타이머가 새로 걸려 떠난 화면의 시계를 돌리던 것(디버깅 13)
     }
   }
 
@@ -5466,6 +4878,8 @@
     if ("mediaSession" in navigator) try {
       navigator.mediaSession.setActionHandler("nexttrack", () => k + 1 < rows.length && play(k + 1));
       navigator.mediaSession.setActionHandler("previoustrack", () => k > 0 && play(k - 1));
+      // 12/21 디버깅 13 — 음악 페이지를 떠나면 미디어 키(다음 곡 · 이전 곡) 처리도 거둠(안 거두면 떠난 재생기가 키에 깨어 다른 페이지에서 소리가 시작될 수 있음) · 소리도 멈춤
+      OFF.push(() => { au.pause(); ["nexttrack", "previoustrack"].forEach(a => { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) { /* 없는 브라우저 */ } }); });
     } catch (e) { /* 없는 브라우저 */ }
     const h = location.hash.match(/^#mu(\d+)$/);  // 찾기 결과 · 공유 주소(#mu3)로 오면 그 곡을 골라 둠(재생은 누를 때)
     if (h) { const i = rows.findIndex(r => r.id === "mu" + h[1]); if (i >= 0) pick(i); }
@@ -5512,7 +4926,8 @@
       tip.style.top = Math.round(top) + "px";
       requestAnimationFrame(() => { if (cur === a) tip.classList.add("on"); });
     };
-    document.querySelectorAll(".foot .fcols a:not([target]), .foot .fcols [data-lp]").forEach(a => {
+    // 12/21 디버깅 19 — 12/8 새 바닥글에서 링크 칸 이름이 .fcols → .ff-lks로 바뀌어 쪽지가 꺼져 있었음 → 새 이름으로 다시 켬
+    document.querySelectorAll(".foot .ff-lks a:not([target]), .foot .ff-lks [data-lp]").forEach(a => {
       if (!a.dataset.lp && (!/^(\.\.\/|[a-z]|$)/.test(a.getAttribute("href") || "") || a.getAttribute("href").startsWith("http") || a.getAttribute("href").startsWith("mailto"))) return;
       a.addEventListener("mouseenter", () => { clearTimeout(tm); cur = a; tm = setTimeout(() => cur === a && show(a), 350); });
       a.addEventListener("mouseleave", hide);
@@ -5583,6 +4998,14 @@
     const sVT = document.startViewTransition.bind(document);
     document.startViewTransition = (...a) => { const t = sVT(...a); lastVT = t; t.finished.then(() => { if (lastVT === t) lastVT = null; }, () => { if (lastVT === t) lastVT = null; }); return t; };
   }
+  // 12/20 디버깅 9 — 넘김 효과(약 0.4초) 동안 크롬은 눌림을 효과 화면(<html>)에 줘서 그 사이에 누른 메뉴가 무시됐음(CSS pointer-events로는 안 풀림, 실측)
+  // → 효과 중 <html>에 온 눌림은 그 자리의 맨 위 메뉴 칸(.top · #mnu)을 찾아 대신 누름. 효과가 아닐 때나 메뉴 밖은 그대로
+  document.addEventListener("click", e => {
+    if (!lastVT || e.target !== H) return;
+    const x = e.clientX, y = e.clientY;
+    const hit = [...document.querySelectorAll(".top a[href], .top button, #mnu a[href]")].reverse().find(el => !el.closest("[inert],[hidden]") && [...el.getClientRects()].some(r => r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom));
+    if (hit) { e.preventDefault(); e.stopPropagation(); hit.click(); }
+  }, true);
   document.addEventListener("turbo:before-render", e => {
     gen++; stop(); stop = () => {};
     // 동의 창은 같은 판끼리만 그대로 남김 — 다른 판(언어 바꾸기)이면 그 판의 새 창을 받음(consent.js가 새 창에 다시 붙음)

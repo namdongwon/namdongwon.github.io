@@ -39,7 +39,7 @@
     return Math.abs(lum(s.backgroundColor) - lum(getComputedStyle(document.body).backgroundColor)) > 0.3; };
   const said = (L) => { const w = document.createTreeWalker(L, NodeFilter.SHOW_TEXT);  // 눈에 보이는 글자가 있나 — 읽기 도구용 숨은 글(.sr) · aria-hidden은 빼고 셈(아이콘만 있는 링크는 아이콘)
     for (let n; (n = w.nextNode());) if (n.data.trim() && !n.parentElement.closest(".sr,[aria-hidden=true]")) return true; return false; };
-  const plain = (L) => { if (L.closest(".lsw li,.ppv-l li,.gb3-nav")) return true;  // 작은 기호(KOR ▾ 같은 펼침 표시)가 붙어도 글자가 있으면 글자 링크 · 방명록 넘김 줄은 화살표도 '처음 · 끝'과 같은 고리(12/17)
+  const plain = (L) => { if (L.closest(".lsw li,.ppv-l li,.gb3-nav,.totop")) return true;  // 작은 기호(KOR ▾ 같은 펼침 표시)가 붙어도 글자가 있으면 글자 링크 · 방명록 넘김 줄은 화살표도 '처음 · 끝'과 같은 고리(12/17) · 12/20 맨 위로 · 맨 아래로 동그라미도 고리 — 올려서 먹으로 차면 반전 원이 흰 화살표를 덮어 화살표가 안 보였음(동원 지적)
     return L.getBoundingClientRect().height <= 44 && !L.querySelector("img,video,canvas,picture") && said(L) && !solid(getComputedStyle(L), L.getBoundingClientRect()); };
   let plL = null, plV = false, hold = 0;  // hold — 맨 위 메뉴를 누른 뒤 이 시각까지 고리 대신 작은 점(아래 click)
   const tick = () => {  // 거의 붙어 따라오되 아주 조금 부드럽게(0.38)
@@ -83,7 +83,7 @@
     if (L !== plL) { plL = L; plV = !!L && (ft || plain(L)); }
     dot.classList.toggle("pl", plV && !held);  // 반전 없는 테두리 원(먹고리) — 언어 목록 줄(국기 본래 색 · 11/10 동원 "국가의 국기들 … 본연의 색깔 그대로") · 11/22부터 한 줄 글자 링크도(위 plain)
     dot.classList.toggle("pd", ft && !held);  // 12/9 푸터(먹 바탕)에선 고리를 아이보리로
-    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li,.colo") && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
+    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li,.colo,.totop") && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
     dot.classList.remove("off");
     if (!run) { run = true; requestAnimationFrame(tick); }
   }, { passive: true });
