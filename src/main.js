@@ -1092,11 +1092,31 @@
     const upd = () => {
       const k = Math.min(n, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) + 1);
       cnt.textContent = `${k} / ${n}`;
-      if (prev) { prev.setAttribute("aria-disabled", k <= 1); next.setAttribute("aria-disabled", k >= n); }
+      if (prev) { prev.setAttribute("aria-disabled", k <= 1 && cur <= 0); next.setAttribute("aria-disabled", k >= n && cur >= posts.length - 1); }  // 12/21 디버깅 20 — 게시물 끝 장에서도 이웃 게시물이 있으면 켜 둠(첫 · 마지막 게시물에서만 꺼짐)
       [...dots.children].forEach((d, j) => d.classList.toggle("on", j === k - 1));
       place();
     };
-    const step = d => view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    // 12/21 디버깅 20 — 사진 창에서 이전 · 다음 사진으로 넘기기(지금 게시물 100개가 모두 한 장이라 1 / 1에서 막혀 있었음):
+    // 게시물 안 장이 남았으면 전처럼 옆으로 넘기고, 게시물의 끝 장이면 이웃 게시물의 첫(뒤로 가면 마지막) 장을 엶 · 바뀌는 0.3초 동안 사진 · 글이 흐려졌다 돌아옴(툭 끊김 0)
+    let hopT = 0;
+    const hop = d => {
+      const j = cur + d, b = document.querySelector(`#photo .pop[data-i="${j}"]`);
+      if (!b || !posts[j] || hopT) return;
+      const keep = document.activeElement === prev || document.activeElement === next ? document.activeElement : null;
+      pv.classList.add("hop");
+      hopT = setTimeout(() => {
+        hopT = 0;
+        if (zm.z > 1) zReset();  // 확대해 둔 채 넘기면 이웃 사진은 처음 크기로
+        open(j, b, d > 0 ? 0 : posts[j].length - 1);
+        if (keep) keep.focus({ preventScroll: true });
+        setTimeout(() => pv.classList.remove("hop"), reduce ? 0 : 160);
+      }, reduce ? 0 : 150);
+    };
+    const step = d => {
+      const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
+      if ((d > 0 && k >= n - 1) || (d < 0 && k <= 0)) { hop(d); return; }
+      view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    };
     const pin = () => { fit(); place(); };  // 사진이 온 뒤 · 창이 보인 뒤 · 화면 크기가 바뀐 뒤
     addEventListener("resize", pin);
     pv.addEventListener("transitionend", e => { if (e.target === pv && e.propertyName === "transform") pin(); });  // 11/23 열림(커지며 0.22초)이 다 끝난 때 한 번 더 — 타이머(360ms)가 늦게 돌면 열리는 중 잰 자리(넘김 단추가 위로 치우침)가 남았음
@@ -4215,7 +4235,8 @@
       tip.style.top = Math.round(top) + "px";
       requestAnimationFrame(() => { if (cur === a) tip.classList.add("on"); });
     };
-    document.querySelectorAll(".foot .fcols a:not([target]), .foot .fcols [data-lp]").forEach(a => {
+    // 12/21 디버깅 19 — 12/8 새 바닥글에서 링크 칸 이름이 .fcols → .ff-lks로 바뀌어 쪽지가 꺼져 있었음 → 새 이름으로 다시 켬
+    document.querySelectorAll(".foot .ff-lks a:not([target]), .foot .ff-lks [data-lp]").forEach(a => {
       if (!a.dataset.lp && (!/^(\.\.\/|[a-z]|$)/.test(a.getAttribute("href") || "") || a.getAttribute("href").startsWith("http") || a.getAttribute("href").startsWith("mailto"))) return;
       a.addEventListener("mouseenter", () => { clearTimeout(tm); cur = a; tm = setTimeout(() => cur === a && show(a), 350); });
       a.addEventListener("mouseleave", hide);
