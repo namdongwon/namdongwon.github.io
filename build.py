@@ -786,6 +786,22 @@ def note_html(s, lang):
     return re.sub(r"[〈《][^〉》]*[〉》]", lambda m: m.group(0).replace(" ", NB), s)
 
 
+SEASON_WARNED = []
+
+
+def season_of(d):
+    # 24절기(10/25 40곳 2차 ⑤ A — ミナ ペルホネン식): d가 든 절기(시작 날이 d 이전인 마지막 것) → (한국어, 영어, 일본어). content/seasons.json 표 밖이면 None
+    s = load("seasons.json")
+    rows = sorted((date.fromisoformat(x), n) for k, v in s.items() if k.isdigit() for x, n in v)
+    if not rows or d < rows[0][0] or d >= rows[-1][0] + timedelta(days=14):
+        if not SEASON_WARNED:
+            SEASON_WARNED.append(1)
+            print(f"알림: 절기 표(content/seasons.json)에 {d}가 든 절기가 없어 '지금' 꼬리표 옆 절기를 뺌 — 다음 해 줄을 더할 것")
+        return None
+    n = [n for x, n in rows if x <= d][-1]
+    return n, s["names_en"][n], (s.get("names_ja") or {}).get(n, n)  # 일본어판(11/1) 이름은 二十四節気 한자(names_ja) — 없으면 한국어
+
+
 def new_tab_mark(h, nt):
     # 새 창 숨은 안내(11/19 UX 7차 ③ 동원 버튼 "새 창 안내 A '새 창'" — WCAG 기법 G201 · 에르메스 'New tab' · 르메르 'Opens in a new window' 실측):
     # target="_blank" 링크마다 화면 읽기에 ' (새 창)'을 더함 — aria-label이 있으면 이름표 끝에, 없으면 보이는 글로 이름표를 만들어(그림만이면 숨은 글 .sr) · 눈에 보이는 ↗는 그대로 두되
@@ -1622,6 +1638,15 @@ def render(site, poem, videos, photos, lang="ko"):
         lis.append(f'<li id="y{len(lis) + 1}"><b>{e(r["year"])}</b><span>{row_link(r.get("url"), rich(r["text"]))}' + (f'<sup class="fr">{len(notes)}</sup>' if r["note"] else '') + '</span></li>')
         ix["me"].append((tg["me"], f'{r["year"]} {plain(r["text"])}', L["search_timeline"], f"#y{len(lis)}"))
     fnb = ('<ol class="fn">' + "".join(f'<li><b>{i}</b><span>{note_html(x, lang)}</span></li>' for i, x in enumerate(notes, 1)) + '</ol>') if notes else '<ol class="fn" hidden></ol>'  # 각주가 없을 때도 빈 자리(숨김)는 둠 — 관리 화면 미리 보기가 '.years, .fn' 자리를 찾음(11/3 동원 '이거 없애자'로 각주 글을 비움)
+    # 소개 칸의 지금(10/25 ⑥ A — William Jansson 'Now'식): 연표 아래 읽는 책 · 편집 중인 편 · 쓰는 시 + 고친 날(손으로 적는 날). 빈 줄은 안 보임
+    nw = {**tb["now"], "items": row_lang(tb["now"]["items"], lang)}  # 말 규칙은 줄마다(고친 날 · 세 줄을 담은 겉은 그대로)
+    now_rows = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{rich(x["text"]) if lat else note_html(x["text"], lang)}</dd></div>' for x in nw.get("items", []) if x.get("text"))  # 한국어도 〈 〉 안 띄어쓰기를 붙임(10/27 가2 — 320에서 '〈릴리 슈슈의 모든 / 것〉')
+    nd = date.fromisoformat(nw["updated"]) if nw.get("updated") else None
+    nday = (f"{MONTHS[nd.month - 1]}{NB}{nd.day}, {nd.year}" if en else esday(nd) if es else frday(nd) if fr else rday(nd) if ru else jday(nd) if tr_ else f"{nd.year}년{NB}{nd.month}월{NB}{nd.day}일") if nd else ""
+    # '지금' 꼬리표 옆 절기 한 낱말(10/25 40곳 2차 ⑤ A) — 고친 날이 든 절기, 줄이 갈리지 않게 붙임
+    sn = season_of(nd) if nd else None
+    nlab = t("now_label") + (f'<i>{t("now_season", name=e(sn[1] if en else sn[2] if tr_ else sn[0])).replace(" ", NB)}</i>' if sn and not ru and not es and not fr else "")  # 러시아어 · 스페인어판(11/10)은 절기 이름 없이(11/6 — 절기 표에 러시아어 칸이 없음)
+    nowb = (f'<div class="now"><p class="nk"><span class="nl">{nlab}</span><span>{t("now_updated", date=nday)}</span></p><dl>{now_rows}</dl></div>' if now_rows else "")
 
     ko_attr = ' lang="ko"' if tr_ else ""  # 옮긴 판 안의 한국어(시 원문 · 탁본 한 장 · 채널 이름)는 한국어로 읽히게
     # 「탁본」: 연은 문단, 행은 한 줄씩 — 화면이 좁아 행이 넘어가면 넘어간 부분만 한 글자 들여씀(style.css).
