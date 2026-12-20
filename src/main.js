@@ -2376,13 +2376,6 @@
         };
       }
     }
-    // 보내는 동안: 칸이 56px 동그라미로 줄고 가는 원이 한 바퀴 그려진 뒤 사라짐(1.25초) · 못 보내면 다시 펼쳐 글을 돌려줌 · 움직임 줄이기면 바로
-    const fold = () => {
-      if (!gxPill) return Promise.resolve();
-      gxPill.classList.add("sending"); gbf.classList.remove("op"); gbTa.readOnly = true; gbTa.blur();
-      return new Promise(r => gxLater(r, 1250));
-    };
-    const unfold = () => { if (!gxPill) return; gxPill.classList.remove("sending"); gbTa.readOnly = false; gxOpen(); };
     // 11/18 빈 글 안내(동원 버튼 "A 글 칸 아래 한 줄 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑥ · GOV.UK 오류 메시지 꼴): 브라우저 기본 말풍선(브라우저 말 · 회색) 대신
     // 글 칸 바로 아래 그 판의 말 한 줄 · 칸 밑줄 먹 · 초점은 글 칸 · 화면 읽기는 role=alert. 빈칸만 친 글도 막음(required는 빈칸을 글로 봄). 스크립트가 없으면 required 그대로
     // 11/18 ⌘+Enter(맥 밖은 Ctrl+Enter)로 남기기(동원 버튼 "방명록 ⌘+Enter로 남기기 (권장)" — GitHub · Slack · Gmail 댓글 칸 꼴) · 한글을 짜는 중의 Enter는 건너뜀 · 빈 글이면 남기기가 꺼져 있음(E)
@@ -2395,78 +2388,7 @@
       gbTa.setAttribute("aria-describedby", [gbTa.getAttribute("aria-describedby"), "gb-err"].filter(Boolean).join(" "));
       gbTa.addEventListener("input", () => { if (!gbErr.hidden && gbTa.value.trim()) { gbErr.hidden = true; gbTa.removeAttribute("aria-invalid"); } });
     }
-    const showGuestbookOutcome = requested => {
-      const message = requested
-        ? uiText("gb_requested", "전송을 요청했어요. 도착 여부는 확인할 수 없어요")
-        : uiText("gb_ok", "글을 보냈어요.");
-      gbf.reset();
-      gbSend.disabled = true;
-      gbMsg.textContent = gbPromise;
-      if (!gx || !gxDone) { done(gbf, false, message, gbPromise); return; }
-      gx.dataset.sent = "1";
-      gxWords(gxDone, [message]);
-      if (gxSent) gxSent();
-      gxDone.focus({ preventScroll: true });
-    };
-    let submitting = false;
-    const usesGoogleForm = gbf.dataset.kind === "gform";
-    gbf.addEventListener("submit", async ev => {
-      ev.preventDefault();
-      if (gbWorker || submitting || gxPill?.classList.contains("sending")) return;
-      if (gbTa && !gbTa.value.trim()) {
-        gbErr.textContent = uiText("gb_empty_msg", "글을 한 줄 적어 주세요."); gbErr.hidden = false;
-        gbTa.setAttribute("aria-invalid", "true"); gbTa.value = ""; gbTa.dispatchEvent(new Event("input")); gbTa.focus();
-        return;
-      }
-      // 국외 이전 별도 동의(11/18 밤 · build.py .gba) — 안 고르면 그 칸 아래 한 줄 + 칸으로 초점(글은 그대로)
-      const gbX = gbf.querySelector(".gba input");
-      if (gbX && !gbX.checked) {
-        let xe = gbf.querySelector(".gba-err");
-        if (!xe) { xe = document.createElement("p"); xe.className = "gb-err gba-err"; xe.id = "gba-err"; xe.setAttribute("role", "alert"); gbMsg.after(xe); gbX.setAttribute("aria-describedby", "gba-err"); gbX.addEventListener("change", () => { if (gbX.checked) { xe.hidden = true; gbX.removeAttribute("aria-invalid"); } }); }
-        xe.textContent = uiText("gb_xfer_msg", "보내려면 국외 이전에 동의해 주세요."); xe.hidden = false; gbX.setAttribute("aria-invalid", "true"); gbX.focus();
-        return;
-      }
-      const sentTxt = gbTa ? gbTa.value : "";  // 11/18 '보낸 글' 칸에 쓸 글(reset 전에 잡아 둠)
-      // 시험 서버(staging.* · *.pages.dev)에서는 보내지 않음 — 시험 글이 진짜 받은 글에 섞이지 않게
-      if (/^staging\.|\.pages\.dev$/.test(location.hostname)) { gbMsg.textContent = uiText("gb_staging", "스테이징 서버라 보내지 않았습니다 — 운영 사이트에서만 보내집니다."); return; }
-      if (usesGoogleForm && navigator.onLine === false) {
-        gbMsg.textContent = uiText("gb_offline", "인터넷에 연결되지 않아 글을 보내지 못했어요.");
-        return;
-      }
-      submitting = true;
-      gbMsg.textContent = uiText("sending", "보내는 중…");
-      gbSend.disabled = true;
-      const folded = fold();
-      try {
-        if (usesGoogleForm) {
-          // Google Forms에서는 응답을 읽을 수 없어 접수 여부를 확인할 수 없어요.
-          const fd = new FormData(gbf), hp = gbf.querySelector(".hp");
-          if (!(hp && hp.value)) {
-            const body = new URLSearchParams();
-            [...gbf.querySelectorAll("input[name^='entry.'], textarea[name^='entry.']")].forEach(x => body.append(x.name, fd.get(x.name) || ""));
-            await fetch(gbf.dataset.endpoint, { method: "POST", mode: "no-cors", body });
-            gbMine.add(sentTxt, true);
-          }
-          await folded;
-          showGuestbookOutcome(true);
-          return;
-        }
-        const r = await fetch(gbf.dataset.endpoint, { method: "POST", body: new FormData(gbf), headers: { Accept: "application/json" } });
-        await folded;
-        if (r.ok) { gbMine.add(sentTxt, false); showGuestbookOutcome(false); return; }
-        unfold();
-        gbMsg.textContent = r.status === 429 ? uiText("gb_full", "이번 달 받는 칸이 찼습니다. 다음 달에 다시 부탁드립니다.") : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
-      } catch {
-        await folded;
-        unfold();
-        gbMsg.textContent = usesGoogleForm
-          ? uiText("gb_unconfirmed", "도착 여부를 확인하지 못했어요. 쓰신 글은 그대로 있어요.")
-          : uiText("failed", "보내지 못했습니다. 잠시 뒤 다시 해 주세요.");
-      } finally {
-        submitting = false;
-      }
-      gbSend.disabled = !(gbTa && gbTa.value.trim());
-    });
+    // 12/20 옛 방명록 폼 보내기(구글 폼 · formspree · 국외 이전 동의 안내)를 지움 — 구글 폼은 12/17에 응답 받기를 껐고 새 방명록(Worker)은 guestbook-book.js가 보냄
   }
 
   // 11/18 방명록 '내가 남긴 글'(동원 버튼 "B 기다림 줄 + 내 글 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/④): 보낸 글은 이 기기에만(localStorage gb-mine · 서버로 안 보냄)

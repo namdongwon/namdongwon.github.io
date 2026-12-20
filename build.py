@@ -425,17 +425,6 @@ def motion_css(css):
     return "".join(out)
 
 
-def gform(site):
-    # 방명록 받는 곳 — 구글 폼(11/1 동원 버튼 "B 구글 폼 (권장)" — 시안 기준/브랜드 시안/방명록받는곳시안_v1_휴대폰_A·B.png): 우리 폼 모양 그대로 두고 구글 폼 응답 주소(formResponse)로 보냄,
-    # 응답은 구글 폼 · 연결된 구글 시트에 한 줄씩(타임스탬프 | 이름 | 글). site.json contact.guestbook_gform {action · text} 둘이 있으면 켜짐(11/2부터 이름은 받지 않음 — 동원 '이름 날짜도 없이 그냥 내용만' · name 칸은 있어도 쓰지 않음) — 칸 번호는 구글 폼 '미리 채워진 링크'에서
-    g = (site.get("contact") or {}).get("guestbook_gform") or {}
-    if not all(str(g.get(k) or "").strip() for k in ("action", "text")):
-        return None
-    if not re.fullmatch(r"https://docs\.google\.com/forms/d/e/[\w-]+/formResponse", g["action"]) or not re.fullmatch(r"entry\.\d+", g["text"]):
-        raise SystemExit("구글 폼 칸(contact.guestbook_gform)은 action 'https://docs.google.com/forms/d/e/…/formResponse' · text 'entry.숫자' 꼴이어야 함(name은 11/2부터 쓰지 않음)")
-    return g
-
-
 GUESTBOOK_ORIGINS = {"https://guestbook.namdongwon.com", "https://guestbook-staging.namdongwon.com"}
 TURNSTILE_ORIGIN = "https://challenges.cloudflare.com"
 
@@ -938,7 +927,7 @@ PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").rea
 TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
 # 12/18 처리방침 점검 제안 2(동원 '2번만 진행' — 기준/처리방침 정리 제안 목록): 안 쓰는 곳은 허용하지 않음 — Clarity(*.clarity.ms · c.bing.com)는 analytics.clarity를 켠 때만,
 # 구글 폼(docs.google.com — connect · form-action)은 방명록 Worker가 없어 구글 폼으로 받는 쪽일 때만. main()이 켜짐을 CSP_CFG에 적음
-CSP_CFG = {"clarity": False, "gform": False, "cfwa": False}  # 12/19 cfwa(Cloudflare Web Analytics)도 켜진 때만 — 12/19 동원이 방문 수 측정을 GA4 하나로 줄여 site.json analytics.cloudflare를 비움
+CSP_CFG = {"clarity": False, "cfwa": False}  # 12/19 cfwa(Cloudflare Web Analytics)도 켜진 때만 — 12/19 동원이 방문 수 측정을 GA4 하나로 줄여 site.json analytics.cloudflare를 비움
 CSP_HOSTS = {
     "script": "https://www.googletagmanager.com https://www.youtube.com",
     "connect": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com",
@@ -972,10 +961,9 @@ def csp_meta(h, join=False, worker=None):
     api = f" {worker[0]}" if worker else ""
     cl = CSP_CLARITY if CSP_CFG["clarity"] else {"script": "", "connect": "", "img": ""}
     cf = CSP_CF if CSP_CFG["cfwa"] else {"script": "", "connect": ""}
-    gf = " https://docs.google.com" if (CSP_CFG["gform"] and not worker) else ""
     pol = (f"default-src 'self'; script-src 'self' {s} {CSP_HOSTS['script']}{cl['script']}{cf['script']}{challenge}; style-src 'self' 'unsafe-inline'; "
-           f"img-src 'self' data: blob: {CSP_HOSTS['img']}{cl['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{cl['connect']}{cf['connect']}{gf}{api}{challenge}; "
-           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'{gf}")
+           f"img-src 'self' data: blob: {CSP_HOSTS['img']}{cl['img']}; font-src 'self' data:; connect-src 'self' {CSP_HOSTS['connect']}{cl['connect']}{cf['connect']}{api}{challenge}; "
+           f"frame-src {CSP_HOSTS['frame']}{challenge}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'")
     return f'<meta http-equiv="Content-Security-Policy" content="{pol}">'
 
 
@@ -2115,9 +2103,8 @@ def render(site, poem, videos, photos, lang="ko"):
     # '곧 열립니다' 한 줄(11/2). 폼을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함(동의 문구가 그 쪽을 가리킴)
     worker = guestbook_worker(site)
     gb_labels = load("guestbook-book.json")[lang] if worker else None
-    gb_id, gf = c.get("guestbook_formspree_id", ""), gform(site)  # 받는 곳 — 구글 폼이 있으면 구글 폼(11/1), 없으면 Formspree 아이디
-    if (worker or gb_id or gf) and not (CONTENT / "privacy.json").exists():
-        raise SystemExit("방명록 폼(contact.guestbook_formspree_id)을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함 — 동의 문구가 그 쪽을 가리킴")
+    if worker and not (CONTENT / "privacy.json").exists():  # 12/20 받는 곳은 Worker 하나(구글 폼 · Formspree 길은 지움)
+        raise SystemExit("방명록 폼(contact.guestbook_worker)을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함 — 동의 문구가 그 쪽을 가리킴")
     gbook = sorted((x for x in (load("guestbook.json").get("items", []) if (CONTENT / "guestbook.json").exists() else []) if x.get("text") and x.get("date")),
                    key=lambda x: x["date"], reverse=True)
 
@@ -2139,37 +2126,29 @@ def render(site, poem, videos, photos, lang="ko"):
     # 동의 체크 둘(싣기 · 저작권 / 국외 이전)은 11/2 밤 안내 한 줄로(동원 "근데 방명록 쓰는데 무슨 동의 할 게 있어" → 목업 방명록동의시안_v1 → 'B 안내 한 줄 (권장)'):
     # 받는 것은 글 하나뿐 · 국외 이전은 처리방침 공개로(개인정보보호법 제28조의8 — 공개로 갈음하는 길[추정 · 법률 자문 아님]) · 체크 없이 단추 위 한 줄 + 처리방침 링크
     # 12/8 E — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
-    # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="gform" — 관리 화면 '출간 전 할 일'도 이 꼴을 읽음) · 받는 사람 줄(gb_to)은 시안에 없어 뺌
+    # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="worker") · 받는 사람 줄(gb_to)은 시안에 없어 뺌
     arw_up = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12.5V1.5M2 6.5l5-5 5 5"/></svg>'
-    if worker or gb_id or gf:
-        # 구글 폼이면 칸 이름이 그 폼의 칸 번호(entry.…) · data-kind="gform"(main.js가 글 칸만 no-cors로 보냄)
-        form_start = ('<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">' if worker
-                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="{e(gf["action"])}" data-kind="gform" method="post">' if gf
-                      else f'<form class="gbf gx-pw" data-clarity-mask="true" data-endpoint="https://formspree.io/f/{e(gb_id)}" method="post">')
-        note = "" if worker else t("gb_note_g" if gf else "gb_note", privacy=priv)
-        if worker:
-            agreement = e(gb_labels["consent"])
-            more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
-            short = f'<a href="~R~privacy/#s3" aria-label="{t("gb_privacy")} {more}">{more}</a>'  # 12/18 동원 '자세히를 누르면 내용에 해당하는 부분으로' — 처리방침 맨 위가 아니라 ③ 국외로 옮겨지는 정보(#s3 · 여섯 언어 모두 같은 번호)
-            for link in ("({privacy})", "（{privacy}）"):
-                agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
-        else:
-            agreement = t("gb_xfer_agree", privacy=priv)
+    if worker:
+        form_start = '<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">'
+        note = ""
+        agreement = e(gb_labels["consent"])
+        more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
+        short = f'<a href="~R~privacy/#s3" aria-label="{t("gb_privacy")} {more}">{more}</a>'  # 12/18 동원 '자세히를 누르면 내용에 해당하는 부분으로' — 처리방침 맨 위가 아니라 ③ 국외로 옮겨지는 곳으로
+        for link in ("({privacy})", "（{privacy}）"):
+            agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
         card = (form_start
                 + f'<div class="gx-pill"><label class="sr" for="gx-t">{t("gb_text")} — {t("gb_text_hint")}</label>'
-                + f'<textarea id="gx-t" name="{e(gf["text"]) if gf and not worker else "message"}" maxlength="{GB_MAX}" rows="4" required></textarea>'
+                + f'<textarea id="gx-t" name="message" maxlength="{GB_MAX}" rows="4" required></textarea>'
                 + f'<button type="button" class="gx-go" tabindex="-1" aria-hidden="true">{arw_up}</button>'
                 + f'<div class="gx-bar"><p class="cnt" hidden><span>0</span> / {gb_max_txt(lang)}</p></div>'  # 글자 수 — main.js가 켜고 셈(자바스크립트가 없으면 숨김)
                 + '<svg class="gx-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg></div>'
                 + '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
                 + '<div class="gx-fine">'
-                + (f'<p class="gbn">{note}</p>' if note else "")
-                # 국외 이전 별도 동의(11/18 밤 — 어드민 세션 law.go.kr 원문: 제28조의8 ①3은 '계약의 체결 및 이행을 위하여'라 방명록엔 안 맞을 여지 → 동원 버튼 '별도 동의 체크칸 (권장)' · ①1)
-                # 11/2 'B 안내 한 줄'(체크 없음)을 이 한 칸만 되돌림 — 싣기 · 저작권은 안내 한 줄 그대로 · 보내지는 칸이 아님(구글 폼엔 글 칸만) · 안 고르면 main.js가 안내
+                # 국외 이전 별도 동의(11/18 밤) — 보내기 전에 guestbook-book.js가 이 체크를 확인함
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
-                + f'<button class="send" type="submit"{" disabled" if worker else ""}>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
+                + f'<button class="send" type="submit" disabled>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
                 + '<div class="gx-feedback"><p class="msg" role="status"></p>'
-                + ('<div class="gb3-challenge"></div>' if worker else "") + '</div>'
+                + '<div class="gb3-challenge"></div></div>'
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
         card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
@@ -3292,7 +3271,8 @@ def page_privacy(site, lang, ver=None):
     # when이 붙은 줄은 그것을 켰을 때만(방문 셈 when "goatcounter" · 방명록 when "guestbook" — 10/27) · 칸에 보일 줄이 없으면 그 칸의 empty 한 줄 · 방문 셈을 켜면 첫 문단도 lead_counted로
     # GA4(11/1): when "ga4" 줄은 켰을 때만 · unless "ga4" 줄('쿠키를 쓰지 않습니다' · 저장소 둘)은 켜면 숨김 · 첫 문단은 lead_ga · 동의 창과 '쿠키 설정'(동의를 거두는 곳)도 이 쪽에
     ga = ga4(site)
-    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": not worker and bool(site["contact"].get("guestbook_formspree_id") or gform(site)),
+    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": False,  # 12/20 옛 폼 길을 지움 — 이 조건의 처리방침 문장은 꺼진 채로 둠(동원 '그대로 둠')
+         
           "youtube": bool((load("videos.json") if (CONTENT / "videos.json").exists() else {}).get("items"))}  # 영상 칸 재생(유튜브 퍼가기 재생기 — 11/7 관리 화면 개인정보 데이터 맵 실측) — 실린 영상이 있을 때만
     def shown(section_number, items):
         if preview:
@@ -3646,7 +3626,7 @@ def main():
     print_build_tools()
     site, videos, photos = load("site.json"), load("videos.json"), load("photos.json")
     worker = guestbook_worker(site)
-    CSP_CFG["clarity"], CSP_CFG["gform"], CSP_CFG["cfwa"] = bool(clarity(site)), bool(gform(site)), bool(cf_beacon(site))  # 12/18 보안 허용 목록(CSP)에 켜진 서비스만(csp_meta가 읽음)
+    CSP_CFG["clarity"], CSP_CFG["cfwa"] = bool(clarity(site)), bool(cf_beacon(site))  # 12/18 보안 허용 목록(CSP)에 켜진 서비스만(csp_meta가 읽음)
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
