@@ -3134,10 +3134,10 @@ def render(site, poem, videos, photos, lang="ko"):
 <meta property="og:locale" content="{L["og_locale"]}">
 {"".join(f'<meta property="og:locale:alternate" content="{ui["og_locale"][x]}">{chr(10)}' for x in others)}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="{P}favicon.svg?v={ICON_V}" type="image/svg+xml">
-<link rel="icon" href="{P}favicon-32.png?v={ICON_V}" sizes="32x32" type="image/png">
-<link rel="icon" href="{P}favicon-192.png?v={ICON_V}" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="{P}apple-touch-icon.png?v={ICON_V}">
+<link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v={ICON_V}" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-192.png?v={ICON_V}" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={ICON_V}">
 <link rel="manifest" href="{"/" + lang + "/" if tr_ else "/"}manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="NAM DONGWON">
 {TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}{PAGE_SHARE_JS}

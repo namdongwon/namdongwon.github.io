@@ -3244,9 +3244,14 @@
     if (!el || !btn) return;
     const isOpen = () => (by === "class" ? el.classList.contains("open") : !el.hidden);
     let mine = false, popping = false;
+    // 12/20 디버깅 12 — 창을 연 채 새로 고치면 창은 닫히는데 기록 칸만 남아 뒤로 가기 한 번이 헛돎(Turbo가 로드 때 칸의 state를 바꿔 {layer}로는 못 알아봄)
+    // → 창이 쌓은 칸은 탭 저장소에 적어 두고, 새로 고침으로 열렸는데 창이 닫혀 있으면 그 칸을 한 칸 걷음. 창이 닫히면 적은 것을 지움
+    const LK = "ndw-layer", ls = { get: () => { try { return sessionStorage.getItem(LK); } catch (e) { return null; } }, set: v => { try { v ? sessionStorage.setItem(LK, v) : sessionStorage.removeItem(LK); } catch (e) { /* 저장소 막힘 */ } } };
+    const nav0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (ls.get() === w && !isOpen()) { ls.set(null); if (nav0 && nav0.type === "reload") history.back(); }
     new MutationObserver(() => {
-      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
-      else if (!isOpen() && mine) { mine = false; if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
+      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); ls.set(w); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
+      else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
     }).observe(el, { attributes: true, attributeFilter: [by] });
     addEventListener("popstate", () => {
       setTimeout(() => { history.scrollRestoration = "auto"; }, 0);  // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
@@ -4277,6 +4282,14 @@
     const sVT = document.startViewTransition.bind(document);
     document.startViewTransition = (...a) => { const t = sVT(...a); lastVT = t; t.finished.then(() => { if (lastVT === t) lastVT = null; }, () => { if (lastVT === t) lastVT = null; }); return t; };
   }
+  // 12/20 디버깅 9 — 넘김 효과(약 0.4초) 동안 크롬은 눌림을 효과 화면(<html>)에 줘서 그 사이에 누른 메뉴가 무시됐음(CSS pointer-events로는 안 풀림, 실측)
+  // → 효과 중 <html>에 온 눌림은 그 자리의 맨 위 메뉴 칸(.top · #mnu)을 찾아 대신 누름. 효과가 아닐 때나 메뉴 밖은 그대로
+  document.addEventListener("click", e => {
+    if (!lastVT || e.target !== H) return;
+    const x = e.clientX, y = e.clientY;
+    const hit = [...document.querySelectorAll(".top a[href], .top button, #mnu a[href]")].reverse().find(el => !el.closest("[inert],[hidden]") && [...el.getClientRects()].some(r => r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom));
+    if (hit) { e.preventDefault(); e.stopPropagation(); hit.click(); }
+  }, true);
   document.addEventListener("turbo:before-render", e => {
     gen++; stop(); stop = () => {};
     // 동의 창은 같은 판끼리만 그대로 남김 — 다른 판(언어 바꾸기)이면 그 판의 새 창을 받음(consent.js가 새 창에 다시 붙음)
