@@ -582,12 +582,6 @@ def art_parts(a, lang="ko"):
     return head, tail
 
 
-def art_line(a, lang="ko"):
-    # 한 줄로 쓸 때: '작가, 〈작품〉, 해 — 《전시》, 미술관'
-    head, tail = art_parts(a, lang)
-    return head + (" — " + tail if tail else "")
-
-
 GB_MAX = 150  # 방명록 글 한도(12/16 동원 '150자로 하자 책 한 쪽에 들어가는' — 책 한 쪽 실측 약 137~154자 · 11/6엔 200 → 1,000)
 
 
@@ -1482,36 +1476,6 @@ def _wrap(d, text, f, maxw):
             cur = wd
     lines.append(cur)
     return lines
-
-
-def make_takbon(site, poem, src):
-    # '간직하기'로 저장되는 그림(9:16, 인스타 스토리) — 흰 바탕 위 곧은 가장자리의 검은 판에 또렷한 흰 글자로 「탁본」 전문,
-    # 아래에 시집 이름과 사이트 주소(시안 v11 A + 10/24 결 정돈). 줄이기 전 원본 글꼴로 그림
-    W, H, (x0, y0, x1, y1) = 1080, 1920, (64, 70, 1016, 1650)
-    sw, sh = x1 - x0, y1 - y0
-    im = Image.new("RGB", (W, H), (255, 255, 255))
-    d = ImageDraw.Draw(im)
-    d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(12, 12, 12))
-    ink = (240, 240, 240)
-    d.text((x0 + 84, y0 + 96), f"「{site['poem']['title']}」", font=font(src["BonMyeongjoKR-Bold.ttf"], 54), fill=ink)
-    stanzas = [s.split("\n") for s in poem.strip().split("\n\n")]
-    size = 34
-    while True:  # 시 전체가 판 안에 들어가는 크기
-        f, lh = font(src["BonMyeongjoKR-Regular.ttf"], size), round(size * 1.72)
-        rows = sum(len(_wrap(d, ln, f, sw - 168 - size)) for st in stanzas for ln in st) + len(stanzas) - 1
-        if 206 + rows * lh <= sh - 80 or size <= 24:
-            break
-        size -= 1
-    y = y0 + 206
-    for si, st in enumerate(stanzas):
-        y += lh if si else 0
-        for ln in st:
-            for k, part in enumerate(_wrap(d, ln, f, sw - 168 - size)):
-                d.text((x0 + 84 + (size if k else 0), y), part, font=f, fill=ink)
-                y += lh
-    d.text((70, 1712), f"{site['name']} 시집 『{site['book']['title']}』", font=font(src["Pretendard-Light.otf"], 27), fill=(98, 98, 98))
-    d.text((70, 1762), site["base_url"].replace("https://", ""), font=font(src["Pretendard-SemiBold.otf"], 28), fill=(17, 17, 17))
-    im.save(ASSETS / "img" / "takbon.jpg", "JPEG", quality=90, optimize=True)
 
 
 ICON_V = 3  # 아이콘 주소 끝 ?v= — 아이콘 모양을 바꾸면 하나 올림(브라우저가 옛 탭 아이콘을 오래 기억해서, 10/26 동그라미 · 10/28 바탕 뺌)
@@ -3925,7 +3889,7 @@ def main():
                 (ASSETS / out).write_bytes(keep[out])
             else:
                 raise SystemExit(f"출간일 책 카드({out})를 그릴 원본 글꼴을 찾지 못함")
-    # 12/14 「탁본」 9:16 그림(assets/img/takbon.jpg — 시 전문)은 만들지 않음(make_takbon은 남겨 둠)
+    # 12/14 「탁본」 9:16 그림(assets/img/takbon.jpg — 시 전문)은 만들지 않음(12/20 make_takbon 함수도 지움 — git 기록에 있음)
     make_icons()
     bind_ = lambda lg, h: ru_bind(h) if lg == "ru" else fr_bind(h) if lg == "fr" else h  # noqa: E731
     join_src = [bind_(lg, h) for lg, pg in pages.items() for k, h in pg.items() if k in TURBO_PG] + [page404]  # 갈아 끼우는 곳(메뉴 페이지 · 처리방침 · 404, 여섯 판)의 쪽 안 스크립트 해시를 먼저 모음 — 같은 CSP 한 벌

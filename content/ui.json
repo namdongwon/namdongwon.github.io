@@ -110,22 +110,6 @@
     "es": "ES",
     "fr": "FR"
   },
-  "switch_flag": {
-    "ko": "🇰🇷",
-    "en": "🇬🇧",
-    "ja": "🇯🇵",
-    "ru": "🇷🇺",
-    "es": "🇪🇸",
-    "fr": "🇫🇷"
-  },
-  "switch_label": {
-    "ko": "KO — English",
-    "en": "EN — Korean",
-    "ja": "JA — 韓国語",
-    "ru": "RU — Корейский",
-    "es": "ES — Coreano",
-    "fr": "FR — Coréen"
-  },
   "home_label": {
     "ko": "첫 화면",
     "en": "Home",
@@ -157,14 +141,6 @@
     "ru": "Сборник стихов",
     "es": "Poemario",
     "fr": "Recueil de poèmes"
-  },
-  "ex_tip": {
-    "ko": "눌러서 책등과 뒤표지 보기",
-    "en": "Tap to see the spine and back",
-    "ja": "押して背表紙 · 裏表紙を見る",
-    "ru": "Нажмите, чтобы увидеть корешок и оборот",
-    "es": "Toca para ver el lomo y la contraportada",
-    "fr": "Touchez pour voir le dos et la quatrième de couverture"
   },
   "ex_object": {
     "ko": "작품",
@@ -206,30 +182,6 @@
     "es": "Tu estantería",
     "fr": "Votre bibliothèque"
   },
-  "ex_month": {
-    "ko": "이달의 한 줄",
-    "en": "This month",
-    "ja": "今月の一行",
-    "ru": "В этом месяце",
-    "es": "Este mes",
-    "fr": "Ce mois-ci"
-  },
-  "ex_month_v": {
-    "ko": "{m}월 · 「{title}」 {page}쪽",
-    "en": "{m} · “{title},” p. {page}",
-    "ja": "{m}月 · 「{title}」 {page}ページ",
-    "ru": "{m} · «{title}», с. {page}",
-    "es": "{m} · «{title}», p. {page}",
-    "fr": "{m} · « {title} », p. {page}"
-  },
-  "ex_month_go": {
-    "ko": "한 줄 읽기",
-    "en": "Read the line",
-    "ja": "一行を読む",
-    "ru": "Читать строку",
-    "es": "Leer el verso",
-    "fr": "Lire le vers"
-  },
   "buy_where": {
     "ko": "교보문고",
     "en": "Kyobo Book Centre · in Korean",
@@ -246,14 +198,6 @@
     "es": "Compartir",
     "fr": "Partager"
   },
-  "colo_pub": {
-    "ko": "펴낸 곳",
-    "en": "Publisher",
-    "ja": "発行所",
-    "ru": "Издатель",
-    "es": "Editorial",
-    "fr": "Éditeur"
-  },
   "ex_medium": {
     "ko": "재료",
     "en": "Medium",
@@ -269,86 +213,6 @@
     "ru": "Слогов: {n} · всего: {total}",
     "es": "{n} sílabas · {total} en total",
     "fr": "{n} syllabes · {total} au total"
-  },
-  "pal_go": {
-    "ko": "팔레트 보기",
-    "en": "See the palette",
-    "ja": "パレットを見る",
-    "ru": "Смотреть палитру",
-    "es": "Ver la paleta",
-    "fr": "Voir la palette"
-  },
-  "label_palette": {
-    "ko": "팔레트",
-    "en": "Palette",
-    "ja": "パレット",
-    "ru": "Палитра",
-    "es": "Paleta",
-    "fr": "Palette"
-  },
-  "pal_title": {
-    "ko": "글자 {n}가지",
-    "en": "{n} syllables",
-    "ja": "{n}種の文字",
-    "ru": "Слогов: {n}",
-    "es": "{n} sílabas",
-    "fr": "{n} syllabes"
-  },
-  "pal_lead": {
-    "ko": "이 시집은 {total}자, 서로 다른 글자 {n}가지로 지었습니다. 색이 아니라 글자로 만든 팔레트입니다. 많이 쓴 글자부터 한 번씩 놓았습니다.",
-    "en": "This book is made of {total} Korean syllables, {n} of them different. A palette of letters rather than colors — each set down once, the most used first.",
-    "ja": "この詩集は、{total}字、異なる{n}種の文字で編みました。色ではなく、文字でつくったパレットです。多く使った文字から順に、一度ずつ置きました。",
-    "ru": "Корейских слогов в этой книге — {total}, различных среди них — {n}. Это палитра из букв, а не из красок: каждый слог положен по одному разу, начиная с самых частых.",
-    "es": "Este libro está hecho de {total} sílabas coreanas, {n} de ellas distintas. Una paleta de letras y no de colores: cada una colocada una sola vez, empezando por las más usadas.",
-    "fr": "Ce livre est fait de {total} syllabes coréennes, dont {n} différentes. Une palette de lettres plutôt que de couleurs : chacune posée une seule fois, les plus employées d’abord."
-  },
-  "pal_key": {
-    "ko": "진할수록 많이 쓴 글자 — {top} … 한 번만 쓴 글자 {ones}가지",
-    "en": "The darker, the more often used — {top} … {ones} used only once",
-    "ja": "濃いほど多く使った文字 — {top} … 一度だけ使った文字 {ones}種",
-    "ru": "Чем темнее, тем чаще — {top} … использованных лишь однажды: {ones}",
-    "es": "Cuanto más oscura, más usada — {top} … {ones} usadas una sola vez",
-    "fr": "Plus la teinte est foncée, plus la syllabe revient — {top} … {ones} employées une seule fois"
-  },
-  "pal_alt": {
-    "ko": "풀이 자란 높은 바위 절벽 아래 물가에 한 사람이 서 있는 흑백 사진",
-    "en": "A black-and-white photo of a person standing at the water below a tall, overgrown rock cliff",
-    "ja": "草の茂る高い岩壁の下の水辺に、ひとりの人が立っているモノクロ写真",
-    "ru": "Чёрно-белая фотография: человек стоит у воды под высокой скалой, поросшей травой",
-    "es": "Fotografía en blanco y negro de una persona de pie junto al agua, al pie de un alto acantilado de roca cubierto de hierba",
-    "fr": "Photographie en noir et blanc d’une personne debout au bord de l’eau, au pied d’une haute falaise rocheuse envahie d’herbe"
-  },
-  "pal_where": {
-    "ko": "시집에 쓴 글자 {n}가지",
-    "en": "The {n} syllables used in the book",
-    "ja": "詩集に使った{n}種の文字",
-    "ru": "Слоги, использованные в книге: {n}",
-    "es": "Las {n} sílabas usadas en el libro",
-    "fr": "Les {n} syllabes employées dans le livre"
-  },
-  "pal_keys": {
-    "ko": "글자 팔레트 재료 낱자 한글 색",
-    "en": "palette letters syllables medium hangul colors",
-    "ja": "文字 パレット 素材 字 ハングル 色 もじ",
-    "ru": "палитра буквы слоги материал хангыль цвета",
-    "es": "paleta letras sílabas técnica hangul colores",
-    "fr": "palette lettres syllabes technique hangul hangeul couleurs"
-  },
-  "label_poem": {
-    "ko": "시집",
-    "en": "Poetry",
-    "ja": "詩集",
-    "ru": "Стихи",
-    "es": "Poemario",
-    "fr": "Poésie"
-  },
-  "read_time": {
-    "ko": "읽는 데 {n}분",
-    "en": "{n} min read",
-    "ja": "約{n}分",
-    "ru": "{n} мин чтения",
-    "es": "{n} min de lectura",
-    "fr": "{n} min de lecture"
   },
   "hint": {
     "ko": "시를 길게 눌러 탁본을 떠 보세요",
@@ -455,46 +319,6 @@
     "es": "Noticias del libro",
     "fr": "Actualités du livre"
   },
-  "news_more": {
-    "ko": "지난 소식 ↓",
-    "en": "Earlier news ↓",
-    "ja": "以前のお知らせ ↓",
-    "ru": "Прежние новости ↓",
-    "es": "Noticias anteriores ↓",
-    "fr": "Actualités précédentes ↓"
-  },
-  "toc_key": {
-    "ko": "먹 줄은 여기서 읽을 수 있는 시 · 달마다 한 편에서 한 줄씩 엽니다",
-    "en": "Titles in ink can be read here · each month, a line or two opens from one poem",
-    "ja": "墨色の行は、ここで読める詩 · 毎月、一篇から一行ずつひらきます",
-    "ru": "Названия, набранные тушью, можно прочитать здесь · каждый месяц открывается строка-другая из одного стихотворения",
-    "es": "Los títulos en tinta pueden leerse aquí · cada mes se abren uno o dos versos de un poema",
-    "fr": "Les titres à l’encre se lisent ici · chaque mois, un vers ou deux s’ouvrent dans un poème"
-  },
-  "month_line": {
-    "ko": "{m}월의 한 줄",
-    "en": "{m}’s lines",
-    "ja": "{m}月の一行",
-    "ru": "Строки месяца: {m}",
-    "es": "Versos de {m}",
-    "fr": "Les vers de {m}"
-  },
-  "month_next": {
-    "ko": " · 다음은 {m}",
-    "en": " · next on {m}",
-    "ja": " · 次は{m}",
-    "ru": " · следующие — {m}",
-    "es": " · próximos el {m}",
-    "fr": " · suite le {m}"
-  },
-  "month_next_stage": {
-    "ko": "다음 줄은 {m}에",
-    "en": "Next lines on {m}",
-    "ja": "次の一行は{m}に",
-    "ru": "Следующие строки — {m}",
-    "es": "Próximos versos el {m}",
-    "fr": "Prochains vers le {m}"
-  },
   "label_me": {
     "ko": "소개",
     "en": "Profile",
@@ -518,14 +342,6 @@
     "ru": " · в этом году: {n}",
     "es": " · {n} este año",
     "fr": " · {n} cette année"
-  },
-  "label_photo": {
-    "ko": "사진",
-    "en": "Photos",
-    "ja": "写真",
-    "ru": "Фото",
-    "es": "Fotos",
-    "fr": "Photos"
   },
   "strip": {
     "ko": "사진 {n}장, 옆으로 넘겨 보기",
@@ -575,14 +391,6 @@
     "es": "Para — Dongwon Nam",
     "fr": "Destinataire — Dongwon Nam"
   },
-  "gb_sep": {
-    "ko": "남동원에게만 하실 말씀은 인스타그램 메시지나 메일로 보내 주세요.",
-    "en": "For anything meant only for Dongwon Nam, please use Instagram or email.",
-    "ja": "ナム・ドンウォンだけに伝えたいことは、Instagramのメッセージかメールでお送りください。",
-    "ru": "Если ваши слова предназначены только Нам Донвону, напишите в Instagram или на почту.",
-    "es": "Si tu mensaje es solo para Dongwon Nam, escríbele por Instagram o por correo.",
-    "fr": "Pour ce qui ne s’adresse qu’à Dongwon Nam, écrivez-lui sur Instagram ou par e-mail."
-  },
   "gb_empty": {
     "ko": "아직 실린 글이 없어요. 첫 글을 기다리고 있어요.",
     "en": "No notes yet. The first one is still to be written.",
@@ -590,22 +398,6 @@
     "ru": "Записей пока нет. Первая ещё ждёт своего автора.",
     "es": "Aún no hay notas. La primera está por escribirse.",
     "fr": "Aucun mot pour l’instant. Le premier reste à écrire."
-  },
-  "gb_more": {
-    "ko": "지난 글 ↓",
-    "en": "Earlier notes ↓",
-    "ja": "以前のメッセージ ↓",
-    "ru": "Прежние записи ↓",
-    "es": "Notas anteriores ↓",
-    "fr": "Mots précédents ↓"
-  },
-  "gb_anon": {
-    "ko": "이름 없이",
-    "en": "Anonymous",
-    "ja": "無記名",
-    "ru": "Без имени",
-    "es": "Anónimo",
-    "fr": "Anonyme"
   },
   "gb_reply_by": {
     "ko": "남동원",
@@ -630,22 +422,6 @@
     "ru": "Ваша запись появляется сразу после отправки.",
     "es": "Tu nota se publica en cuanto la dejas.",
     "fr": "Votre mot paraît dès que vous le laissez."
-  },
-  "gb_name": {
-    "ko": "이름",
-    "en": "Name",
-    "ja": "お名前",
-    "ru": "Имя",
-    "es": "Nombre",
-    "fr": "Nom"
-  },
-  "gb_name_hint": {
-    "ko": "선택 · 실리면 그대로 보입니다",
-    "en": "Optional · shown as written if published",
-    "ja": "任意 · 掲載されると、そのまま表示されます",
-    "ru": "Необязательно · при публикации будет показано как есть",
-    "es": "Opcional · si se publica, aparecerá tal como lo escribas",
-    "fr": "Facultatif · affiché tel quel s’il est publié"
   },
   "gb_text": {
     "ko": "글",
@@ -799,46 +575,6 @@
     "es": "Abrir la foto {i}",
     "fr": "Ouvrir la photo {i}"
   },
-  "mode_label": {
-    "ko": "사진 보기 방식",
-    "en": "View",
-    "ja": "写真の表示方法",
-    "ru": "Вид",
-    "es": "Vista",
-    "fr": "Vue"
-  },
-  "mode_one": {
-    "ko": "한 장씩",
-    "en": "One at a time",
-    "ja": "一枚ずつ",
-    "ru": "По одному",
-    "es": "De una en una",
-    "fr": "Une à la fois"
-  },
-  "mode_all": {
-    "ko": "모아 보기",
-    "en": "Grid",
-    "ja": "一覧",
-    "ru": "Сетка",
-    "es": "Cuadrícula",
-    "fr": "Grille"
-  },
-  "cap_where": {
-    "ko": "어디서 · 언제",
-    "en": "Where · When",
-    "ja": "どこで · いつ",
-    "ru": "Где · Когда",
-    "es": "Dónde · Cuándo",
-    "fr": "Où · Quand"
-  },
-  "cap_art": {
-    "ko": "작가, 〈작품〉, 해 — 《전시》, 미술관",
-    "en": "Artist, *Title*, year — *Exhibition*, venue",
-    "ja": "作家、「作品」、年 — 「展示」、美術館",
-    "ru": "Художник, «Название», год — «Выставка», место",
-    "es": "Artista, *Título*, año — *Exposición*, lugar",
-    "fr": "Artiste, *Titre*, année — *Exposition*, lieu"
-  },
   "prev": {
     "ko": "← 이전",
     "en": "← Previous",
@@ -862,30 +598,6 @@
     "ru": "Ещё в Instagram",
     "es": "Más en Instagram",
     "fr": "Plus sur Instagram"
-  },
-  "more_ig_a": {
-    "ko": "인스타그램에서",
-    "en": "More on",
-    "ja": "Instagramで",
-    "ru": "Ещё в",
-    "es": "Más en",
-    "fr": "Plus sur"
-  },
-  "more_ig_b": {
-    "ko": "더 보기",
-    "en": "Instagram",
-    "ja": "もっと見る",
-    "ru": "Instagram",
-    "es": "Instagram",
-    "fr": "Instagram"
-  },
-  "ig_post": {
-    "ko": "게시물",
-    "en": "Post",
-    "ja": "投稿",
-    "ru": "Пост",
-    "es": "Publicación",
-    "fr": "Publication"
   },
   "label_video": {
     "ko": "유튜브",
@@ -1089,14 +801,6 @@
     "es": "{title} — miniatura",
     "fr": "{title} — miniature"
   },
-  "toc_part_n": {
-    "ko": "{n}편",
-    "en": "{n} poems",
-    "ja": "{n}篇",
-    "ru": "Стихов: {n}",
-    "es": "{n} poemas",
-    "fr": "{n} poèmes"
-  },
   "past": {
     "ko": "지난 편",
     "en": "Past episodes",
@@ -1210,14 +914,6 @@
     "es": "Enviar",
     "fr": "Envoyer"
   },
-  "colo_updated": {
-    "ko": "고친 날",
-    "en": "Updated",
-    "ja": "更新日",
-    "ru": "Обновлено",
-    "es": "Actualizado",
-    "fr": "Mis à jour"
-  },
   "now_label": {
     "ko": "지금",
     "en": "Now",
@@ -1242,30 +938,6 @@
     "es": "· en torno a {name}",
     "fr": "· vers {name}"
   },
-  "colo_author": {
-    "ko": "지은이",
-    "en": "Author",
-    "ja": "著者",
-    "ru": "Автор",
-    "es": "Autor",
-    "fr": "Auteur"
-  },
-  "colo_lang": {
-    "ko": "언어",
-    "en": "Language",
-    "ja": "言語",
-    "ru": "Язык",
-    "es": "Idioma",
-    "fr": "Langue"
-  },
-  "colo_made": {
-    "ko": "만든 곳",
-    "en": "Made",
-    "ja": "制作",
-    "ru": "Создано",
-    "es": "Hecho en",
-    "fr": "Fait à"
-  },
   "theme": {
     "ko": "화면",
     "en": "Display",
@@ -1281,22 +953,6 @@
     "ru": "Системная|Светлая|Тёмная",
     "es": "Sistema|Claro|Oscuro",
     "fr": "Système|Clair|Sombre"
-  },
-  "colo_cookie": {
-    "ko": "쿠키 · 광고 · 저절로 재생되는 것이 없습니다.",
-    "en": "No cookies, ads or autoplay.",
-    "ja": "クッキー · 広告 · 自動再生はありません。",
-    "ru": "Без cookie, рекламы и автовоспроизведения.",
-    "es": "Sin cookies, anuncios ni reproducción automática.",
-    "fr": "Ni cookies, ni publicité, ni lecture automatique."
-  },
-  "colo_cookie_ga": {
-    "ko": "광고 · 저절로 재생되는 것이 없습니다.",
-    "en": "No ads or autoplay.",
-    "ja": "広告 · 自動再生はありません。",
-    "ru": "Без рекламы и автовоспроизведения.",
-    "es": "Sin anuncios ni reproducción automática.",
-    "fr": "Ni publicité, ni lecture automatique."
   },
   "cz_open": {
     "ko": "쿠키 설정",
@@ -1682,14 +1338,6 @@
     "es": "Aún no hay opciones guardadas en este dispositivo.",
     "fr": "Aucun choix enregistré sur cet appareil pour l’instant."
   },
-  "sheet_book": {
-    "ko": "{name} 시집 · {pages}",
-    "en": "Poems by {name} · {pages}",
-    "ja": "{name}詩集 · {pages}",
-    "ru": "{name}. Стихи · {pages}",
-    "es": "Poemas de {name} · {pages}",
-    "fr": "Poèmes de {name} · {pages}"
-  },
   "keep": {
     "ko": "간직하기",
     "en": "Keep",
@@ -1705,14 +1353,6 @@
     "ru": "Закрыть",
     "es": "Cerrar",
     "fr": "Fermer"
-  },
-  "sheet_bridge": {
-    "ko": "나머지 쉰아홉 편은 종이 위에 있습니다.",
-    "en": "The other fifty-nine poems are on paper.",
-    "ja": "残りの五十九篇は、紙の上にあります。",
-    "ru": "Остальные пятьдесят девять стихотворений — на бумаге.",
-    "es": "Los otros cincuenta y nueve poemas están en papel.",
-    "fr": "Les cinquante-neuf autres poèmes sont sur papier."
   },
   "search_label": {
     "ko": "검색",
@@ -1779,14 +1419,6 @@
     "es": "Biografía · cronología · ahora|libro · índice|Fotos · franja de color|Vídeos · reseñas|Correo · mensaje de Instagram|Notas · dejar una nota|App · registro de exposiciones|Canciones · letras",
     "fr": "Biographie · chronologie · maintenant|livre · sommaire|Photos · bande de couleurs|Vidéos · critiques|E-mail · message Instagram|Mots · laisser un mot|Appli · carnet d’expositions|Chansons · paroles"
   },
-  "search_month_tag": {
-    "ko": "이달",
-    "en": "This month",
-    "ja": "今月",
-    "ru": "Этот месяц",
-    "es": "Este mes",
-    "fr": "Ce mois-ci"
-  },
   "search_month_where": {
     "ko": "{m}월의 한 줄 · 「{title}」 {page}쪽",
     "en": "{m}’s line · “{title},” p. {page}",
@@ -1794,22 +1426,6 @@
     "ru": "Строки месяца: {m} · «{title}», с. {page}",
     "es": "Verso de {m} · «{title}», p. {page}",
     "fr": "Vers de {m} · « {title} », p. {page}"
-  },
-  "search_month_keys": {
-    "ko": "이달 이번 달 한 줄 {m}월 새 새로",
-    "en": "this month line {m} new",
-    "ja": "今月 一行 {m}月 新着 新しい こんげつ",
-    "ru": "этот месяц строка строки {m} новое новый",
-    "es": "este mes verso versos línea {m} nuevo nueva",
-    "fr": "ce mois mois-ci vers ligne {m} nouveau nouvelle"
-  },
-  "search_news_keys": {
-    "ko": "소식 새 새로 나옴 출간",
-    "en": "news new out release",
-    "ja": "お知らせ ニュース 新着 新刊 刊行 発売 出版 おしらせ",
-    "ru": "новости новое новинка вышла выход издание",
-    "es": "noticias nuevo novedad publicación lanzamiento",
-    "fr": "actualités actualites nouvelles nouveau nouveauté parution sortie"
   },
   "search_buy_keys": {
     "ko": "교보 교보문고 퍼플 서점 구매 구입 사기 판매 판매처 주문 가격 배송 사는 곳",
@@ -2441,22 +2057,6 @@
     "es": "Publicación {i} de {n}",
     "fr": "Publication {i} sur {n}"
   },
-  "toc_here": {
-    "ko": "— 여기서 읽기",
-    "en": "— read it here",
-    "ja": "— ここで読めます",
-    "ru": "— читать здесь",
-    "es": "— léelo aquí",
-    "fr": "— à lire ici"
-  },
-  "turn_label": {
-    "ko": "시집 『{book}』, 눌러서 책등과 뒤표지 보기",
-    "en": "“{book}” — press to see the spine and back",
-    "ja": "詩集『{book}』 — 押して背表紙 · 裏表紙を見る",
-    "ru": "«{book}» — нажмите, чтобы увидеть корешок и оборот",
-    "es": "«{book}» — pulsa para ver el lomo y la contraportada",
-    "fr": "« {book} » — appuyez pour voir le dos et la quatrième de couverture"
-  },
   "foot_pages": {
     "ko": "둘러보기",
     "en": "Explore",
@@ -2480,14 +2080,6 @@
     "ru": "Настройки",
     "es": "Ajustes",
     "fr": "Réglages"
-  },
-  "colo_end": {
-    "ko": "좋은 아침이었으면 합니다.",
-    "en": "I hope your morning is a good one.",
-    "ja": "よい朝でありますように。",
-    "ru": "Пусть ваше утро будет добрым.",
-    "es": "Espero que tu mañana sea buena.",
-    "fr": "Je vous souhaite une bonne matinée."
   },
   "tk_kick": {
     "ko": "시집 · 2026",
@@ -2561,30 +2153,6 @@
     "es": "Reducir movimiento",
     "fr": "Réduire les animations"
   },
-  "motion_reduce": {
-    "ko": "줄이기",
-    "en": "Reduce",
-    "ja": "減らす",
-    "ru": "Уменьшить",
-    "es": "Reducir",
-    "fr": "Réduire"
-  },
-  "motion_off": {
-    "ko": "끔 — 기기 설정을 따름",
-    "en": "Off — follows your device",
-    "ja": "オフ — 端末の設定に従う",
-    "ru": "Выкл. — как на устройстве",
-    "es": "Desactivado — según tu dispositivo",
-    "fr": "Désactivé — selon votre appareil"
-  },
-  "motion_on": {
-    "ko": "켬 — 움직임 없이 머문 자리로",
-    "en": "On — everything stays still",
-    "ja": "オン — 動きを止めて表示",
-    "ru": "Вкл. — всё неподвижно",
-    "es": "Activado — todo queda quieto",
-    "fr": "Activé — tout reste immobile"
-  },
   "me_alt": {
     "ko": "등을 돌린 채 옆을 바라보는 남동원의 흑백 사진",
     "en": "Black-and-white photo of Dongwon Nam, seen from behind, looking to the side",
@@ -2625,14 +2193,6 @@
     "es": "Las notas que no se publican se borran en un plazo de 30 días.",
     "fr": "Les mots qui ne sont pas publiés sont supprimés sous 30 jours."
   },
-  "next_k": {
-    "ko": "다음 페이지",
-    "en": "Next",
-    "ja": "次のページ",
-    "ru": "Далее",
-    "es": "Siguiente",
-    "fr": "Suivant"
-  },
   "next_d_book": {
     "ko": "시 예순 편, 차례와 「탁본」",
     "en": "Sixty poems — the contents and “Rubbing”",
@@ -2664,14 +2224,6 @@
     "ru": "Оставьте строку на прощание",
     "es": "Deja unas líneas al irte",
     "fr": "Laissez un mot en partant"
-  },
-  "next_d_me": {
-    "ko": "쓰는 사람과 지나온 기록",
-    "en": "The writer, and the record so far",
-    "ja": "書く人と、これまでの記録",
-    "ru": "Автор и его хроника",
-    "es": "Quien escribe, y lo recorrido hasta hoy",
-    "fr": "Celui qui écrit, et le chemin parcouru"
   },
   "lng_pick": {
     "ko": "언어",
@@ -2809,14 +2361,6 @@
     "es": "Una nota breve, sin cuenta",
     "fr": "Un petit mot, sans compte"
   },
-  "mm_wall": {
-    "ko": "사진 벽",
-    "en": "The wall",
-    "ja": "写真の壁",
-    "ru": "Стена фотографий",
-    "es": "El muro de fotos",
-    "fr": "Le mur de photos"
-  },
   "mm_latest": {
     "ko": "최신 편",
     "en": "Latest episode",
@@ -2840,14 +2384,6 @@
     "ru": "Предпросмотр: {page}",
     "es": "Vista previa: {page}",
     "fr": "Aperçu : {page}"
-  },
-  "next_d_rococo": {
-    "ko": "본 전시를 남기는 앱을 만들고 있어요",
-    "en": "An app I’m making for the shows you see",
-    "ja": "観た展示を残すアプリを作っています",
-    "ru": "Приложение, которое я делаю для увиденных выставок",
-    "es": "Una app que estoy haciendo para las exposiciones que ves",
-    "fr": "Une appli que je fais pour les expositions que vous voyez"
   },
   "search_quick": {
     "ko": "바로 가기",
@@ -3001,30 +2537,6 @@
     "es": "Reproductor",
     "fr": "Lecteur"
   },
-  "mu_kind_album": {
-    "ko": "앨범",
-    "en": "Album",
-    "ja": "アルバム",
-    "ru": "Альбом",
-    "es": "Álbum",
-    "fr": "Album"
-  },
-  "mu_kind_ep": {
-    "ko": "EP",
-    "en": "EP",
-    "ja": "EP",
-    "ru": "EP",
-    "es": "EP",
-    "fr": "EP"
-  },
-  "mu_kind_single": {
-    "ko": "싱글",
-    "en": "Single",
-    "ja": "シングル",
-    "ru": "Сингл",
-    "es": "Sencillo",
-    "fr": "Single"
-  },
   "mu_meta": {
     "ko": "{n}곡, {m}분",
     "en": "{n} songs, {m} min",
@@ -3149,14 +2661,6 @@
     "es": "{m} fotos",
     "fr": "{m} photos"
   },
-  "door_gb_n": {
-    "ko": "실린 글 {n}편",
-    "en": "{n} notes so far",
-    "ja": "掲載{n}件",
-    "ru": "Опубликовано: {n}",
-    "es": "{n} notas publicadas",
-    "fr": "{n} messages publiés"
-  },
   "door_go": {
     "ko": "{page} 보기",
     "en": "Go to {page}",
@@ -3244,46 +2748,6 @@
     "ru": "нажмите, чтобы скопировать",
     "es": "pulsa para copiar",
     "fr": "cliquez pour copier"
-  },
-  "bx_open": {
-    "ko": "펼쳐 읽기",
-    "en": "Open and read",
-    "ja": "ひらいて読む",
-    "ru": "Открыть и читать",
-    "es": "Abrir y leer",
-    "fr": "Ouvrir et lire"
-  },
-  "bx_from": {
-    "ko": "{page}쪽부터",
-    "en": "from p. {page}",
-    "ja": "{page}ページから",
-    "ru": "со с. {page}",
-    "es": "desde la p. {page}",
-    "fr": "dès la p. {page}"
-  },
-  "bx_after": {
-    "ko": "{part} 다음",
-    "en": "After {part}",
-    "ja": "{part}のあと",
-    "ru": "После: {part}",
-    "es": "Tras la {part}",
-    "fr": "Après la {part}"
-  },
-  "bx_meta": {
-    "ko": "{p}부 · {n}편 · {pp}쪽",
-    "en": "{p} parts · {n} poems · {pp} pages",
-    "ja": "{p}部・{n}篇・{pp}ページ",
-    "ru": "Частей: {p} · стихотворений: {n} · страниц: {pp}",
-    "es": "{p} partes · {n} poemas · {pp} páginas",
-    "fr": "{p} parties · {n} poèmes · {pp} pages"
-  },
-  "bx_rail": {
-    "ko": "부 책갈피",
-    "en": "Part bookmarks",
-    "ja": "部のしおり",
-    "ru": "Закладки частей",
-    "es": "Marcadores de las partes",
-    "fr": "Signets des parties"
   },
   "bx_backcap": {
     "ko": "뒤표지 · 책등",
@@ -3676,14 +3140,6 @@
     "ru": "Работы",
     "es": "Obra",
     "fr": "Travaux"
-  },
-  "xs_cap": {
-    "ko": "색 띠.",
-    "en": "Color strips.",
-    "ja": "色の帯。",
-    "ru": "Цветные полосы.",
-    "es": "Franjas de color.",
-    "fr": "Bandes de couleur."
   },
   "privacy_lang_current": {
     "ko": "한국어 (현행판)",

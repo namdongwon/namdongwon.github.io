@@ -99,7 +99,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* 고르면 먹 바탕 + 흰 글자 — 「탁본」 한 장(검은 먹 종이 + 흰 글자)과 같은 모양(10/24 ⑨ A, Klim식). 아이폰 Safari는 이 규칙을 따르지 않아 기기 파란빛 그대로 */
 ::selection{background:var(--ink);color:var(--bg)}
-.buy2::selection{background:var(--bg);color:var(--ink)}
+
 .sheet ::selection{background:#efefef;color:#0c0c0c}  /* 검은 면 안에서는 거꾸로 */
 /* 줄 끝(10/24 ⑨): 몇 줄짜리 제목·약력·소개·사양 줄은 줄 길이를 고르게, 긴 글은 마지막 줄이 외롭지 않게(못 읽는 브라우저는 보통 줄바꿈).
    시집 제목처럼 손으로 나눈 줄과 「탁본」의 행에는 걸지 않음 · 날짜와 가운뎃점 붙임은 build.py의 keep() */
@@ -171,28 +171,11 @@ html.mnu-on{overflow:hidden}  /* 여는 동안 쪽은 멈춤 */
 /* 로코코 쪽(11/15 동원 'D 큰 한 줄 · 좌우 번갈아' — 목업 기준/브랜드 시안/로코코소개시안_v1_D.png · Day One 꼴): 가운데 큰 한 줄 → 세 이야기 좌우 번갈아(한 칸 = 한 이야기 = 한 화면)
    화면 자리는 지금 '화면 준비 중'(무채색) — 실제 캡처가 생기면 그림 */
 #rococo{display:block;padding-bottom:72px}
-.rco-hd{text-align:center;padding:72px 0 64px}
-.rco-k{margin:0;font:400 11px/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
-.rco-t{margin:22px 0 0;font:400 44px/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink);word-break:keep-all;text-wrap:balance}
-.rco-one{margin:12px 0 0;font:300 14px/1.6 var(--sans);color:var(--muted)}
-.rco-go{margin:36px 0 0}
-.rco-btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);text-decoration:none}
-.rco-soon-web{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
-.rco-soon{margin:12px 0 0;font:300 12.5px/1.5 var(--sans);color:var(--faint)}
-.rco-row{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;max-width:1120px;margin:0 auto}.rco-row+.rco-row{margin-top:72px}
-.rco-row.rev .rco-fig{order:2}
-.rco-fig{margin:0}
-.rco-tx .rco-k{text-align:left}
-.rco-h{margin:12px 0 0;font:400 30px/1.3 var(--serif);color:var(--ink);word-break:keep-all}
-.rco-p{margin:12px 0 0;max-width:380px;font:300 14px/1.7 var(--sans);color:var(--muted);word-break:keep-all}
-@media (hover:hover){.rco-btn:not(.rco-soon-web){transition:opacity .2s}.rco-btn:not(.rco-soon-web):hover{opacity:.82}}
-.rco-btn:not(.rco-soon-web):active{opacity:.7}
-.rco-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:4/3;background:var(--ph);color:var(--faint)}  /* '화면 준비 중' 자리(11/15 동원 "화면 준비중 … 구조가 더 중요") — 실제 캡처가 생기면 rococo.json shot */
-.rco-wm{display:block;height:16px;opacity:.5}.rco-wm svg{display:block;height:100%;width:auto}
-.rco-phs{font:300 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}  /* 11/18 접근성 점검(axe) — --faint #717171 / --ph #f2f2f2 대비 4.35 < 4.5 → --muted(6.9) */
-.rco-fig img{display:block;width:100%;height:auto}
-@media (max-width:767px){.rco-hd{padding:44px 0 44px}.rco-t{font-size:30px}.rco-row,.rco-row.rev{grid-template-columns:1fr;gap:22px}.rco-row.rev .rco-fig{order:0}.rco-row+.rco-row{margin-top:64px}.rco-h{font-size:22px}
-}
+
+  /* '화면 준비 중' 자리(11/15 동원 "화면 준비중 … 구조가 더 중요") — 실제 캡처가 생기면 rococo.json shot */
+
+  /* 11/18 접근성 점검(axe) — --faint #717171 / --ph #f2f2f2 대비 4.35 < 4.5 → --muted(6.9) */
+
 /* 음악 쪽(11/17 동원 "GNB에 음악 페이지도 하나 넣자 나 수노를 통해서 음악도 만들어볼 거야" → 목업 기준/브랜드 시안/음악페이지시안_v1 'A 목록 + 재생 줄'):
    왼쪽 표지(곡을 고르면 그 곡 표지) · 오른쪽 머리 · 곡 목록 · 고른 곡 가사 · 처음 누르면 화면 아래 재생 줄 — 재생은 main.js */
 #photo{min-height:calc(100svh - var(--top))}  /* 12/13 계정 이름을 빼며 올라온 '다음 페이지' 칸이 첫 화면에 비치지 않게(음악과 같은 규칙) */
@@ -494,11 +477,11 @@ html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
 .bstate{display:flex;width:max-content;align-items:center;gap:8px;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font:300 11px/1 var(--sans);color:var(--ink)}
 .bstate i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .bstate.on i{background:#6DB329;box-shadow:0 0 0 3px rgba(109,179,41,.18)}  /* 12/9 동원 "초록 불 들어와야 하는 거 아닌가?" → 교보마크시안_v1 B — 판매 중이면 교보 로고와 같은 초록(#6DB329) · 공개 사이트 색은 이 점과 교보 로고 두 곳만 */
-.kbm{display:inline-block;height:32px;width:auto;vertical-align:-10px}.cts .kbm{height:26px;margin-right:8px;vertical-align:-8px}.sheet .se .bl .whr .kbm{height:24px;vertical-align:-7px}  /* 12/9 교보문고 공식 로고(build.py kyobo_mark — 교보마크시안_v1 B) · 먹 단추 안은 글자색 한 색 · 높이 32 · 단추 26(동원 "좀 깨지는 거 같은데" → 크기견줌 · 전체_32px → 버튼 "32px") — 20px에선 로고 안 '교보문고'가 6px로 뭉개졌음 */
+.kbm{display:inline-block;height:32px;width:auto;vertical-align:-10px}.cts .kbm{height:26px;margin-right:8px;vertical-align:-8px}  /* 12/9 교보문고 공식 로고(build.py kyobo_mark — 교보마크시안_v1 B) · 먹 단추 안은 글자색 한 색 · 높이 32 · 단추 26(동원 "좀 깨지는 거 같은데" → 크기견줌 · 전체_32px → 버튼 "32px") — 20px에선 로고 안 '교보문고'가 6px로 뭉개졌음 */
 :root[data-theme="dark"] .kbm path[fill="#081D58"]{fill:currentColor}@media (prefers-color-scheme:dark){:root[data-theme="system"] .kbm path[fill="#081D58"]{fill:currentColor}}  /* 어둡게 화면 — 남색 글자는 바탕에 묻혀 글자색으로(새 초록은 그대로) */
-:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .bnews li{grid-template-columns:106px 1fr}html:lang(ja) .bnews li{grid-template-columns:90px 1fr}  /* 영어 날짜 'November 1, 2026' 꼴(10/27 점검) — 가장 긴 'September 30, 2026'이 105px라 한 줄에 */
+  /* 영어 날짜 'November 1, 2026' 꼴(10/27 점검) — 가장 긴 'September 30, 2026'이 105px라 한 줄에 */
 /* 시집 소개 · 차례(10/25 A 아래로 이어 쌓기) — 책 카드 다음에 머리 두 줄(명조) → 소개 한 단락(은바탕) → 차례(휴대폰 두 단 · 쪽 숫자 고정폭 · 「탁본」 줄만 먹) */
-.bintro{margin-top:44px;padding-top:30px;border-top:1px solid var(--rule)}
+
 .bhead{font:400 19px/1.7 var(--serif);word-break:keep-all;text-wrap:pretty}  /* 하1 — 고르게(balance)는 여섯 줄이 넘으면 크롬이 풀어 '크게 · 더 크게'에서 '… 옮기는 / 시' 한 글자가 남았음 · 마지막 줄만 지키는 pretty로 모든 폭 */
 .btext{margin-top:16px;font:16px/1.9 var(--body);word-break:keep-all;text-wrap:pretty}
 .btoc{margin-top:36px}
@@ -511,7 +494,7 @@ html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
 .btoc summary{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:12px 0;cursor:pointer;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
 .btoc summary::-webkit-details-marker{display:none}.btoc summary .lb{font-weight:300;letter-spacing:0}.btoc summary .lb b{font-weight:600;letter-spacing:.04em}
 .btoc summary::after{content:"+";grid-column:2;grid-row:1;font:300 14px/1 var(--sans);color:var(--ink)}.btoc details[open] summary::after{content:"−"}
-.btoc details ol{padding-bottom:12px}.btoc summary .pv3{grid-column:1/-1;margin-top:8px;font:300 12.5px/1.5 var(--body);color:var(--faint)}.btoc details[open] summary .pv3{display:none}  /* 접힌 부는 첫 세 편 제목 미리 보기 */
+.btoc details ol{padding-bottom:12px}  /* 접힌 부는 첫 세 편 제목 미리 보기 */
 .btoc li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:.2em 0;font:14px/1.5 var(--body);color:var(--faint);word-break:keep-all}  /* 줄 높이 1.9 → 1.5 + 위아래 .2em — 한 줄 간격은 그대로, 넘어간 제목은 붙어 보이게(10/25 다듬기 가7) */
 .btoc li>span:last-child{flex:none;font:300 11px/1 var(--sans);font-variant-numeric:tabular-nums}
 .btoc li.on{color:var(--ink)}
@@ -555,8 +538,8 @@ html:lang(ja) #home .hs,html:lang(ja) .hb{text-wrap:balance}.nw{white-space:nowr
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .label,:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .sub{text-transform:uppercase;letter-spacing:.12em}  /* 영어 꼬리표는 대문자 + 자간 조금(Oui Non · Fitzcarraldo) */
 html:lang(en) .vt cite{font-style:italic;white-space:nowrap}html:lang(es) .vt cite,html:lang(fr) .vt cite{font-style:italic}  /* 스페인어 제목은 길어(Todo sobre Lily Chou-Chou) 한 줄 고정이면 768에서 2px 넘침 — 낱말 사이에서 갈리게(11/10) */html:lang(ru) .vt cite{white-space:nowrap}  /* 러시아어 «제목»도 한 줄에(11/6 — 원제가 붙은 뒤 390에서 «…Чоу- / Чоу»로 갈렸음) */  /* 영어 관행: 작품 제목은 기울임, 짧은 제목은 한 줄에 */
 html:lang(ja) .vt cite{display:inline-block}html:lang(ja) .poem .le{font-weight:400}.poem .le.ph{word-break:keep-all}  /* 하7(11/7 동원 'B 말마디') — 일본어 번역 행은 build.py JA_PHRASE의 <wbr>(말마디 사이)에서만 꺾임 */  /* 일본어판(11/1): 『제목』은 한 덩어리(기울임 없음) · 「拓本」 번역 행은 명조 보통 굵기(영어 360은 Newsreader 가변 굵기 — 源ノ明朝는 300이 큰 제목 글자뿐) */
-.buy2{justify-self:start;margin-top:16px;display:inline-flex;align-items:center;padding:12px 16px;border-radius:var(--btn-r);background:var(--ink);color:var(--bg);font:600 12.5px/1 var(--sans);white-space:nowrap}
-@media (hover:hover){.buy2:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}}  /* 11/2 동원 '교보문고에서 사기 마우스 오버시 달라지는 부분이 있어야지 뭐 흰색으로 된다거나' — 헤더 CTA와 같게 평소 먹, 올리면 흰 바탕 · 테두리 */
+
+  /* 11/2 동원 '교보문고에서 사기 마우스 오버시 달라지는 부분이 있어야지 뭐 흰색으로 된다거나' — 헤더 CTA와 같게 평소 먹, 올리면 흰 바탕 · 테두리 */
 
 /* ③ 나 */
 /* 글자 팔레트(10/28 동원 'B 첫 화면 바로 아래' — 10/26 동원 제안 '색의 팔레트가 아닌 글자의 팔레트'): 시집에 쓴 글자 612가지를 많이 쓴 글자부터 한 번씩, 한 줄 28자.
@@ -605,9 +588,6 @@ html:lang(ja) .vt cite{display:inline-block}html:lang(ja) .poem .le{font-weight:
 .head h2{margin:0;font:400 28px/1.2 var(--serif)}  /* 칸 제목 한 벌(10/29 동원 'B 이름은 그대로' — 새 눈 비평 그 밖 3): 앞 칸 제목과 같은 28px(컴퓨터 40px) 보통 굵기, 핸들 'nam_dong_won_'은 그대로 명조(10/26 나4 A 동원 "인스타그램 칸 제목은 A 핸들도 명조로 하자") · 옆 회색 줄은 아래 작은 줄로. 전: 명조 700 22px */
 .head span{display:block;margin-top:8px;font:300 12.5px/1.5 var(--sans);color:var(--muted);letter-spacing:.04em}
 
-
-
-
 /* 캡션 줄: 왼쪽에 지금 사진의 캡션 하나, 오른쪽에 '1 / 8' */
 .caps{margin-top:12px;display:flex;align-items:baseline;gap:8px}
 .cap{flex:1}
@@ -618,35 +598,20 @@ html:lang(ja) .vt cite{display:inline-block}html:lang(ja) .poem .le{font-weight:
 .cap small a{color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor}  /* 인스타 게시물 ↗(10/24 사진 칸 A) */
 .count{order:2;flex:none;font:300 12.5px/1 var(--sans);color:var(--muted)}
 
-
-
 /* 한 장씩(큰 한 장 + 아래 작은 줄, 보는 한 장만 색) · 모아 보기(번호 붙은 흑백 격자) — 10/24 둘 다. 자바스크립트가 없으면 넘기기와 이전·다음만 */
 
-
-
-
-
-
-
   /* 포커스 테두리 대비(10/25 마지막 점검 K — 옅게 두면 3.03:1) */
-
-
 
   /* 전시 작품 사진은 자르지 않음 — 4:5 칸 안에 통째로, 남는 자리는 흰 벽(10/24 ⑫ A · Foam 'Artwork is never cropped'). 칸 높이는 그대로라 넘겨도 캡션이 흔들리지 않음 */
   /* 모아 보기 격자에서는 작품 사진도 칸을 꽉 채움(10/29 동원 'A 모아 보기 먼저' — 흰 벽 셋만 좌우가 들어가 틀이 어긋나 보였음 · 큰 사진 · 작은 줄은 흰 벽 그대로) */
   /* 격자 끝 칸 '인스타그램에서 더 보기 ↗' — 모아 보기에선 아래 따로 있던 링크 대신 */
 
-
-
-
-
 /* 게시물 열어 보기(10/25 ⑤ A) — 여러 장짜리 게시물은 띠의 사진 오른쪽 위에 'N장', 누르면 그 게시물을 넘겨 보는 흰 창(맨 위 '2 / 20' · 닫기, 아래 캡션) */
 
-
   /* 띠가 바깥 테두리를 잘라 내서 사진 안쪽에 그림(10/27 점검 — Tab이 사진 8장에서 보이지 않았음) */
-.pvk{position:absolute;top:12px;right:12px;padding:6px 8px;border-radius:999px;background:var(--chip);font:300 11px/1 var(--sans);color:var(--ink);letter-spacing:0;font-variant-numeric:tabular-nums}  /* 여러 장 게시물 번호 칩 '1/20' — 띠와 넘겨 보는 창이 같은 칩(10/27 동원 "A 사진 위 칩" — 인스타그램처럼, 전엔 띠 '20장') */
+  /* 여러 장 게시물 번호 칩 '1/20' — 띠와 넘겨 보는 창이 같은 칩(10/27 동원 "A 사진 위 칩" — 인스타그램처럼, 전엔 띠 '20장') */
   /* 작품 사진(3:4를 4:5 칸에 통째로)은 양옆 벽 3.125% 안쪽으로 — 사진 끝에 걸렸음(10/28 모양 점검 ③) */
-.pvk{pointer-events:none}  /* 창에서는 main.js가 맞춰 줄인 사진의 오른쪽 위에 놓음 */
+  /* 창에서는 main.js가 맞춰 줄인 사진의 오른쪽 위에 놓음 */
 html.pv-on{overflow:hidden}
 .pv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);opacity:0;transform:scale(.98);filter:blur(4px);transition:opacity .22s var(--e2),transform .22s var(--e2),filter .22s var(--e2)}  /* ④ 창 열림 — 흐림 · 투명 · 98%에서(11/3 recent.design) */
 .pv.on{opacity:1;transform:none;filter:none}
@@ -806,7 +771,6 @@ html.sr-on{overflow:hidden}
 @media (min-width:768px){.pvh,.pvf{padding-left:64px;padding-right:64px}.pvs figure{padding:22px 64px}.pvf p{max-width:720px}}
 @media (prefers-reduced-motion:reduce){.pv{transition:none}}
 
-
 /* 휴대폰: 계정 → 사진 → 캡션 순서(감싼 상자를 풀어 순서만 바꿈) */
 #photo{display:flex;flex-direction:column}
 
@@ -965,7 +929,7 @@ html.sr-on{overflow:hidden}
 .gb .gbw .s{display:block;margin-top:8px;font:400 12.5px/1.5 var(--sans);color:var(--faint)}
 .gb summary{display:inline-block;margin-top:12px;padding-bottom:2px;border-bottom:1px solid currentColor;font:300 12.5px/1 var(--sans);color:var(--muted);cursor:pointer;list-style:none}
 .gb summary::-webkit-details-marker{display:none}
-.gb .h3b{margin-top:30px}
+
 .gbf{margin-top:16px;display:grid;gap:16px}
 .gbf label{display:grid;gap:6px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
 .gbf label i{font-style:normal;font-weight:300;letter-spacing:0;color:var(--faint)}
@@ -973,8 +937,7 @@ html.sr-on{overflow:hidden}
 .gbf input[type=text]:focus,.gbf textarea:focus{border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}  /* 초점 선 2px — 1px 색만 바뀌면 거의 안 보였음(11/18 키보드 점검) */
 .gbf textarea[aria-invalid="true"]{border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}.gbf .gb-err{display:flex;align-items:flex-start;gap:6px;margin:8px 0 0;font:400 12.5px/1.5 var(--sans);color:var(--ink)}.gbf .gb-err::before{content:"";flex:none;width:4px;height:4px;margin-top:calc(.75em - 2px);border-radius:50%;background:currentColor}  /* 11/18 빈 글 안내 한 줄 · 밤: 국외 이전 동의 안내(.gba-err)도 — 두 줄로 갈려도 점은 첫 줄 가운데 */
 /* 안내 한 줄(11/2 밤 B — 동의 체크 둘 대신): 옛 동의 글과 같은 작은 고딕 · 흐린 먹 · 처리방침 링크만 먹 밑줄 */
-.gbf .gbn{margin:0;font:300 11px/1.6 var(--sans);letter-spacing:0;color:var(--muted)}
-.gbf .gbn a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
 .gbf .send:disabled{opacity:.5;cursor:default}
 /* 방명록 엽서 한 장(11/2 동원 '① + ⑤ 엽서 + 달 묶음' → 질문 · 달 묶음 · 이름 · 날짜 없이 — 목업 기준/브랜드 시안/방명록일곱방향_v1_휴대폰.png): 쓰는 카드는 가는 선 한 장 · 글 칸에만 옅은 줄 · 쓰는 동안 테두리 먹 */
 .gb .card{border:1px solid var(--line);padding:20px 16px 16px;background:var(--bg)}
@@ -1011,7 +974,7 @@ html.sr-on{overflow:hidden}
 .colo dt{color:var(--faint)}
 .colo dd{color:var(--muted)}
 .colo .c{margin-top:16px;font:300 11px/1.6 var(--sans);color:var(--faint)}
-.colo .pp-l{color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor}  /* 개인정보 처리방침 쪽(10/27) */
+  /* 개인정보 처리방침 쪽(10/27) */
 /* 개인정보 처리방침 쪽(10/27) — 한 단 640px · 칸 제목은 작은 고딕 · 항목은 명조 본문에 가는 줄(시집 소식 · 방명록과 같은 결) */
 .ppt{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 max(20px,min(5vw,64px));background:var(--bg);border-bottom:1px solid var(--rule)}  /* 11/20 처리방침 위 띠(동원 "다른 곳으로 나가는 게 맨 아래에있어서 불편하잖아 위에도 있어야지" → 시안 처리방침위쪽시안_v1 → 버튼 "B 얇은 위 띠"): 왼쪽 표장(처음으로) · 오른쪽 아래 줄과 같은 '← 남동원으로' · 내려도 위에 붙어 있음 */
 .ppt a{color:var(--ink);text-decoration:none}  /* 11/20 동원 "표장은 마우스 오버시 색이라던가 아무런 변화가 없어야 … 버튼 눌러도 또 반응하나? 그렇게 하지 말라고 했었잖아" — 표장은 올림 · 누름 모두 변화 없음(헤더 표장 11/16 규칙과 같음) · 전엔 옅어짐 .55 · 누름 .4를 붙였음 */
@@ -1057,7 +1020,6 @@ html.sr-on{overflow:hidden}
 .colo .thm button[aria-pressed="true"]{color:var(--ink);background:linear-gradient(currentColor,currentColor) no-repeat 50% calc(50% + 12px)/16px 1.5px}  /* 고른 것은 먹 + 그림 너비만큼 밑줄 1.5px */
 @media (hover:hover) and (pointer:fine){.colo .thm button[aria-pressed="true"]:hover{background-color:var(--hv)}}  /* 고른 단추도 올리면 옅은 바탕(11/6 A) — 밑줄 그림은 그대로 */
 
-
 /* 첫 방문의 문 — '문을 열고 나오면'이 적힌 검은 두 문짝 → 문틈의 빛 → 열리면 사이트(html.intro일 때만, head의 짧은 스크립트가 붙임) */
 .door{display:none}
 .intro .door{display:block;position:fixed;inset:0;z-index:70;perspective:1000px}  /* 닫힌 문은 손짓을 받음 — 누르기 · 스크롤 · 키면 main.js가 바로 엶(10/27 숨 재기 2: 전엔 pointer-events:none이라 검은 문 뒤 '책장에 꽂기' 링크가 눌렸음) */
@@ -1100,7 +1062,7 @@ html.sr-on{overflow:hidden}
 .rt{display:inline-block;margin-top:12px;font:300 12.5px/1.5 var(--sans);color:var(--faint)}.js .rt::after{content:"\00a0·\00a0"}  /* 읽는 시간(11/4) — 안내 단추가 보일 때만 가운뎃점 */
 .js .hint{display:inline-block;margin-top:12px;padding:4px 0;background:none;border:0;font:300 12.5px/1.5 var(--sans);color:var(--faint);letter-spacing:0;cursor:pointer;text-wrap:balance}  /* 하2 — 시 옆 안내 마지막 낱말 홀로(«оттиск» · 'rubbing') */
 .poem{transition:transform .5s var(--ease)}
-.poem.pressing{transform:scale(.992)}
+
 @media (hover:none){.js .poem{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}  /* 휴대폰은 길게 누르면 글자 선택 대신 탁본(컴퓨터는 복사 그대로) */
 .touch{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(128,128,128,.22);
   border:1px solid rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.08);pointer-events:none;z-index:90;opacity:0;transform:scale(.5);transition:opacity .25s,transform .25s}
@@ -1117,11 +1079,9 @@ html.sr-on{overflow:hidden}
 .sheet .sp .ln.on{opacity:1;transform:none;filter:none}
 .sheet .sp p+p{margin-top:1.75em}
 .sheet .sf{margin-top:auto;padding:18px 0 calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font:300 11px/1.5 var(--sans);color:#9a9a9a;position:sticky;bottom:0;background:#0c0c0c;box-shadow:0 -18px 16px -6px #0c0c0c}  /* 화면이 낮으면 시가 이 줄 밑으로 스크롤되고 단추는 늘 보임(10/27 점검 막힘) */
-.sheet .btns{display:flex;gap:8px;opacity:0;transition:opacity .4s}
-.sheet .kimg{margin:22px auto 44px;width:min(70%,300px,calc((100svh - 330px) * .5625))}  /* 앱 안 브라우저 '간직하기' — 뜬 그림을 띄우고 길게 눌러 사진에 저장(10/28 사용 편의 점검 ②) */
-.sheet .kimg img{display:block;width:100%;height:auto;outline:1px solid rgba(255,255,255,.18);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-.sheet .kimg figcaption{margin-bottom:8px;font:300 12.5px/1.6 var(--sans);color:#9a9a9a;text-align:center}
-.sheet.done .btns{opacity:1}
+
+  /* 앱 안 브라우저 '간직하기' — 뜬 그림을 띄우고 길게 눌러 사진에 저장(10/28 사용 편의 점검 ②) */
+
 .sheet button{font:600 12.5px/1 var(--sans);padding:12px 16px;border-radius:var(--btn-r);border:1px solid #e9e9e9;background:transparent;color:#e9e9e9;white-space:nowrap;cursor:pointer}
 .sheet button.keep{background:#e9e9e9;color:#111}
 .sheet button:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -1133,14 +1093,14 @@ html.sr-on{overflow:hidden}
 .sheet.done .se{display:block}
 .sheet .se p{margin-top:1px;font:300 12.5px/1.6 var(--sans);color:#9a9a9a}
 .sheet .se .g{margin-top:0;font:400 15px/1.7 var(--serif);letter-spacing:0;color:#efefef}
-.sheet .se .bl a{position:relative;color:#efefef;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.sheet .se .bl a::before{content:"";position:absolute;inset:-12px -4px}  /* 다리 한 줄이 곧 사는 길(10/29 그 밖 4) — 밑줄 링크 · 누르는 자리는 다른 밑줄 링크처럼 */
-.sheet .se .bl .whr{margin-left:8px;color:#9a9a9a}  /* 가는 곳 '교보문고' — 사이트의 '책장에 꽂기 ↗ 교보문고'와 같은 꼴 */
-.sheet .sbk{flex:1 1 0;min-width:9em}  /* 시집 이름은 줄어들어 단추와 한 줄에 — 9em보다 좁아지면(영어 교보 단추 'Buy at Kyobo Book Centre') 제 줄로, 여덟 줄로 꺾이지 않게 */
+  /* 다리 한 줄이 곧 사는 길(10/29 그 밖 4) — 밑줄 링크 · 누르는 자리는 다른 밑줄 링크처럼 */
+  /* 가는 곳 '교보문고' — 사이트의 '책장에 꽂기 ↗ 교보문고'와 같은 꼴 */
+  /* 시집 이름은 줄어들어 단추와 한 줄에 — 9em보다 좁아지면(영어 교보 단추 'Buy at Kyobo Book Centre') 제 줄로, 여덟 줄로 꺾이지 않게 */
 .sheet.done .sp{padding-bottom:22px}  /* 아래 줄이 높아져도 시의 끝 줄이 그림자에 덮이지 않게 */
 .sheet .kb{display:inline-flex;align-items:center;font:600 12.5px/1 var(--sans);padding:12px 16px;border-radius:var(--btn-r);background:#e9e9e9;color:#111;white-space:nowrap}
 .sheet .kb:focus-visible,.sheet .se .bl a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* 아주 낮은 화면(가로 폰 · 400% 확대)은 제목 · 아래 줄을 붙이지 않고 종이 전체가 스크롤 — 둘 다 붙으면 시 칸이 3–4행 · 0행(10/27 점검 남은 것 가1). 끝으로 내리기(toEnd)는 그대로 */
-.sheet.tight .st{padding-top:12px}.sheet.tight .sp{margin-top:12px}.sheet.tight.done .sp{padding-bottom:16px}.sheet.tight .sf{padding-top:12px;row-gap:12px}  /* 한 장에 맞춤의 넷째 단(10/28 A — main.js fit): 글자를 11px까지 줄여도 넘치면 위아래 여백도 단 안에서 한 단씩 */
+  /* 한 장에 맞춤의 넷째 단(10/28 A — main.js fit): 글자를 11px까지 줄여도 넘치면 위아래 여백도 단 안에서 한 단씩 */
 @media (max-height:480px){.sheet .st,.sheet .sf{position:static}.sheet .sf,.sheet.sc .st{box-shadow:none}}
 @media (prefers-reduced-motion:no-preference){.sheet.done .se{animation:sein .4s ease both}}  /* 단추와 같은 0.4초 나타남 */
 @keyframes sein{from{opacity:0}}
@@ -1150,7 +1110,7 @@ html.sr-on{overflow:hidden}
   .nt.in b i{animation:nxp 2.4s ease-in-out 3}  /* '준비 중' 점이 화면에 들어오면 세 번 숨 쉬고 멈춤(10/27 숨 재기 1 — 전엔 쪽을 연 때부터 끝없이) · '동작 줄이기'면 멈춘 점 */
   .top nav a{transition:color .2s ease,opacity .2s ease}  /* 옅어짐 0.2초 — 11/21 GNB 올림 나머지 희미하게(토스 실측 opacity .2s) */
   .top nav a::after,.js .top .sq::after{transition:background-color .2s ease}
-  .buy2{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,0,0,1)}  /* 교보 단추 호버 0.3초(11/2 — CTA와 같게) */  /* 회색 상자가 0.2초에 번짐(11/2) */
+    /* 교보 단추 호버 0.3초(11/2 — CTA와 같게) */  /* 회색 상자가 0.2초에 번짐(11/2) */
   .top .act a.cta{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,opacity .4s,transform .12s cubic-bezier(.2,0,0,1)}  /* 11/28 0.3초 --ease(처음 60ms에 90%가 바뀌어 툭 끊겨 보임) → GNB 값 0.2초 ease */  /* 맨 위 테두리 → 먹 채움 0.3초(10/29 고침 2) */  /* 누르면 옅어졌다 0.4초에 돌아옴(10/28 ⑧ — 옅어지는 것은 손가락 기기만, 컴퓨터는 opacity가 바뀌지 않아 그대로) */
   .top nav .ul{transition:transform .28s var(--e2),width .28s var(--e2),opacity .3s}  /* ⑨ 미끄러짐 0.28초(11/4) */  /* 지금 칸 밑줄이 미끄러짐('동작 줄이기'면 바로 그 자리) */
   .mini{transition:transform .5s var(--ease),visibility 0s .5s}  /* 작은 재생기는 아래에서 올라오고 내려감('동작 줄이기'면 바로) */
@@ -1173,12 +1133,9 @@ html.sr-on{overflow:hidden}
   .js .label.in::after{transform:scaleX(1)}
   /* 「탁본」 시 칸 글자는 움직이지 않음 — 처음부터 먹(10/27 숨 재기 4, 동원 'A 처음부터 먹' — 한국 · 일본 문학 사이트 7곳 모두 글자를 움직이지 않음 · 한 줄씩 찍힘은 「탁본」 한 장(정점)에만. 전: 10/24 결 정돈의 행마다 쓸림 + 회색→먹 2.6초) */
   /* 사진 — 다가오며 들어오고, 넘긴 사진은 짧게 서서히(10/24 결 정돈 — 밝게 번쩍이던 '현상' 대신) */
-  
-  
-  
+
   /* 모아 보기 — 격자가 차례로 떠오름 */
-  
-  
+
 }
 
 @media (min-width:355px) and (max-width:374px){.poem{font-size:15px}}  /* 「탁본」 첫 행 '… 가득 차 / 있다'가 360에서 한 줄로. 320 · 340은 15px로도 안 들어가고 '있다'만 남아 16px 그대로 */
@@ -1210,7 +1167,7 @@ html.sr-on{overflow:hidden}
   #home .tip{grid-column:1;margin-top:16px}  /* 안내는 책 아래 가운데(10/29 고침 2 — 전: 책 왼쪽에 오른쪽 맞춤 + 가는 선) */
   #home .bk{--w:clamp(250px,min(23vw,36vh),360px);justify-self:center}  /* 책이 주인공(10/29 고침 2): 1440×900에서 250 → 324px · 오른쪽 끝에서 오른쪽 단 가운데로. 화면 높이의 36%를 넘지 않아 1280×720에서도 라벨이 첫 화면 안(영어판 23vw면 17px 넘침). 비평의 24vw(346px)는 책 윗선이 맨 위 띠와 32px로 붙음 */
   #home .lab{display:block;grid-column:1/-1;grid-row:3;margin-top:44px}
-  #home dl{grid-template-columns:repeat(4,auto);justify-content:space-between;column-gap:30px}#home dl.n6{grid-template-columns:repeat(5,auto)}#home dl>div:first-child{grid-column:1/-1}  /* 작품은 한 줄 통째 · 나머지는 한 줄에 글 길이대로(10/29 고침 2) — 태블릿 · 영어판(영어 제목 + 한국어 원제가 길어 같은 줄이면 작품이 4–9줄). 11/1부터 '이달의 한 줄'로 한 칸 더(.n6) */
+  #home dl{grid-template-columns:repeat(4,auto);justify-content:space-between;column-gap:30px}#home dl>div:first-child{grid-column:1/-1}  /* 작품은 한 줄 통째 · 나머지는 한 줄에 글 길이대로(10/29 고침 2) — 태블릿 · 영어판(영어 제목 + 한국어 원제가 길어 같은 줄이면 작품이 4–9줄). 11/1부터 '이달의 한 줄'로 한 칸 더(.n6) */
   .pbook .plab{display:none}
   #home dd{font-size:12.5px}
   .bk{--w:250px;--h:367.2px;--t:17.6px}
@@ -1224,10 +1181,9 @@ html.sr-on{overflow:hidden}
   #video>.r{align-self:start;margin-top:36px}  /* 유튜브 '지난 편'도 꼬리표 아래 36px 위 맞춤(10/28 모양 점검 ② — 가운데에 떠 1440에서 196px 아래) */
   #video>.l{margin-top:36px}  /* 사진 띠 · 채널 이름도 소개 · 시집처럼 꼬리표 아래 36px(10/27 점검 — 0px로 붙어 있었음) */
   #poem>.l{grid-row:2 / span 3}  /* 소식 · 소개 · 차례를 읽는 동안에도 책 카드가 왼쪽에 머묾(10/25) */
-  #poem>.bnews{grid-column:2;grid-row:3;margin-top:64px;max-width:34em}  /* 소식은 오른쪽 칸 시 아래 — 왼쪽 책 카드가 낮은 화면(1280×720)보다 길어지지 않게 */
-  #poem>.bintro{grid-column:2;grid-row:4;margin-top:64px}
-  #poem>.bnews+.bintro{margin-top:44px}
-  .bintro{container-type:inline-size}  /* 차례 단 수는 이 칸의 폭으로 정함 — 아래 @container */
+    /* 소식은 오른쪽 칸 시 아래 — 왼쪽 책 카드가 낮은 화면(1280×720)보다 길어지지 않게 */
+
+    /* 차례 단 수는 이 칸의 폭으로 정함 — 아래 @container */
   .bhead{font-size:21px}
   .btext{font-size:17.5px}  /* 컴퓨터 본문은 소개 · 연락과 같은 17.5px(10/28 'A 한 결로') */
   .bhead,.btext{max-width:34em}  /* 소개 글 한 줄이 칸 끝까지 길어지지 않게(한국어 약 34자) */
@@ -1235,7 +1191,7 @@ html.sr-on{overflow:hidden}
   .btoc .parts,.btoc .tail{column-gap:30px}  /* 영어판 「탁본」 대역 두 단과 같은 틈 — 차례 단이 시의 단과 맞음 */
   .pbook{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:0;padding-top:0;border-top:0}
   .pbook .bk{--w:200px;--h:293.75px;--t:14px;perspective:1100px;margin:0 0 6px}
-  .buy2{margin-top:4px}
+
   .pbook .t{font-size:16px}
   .pbook .bstate{margin-bottom:0}
   #poem .h2,#me .h2,#contact .h2,#video .ch2,#video .sub,.years{margin-top:0}
@@ -1248,16 +1204,12 @@ html.sr-on{overflow:hidden}
   .vt{font-size:22px}
   .ch2 h2{font-size:40px}
   #photo{display:grid;grid-template-rows:auto auto auto auto}  /* 머리(이름 · 보기 방식)는 위 한 줄 · 아래 사진(10/29 동원 'B 여덟 장 한 줄' — 새 눈 비평 그 밖 7: 모아 보기가 처음이 된 뒤 440px 격자 옆에 이름이 떠 있었음). 전: 사진 왼쪽 줄 2–5 · 오른쪽 계정 · 캡션을 가운데로(10/25 ⑤) */
-  
-  #photo>.top2{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px}
-  
-  
+
   #photo>.info{grid-row:3;align-self:end}  /* 한 장씩: 큰 사진 왼쪽 · 캡션 · 링크는 오른쪽 사진 아랫선 */
     /* 모아 보기: 격자는 두 단을 다 씀 · 링크는 아래 */
-  
+
     /* 칸 제목(.h2) · .ch2 h2와 같은 40px(10/29 그 밖 3) */
-  
-  
+
     /* 태블릿은 넷씩 두 줄 · 1024px부터 여덟 장 한 줄(아래) */
   .door .t{font-size:30px}
   .rec .n{font-size:40px}
@@ -1271,10 +1223,10 @@ html.sr-on{overflow:hidden}
 @media (min-width:980px){.poem .pair{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-items:start}.poem .le{margin-bottom:0;line-height:2}}  /* 영어판 대역: 왼쪽 원문 · 오른쪽 번역 — 시 칸(폭−500px)이 480px 넘을 때만. 768–979px은 한쪽 단이 120–190px라 행이 2–4줄로 조각났음(10/27 점검) */
 /* 태블릿 세로(768–1023)의 책 위 작은 제목 규칙(10/25 마지막 점검 C)은 10/29 고침 2로 뺌 — 768부터 책 옆 칸(.side)이 없고 작은 제목 · 두 길은 왼쪽 단 */
   /* 흑백 여덟 장 한 줄 — 밀착 인화지처럼(10/29 그 밖 7 B) */
-@media (min-width:1200px){html:lang(ko) #home dl{grid-template-columns:repeat(5,auto)}html:lang(ko) #home dl.n6{grid-template-columns:repeat(6,auto)}html:lang(ko) #home dl>div:first-child{grid-column:auto}}  /* 한국어는 1200px부터 라벨 다섯 칸(11/1부터 여섯 칸) 한 줄 — 10/29 고침 2 시안대로 */
+@media (min-width:1200px){html:lang(ko) #home dl{grid-template-columns:repeat(5,auto)}html:lang(ko) #home dl>div:first-child{grid-column:auto}}  /* 한국어는 1200px부터 라벨 다섯 칸(11/1부터 여섯 칸) 한 줄 — 10/29 고침 2 시안대로 */
 /* 시집 차례 단 수(10/25) — 휴대폰은 위 값(한국어 두 단 · 영어 한 단). 데스크톱 칸이 넓으면 한국어 1–4부를 한 줄에(책의 차례 쪽처럼),
    영어는 대역과 같은 두 단 · 소개 글은 차례 두 단 폭에 맞춤. 태블릿 세로처럼 칸이 좁으면 한 단 */
-@media (min-width:1300px){#poem>.bnews{max-width:min(50% - 14px,34em)}}  /* 넓은 화면에서 소식 폭 = 아래 소개 글 폭(차례 두 단) */
+  /* 넓은 화면에서 소식 폭 = 아래 소개 글 폭(차례 두 단) */
 @container (max-width:399px){.btoc .parts,.btoc .tail{grid-template-columns:1fr}}
 @container (min-width:640px){:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .btoc .parts,:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .btoc .tail,html:lang(ja) .btoc .parts,html:lang(ja) .btoc .tail{grid-template-columns:1fr 1fr}}
 @container (min-width:800px){html:lang(ko) .btoc .parts,html:lang(ko) .btoc .tail{grid-template-columns:repeat(4,1fr)}.bhead,.btext{max-width:min(50% - 14px,34em)}}
@@ -1291,9 +1243,7 @@ html.sr-on{overflow:hidden}
   .js .label::after{transform:none!important}
   .rec .rl .n{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important}
   #home{min-height:0!important}
-  
-  
-  
+
   .nt{max-width:110mm!important;min-height:0!important}
   .poem p,.poem .pair,.years li,.fn li,.btoc li,.bnews li{break-inside:avoid}
   .h2,.head,.ch2,.label,.bhead{break-after:avoid}
@@ -1317,8 +1267,8 @@ html.sr-on{overflow:hidden}
 .fcols li.tx{margin-top:4px;font:300 11px/1.6 var(--sans);color:var(--faint)}
 .fcols .cz-open{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .foot .colo .ctl{display:grid;grid-template-columns:minmax(52px,max-content) auto;column-gap:12px;row-gap:16px;align-items:center;margin-top:0;font:300 12.5px/1.3 var(--sans);text-align:left}.foot .colo .mot small{display:block;margin:6px 0 0;font-size:11px}.foot .colo .ctl .thm button:first-child{margin-left:-6px}  /* 11/28 이름 열 minmax(52px,max-content) — 서 · 프 · 러 판에서 'Aparienci/a' · 'Movimie/nto'처럼 낱말이 52px에 잘려 두 줄(단추 줄과 8.8px 어긋남) · 한국어 · 일본어 · 영어는 52px 그대로 */ /* 설정 칸 — 이름 52px · 단추 줄을 표처럼 맞춤 · 움직임 풀이는 스위치 아래 줄(정갈 A — 전엔 옆으로 넘쳤음) */
-.fmark{margin-top:64px;text-align:center}  /* 가운데 — 아래 둥근 아이콘 줄과 한 축(11/5 동원 "namdongwon 가운데에 있어야지") */
-.fmark .dm{padding-left:.3em;font:400 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink)}  /* 표장 한 벌(11/3 UX 점검 ⑤ → 목업 표장두벌시안_v1 'A 바닥글을 위에 (권장)') — 맨 위 띠 NAM DONGWON과 같은 고딕 400 · 자간 0.3em · 먹(전엔 300 · 0.2em · 흐린 먹) */
+  /* 가운데 — 아래 둥근 아이콘 줄과 한 축(11/5 동원 "namdongwon 가운데에 있어야지") */
+  /* 표장 한 벌(11/3 UX 점검 ⑤ → 목업 표장두벌시안_v1 'A 바닥글을 위에 (권장)') — 맨 위 띠 NAM DONGWON과 같은 고딕 400 · 자간 0.3em · 먹(전엔 300 · 0.2em · 흐린 먹) */
 .ficons{display:flex;justify-content:center;gap:16px;margin:36px 0 0;padding:0;list-style:none}
 .ficons a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;color:var(--ink)}
 .ficons svg{width:20px;height:20px}
@@ -1326,12 +1276,12 @@ html.sr-on{overflow:hidden}
 .ficons a{position:relative}.ficons .fnm{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:400 11px/1 var(--sans);color:var(--muted)}
 .ficons{margin-bottom:20px}
 @media (hover:hover){.fcols :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}.ficons a:hover{background:var(--hv)}}  /* 호버 — 글은 밑줄, 아이콘은 옅은 회색(11/2 맨 위 띠와 같은 결) */
-.fbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:44px;padding:16px 0 72px;border-top:1px solid var(--rule);font:300 11px/1.6 var(--sans);color:var(--faint);text-align:left}  /* 휴대폰 — 맨 위로 단추(오른쪽 아래 고정) 자리를 비움 · 11/28 align-items:center — KOR과 Copyright 글자 가운데가 3px 어긋났음 */
-.fbar .lng,.fbar .lng>.lsw{display:flex;align-items:center}  /* 11/28 KOR(12.5px 줄) 상자가 Copyright 줄(17.6px) 위쪽에 붙어 글자 가운데가 2.6px 위였음 — 가운데로 */
+  /* 휴대폰 — 맨 위로 단추(오른쪽 아래 고정) 자리를 비움 · 11/28 align-items:center — KOR과 Copyright 글자 가운데가 3px 어긋났음 */
+  /* 11/28 KOR(12.5px 줄) 상자가 Copyright 줄(17.6px) 위쪽에 붙어 글자 가운데가 2.6px 위였음 — 가운데로 */
 @font-face{font-family:"JPN";src:url("fonts/ndw-sans-jp-name.woff2") format("woff2");font-weight:300;font-display:swap;unicode-range:U+65E5,U+672C,U+8A9E}
 .lsw a[lang="ja"]{font-family:"JPN",var(--sans)}  /* 한국어 · 영어판 바닥글의 '日本語' — 일본어판과 같은 고딕 가늘게(11/3 목업 'A 일본어판 고딕 (권장)') · 세 글자만 1.1KB · 그 글자가 그려질 때만 받음 */
 @media (max-width:767px){.fcols{grid-template-columns:1fr 1fr;gap:36px 20px}.fcols>div:last-child{grid-column:1/-1}}  /* 휴대폰 두 단 · 설정은 한 줄 통째(정갈 A) */
-@media (min-width:768px){.foot{padding:0 64px}.fcols{grid-template-columns:repeat(4,1fr);gap:30px}.fbar{padding-bottom:30px}}
+@media (min-width:768px){.foot{padding:0 64px}.fcols{grid-template-columns:repeat(4,1fr);gap:30px}}
 /* 맨 위 띠 오른쪽 찾기 · 연락하기(10/31 메뉴를 가운데로 — 메뉴 밖 묶음) · 휴대폰은 메뉴와 사이 구분선(전엔 언어 단추 앞) → 11/2 구분선 뺌 */
 .top .act a{position:relative}  /* 누르는 자리(::before)가 연락하기 상자 기준으로 — 없으면 띠 전체 기준이라 컴퓨터에서 옆으로 6px 넘쳤음(실측) */
 .top .act{display:flex;align-items:center;gap:16px;margin-left:12px;white-space:nowrap}  /* 돋보기 앞 구분선 뺌(11/2 동원 '돋보기 왼쪽에 선 없애고') */
@@ -1551,14 +1501,6 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 .rbar.on{opacity:1}
 @media (prefers-reduced-motion:no-preference){.rbar{transition:opacity .3s,top .25s var(--e2,ease)}}  /* 시집 탭 줄(11/18)이 있으면 그 아래 선(--rbar-y)으로 · 띠와 같이 움직임 */
 /* ⑤ 인스타그램 3D 고리(← '클릭 & 드래그 3D' · STNT · 궤도) — 마우스 기기 · 움직임 허용 · '모아 보기'에서만(main.js가 .ring을 만들고 html에 ringon). 장마다 360/n도 · 둘레 390px · 머문 장은 색 */
-
-
-
-
-
-
-
-
 
 /* ⑥ 고리를 쓰지 않는 마우스 기기('동작 줄이기')는 흑백 한 줄에 올리면 그 장만 색 — 휴대폰은 지금 그대로 */
 
@@ -1868,11 +1810,11 @@ main.nf h1.h2{margin-top:0}
 :is(html:lang(ru),html:lang(es),html:lang(fr)) #home .tip{white-space:normal;max-width:calc(100% - 12px);text-align:center}  /* 스페인어 · 프랑스어 안내 줄도 길어 휴대폰에서 잘렸음(11/10 — 'Touchez pour voir le dos et la quatrième de couverture') */  /* 상1(책 단이 320에서 화면 밖으로 6px — 그만큼 좁혀 가운데) — 러시아어 안내 «Нажмите, чтобы увидеть корешок и оборот»가 320 · 375에서 잘림 → 러시아어만 줄바꿈 허용 */
 @media (max-width:389px){html:lang(ja) .wall h2{font-size:clamp(32px,10.5vw,46px);overflow-wrap:normal}}  /* 중1 — 일본어 제목 글꼴이 넓어 320에서 'nam_dong_wo / n_' → 좁은 화면만 한 단 작게 */
 html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja) .lead{word-break:auto-phrase}  /* 중2 — 'メー / ル' · 'コ / ピー' 쪼개짐 · 리드 끝 'い。' 홀로(auto-phrase는 되는 브라우저만) */
-.gbn a{white-space:nowrap}  /* 중8 — '개인정보 / 처리방침' 두 줄로 갈림 */
+  /* 중8 — '개인정보 / 처리방침' 두 줄로 갈림 */
 @media (hover:hover) and (pointer:fine){
   #home .n6 a.go:hover,#home .lab a.go:hover{color:var(--muted);border-bottom-color:var(--muted)}  /* 중6 — 첫 화면 정보표 '한 줄 읽기 ↓' 올림 반응 */
   .pp .oth:hover{color:var(--ink)}  /* 중7 — 처리방침 다른 언어 링크 */
-  .gbn a:hover{color:var(--ink)}  /* 중8 — 방명록 안내 속 처리방침 링크 */
+    /* 중8 — 방명록 안내 속 처리방침 링크 */
   :is(#home .n6 a.go,#home .lab a.go,.pp .oth,.gbn a){transition:color .2s ease,border-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
 }
 /* 커서 점 · 누르면 파동(11/9 동원 "A 점만 (권장)" — 시안 기준/브랜드 시안/커서시안_v1 · 움직임은 cursor.js) — 마우스 기기에서만 기본 화살표를 숨김(.cur-on은 cursor.js가 붙임 · 스크립트가 없으면 기본 그대로) · 글 칸은 기본 글 커서
@@ -2006,9 +1948,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .rail.on{transform:none;visibility:visible;transition:transform .45s var(--ease),visibility 0s}
 .rk{margin:0;font:600 11px/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
 .odo{display:flex;font:400 22px/1.2 var(--serif);height:1.2em;color:var(--ink)}
-.odo .oc{position:relative;display:block;width:.6em;height:1.2em;overflow:hidden;text-align:center}
-.odo .oc span{display:block;height:1.2em}
-.odo .oc span.nx{position:absolute;left:0;right:0;top:0}
+
 .ticks{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:2px}
 .ticks button{position:relative;display:block;width:30px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:var(--muted)}
 .ticks i{position:absolute;left:8px;top:22px;height:1px;width:12px;background:var(--line);transition:width .3s var(--ease),background-color .3s}
@@ -2019,37 +1959,18 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gates{position:relative;max-width:1440px;margin:0 auto;padding:64px 20px 0}
 .gate{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:30px 0 64px}
 .gate::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--rule);transform-origin:0 50%}
-.gate.g-rt::before{transform-origin:100% 50%}
+
 .gate.first::before{transform-origin:50% 50%}
-.knot{position:absolute;left:50%;top:0;width:7px;height:7px;border-radius:50%;background:var(--bg);border:1px solid var(--ink);transform:translate(-50%,-50%);z-index:1}
-.g-fr{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--hv);color:inherit}
-.g-zm{position:absolute;inset:0;display:block;transition:transform .9s var(--ease)}
+
 .g-pic{position:absolute;inset:0;display:block}
 .g-pic>img{width:100%;height:100%;object-fit:cover}
 .g-cover>img{position:absolute;left:50%;top:12%;width:auto;height:76%;max-width:none;object-fit:contain;transform:translateX(-50%);box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 34px rgba(0,0,0,.11)}
-.g-cap{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font:300 11px/1.5 var(--sans);color:var(--faint);word-break:keep-all}
-.g-k{white-space:nowrap;font-variant-numeric:tabular-nums}
-.g-tx{margin-top:30px}
-.g-lab{display:flex;align-items:baseline;gap:8px;margin:0;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
-.g-no{font-variant-numeric:tabular-nums;color:var(--ink)}
-.g-dash{width:18px;height:1px;background:var(--line);align-self:center}
-.g-mt{margin-left:auto;font-weight:300;letter-spacing:0;color:var(--faint)}
+
 .gate h3{margin:22px 0 0;font:400 25px/1.5 var(--serif);letter-spacing:-.01em;word-break:keep-all;color:var(--ink);text-wrap:balance}
 .gate h3.en{font-size:26px}
 :is(html:lang(ko),html:lang(ja)) .gate h3.hang{text-indent:-.6em}
 .gate h3 .tt{text-indent:0}  /* 제목 안 덩어리(.tt — inline-block)는 들여쓰기를 물려받지 않게 — 첫 줄 『만 내어 걺 */  /* 『로 시작하는 시집 제목 — 본명조 『 앞 빈만큼 내어 걺(README) */
-.g-bd{margin-top:16px}
-.g-l{margin:0;font:400 14px/1.7 var(--sans);color:var(--muted);word-break:keep-all}
-.g-l+.g-l{margin-top:2px}
-.g-st{color:var(--faint)}
-.g-go{display:inline-flex;align-items:center;gap:8px;margin-top:30px;padding:4px 0 8px;font:600 14px/1 var(--sans);color:var(--ink);text-decoration:none;
-  background:linear-gradient(var(--ink),var(--ink)) 0 100%/0% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .55s var(--e2),opacity .15s linear}
-.g-go i{font-style:normal;font-weight:400;transition:transform .55s var(--ease)}
-.gate:is(:has(.g-fr:hover),:has(.g-go:hover),:has(.g-go:focus-visible),.hv) .g-zm{transform:scale(1.03)}
-.gate:is(:has(.g-fr:hover),:has(.g-go:hover),:has(.g-go:focus-visible),.hv) .g-go{background-size:100% 1px,100% 1px}
-.gate:is(:has(.g-fr:hover),:has(.g-go:hover),:has(.g-go:focus-visible),.hv) .g-go i{transform:translateX(4px)}
-.g-go:active{opacity:.55}
-.g-fr:active .g-zm{transform:scale(1.015)}
+
 /* 음악 문 — 곡이 없을 때 음악 페이지의 레코드판 꼴(CSS) + 준비 중 · 로코코 문 — 앱 아이콘(메뉴 펼침 판과 같은 그림) */
 .g-disc{display:grid;place-items:center;background:#111}
 .g-vy{position:relative;width:52%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#101010 0 1px,#1d1d1d 1.6px 3.2px);box-shadow:0 0 0 1px #2a2a2a,0 18px 30px -18px rgba(0,0,0,.8)}
@@ -2061,38 +1982,19 @@ main>#me.hub{display:block;padding:0 0 64px}
 .g-soon i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .gate:is(:has(.g-fr:hover),:has(.g-go:hover),.hv) .g-disc .g-vy{animation:maspin 1.8s linear infinite}  /* 음악 문에 올리면 판이 돎(음악 페이지 33회전) */
 /* 방명록 문 — 엽서 꼴 글 칸(방명록 카드와 같은 짜임) */
-.g-post{display:grid;place-items:center}
-.g-card{display:block;width:84%;background:var(--bg);border:1px solid var(--line);padding:16px 16px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.07)}
-.g-card>span{display:block}
-.g-to{font:300 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
-.g-fl{margin-top:22px;font:400 11px/1 var(--sans);color:var(--ink)}
-.g-fl i{font-style:normal;font-weight:300;color:var(--faint);margin-left:8px}
-.g-ruled{position:relative;margin-top:12px;height:96px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px)}
-.g-caret{position:absolute;left:1px;top:6px;width:1px;height:20px;background:var(--ink);opacity:0}
-.gate:is(:has(.g-fr:hover),:has(.g-go:hover),:has(.g-go:focus-visible),.hv) .g-caret{animation:gblink 1.06s steps(1) infinite}
+
 @keyframes gblink{0%{opacity:1}50%{opacity:0}}
-.g-card .g-ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
-.g-cnt{font:300 11px/1 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
-.g-send{font:600 11px/1 var(--sans);color:var(--bg);background:var(--ink);padding:8px 16px}
+
 /* 움직임 — 자바스크립트 · 움직임이 있을 때만 숨겼다가 보임(main.js hub가 .in) */
 .js .hub.mo .gate::before{transform:scaleX(0);transition:transform .6s ease-in-out}
 .js .hub.mo .gate.in::before{transform:none}
 .js .hub.mo .gate.first::before{background:var(--ink);transition:transform .6s ease-in-out .12s,background-color .45s ease-in-out .9s}
 .js .hub.mo .gate.first.in::before{background:var(--rule)}
-.js .hub.mo .knot{transform:translate(-50%,-50%) scale(0);transition:transform .3s ease-in-out}
-.js .hub.mo .gate.first.in .knot{transform:translate(-50%,-50%)}
-.js .hub.mo .g-fr{clip-path:inset(0 50% 0 50%);transition:clip-path .6s ease-in-out}
-.js .hub.mo .gate.in .g-fr{clip-path:inset(0 0 0 0)}
-.js .hub.mo .gate.first .g-fr{transition-delay:.3s}
+
 .js .hub.mo .g-pic{transform:scale(1.06);transition:transform .9s ease-in-out}
 .js .hub.mo .gate.in .g-pic{transform:none}
 .js .hub.mo .gate.first .g-pic{transition-delay:.3s}
-.js .hub.mo .g-cap{opacity:0;transition:opacity .45s ease-in-out .6s}
-.js .hub.mo .gate.in .g-cap{opacity:1}
-.js .hub.mo .gate.first .g-cap{transition-delay:.9s}
-.js .hub.mo .g-hd>*,.js .hub.mo .g-bd>*{opacity:0;transform:translateY(12px);transition:opacity .45s ease-in-out,transform .45s ease-in-out}
-.js .hub.mo .gate.in .g-hd>*,.js .hub.mo .gate.in .g-bd>*{opacity:1;transform:none;transition-delay:calc(.3s + var(--i) * .06s)}
-.js .hub.mo .gate.first.in .g-hd>*,.js .hub.mo .gate.first.in .g-bd>*{transition-delay:calc(.45s + var(--i) * .06s)}
+
 @media (min-width:768px){
   .hub .hi{padding:calc(64px + 44px) 64px 0}
   .hub .hi .h2{font-size:46px}
@@ -2111,15 +2013,10 @@ main>#me.hub{display:block;padding:0 0 64px}
   .ticks button:focus-visible{outline-offset:2px}
   .gates{padding:calc(64px + 22px) 64px 0}  /* 2026 끝 → 첫 문 위 선 약 130px — 실 끝이 한 화면 안에 걸리게 */
   .gate{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:22px;padding:44px 0 64px}
-  .gate .g-ph{grid-column:1/8;grid-row:1}
-  .gate .g-tx{grid-column:9/13;grid-row:1;margin-top:0}
-  .gate.g-rt .g-ph{grid-column:6/13}
-  .gate.g-rt .g-tx{grid-column:1/5}
+
   .gate h3{margin-top:30px;font-size:30px}
   .gate h3.en{font-size:32px}
-  .g-bd{margin-top:30px}
-  .g-card{width:64%;padding:22px 22px 16px}
-  .g-ruled{height:128px}
+
 }
 @media (hover:hover){
   .ticks button:hover i{width:24px;background:var(--muted)}
@@ -2128,13 +2025,13 @@ main>#me.hub{display:block;padding:0 0 64px}
 }
 .ticks button:focus-visible i{width:24px;background:var(--muted)}
 .ticks button:focus-visible span{opacity:1;transform:none}
-.g-go:focus-visible{outline:1.5px solid var(--ink);outline-offset:6px}
+
 @media (min-width:768px) and (max-width:1279px){.rail{display:none}}
 /* 11/24 동원 "한 페이지 나올 때마다 딱 한 페이지가 보여지게 하면 안되나? 아래에 보이니까 거슬리는데" — 넓은 창(1024~)은 갈래 문 하나 = 화면 한 장:
    사진 · 글은 그 칸 가운데(위아래 같은 여백) · 휠 멈춤은 문 칸 맨 위가 화면 맨 위(내릴 때 — 띠 숨음) · 띠 바로 아래(올릴 때) → 위아래 이웃 문은 안 보임(main.js) · 낮은 창은 사진 높이를 칸 안으로 줄임(4:3을 넘으면 가운데를 잘라 보임) */
 @media (min-width:1024px){
   .gate{min-height:100svh;padding:64px 0;align-content:center}  /* 내릴 땐 띠가 숨어 문 하나가 화면을 꽉 채움 · 올릴 땐 띠(64)가 위 여백을 덮음 — 사진 · 글은 위아래 64 안쪽이라 어느 쪽에서도 이웃 문이 안 비침 */
-  .gate .g-fr{max-height:calc(100svh - 64px * 2 - 36px)}  /* 36 = 캡션 줄 · 낮은 창(1440×700)은 사진 높이를 줄여 칸 안에 */
+    /* 36 = 캡션 줄 · 낮은 창(1440×700)은 사진 높이를 줄여 칸 안에 */
 }  /* 연도 롤은 1280부터 — 좁은 넓은 창에선 x 48 띠가 연도 · 문 그림과 가까워짐(시안 메모 위험 ④) */
 /* 12/13 About Me D안(동원 "D로 하자") — 첫 화면 한 장: 옅은 큰 '첫 해—끝 해' 위에 About Me · 밑으로 실이 내려감. 연도 칸: 옅은 큰 연도가 뒤 · 작은 연도 · 배운 것이 앞.
    옅은 색은 먹과 바탕을 섞어(어두운 화면에서도 옅게) · 칸은 바탕색이라 가운데 실은 칸 사이에서만 보임 · 칸 사이 가운데에 매듭 */
@@ -2282,7 +2179,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}
 /* 12/13 동원 "딱 처음은 … 아까처럼 점 찍어줘" — 첫 화면 선 끝에만 검은 점(연표 사이 동그라미는 그대로 없음) */
 .hub .hi-line::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
-@media print{.rail,.thread,.knot{display:none!important}.hub .g-fr{clip-path:none!important}}
+@media print{.rail,.thread,.knot{display:none!important}}
 
 /* ── 음악 v3(11/23 동원 "음악은 a랑 d랑 합치면" → 시안 기준/브랜드 시안/음악페이지시안_v3/AD_합침 · "둘 다 넣어"): 곡을 누르면 표지 뒤에서 판이 나와 돌고(A · Erased Tapes)
    줄 시간표(lrc)가 있는 곡은 가사가 한 줄씩 따라감(D · Apple Music · Lola Wilde) — 지금 줄만 먹 · 나머지 옅게 · 지금 줄이 창 위 35%로 · 줄을 누르면 그 자리부터. 움직임은 main.js */
@@ -2621,7 +2518,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 .gx-fine{display:grid;justify-items:center;gap:8px;max-width:560px;max-height:0;opacity:0;overflow:hidden;visibility:hidden;transition:max-height .45s var(--gx-e),opacity .3s ease,margin .45s var(--gx-e),visibility 0s .45s}
 .gx-pw.op .gx-fine{max-height:280px;opacity:1;margin-top:16px;visibility:visible;transition-delay:.15s,.15s,.15s,0s}
 .gx-pw.op .gx-fine{padding-bottom:24px;margin-bottom:-24px}  /* 12/16 남기기 단추 그림자가 칸 끝에서 잘려 선처럼 보였음 — 자리는 그대로, 잘리는 선만 24px 아래로 */
-.gx .gx-fine .gbn{margin:0;font:300 11px/1.7 var(--sans);color:var(--faint);word-break:keep-all;transition:color .9s ease}
+
 .gx .gx-fine .agree{display:inline-flex;gap:8px;align-items:flex-start;text-align:left;font:300 11px/1.6 var(--sans);color:var(--faint);word-break:keep-all;cursor:pointer;transition:color .9s ease}
 /* Keep the checkbox under the pointer while the consent label is pressed. */
 .gbf .agree:active{transform:none}
@@ -2637,7 +2534,7 @@ main>#guestbook.gx[data-worker]{padding-block:0}
 /* 12/16 동원 '너무 위에 있는 거 아니야' — 단추 아래 안내 · 보안 확인 자리(약 110px)가 가운데 맞춤에 들어가 위로 떴음 → 자리를 차지하지 않고 단추 아래에 겹쳐 뜸 */
 .gx-pw.op[data-kind=worker] .gx-feedback{position:absolute;top:100%;left:0;right:0;margin:12px auto 0;min-height:0}
 .gx-feedback .gb3-challenge:not(:empty){margin-top:8px}
-.gx .gx-feedback .gba-err{margin:0;color:var(--ink)}
+
 .gx .gx-pw .msg{margin:0;min-height:0;font:inherit;letter-spacing:0;color:var(--faint);word-break:keep-all;transition:color .9s ease,opacity .3s ease}
 /* 12/16 동원 'A안 토스트로' — 남기는 중 표시: 화면 아래 토스트(원이 차고 → 체크). 진행하는 동안 단추 아래 글은 화면에서만 숨김(읽어 주기는 그대로) */
 .gx .gx-pw:is([data-gb3-progress],[data-gb3-toasted]) .msg{opacity:0}
@@ -2765,7 +2662,7 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   /* 안내 · 동의 — 11px 옅은 가운데 글 · 13px 상자 → 14px 진한 회색 · 왼쪽 정렬 · 24px 상자 · 줄 전체 44px */
   #guestbook .gx-fine{justify-items:stretch;gap:4px;width:100%;max-width:none}
   #guestbook .gx-pw.op .gx-fine{max-height:360px;margin-top:12px}
-  #guestbook.gx .gx-fine .gbn{padding:0 2px;font:400 var(--m-14)/1.6 var(--sans);color:var(--muted);text-align:left}
+
   #guestbook.gx .gx-fine .agree{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 2px;
                                font:400 var(--m-14)/1.6 var(--sans);color:var(--muted)}
   #guestbook.gx .gx-fine .agree input{width:22px;height:22px;margin:0}
@@ -2880,72 +2777,15 @@ html:has(.bx-stage) .fog.b{opacity:0!important}  /* 12/13 진행 줄을 빼자 �
 /* 「탁본」 펼쳐 읽기(D) — 스크립트가 있으면 #poem이 온 화면 읽기 판(한 면 = 한 연) · 차례 「탁본」 줄 크기에서 clip-path로 펼쳐짐 · 닫으면 그 줄로 접혀 돌아감 */
 html.bx-lock{overflow:hidden}
 .js main>#poem{position:fixed;inset:0;z-index:40;margin:0;padding:0;display:block;overflow:hidden;overflow:clip;background:var(--bg);visibility:hidden;clip-path:inset(0)}
-.js main>#poem.bx-on{visibility:visible}
-.bx-rd>.label,.bx-rd .rt{display:none}
-.js main>#poem.bx-rd>.r{position:absolute;inset:0;align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;width:auto;height:auto;max-height:none;margin:0;padding:0;max-width:none;opacity:0;transition:opacity .35s ease}
-.js main>#poem.bx-rd.bx-in>.r{opacity:1;transition-delay:.38s}
-.bx-rd .rd-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--top);padding:0 var(--bx-side);border-bottom:1px solid var(--rule)}
-.bx-rd .rd-t{display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
-.bx-rd .rd-t .h2{margin:0;font:700 15px/1.3 var(--serif);text-indent:0;white-space:nowrap}
-.bx-rd .rd-t span{font:400 11px/1.5 var(--sans);color:var(--faint);white-space:nowrap}
-.bx-rd .rd-top .hint{display:none}
-@media (min-width:768px){.bx-rd .rd-top .hint{display:inline-flex;margin:0 0 0 auto;font:400 11px/1.5 var(--sans);color:var(--faint)}}
-.bx-rd .x{display:flex;align-items:center;gap:8px;padding:12px 0 12px 12px;border:0;background:none;font:400 12.5px/1 var(--sans);color:var(--ink);cursor:pointer;transition:opacity .2s}
-.bx-rd .x i{position:relative;display:block;width:12px;height:12px;transition:transform .4s var(--bx-o)}
-.bx-rd .x i::before,.bx-rd .x i::after{content:"";position:absolute;left:0;top:50%;width:12px;height:1px;background:var(--ink);transform:rotate(45deg)}
-.bx-rd .x i::after{transform:rotate(-45deg)}
-@media (hover:hover){.bx-rd .x:hover i{transform:rotate(90deg)}}
-.js .bx-rd .x:active{transform:none;opacity:.45}
-.bx-rd .rd-body{flex:1;min-height:0;display:flex;position:relative;width:100%;max-width:1200px;margin:0 auto}
-.bx-rd .rd-rail{flex:0 0 44px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:20px 0 12px;border-right:1px solid var(--rule)}
-.bx-rd .rd-vt{writing-mode:vertical-rl;transform:rotate(180deg);font:400 11px/1 var(--serif);letter-spacing:.04em;color:var(--faint);white-space:nowrap;overflow:hidden;max-height:60%}
-.bx-rd .ticks{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
-.bx-rd .ticks button{display:flex;align-items:center;justify-content:flex-start;width:36px;height:16px;padding:0 0 0 8px;border:0;background:none;cursor:pointer}
-.bx-rd .ticks button::before{content:"";display:block;width:8px;height:1px;background:var(--line);transition:width .45s var(--bx-o),height .2s,background-color .3s}
-@media (hover:hover){.bx-rd .ticks button:hover::before{width:14px;background:var(--muted)}}
-.js .bx-rd .ticks button:active{transform:none}.bx-rd .ticks button:active::before{background:var(--ink)}
-.bx-rd .ticks button.on::before{width:20px;height:2px;background:var(--ink)}
-.bx-rd .ticks button.tk-end::before{width:4px;height:4px;border-radius:50%}
-.bx-rd .ticks button.tk-end.on::before{width:6px;height:6px}
-.bx-rd .ticks button:focus-visible,.bx-rd .nav button:focus-visible,.bx-rd .x:focus-visible,.bx-rd .back:focus-visible,.bx-rd .cta:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.bx-rd .stage{flex:1;min-width:0;position:relative;overflow:hidden;overflow:clip;touch-action:pan-y}  /* clip — 깊은 링크 · 초점이 숨은 칸을 옆으로 밀지 못하게 */
-.bx-rd .stage.drag{cursor:grabbing}
-.bx-rd .poem{display:flex;height:100%;margin:0;will-change:transform;transition:transform .75s var(--bx-e)}
-.bx-rd .stage.drag .poem{transition:none}
-.bx-rd .face{flex:0 0 86%;height:100%;overflow:hidden auto;padding:clamp(22px,7svh,64px) 20px 20px 22px;opacity:.13;transition:opacity .6s ease}
-.bx-rd .face.on{opacity:1}
-.bx-rd .face .fc{margin:0;font:400 11px/1.5 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
-.bx-rd .face .fk{margin:16px 0 0;font:400 12.5px/1.5 var(--sans);color:var(--muted)}
-.bx-rd .face .fh{margin:6px 0 4px -.45em;font:400 clamp(32px,9vw,52px)/1.2 var(--serif);letter-spacing:-.02em}
-:is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .bx-rd .face .fh{margin-left:0}
-.bx-rd .face>p.st{margin:22px 0 0;font:400 clamp(18px,4.8vw,28px)/2 var(--serif);letter-spacing:-.01em;word-break:keep-all}
-.bx-rd .face .ln{display:block;padding-left:1em;text-indent:-1em}
-.bx-rd .face p.st br{display:none}
-.bx-rd .face .ln{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--m,130%) - 30%),transparent var(--m,130%));mask-image:linear-gradient(90deg,#000 calc(var(--m,130%) - 30%),transparent var(--m,130%))}
-.bx-rd.bx-in .face.on .ln{animation:bx-rv 1.05s var(--bx-o) both;animation-delay:calc(var(--i,0) * 150ms + 260ms)}
+
+  /* clip — 깊은 링크 · 초점이 숨은 칸을 옆으로 밀지 못하게 */
+
 @property --m{syntax:'<percentage>';inherits:false;initial-value:130%}
 @keyframes bx-rv{from{--m:0%;transform:translateY(.18em)}to{--m:130%;transform:none}}
-.bx-rd .face.end .en1{margin:22px 0 0;font:400 clamp(19px,5vw,26px)/1.6 var(--serif)}
-.bx-rd .face.end .en2{margin:12px 0 0;font:400 14px/1.7 var(--serif);color:var(--muted)}
-.bx-rd .face.end .pgno,.bx-rd .face.end .pnotes,.bx-rd .face.end .rdl{margin-top:30px}
-.bx-rd .face.end .pgno{font:400 12.5px/1.6 var(--sans);color:var(--faint)}
-.bx-rd .back{display:inline-block;margin:16px 0 0;padding:6px 0;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;font:400 12.5px/1.5 var(--sans);color:var(--muted);cursor:pointer;transition:background-size .4s var(--bx-o),color .2s}
-@media (hover:hover){.bx-rd .back:hover{background-size:100% 1px;color:var(--ink)}}
-.js .bx-rd .back:active{transform:none;opacity:.45}
-.bx-rd .rd-bot{flex:none;display:flex;align-items:center;gap:16px;height:64px;padding:0 var(--bx-side);border-top:1px solid var(--rule)}
-.bx-rd .rc{min-width:5.6em;margin:0;font:400 11px/1.5 var(--sans);font-variant-numeric:tabular-nums}
-.bx-rd .rc .of{color:var(--faint)}
-.bx-rd .bar{flex:1;position:relative;height:1px;background:var(--rule)}
-.bx-rd .bar i{position:absolute;left:0;top:calc(50% - 1px);width:100%;height:2px;background:var(--ink);transform-origin:left;transform:scaleX(var(--f,0));transition:transform .75s var(--bx-e)}
-.bx-rd .nav{display:flex;gap:6px}
-.bx-rd .nav button{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--rule);background:none;font:400 14px/1 "ARW",var(--sans);color:var(--ink);cursor:pointer;transition:border-color .25s,background-color .2s,color .2s,opacity .2s}
-@media (hover:hover){.bx-rd .nav button:hover{border-color:var(--ink)}}
-.js .bx-rd .nav button:active{transform:none;background:var(--ink);color:var(--bg)}
-.bx-rd .nav button:disabled{opacity:.28;cursor:default;border-color:var(--rule)}
 
 /* 둘 다 쓰는 단추 — 사기 '책장에 꽂기'(먹 띠 · 밑줄이 자람 · 화살표 3px) */
 .bx-buy .cta,.bx-rd .cta{position:relative;display:flex;align-items:center;justify-content:space-between;height:54px;margin:22px 0 0;padding:0 20px;overflow:hidden;background:var(--ink);color:var(--bg);font:400 14px/1 var(--sans);text-decoration:none;transition:transform .2s var(--bx-o),opacity .2s,background-color .25s ease}  /* 12/13 동원 "마우스 오버시 선이 별로다" — 밑줄 대신 바탕이 조금 밝아짐 */
-.bx-rd .cta{max-width:420px;margin-top:30px}
+
 .bx-buy .cts,.bx-rd .cts{font:400 11px/1.5 var(--sans);color:color-mix(in srgb,var(--bg) 72%,transparent)}
 .bx-buy .cts{display:inline-flex;align-items:center}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  /* 12/13 색 교보 마크 — 먹 단추 안 흰 바탕 */
@@ -2970,14 +2810,14 @@ main>section.bx-buy{padding:44px 20px 64px}
 .bx-buy .bstate{margin:0 0 12px}
 .bx-buy .bt2{margin:0;font:400 clamp(20px,5.4vw,30px)/1.5 var(--serif);letter-spacing:-.01em}
 html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
-.bx-buy .bx-ld{margin:12px 0 0;font:400 14px/1.7 var(--serif);color:var(--muted)}
+
 .bx-buy .bx-tx{margin:16px 0 0;font:400 14px/1.9 var(--sans);color:var(--muted)}
 .bx-buy .plab{margin:22px 0 0;padding:0;border-bottom:1px solid var(--rule);font:400 12.5px/1.6 var(--sans)}
 .bx-buy .plab>div{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--rule)}
 .bx-buy .plab dt{color:var(--faint)}
 .bx-buy .plab dd{margin:0;color:var(--ink)}
 .bx-buy .note{margin:12px 0 0;font:400 11px/1.6 var(--sans);color:var(--faint)}
-.bx-buy .bnews{margin:44px 0 0}
+
 .js:not([data-motion="reduce"]) .bx-buy .obj .bk{clip-path:inset(100% 0 0 0)}
 .js:not([data-motion="reduce"]) .bx-buy .obj .sp{clip-path:inset(0 0 100% 0);transform:rotateY(-55deg)}
 .bx-buy.in .obj .bk{animation:bx-cv 1.2s var(--bx-e) both}
@@ -2986,7 +2826,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
 @keyframes bx-sp{from{clip-path:inset(0 0 100% 0);transform:rotateY(-55deg)}to{clip-path:inset(-60px -60px -60px -60px);transform:none}}
 .js:not([data-motion="reduce"]) .bx-buy .rv2,.js:not([data-motion="reduce"]) .bx-buy .plab>div{opacity:0;transform:translateY(8px)}
 .bx-buy.in .rv2,.bx-buy.in .plab>div{animation:bx-fd .9s var(--bx-o) both;animation-delay:var(--dl,.2s)}
-.bx-buy.in .bx-ld{--dl:.35s}.bx-buy.in .bx-tx{--dl:.45s}.bx-buy.in .cta{--dl:1s}
+.bx-buy.in .bx-tx{--dl:.45s}.bx-buy.in .cta{--dl:1s}
 .bx-buy.in .plab>div:nth-child(1){--dl:.55s}.bx-buy.in .plab>div:nth-child(2){--dl:.64s}.bx-buy.in .plab>div:nth-child(3){--dl:.73s}.bx-buy.in .plab>div:nth-child(4){--dl:.82s}.bx-buy.in .plab>div:nth-child(n+5){--dl:.9s}
 @keyframes bx-fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* 스크립트가 없으면 시 칸은 차례 아래 그대로(읽기 화면이 아님) */
@@ -3006,9 +2846,9 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .toc4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px}
   html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bx-part li{padding-block:clamp(2px,calc((100svh - 570px) / 60),6px);font-size:17px}
-  .bx-rd .face{flex-basis:min(64%,560px);padding-left:48px}
-  .bx-rd .poem:has(.pair) .face{flex-basis:min(82%,860px)}  /* 옮긴 판 — 원문 | 번역 두 단이라 면을 넓게 */
-  .bx-rd .poem:has(.pair) .face>p.st{font-size:22px}
+
+    /* 옮긴 판 — 원문 | 번역 두 단이라 면을 넓게 */
+
   main>section.bx-buy{display:flex;flex-direction:column;justify-content:center;padding:30px var(--bx-side)}  /* 12/13 동원 "좀 아래로 기운 거 같은데" — 위아래 같은 여백으로 화면 가운데 */
   .bx-bx{grid-template-columns:1fr 1fr;grid-template-areas:"cap cap" "obj info";column-gap:56px;align-content:center}
   .bx-buy .obj{--bw:min(26vw,300px);margin:30px 0}
@@ -3080,7 +2920,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-buy .bt2{font-size:clamp(22px,6vw,26px);line-height:1.45;word-break:keep-all}
   /* 소개 — 긴 글: 16px · 줄 간격 1.8 · 한 줄 22~25자 · 낱말 단위 줄바꿈 */
   .bx-buy .bx-tx{margin-top:20px;font-size:var(--m-16);line-height:1.8;word-break:keep-all;text-wrap:pretty}
-  .bx-buy .bx-ld{font-size:var(--m-16)}
+
   /* 판 정보 — 12.5px 두 칸 → 15px, 이름 14px 진한 회색 */
   .bx-buy .plab{margin-top:28px;font-size:var(--m-15);line-height:1.55}
   .bx-buy .plab>div{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0}
@@ -4009,7 +3849,7 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   #photo .mp-scrub:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
   /* 안내 한 줄 — 원래 화면 읽기용 이름(사진 100장, 누르면 크게 보여요)을 보이는 글로 */
-  #photo .mp-hint{margin:10px 0 0;font:400 var(--m-16)/1.6 var(--sans);color:var(--muted);word-break:keep-all}
+
 }
 @media (max-width:767px) and (prefers-reduced-motion:reduce){
   #photo .mp-stage,#photo .mp-stage img,#photo .wall.xs .xs-st,#photo .mp-scrub b{transition:none!important}
