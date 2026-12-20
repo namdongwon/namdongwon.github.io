@@ -1148,6 +1148,7 @@
           const cur = lk.querySelector(".ok-c");
           if (on && !cur) lk.append(okEl()); else if (!on && cur) cur.remove();  // 동원 "종이 비행기는 계속 있는 게 좋지" — 비행기는 그대로, 체크는 글자 뒤
         };
+        let rt = 0;  // 12/21 — 두 번 누르면 첫 번째 2초가 먼저 끝나 두 번째 '복사했습니다'를 일찍 지우던 것(디버깅 13): 새로 누를 때마다 옛 2초를 거둠
         lk.addEventListener("click", async ev => {
           ev.stopPropagation();
           const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
@@ -1156,7 +1157,8 @@
           if (r === "sheet") return;
           say(r === "shared" ? uiText("shared", "링크를 복사했습니다") : uiText("copy_fail", "복사하지 못했습니다"));
           if (r === "shared") done(true);
-          setTimeout(() => { done(false); say(uiText("pv_link", "링크 복사")); }, 2000);
+          clearTimeout(rt);
+          rt = setTimeout(() => { done(false); say(uiText("pv_link", "링크 복사")); }, 2000);
         });
         return lk;
       };
@@ -3398,7 +3400,7 @@
         });
       };
       tick();
-      setTimeout(() => { tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);
+      setTimeout(() => { if (dead) return; tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);  // 12/21 — 첫 1분 안에 페이지를 떠났어도 이 타이머가 새로 걸려 떠난 화면의 시계를 돌리던 것(디버깅 13)
     }
   }
 
@@ -4165,6 +4167,8 @@
     if ("mediaSession" in navigator) try {
       navigator.mediaSession.setActionHandler("nexttrack", () => k + 1 < rows.length && play(k + 1));
       navigator.mediaSession.setActionHandler("previoustrack", () => k > 0 && play(k - 1));
+      // 12/21 디버깅 13 — 음악 페이지를 떠나면 미디어 키(다음 곡 · 이전 곡) 처리도 거둠(안 거두면 떠난 재생기가 키에 깨어 다른 페이지에서 소리가 시작될 수 있음) · 소리도 멈춤
+      OFF.push(() => { au.pause(); ["nexttrack", "previoustrack"].forEach(a => { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) { /* 없는 브라우저 */ } }); });
     } catch (e) { /* 없는 브라우저 */ }
     const h = location.hash.match(/^#mu(\d+)$/);  // 찾기 결과 · 공유 주소(#mu3)로 오면 그 곡을 골라 둠(재생은 누를 때)
     if (h) { const i = rows.findIndex(r => r.id === "mu" + h[1]); if (i >= 0) pick(i); }

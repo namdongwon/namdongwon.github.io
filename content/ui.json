@@ -2537,6 +2537,30 @@
     "es": "Reproductor",
     "fr": "Lecteur"
   },
+  "mu_kind_album": {
+    "ko": "앨범",
+    "en": "Album",
+    "ja": "アルバム",
+    "ru": "Альбом",
+    "es": "Álbum",
+    "fr": "Album"
+  },
+  "mu_kind_ep": {
+    "ko": "EP",
+    "en": "EP",
+    "ja": "EP",
+    "ru": "EP",
+    "es": "EP",
+    "fr": "EP"
+  },
+  "mu_kind_single": {
+    "ko": "싱글",
+    "en": "Single",
+    "ja": "シングル",
+    "ru": "Сингл",
+    "es": "Sencillo",
+    "fr": "Single"
+  },
   "mu_meta": {
     "ko": "{n}곡, {m}분",
     "en": "{n} songs, {m} min",
