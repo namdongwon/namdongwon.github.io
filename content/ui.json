@@ -471,6 +471,14 @@
     "es": "Pronto podrás dejar una nota.",
     "fr": "Il sera bientôt possible de laisser un mot."
   },
+  "gb_nojs": {
+    "ko": "방명록을 읽거나 글을 남기려면 브라우저에서 자바스크립트를 켜 주세요.",
+    "en": "To read the guestbook or leave a note, please turn on JavaScript in your browser.",
+    "ja": "芳名帳を読んだり書き込んだりするには、ブラウザのJavaScriptを有効にしてください。",
+    "ru": "Чтобы читать гостевую книгу или оставить запись, включите JavaScript в браузере.",
+    "es": "Para leer el libro de visitas o dejar una nota, activa JavaScript en el navegador.",
+    "fr": "Pour lire le livre d’or ou y laisser un mot, activez JavaScript dans votre navigateur."
+  },
   "gb_send": {
     "ko": "남기기",
     "en": "Send",

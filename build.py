@@ -2068,7 +2068,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 + f'<label class="agree gba"><input type="checkbox" name="xfer" required><span>{agreement}</span></label>'
                 + f'<button class="send" type="submit" disabled>{t("gb_send")}</button></div>'  # 읽기 · Tab · 화면 순서 모두 동의 뒤 남기기
                 + '<div class="gx-feedback"><p class="msg" role="status"></p>'
-                + '<div class="gb3-challenge"></div></div>'
+                + f'<div class="gb3-challenge"></div><noscript><p>{t("gb_nojs")}</p></noscript></div>'
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
         card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
@@ -2471,9 +2471,10 @@ def render(site, poem, videos, photos, lang="ko"):
     # 칸 이름(10/26 동원 "소개나 시집 이런 대분류들도 검색될 수 있게") — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
     # 페이지 줄 그림 + 설명(11/16 동원 구글 캡처 "gnb에 좀 닿는 그런 검색들은 이미지로 넣을까?" → 시안 기준/브랜드 시안/찾기결과그림시안_v1 'A 그림 사각 (권장)'):
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
+    sr_d = lambda k_, d_: f'{t("coming")} · {t("sn_" + k_)}' if page_soon(site, k_) else t(d_)  # noqa: E731  12/22 점검 8 — '준비 중'인 동안 찾기 결과의 한 줄도 그 페이지 안내와 같은 말로(site.json soon을 끄면 원래 설명)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
-             "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", t("mm_d_video")),
-             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", t("mm_d_music"))}
+             "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", sr_d("video", "mm_d_video")),
+             "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", sr_d("music", "mm_d_music"))}
     ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
