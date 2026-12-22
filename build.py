@@ -1864,6 +1864,8 @@ def render(site, poem, videos, photos, lang="ko"):
         n_st = len(u["stills"])
         kind_t = e(kinds.get(u.get("kind", ""), u.get("kind", "")))
         handle = (re.search(r"@[\w.-]+", ch["url"]) or [""])[0]
+        hd_ko = ' lang="ko"' if tr_ and re.search("[가-힣]", handle) else ""  # 12/22 한글 핸들(@아름다울남) — 옮긴 판에서는 한국어로 읽히게
+        handle_t = f"<span{hd_ko}>{e(handle)}</span>" if hd_ko else e(handle)
         sub_url = e(ch["url"] + "?sub_confirmation=1")
 
         def vq(s, k="영화"):  # 작품 제목 — 그 판의 부호(한 · 일 〈〉 — 화면에선 옅은 부호) · 영 · 서 · 프 기울임 · 러 «»
@@ -1954,13 +1956,13 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<div class="strip" role="group" aria-label="{t("vx_reel_label")}"><div class="track"><div class="perf t"></div><div class="items">{cards}'
                 f'<div class="end"><div class="blank" aria-hidden="true">{"".join(f"<div>{n_lu + k:03d}</div>" for k in range(1, 5))}</div>'
                 f'<div class="fin"><p class="k">{n_lu + 1:03d} — 100</p><p class="big">{end_big[0]}<br><span>{end_big[1] if len(end_big) > 1 else ""}</span></p><p class="s">{t("vx_end_s")}</p>'
-                f'<a class="cta" href="{e(ch["url"])}" target="_blank" rel="noopener">{t("vx_channel")} <span class="ar" aria-hidden="true">↗</span></a><span class="h">{e(ch["name"])} · {e(handle)}</span></div></div>'
+                f'<a class="cta" href="{e(ch["url"])}" target="_blank" rel="noopener">{t("vx_channel")} <span class="ar" aria-hidden="true">↗</span></a><span class="h">{e(ch["name"])} · {handle_t}</span></div></div>'
                 f'</div><div class="perf b"></div></div><div class="playhead" aria-hidden="true"></div></div>'
                 f'<div class="foot"><span class="l">{t("vx_reel_hint")}</span><span class="toast" role="status"></span><span class="rr">{tally}</span></div></div></section>')
         vx_sec = f"""  <section id="video" class="vx" aria-labelledby="video-t">
     <h2 class="sr" id="video-t">{e(ch["name"])}</h2>
     <div class="vx-hero"><div class="ph">{still_image(0, first_view=True)}</div><div class="shade"></div>
-      <p class="tl fade">{e(ch["name"])} <i>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
+      <p class="tl fade">{e(ch["name"])} <i{hd_ko}>{e(handle)}</i></p><p class="src fade">{keep(u.get("credit", ""))}</p>
       <div class="body"><p class="eyebrow fade"><span class="dot"></span>{t("vx_eyebrow", no="001", kind=kind_t)}</p>
         <h3 class="vx-ti"><span class="mask"><span>{vq(u["title"], u.get("kind", "영화"))}</span></span></h3>
         <p class="who fade">{t("vx_who", creator=e(u.get("creator", "")), facts=facts)}</p>
@@ -1979,7 +1981,7 @@ def render(site, poem, videos, photos, lang="ko"):
       <button type="button" class="film r" data-open aria-haspopup="dialog" aria-label="{t("vx_film_aria")}"><span class="k1">{e(ch["name"])}</span><span class="k2">001</span>
         <span class="mid"><span class="circ"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 .8v10.4L11 6z"/></svg></span><small>{t("vx_state_b")}</small></span>
         <span class="bar"><span>0:00</span><span class="t"><i></i><em>{t("vx_noyet")}</em></span><span>—:—</span></span></button>
-      <p class="cap2 r"><span>{t("vx_film_cap")}</span><a class="lnk" href="{e(ch["url"])}" target="_blank" rel="noopener">{e(handle)} <span aria-hidden="true">↗</span></a></p></section>
+      <p class="cap2 r"><span>{t("vx_film_cap")}</span><a class="lnk" href="{e(ch["url"])}" target="_blank" rel="noopener">{handle_t} <span aria-hidden="true">↗</span></a></p></section>
     <section class="vx-cp" id="v-stills" aria-labelledby="v-stills-t"><div class="st-head"><div><p class="lab r"><b>03</b><span>{chaps[2]}</span></p><h3 class="r" id="v-stills-t">{t("vx_stills_h", n=n_st)}</h3></div>
       <div class="st-ctl r"><p class="st-cnt" aria-hidden="true"><span class="roll"><span>{"".join(f"<i>{k:02d}</i>" for k in range(1, n_st + 1))}</span></span><small>/ {n_st:02d}</small></p>
         <button type="button" class="arw sp" aria-label="{snav[0]}">←</button><button type="button" class="arw sn" aria-label="{snav[1]}">→</button></div></div>
@@ -2690,7 +2692,7 @@ def render(site, poem, videos, photos, lang="ko"):
         yh = ch["url"].rstrip("/").rsplit("/", 1)[-1]
         return ((f'<span class="g-pic"><img src="{vimg}" alt="" loading="lazy" decoding="async" style="object-position:49% 50%"></span>' if vimg else '<span class="g-pic"></span>'),
                 keep(e(uu.get("credit", ""))) if not V["items"] else "", keep(" · ".join(e(x) for x in uu.get("facts", []))) if not V["items"] else "",
-                f'<span lang="en">{e(yh)}</span>' if yh.startswith("@") else "", t("next_d_video"), [vst], None)
+                f'<span lang="{"ko" if re.search("[가-힣]", yh) else "en"}">{e(yh)}</span>' if yh.startswith("@") else "", t("next_d_video"), [vst], None)
     def g_music():  # 곡이 생기면 첫 앨범 표지 · 없으면 음악 페이지의 레코드판 꼴(그림 없음 · CSS) + '준비 중'
         pic = (f'<span class="g-pic"><img src="{mu_cover}" alt="" loading="lazy" decoding="async"></span>' if mu_cover
                else f'<span class="g-pic g-disc"><span class="g-vy" aria-hidden="true"></span>{SOON_B}</span>')
