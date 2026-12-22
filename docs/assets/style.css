@@ -26,11 +26,11 @@ html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:
 @font-face{font-family:"NRD";src:url("fonts/newsreader-italic.woff2?v=b9e1b46bb4") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 
 @font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-light.woff2?v=237255a497") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp.woff2?v=6dca1a550a") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-bold.woff2?v=9087578712") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-light.woff2?v=8a17fd5f81") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-regular.woff2?v=68c5ec3003") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-semibold.woff2?v=c7e66a7ebe") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp.woff2?v=06659ca312") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-bold.woff2?v=1c62ae1355") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-light.woff2?v=e66219586a") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-regular.woff2?v=6f89e8feb4") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-semibold.woff2?v=6434a56701") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-first.woff2?v=1beaf3c9bd") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-bold-first.woff2?v=72b7718a65") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-light-first.woff2?v=d2d1975b74") format("woff2");font-weight:300;font-display:swap}
@@ -2177,9 +2177,8 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-big{font-size:clamp(24px,6.4vw,28px);line-height:1.2}
   .gp-more{display:block;margin-top:6px}
   .gp-more .gp-go{display:none}
-  .gp-t{display:block;font:400 var(--m-15)/1.45 var(--sans);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gp-t{display:block;font:400 var(--m-15)/1.45 var(--sans);word-break:keep-all;text-wrap:balance}  
   
-  .gp-book .gp-t{white-space:normal;text-wrap:balance}
   .gp-book .gp-back i{height:48%;background:linear-gradient(#fff 0 12.5%,#050505 12.5% 100%)}  
   
   .gp-rl{inset:0;transform:none;display:block}  
@@ -2190,6 +2189,11 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-video::before{height:64px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.62) 55%,transparent)}
   .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
 }
+
+@media (max-width:480px){:lang(es) .gp-rl img{top:32%;height:62%}}
+@media (max-width:440px){:is(:lang(fr),[data-fs]:lang(ru)) .gp-rl img{top:32%;height:62%}}
+@media (max-width:389px){[data-fs]:is(:lang(en),:lang(ja)) .gp-rl img{top:32%;height:62%}}
+@media (max-width:374px){:lang(ru) .gp-rl img{top:32%;height:62%}}
 
 
 @media (max-width:520px){
