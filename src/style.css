@@ -2334,6 +2334,11 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-video::before{height:64px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.62) 55%,transparent)}
   .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
 }
+/* 12/22 점검 9 — 로코코 칸 글이 두 줄이 되는 말 · 폭에서만 표장을 글 위쪽으로 작게(글이 짙은 파랑 위에 얹혀 안 읽히지 않게 · 시집 칸 막대와 같은 뜻). 한 줄인 곳(한국어 등)은 그대로 */
+@media (max-width:480px){:lang(es) .gp-rl img{top:32%;height:62%}}
+@media (max-width:440px){:is(:lang(fr),[data-fs]:lang(ru)) .gp-rl img{top:32%;height:62%}}
+@media (max-width:389px){[data-fs]:is(:lang(en),:lang(ja)) .gp-rl img{top:32%;height:62%}}
+@media (max-width:374px){:lang(ru) .gp-rl img{top:32%;height:62%}}
 
 /* 12/18 동원 '첫 화면 사진을 크게 · V4-b' — 휴대폰(520px 이하) 첫 화면: 얼굴을 크게 가운데에 두고 이름을 사이에 끼움(nam은 머리카락 뒤 왼쪽 · dongwon은 목 뒤 오른쪽 · 이름은 인물 뒤 층 그대로)
    402px 시안의 값을 화면 폭에 비례(--u = 폭/402)해 모든 폰 폭에서 같은 모양 · 이 칸의 높이는 사진 + 글 흐름(언어마다 소개 글이 길어도 아래로 밀림) */
