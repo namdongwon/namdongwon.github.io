@@ -2050,11 +2050,11 @@ main>#me.hub{display:block;padding:0 0 64px}
 /* 12/26 연표 '차례' 꼴(동원 "6 차례로 가자" — 시안 연표_만든것_시안_2026-12-26/3차/06) — 가운데 한 단: 낸 것 · 만든 것(크게) · 배운 것(작게) · 태어남, 줄마다 글 … 점선 … 해.
    칸에 바탕을 깔아 검은 실(.thread)이 글자를 가로지르지 않게 함(실은 칸 위에서 멈추고 아래에서 다시 이어짐) */
 .hub .years.chron{max-width:min(1080px,max(920px,64vw));padding:0 20px}
-.hub .yt{position:relative;z-index:1;margin:72px 0;padding:32px 0;background:var(--bg)}
+.hub .yt{position:relative;z-index:1;margin:72px 0;padding:30px 0;background:var(--bg)}
 .hub .yt ul{margin:0;padding:0;list-style:none}
-.hub .yt-h{margin:0;padding:0 0 14px;text-align:center;font:400 clamp(18px,1.39vw,23px)/1.4 var(--serif);color:var(--ink)}
-.hub .yt ul+.yt-h{padding-top:40px}
-.hub .yt-r{display:flex;align-items:last baseline;gap:14px;border:0}  /* border:0 — 옛 연표 목록 규칙(.years li)의 줄 선을 지움 */
+.hub .yt-h{margin:0;padding:0 0 12px;text-align:center;font:400 clamp(18px,1.39vw,23px)/1.5 var(--serif);color:var(--ink)}
+.hub .yt ul+.yt-h{padding-top:44px}
+.hub .yt-r{display:flex;align-items:last baseline;gap:12px;border:0}  /* border:0 — 옛 연표 목록 규칙(.years li)의 줄 선을 지움 */
 .hub .yt-t{flex:0 1 auto;min-width:0}
 .hub .yt-d{flex:1 0 28px;align-self:last baseline;height:2px;background:radial-gradient(circle,var(--faint) 1px,transparent 1.2px) 100% 0/9px 2px repeat-x}
 .hub .yt-y{flex:none;font:400 clamp(15px,1.25vw,20px)/1.5 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--muted)}
@@ -2062,8 +2062,8 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-made .yt-r{padding:8px 0}
 .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(20px,1.875vw,31px);line-height:1.5;color:var(--ink);letter-spacing:-.02em}
 .hub .yt-made .yt-y{letter-spacing:0}
-.hub .yt-study .yt-r,.hub .yt-born .yt-r{padding:5px 0}
-.hub .yt ul.yt-born{padding-top:18px}
+.hub .yt-study .yt-r,.hub .yt-born .yt-r{padding:6px 0}
+.hub .yt ul.yt-born{padding-top:16px}
 .hub .yt-study p{display:inline}
 /* 12/14 어드민 대조 9번: 연표 줄에 '가는 곳'을 적으면 가는 밑줄 링크(올리면 먹) */
 .hub .yt p a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--line);transition:text-decoration-color .35s ease,opacity .2s ease}
@@ -2291,7 +2291,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   .hub .years.chron{padding:0 var(--mpad-l)}
   .hub .yt{margin:24px 0 32px;padding:20px 0}
   .hub .yt-h{font-size:var(--m-18)}
-  .hub .yt ul+.yt-h{padding-top:32px}
+  .hub .yt ul+.yt-h{padding-top:30px}
   .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(17px,4.5vw,19px);line-height:1.6}
   .hub .yt-study p,.hub .yt-born p,.hub .yt-study .yt-y,.hub .yt-born .yt-y{font-size:var(--m-16);line-height:1.6}
 
