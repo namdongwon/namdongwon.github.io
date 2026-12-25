@@ -2651,12 +2651,35 @@ def render(site, poem, videos, photos, lang="ko"):
         col = k.get("col")  # 12/17 어드민 칸 — "study" 혼자 배운 것 · "made" 낸 것·만든 것 · 없으면 전처럼 글 끝 ' 독학'
         study = col == "study" if col in ("study", "made") else k["text"].strip().endswith(" 독학")
         yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(study_name(r["text"], lang) if study else r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), study))
-    def ytrow(i, y, rows):
-        cell = lambda study: "".join(f'<p id="{k}">{x}</p>' for k, x, st in rows if st is study)  # noqa: E731
-        return (f'<div class="yt-r" style="--i:{i + 1}"><h3 class="yt-y">{e(y)}</h3>'
-                f'<div class="yt-l">{cell(True)}</div><div class="yt-m">{cell(False)}</div></div>')
-    chron = (f'<div class="yt"><div class="yt-h" style="--i:0"><span>{t("tl_learned")}</span><span>{t("tl_made")}</span></div>'
-             + "".join(ytrow(i, y, rows) for i, (y, rows) in enumerate(yg)) + '</div>')
+    # 12/26 동원 "6 차례로 가자"(어드민 세션에서 시안 기준/브랜드 시안/연표_만든것_시안_2026-12-26/3차/06_차례): 두 기둥(12/13)을 접고 차례 꼴 —
+    # 낸 것 · 만든 것(크게, 줄마다 … 점선 … 해) → 배운 것(작게, 같은 해는 한 줄) → 맨 끝 태어남(원고 첫 줄이 혼자 배운 것이 아닐 때)
+    flat = [(y, k, x, st) for y, rows in yg for k, x, st in rows]
+    born = flat[:1] if flat and not flat[0][3] else []
+    made = [(y, [(k, x)]) for y, k, x, st in flat[len(born):] if not st]
+    learned = []
+    for y, k, x, st in flat:
+        if not st:
+            continue
+        if learned and learned[-1][0] == y:
+            learned[-1][1].append((k, x))
+        else:
+            learned.append((y, [(k, x)]))
+    ytn = [0]  # 나타나는 차례(--i)
+
+    def ytstep():
+        ytn[0] += 1
+        return ytn[0] - 1
+
+    def ytlist(cls, items):
+        lis = "".join(f'<li class="yt-r" style="--i:{ytstep()}"><div class="yt-t">' + "".join(f'<p id="{k}">{x}</p>' for k, x in ps)
+                      + f'</div><i class="yt-d" aria-hidden="true"></i><span class="yt-y">{e(y)}</span></li>' for y, ps in items)
+        return f'<ul class="{cls}">{lis}</ul>' if items else ""
+
+    def ythead(key):
+        return f'<h3 class="yt-h" style="--i:{ytstep()}">{t(key)}</h3>'
+    chron = ('<div class="yt">' + (ythead("tl_made") + ytlist("yt-made", made) if made else "")
+             + (ythead("tl_learned") + ytlist("yt-study", learned) if learned else "")
+             + ytlist("yt-born", [(y, [(k, x)]) for y, k, x, st in born]) + '</div>')
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 갈래 문 — 원고에서: 시집(site.json book) · 인스타그램(사진 피드 — 동원이 설명을 단 사진 가운데 맨 앞) · 유튜브(videos.json 다음 편 · 공식 스틸) · 방명록(실린 글 수 · 엽서 꼴 글 칸)
     # 11/23 밤 동원 "지금 로코코라던가 다른 것들도 많이 생겼잖아" — 문은 맨 위 메뉴 차례(NAV_PG, 소개 빼고): 시집 · 인스타그램 · 유튜브 · 음악 · 로코코 · 방명록.
