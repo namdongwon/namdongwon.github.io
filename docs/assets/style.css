@@ -2636,13 +2636,13 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-stage,.bx-rd,.bx-buy{--bx-side:max(40px,calc((100vw - 1200px) / 2))}
   .bx-stage{--bx-peek:88px}
   .bx-hi{flex-direction:row;align-items:center;gap:72px;text-align:left;transform-origin:50% 50%}
-  .bx-cov{width:224px}
+  .bx-cov{width:224px;width:clamp(224px,min(25vw,calc((100vh - 220px) * .681)),320px);width:clamp(224px,min(25vw,calc((100svh - 220px) * .681)),320px)}  
   #home.bx-hero .hh{margin:0}
-  #home.bx-hero .ht{font-size:clamp(64px,6.6vw,86px);line-height:1.05}
+  #home.bx-hero .ht{font-size:clamp(56px,5.2vw,72px);line-height:1.05}
   #home.bx-hero .hs{margin-top:22px;font-size:22px}
   #home.bx-hero .paths.pl{justify-content:flex-start;margin-top:30px}
-  :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) #home.bx-hero .ht{font-size:clamp(44px,4.6vw,60px)}
-  html:lang(ja) #home.bx-hero .ht{font-size:clamp(52px,5.4vw,72px)}
+  :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) #home.bx-hero .ht{font-size:clamp(40px,4vw,52px)}
+  html:lang(ja) #home.bx-hero .ht{font-size:clamp(48px,4.4vw,62px)}
   .toc-h{font-size:26px}
   .toc4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px}
   html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2654,6 +2654,8 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-bx{grid-template-columns:1fr 1fr;grid-template-areas:"cap cap" "obj info";column-gap:56px;align-content:center}
   .bx-buy .obj{--bw:min(26vw,300px);margin:30px 0}
   .bx-buy .info{align-self:center;max-width:460px}
+  .bx-buy .bx-tx{font-size:calc(16px * var(--fs));line-height:1.85}
+  .bx-buy .plab{font-size:calc(14px * var(--fs))}
 }
 @media (min-width:1024px) and (max-height:780px){  
   .bx-buy .obj{--bw:min(26vw,270px);margin:22px 0}
@@ -2662,6 +2664,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-buy .plab>div{padding:6px 0}
   .bx-buy .cta{margin-top:16px;height:50px}
 }
+@media (min-width:768px) and (max-height:700px){.bx-buy .bx-tx{font-size:calc(14px * var(--fs))}.bx-buy .plab{font-size:calc(12.5px * var(--fs))}}  
 
 :root[data-motion="reduce"] .bx-hi{transform:none!important;opacity:1!important}
 :root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy),:root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy) *{animation:none!important;transition:none!important}
