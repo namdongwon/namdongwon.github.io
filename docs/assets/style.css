@@ -2655,6 +2655,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .toc4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px}
   html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bx-part li{padding-block:clamp(2px,calc((100svh - 570px) / 60),6px);font-size:calc(17px * var(--fs))}
+  .toc-h,.bx-part{text-align:center}.toc-tail{justify-content:center}  
 
     
 

@@ -2809,6 +2809,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .toc4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px}
   html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bx-part li{padding-block:clamp(2px,calc((100svh - 570px) / 60),6px);font-size:17px}
+  .toc-h,.bx-part{text-align:center}.toc-tail{justify-content:center}  /* 12/26 동원 '아무리 봐도 왼쪽에 치우쳐져' — 제목이 짧아 오른쪽이 비어 보임 → 네 단 글을 가운데로(휴대폰은 그대로) */
 
     /* 옮긴 판 — 원문 | 번역 두 단이라 면을 넓게 */
 
