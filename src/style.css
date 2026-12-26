@@ -2707,14 +2707,9 @@ html:not(.js) .ct-hint{display:none}
 .bx-hi{display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 42%;will-change:transform,opacity}
 .bx-cov{width:148px;margin:0;aspect-ratio:600/881;background:var(--bg);box-shadow:0 0 0 1px var(--rule),0 2px 3px rgba(17,17,17,.06),0 22px 44px -22px rgba(17,17,17,.42)}
 .bx-cov img{display:block;width:100%;height:100%;object-fit:cover}
-/* 12/26 첫 화면 책 — 누르면 돌려 보기 · 올리면 살짝 들림 */
+/* 12/26 첫 화면 책 — 누르면 돌려 보기 · 올려도 뒤표지처럼 가만히(동원) */
 .bx-cov button{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer}
-.bx-cov{transition:translate .25s ease,box-shadow .25s ease}
-@media (hover:hover){.bx-cov:has(button:hover){translate:0 -5px;box-shadow:0 0 0 1px var(--rule),0 3px 5px rgba(17,17,17,.07),0 30px 52px -22px rgba(17,17,17,.48)}}
-.bx-cov:has(button:active){translate:0 -1px}
 .bx-cov:has(button:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
-:root[data-motion="reduce"] .bx-cov{transition:none}
-@media (prefers-reduced-motion:reduce){.bx-cov{transition:none}}
 #home.bx-hero .hh{margin:36px 0 0;font-weight:400}
 #home.bx-hero .kick{display:block;margin:0;font:400 11px/1.5 var(--sans);letter-spacing:.12em;color:var(--faint)}
 #home.bx-hero .ht{display:block;margin:12px 0 0;font:300 46px/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink)}
