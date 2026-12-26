@@ -2664,6 +2664,9 @@ def render(site, poem, videos, photos, lang="ko"):
             learned[-1][1].append((k, x))
         else:
             learned.append((y, [(k, x)]))
+    # 12/26 동원 "태어난 날이 가장 아래니까 위에도 좀 반대로" — 두 목록 모두 최근 것이 위(같은 해 한 줄 안의 '철학 · 인문학'은 원고 차례 그대로)
+    made.reverse()
+    learned.reverse()
     ytn = [0]  # 나타나는 차례(--i)
 
     def ytstep():

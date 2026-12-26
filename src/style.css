@@ -3722,7 +3722,7 @@ html:not(.js) .ff-st{display:none}
   .ff-l{order:1;flex:1 1 0;min-width:0;width:auto}
   .ff-r{order:2;width:auto}
 }
-html.gps-top .fog.t,html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  /* 먹 푸터 위에 흰 안개가 겹치지 않게 */
+html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  /* 먹 푸터 위에 흰 안개가 겹치지 않게 */
 @media (max-width:767px){.foot .colo.ff .ctl{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;row-gap:12px}}  /* 휴대폰 — 이름 | 단추 한 줄씩 */
 :root[data-motion="reduce"] .foot .colo.ff *,:root[data-motion="reduce"] .foot .colo.ff *::before,:root[data-motion="reduce"] .foot .colo.ff *::after{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] .colo.ff .ff-nm{opacity:1!important}

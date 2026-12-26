@@ -386,10 +386,6 @@
     });
     const h0 = /^#(y\d+)$/.exec(location.hash);
     if (h0) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => { if (!dead) toYear(h0[1], false); }));
-    // 12/13 다섯 칸이 화면 위쪽에 있는 동안은 메뉴 아래 흰 안개(.fog.t 96px)를 걷음 — 칸 윗부분(사진 · 출처 · 준비 중)이 하얗게 가려졌음(동원 캡처)
-    const fogOff = new IntersectionObserver(es => H.classList.toggle("gps-top", es[es.length - 1].isIntersecting), { rootMargin: "0px 0px -75% 0px" });
-    fogOff.observe(g1);
-    OFF.push(() => { fogOff.disconnect(); H.classList.remove("gps-top"); });
     layout();
   })();
 
@@ -1899,10 +1895,12 @@
     document.body.append(fogT, fogB);
     const fog = () => {
       const y = scrollY;
-      fogT.classList.toggle("on", y > 8);
+      // 12/26 동원 "첫 화면에 아래에 약간 그라데이션은 좋은데 아래는 위아래 그라데이션 하면 안 좋은 거 같아" — 소개 페이지는 첫 화면(.tk) 아래 안개만 두고, 반 넘게 내려오면 위아래 모두 걷음
+      const tk = document.querySelector(".tk"), below = !!tk && tk.getBoundingClientRect().bottom < innerHeight / 2;
+      fogT.classList.toggle("on", y > 8 && !tk);
       fogT.classList.toggle("up", top.classList.contains("hide"));
       const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-btn");  // 12/17 휴대폰 첫 화면 '시집 보기'가 안개 자리에 있는 동안은 아래 안개를 걷음(단추가 덮여 안 보였음)
-      fogB.classList.toggle("on", innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
+      fogB.classList.toggle("on", !below && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
         && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
     };
     const toph = () => H.style.setProperty("--toph", top.offsetHeight + "px");
