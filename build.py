@@ -2385,7 +2385,6 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<span class="ff-vr" aria-hidden="true"></span><div class="lng">{langs}</div></div></div></div></div>')
     FOOT[lang] = colo  # 처리방침 · 404 쪽도 같은 푸터(12/8 — 전엔 두 쪽에 푸터가 없었음)
 
-    rows_box = f'<div class="gps" data-si="{t("si_work")}"><div class="gps-row">{rows_html}</div></div>' if HOME_ROWS else ""
     secs = ("me", "poem", "photo", "video", "contact", "guestbook", "rococo", "music")  # 음악(11/17)은 ui.json nav 여덟째  # 로코코(11/15)는 ui.json nav 일곱째 — 앞 여섯 차례는 그대로  # 방명록(11/2)은 ui.json nav 여섯째 낱말 — 앞 다섯 차례는 그대로
     navname = dict(zip(secs, L["nav"]))  # 낱말은 ui.json nav 그대로(찾기 칸 이름도 이 차례로 씀)
     others = [x for x in LANGS if x != lang]  # 다른 판 — og:locale:alternate · hreflang · 언어 줄
@@ -2861,6 +2860,11 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
                 + "\n".join(blocks) + f"\n    {dock}\n  </section>\n")
 
+    rows_box = f'<div class="gps" data-si="{t("si_work")}"><div class="gps-row">{rows_html}</div></div>' if HOME_ROWS else ""
+    end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{P}assets/img/end-1536.webp" '
+               f'srcset="{P}assets/img/end-800.webp 800w, {P}assets/img/end-1536.webp 1536w" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
+               f'width="1536" height="1024" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
+               f'<figcaption>{t("end_cap")}</figcaption></figure></div>') if (CONTENT / "img/end.jpg").exists() else ""  # 12/26 마지막 장 그림
     sec = {
         # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
@@ -2886,7 +2890,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
-      {rows_box}</div>
+      {end_box}{rows_box}</div>
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
@@ -3757,6 +3761,11 @@ def main():
                 still = ImageOps.exif_transpose(original).convert("RGB")
             still.thumbnail((768, still.height), Image.LANCZOS)
             still.save(ASSETS / "img/stills/1-768.webp", "WEBP", quality=80, method=6)
+    if (CONTENT / "img/end.jpg").exists():  # 12/26 마지막 장 그림 — 두 크기
+        with Image.open(CONTENT / "img/end.jpg") as original:
+            pic = original.convert("RGB")
+        for w_ in (800, 1536):
+            (pic if w_ >= pic.width else pic.resize((w_, round(pic.height * w_ / pic.width)), Image.LANCZOS)).save(ASSETS / f"img/end-{w_}.webp", "WEBP", quality=82, method=6)
     for p in photos["items"]:
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)

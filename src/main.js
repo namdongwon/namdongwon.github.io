@@ -316,7 +316,7 @@
     const hub = document.querySelector("#me.hub");
     if (!hub) return;
     const yt = hub.querySelector(".yt");  // 12/13 연표 한 장(.yt)
-    const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 갈래 다섯 줄(.gps — 12/26 · 올림 · 누름은 CSS) — 나타남 · 넘김 자리
+    const g1 = hub.querySelector(".gps"), gates = [...hub.querySelectorAll(".gps, .endp")];  // 갈래 다섯 줄(.gps — 12/26 · 올림 · 누름은 CSS) — 나타남 · 넘김 자리
     if (!yt) return;  // 12/26 다섯 줄이 없는 판도 연표는 움직임
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
@@ -3578,8 +3578,8 @@
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
         me.querySelectorAll(".yt").forEach(n => s.push([at(n) - Math.max(th, (innerHeight - n.offsetHeight) / 2, 0), ""]));  // 12/13 연표 한 장이 화면 가운데 — 위 여백이 띠보다 좁은 낮은 창만 올릴 때 띠 아래로
-        me.querySelectorAll(".gps").forEach(g => {  // 12/26 다섯 줄 — 칸 = 화면 한 장(휴대폰도)
-          const r = g.querySelector(".gps-row"), off = r ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
+        me.querySelectorAll(".endp, .gps").forEach(g => {  // 12/26 다섯 줄 — 칸 = 화면 한 장(휴대폰도)
+          const r = g.querySelector(".gps-row, figure"), off = r ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
           s.push([at(g) - Math.max(0, th - off), ""]);
         });
       }
@@ -3961,7 +3961,7 @@
     // 연혁 구간은 왼쪽 연도 롤(.rail)이 같은 몫이라 롤이 떠 있는 동안만 물러남(아래 hide)
     const items = hub
       ? [[names[0], null], [names[1], me], [(me.querySelector(".rail .rk") || {}).textContent || uiText("si_years", "연표"), me.querySelector(".chron")],
-         ...[...me.querySelectorAll(".gps")].map(g => [g.dataset.si || "", g])].filter(([n, el], i) => i === 0 || (n && el))
+         ...[...me.querySelectorAll(".endp, .gps")].map(g => [g.dataset.si || "", g])].filter(([n, el], i) => i === 0 || (n && el))
       : names.map((n, i) => [n, [null, me, me.querySelector(".now"), me.querySelector(".rec"), document.querySelector(".nxp")][i]]).filter(([, el], i) => i === 0 || el);
     if (items.length < 3) return;
     const nav = document.createElement("nav");
