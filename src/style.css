@@ -2069,6 +2069,14 @@ main>#me.hub{display:block;padding:0 0 64px}
 .js .hub.mo .yt-h,.js .hub.mo .yt-r{opacity:0;transform:translateY(6px);transition:opacity .45s ease-in-out,transform .45s ease-in-out;transition-delay:calc(var(--i,0) * 60ms)}
 .js .hub.mo .yt.in .yt-h,.js .hub.mo .yt.in .yt-r{opacity:1;transform:none}
 #contact{min-height:calc(100svh - var(--top))}  /* 12/13 첫 화면에 바닥글 안 비치게(음악 · 사진과 같은 결) */
+/* 12/26 동원 '둘 다 2번' — 약력 한 단계 작게(1512 창: 폭 720 · 만든 것 22 · 배운 것 16 · 제목 18, 제목은 속표지 '소 개'처럼 자간을 벌림). 휴대폰은 아래 따로 */
+@media (min-width:768px){
+  .hub .years.chron{max-width:clamp(760px,50.3vw,860px)}
+  .hub .yt-made .yt-r{padding:7px 0}
+  .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(18px,1.46vw,24px)}
+  .hub .yt-study p,.hub .yt-born p,.hub .yt-study .yt-y,.hub .yt-born .yt-y{font-size:clamp(15px,1.06vw,18px)}
+  .hub .yt-h{margin-right:-.2em;font-size:clamp(16px,1.2vw,20px);letter-spacing:.2em}
+}
 @media (min-width:768px){.hub .yt{margin-bottom:24svh}}  /* 다음 칸(다섯 칸) 윗선이 화면 바로 밑 */
 @media (max-width:767px){
 .hub .yt-r{gap:8px}
@@ -2094,14 +2102,14 @@ main>#me.hub{display:block;padding:0 0 64px}
 .gp-nm,.gp-more{display:none}
 @media (min-width:768px){
   .hub .gps{display:flex;align-items:center;min-height:100svh;padding:64px 20px}
-  .gps-row{flex-direction:row;width:100%;max-width:1792px;margin:0 auto;height:clamp(420px,calc(100svh - 128px),720px)}
+  .gps-row{flex-direction:row;width:100%;max-width:min(1280px,max(73vw,960px));margin:0 auto;height:clamp(380px,68.5svh,620px)}  /* 12/26 동원 '둘 다 2번' — 1512 창에서 1104 × 530, 사방에 여백 */
   .gp{flex:1 1 0;height:auto;min-width:0;transition:flex-grow .6s ease-in-out}
   .gp.on{flex-grow:2.9}
   .gp-tx{left:22px;right:22px;bottom:30px}
   .gp-nm{display:block;opacity:0;white-space:nowrap;transition:opacity .35s ease-in-out}
   /* 12/18 동원 "휴대폰처럼 제목 아래에 작은 글이 마우스 올림에 나오게"(시안 C) — 제목은 그대로 두고 부제(명조 17px)가 제목 아래로 부드럽게 펼쳐짐(칸 아래 붙음이라 제목이 위로 밀려 오름) · '○○ 보기 →' 줄은 뺌(칸 전체가 링크 · 이름은 화면 읽기 도구용으로만 남김) */
   .gp-st{display:block;margin-top:16px}
-  .gp-big{font-size:clamp(17px,1.7vw,24px);white-space:nowrap}
+  .gp-big{font-size:clamp(16px,1.4vw,21px);white-space:nowrap}
   .gp-more{display:block;max-height:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease-in-out,max-height .45s ease-in-out}
   .gp.on .gp-nm{opacity:1;transition-delay:.25s}
   .gp.on .gp-more{max-height:96px;opacity:1;transition-delay:.12s}
