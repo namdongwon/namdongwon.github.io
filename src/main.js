@@ -316,31 +316,7 @@
     const hub = document.querySelector("#me.hub");
     if (!hub) return;
     const yt = hub.querySelector(".yt");  // 12/13 연표 한 장(.yt)
-    const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
-    // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어짐(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
-    const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
-    // 12/14 동원 "마우스 오버 되면 사진 크기가 커지거든 이정도의 비율로 다른 4개도 똑같이" — 사진 칸은 폭이 넓어지며 그림이 덮어 채우느라 커짐.
-    // 그 커지는 비율을 지금 화면 크기로 셈해 --gz에 두고, 나머지 네 칸의 그림이 같은 비율로 커짐(CSS). 2.9 = .gp.on의 flex-grow · 1.03 = 올림 때 그림 배율
-    const zoom = () => {
-      const row = g1.querySelector(".gps-row"), n = cells.length, im = g1.querySelector(".gp-photo img");
-      if (!row || innerWidth < 768 || n < 2) return;
-      const box = row.getBoundingClientRect(), free = box.width - (parseFloat(getComputedStyle(row).columnGap) || 0) * (n - 1);
-      const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : .75, tall = w => Math.max(w / ar, box.height);
-      row.style.setProperty("--gz", (tall(free * 2.9 / (1.9 + n)) / tall(free / n) * 1.03).toFixed(3));
-      row.style.setProperty("--rw", `${(free / n).toFixed(1)}px`);  // 쉬는 칸 폭 — 사진 그림의 가장 작은 폭(칸이 넓어져도 덮어 채우기가 따로 키우지 않게)
-    };
-    if (g1) { zoom(); addEventListener("resize", zoom, { passive: true }); }
-    cells.forEach(a => {
-      const open_ = () => { zoom(); cells.forEach(x => x.classList.toggle("on", x === a)); };
-      a.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") open_(); });
-      a.addEventListener("focus", open_);
-    });
-    // 12/13 동원 "마우스를 띄면 저 아름다울 남도 다른 것들 크기처럼 돌아가야할 거 같은데" — 마우스(초점)가 다섯 칸을 벗어나면 모두 같은 폭으로(처음에도 같은 폭 · 넓이는 CSS가 0.6초에 이음)
-    const row_ = g1 && g1.querySelector(".gps-row"), rest_ = () => cells.forEach(x => x.classList.remove("on"));
-    if (row_) {
-      row_.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse" && !row_.querySelector(":focus-visible")) rest_(); });
-      row_.addEventListener("focusout", ev => { if (!row_.contains(ev.relatedTarget)) rest_(); });
-    }
+    const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 갈래 다섯 줄(.gps — 12/26 · 올림 · 누름은 CSS) — 나타남 · 넘김 자리
     if (!yt || !g1) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
@@ -3568,9 +3544,8 @@
     // 멈출 자리 = 칸 머리 — 내릴 땐 맨 위 띠가 숨으므로(⑥ 120px 아래 내리면 숨는 띠) 화면 맨 위에, 올릴 땐 띠가 나오므로 띠 바로 아래에(11/15 동원 "멈추는 자리가 어색" —
     // 실측: 내려 멈춘 소개 칸 위에 앞 화면 사람 사진 · SEOUL, KOREA가 띠 높이 64px만큼 남았음)
     // 11/23 밤 소개 허브(동원 "연표 스크롤이 답답하고 … 연표 끝난 부분의 스크롤 내림도 딱 안 맞춰져"): 멈출 자리 —
-    // 연도 머리(.yr-n 위 끝) · 문 위 가는 선(.gate 위 끝)이 늘 '띠 아래 + 44px'(GAP — 내릴 땐 띠가 숨어 화면 맨 위 + 44) · 연표 안 한 몸짓은 화면 78% 안의 가장 아래 연도 머리까지(next)
+    // 연표 한 장은 화면 가운데 · 갈래 다섯 줄은 화면 한 장(12/26) · 연표 안 한 몸짓은 화면 78% 안의 가장 아래 연도 머리까지(next)
     // 자리는 몸짓마다 그때 화면에서 다시 잼(글꼴 · 그림이 늦게 와 높이가 바뀌어도 맞음)
-    const GAP = 44;
     let YS = new Set();  // 그중 연도 머리 자리
     const stops = (d = 1) => {
       const th = d > 0 ? 0 : topH(), at = el => el.getBoundingClientRect().top + scrollY;
@@ -3580,11 +3555,9 @@
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
         me.querySelectorAll(".yt").forEach(n => s.push([at(n) - Math.max(th, (innerHeight - n.offsetHeight) / 2, 0), ""]));  // 12/13 연표 한 장이 화면 가운데 — 위 여백이 띠보다 좁은 낮은 창만 올릴 때 띠 아래로
-        // 넓은 창(1024~)은 문 하나 = 화면 한 장(style.css · 칸 높이 = 화면) — 문 칸 맨 위가 화면 맨 위(내릴 때 띠 숨음) · 띠 바로 아래(올릴 때) → 이웃 문은 안 보임 · 좁은 창은 위 선이 띠 아래 + 44
-        const one = innerWidth >= 768;
-        me.querySelectorAll(".gps").forEach(g => {
-          const r = g.querySelector(".gps-row"), off = r && one ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
-          s.push([at(g) - Math.max(0, th - off) - (one ? 0 : GAP), ""]);
+        me.querySelectorAll(".gps").forEach(g => {  // 12/26 다섯 줄 — 칸 = 화면 한 장(휴대폰도)
+          const r = g.querySelector(".gps-row"), off = r ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
+          s.push([at(g) - Math.max(0, th - off), ""]);
         });
       }
       let n = me.nextElementSibling;
