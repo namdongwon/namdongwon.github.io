@@ -2897,8 +2897,8 @@ def render(site, poem, videos, photos, lang="ko"):
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
         # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
-    <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p><i class="hi-line" aria-hidden="true"></i></div>
-    <div class="hflow"><div class="thread" aria-hidden="true"><i></i></div>
+    <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p></div>
+    <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
       <div class="gps" data-si="{t("si_work")}"><div class="gps-row">{doors_html}</div></div></div>
   </section>

@@ -1942,8 +1942,6 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .hi .h2{margin-top:22px}
 .hub .hi .bio{max-width:30em;margin:30px auto 0;font-family:var(--serif);font-size:16.5px;line-height:1.9;word-break:keep-all;color:var(--ink)}
 .hflow{position:relative}
-.thread{position:absolute;left:50%;top:0;width:1px;height:0;transform:translateX(-50%);background:var(--line);pointer-events:none}  /* 아직 안 온 실도 또렷이(11/23 밤 동원 "끊기는 타이밍" — #e6e6e6은 화면 가운데서 끊겨 보였음) */
-.thread i{position:absolute;inset:0;background:var(--ink);transform-origin:top;transform:scaleY(0)}
 .chron{position:relative;max-width:1060px;margin:0 auto;padding:64px 16px 0}
 .years.chron{margin-top:0;border-top:0;list-style:none}
 .hub>.fn,.hflow>.fn{max-width:1060px;margin:12px auto 0;padding:0 20px}
@@ -2043,14 +2041,12 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .hi-yrs{align-self:stretch;position:relative;z-index:-1;margin:0 0 calc(-.5em - 80px);font:400 clamp(58px,15.2vw,290px)/1 var(--serif);letter-spacing:.04em;white-space:nowrap;text-align:center;color:color-mix(in srgb,var(--ink) 6%,var(--bg));pointer-events:none}
 .hub .hi .h2{font-size:clamp(46px,4.8vw,92px)}
 .hub .hi .label{margin-bottom:0}
-.hub .hi-line{display:block;position:relative;width:1px;height:clamp(80px,20svh,220px);margin-top:48px;background:var(--ink)}
 @media (max-width:767px){.hub .hi-yrs{margin-bottom:calc(-.5em - 64px)}}
 @media (max-width:359px){.hub .hi-yrs{font-size:15.2vw}}  /* 320 · 340 — 58px 바닥이면 '2016—2026'이 화면 밖으로 밀어 옆으로 흔들렸음(12/14) · 360부터는 그대로 */
 @media (min-width:1024px){.hub .hi{min-height:100svh}}
-/* 12/26 연표 '차례' 꼴(동원 "6 차례로 가자" — 시안 연표_만든것_시안_2026-12-26/3차/06) — 가운데 한 단: 낸 것 · 만든 것(크게) · 배운 것(작게) · 태어남, 줄마다 글 … 점선 … 해.
-   칸에 바탕을 깔아 검은 실(.thread)이 글자를 가로지르지 않게 함(실은 칸 위에서 멈추고 아래에서 다시 이어짐) */
+/* 12/26 연표 '차례' 꼴(동원 "6 차례로 가자" — 시안 연표_만든것_시안_2026-12-26/3차/06) — 가운데 한 단: 낸 것 · 만든 것(크게) · 배운 것(작게) · 태어남, 줄마다 글 … 점선 … 해. */
 .hub .years.chron{max-width:min(1080px,max(920px,64vw));padding:0 20px}
-.hub .yt{position:relative;z-index:1;margin:72px 0;padding:30px 0;background:var(--bg)}
+.hub .yt{margin:72px 0;padding:30px 0}
 .hub .yt ul{margin:0;padding:0;list-style:none}
 .hub .yt-h{margin:0;padding:0 0 12px;text-align:center;font:400 clamp(18px,1.39vw,23px)/1.5 var(--serif);color:var(--ink)}
 .hub .yt ul+.yt-h{padding-top:44px}
@@ -2080,8 +2076,6 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-r{gap:8px}
 .hub .yt-d{flex-basis:16px}
 }
-/* 12/13 동원 "검은 선 하나"(시안 선_시안_보기 1) — 흐린 실 · 차오름 없이 늘 검은 실 · 동그라미는 시선을 흩어 뺌 */
-.hub .thread{background:var(--ink)}.hub .thread i,.hub .knot{display:none}
 /* 12/13 갈래 다섯 — 한 화면(시안 랜딩장면 C). 휴대폰은 낮은 칸을 세로로 · 768부터 옆으로, 열린 칸이 넓어짐 */
 .hub .gps{position:relative;padding:22px 20px 44px}
 .gps-row{display:flex;flex-direction:column;gap:8px}
@@ -2166,9 +2160,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .js .hub.mo .gp{opacity:0;translate:0 16px;transition:flex-grow .6s ease-in-out,opacity .45s ease-in-out,translate .45s ease-in-out}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:0s,calc(var(--i) * .06s),calc(var(--i) * .06s)}
 :root[data-motion="reduce"] .gp,:root[data-motion="reduce"] .gp *{transition:none!important;animation:none!important}
-/* 12/13 동원 "딱 처음은 … 아까처럼 점 찍어줘" — 첫 화면 선 끝에만 검은 점(연표 사이 동그라미는 그대로 없음) */
-.hub .hi-line::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
-@media print{.rail,.thread,.knot{display:none!important}}
+@media print{.rail{display:none!important}}
 
 /* ── 음악 v3(11/23 동원 "음악은 a랑 d랑 합치면" → 시안 기준/브랜드 시안/음악페이지시안_v3/AD_합침 · "둘 다 넣어"): 곡을 누르면 표지 뒤에서 판이 나와 돌고(A · Erased Tapes)
    줄 시간표(lrc)가 있는 곡은 가사가 한 줄씩 따라감(D · Apple Music · Lola Wilde) — 지금 줄만 먹 · 나머지 옅게 · 지금 줄이 창 위 35%로 · 줄을 누르면 그 자리부터. 움직임은 main.js */
@@ -2285,11 +2277,10 @@ main>#me.hub{display:block;padding:0 0 64px}
   .hub .hi .label::before{content:"";width:1px;height:12px;background:var(--line)}
   .hub .hi .h2{margin-top:14px;font-size:clamp(44px,12vw,54px);line-height:1.1}
   .hub .hi .bio{max-width:20em;margin-top:18px;font-size:var(--m-18);line-height:1.7}
-  .hub .hi-line{height:48px;margin-top:32px}
 
   /* ── 3. 연표(.yt) — 차례 꼴: 만든 것 18px · 배운 것 15px ───────────────────── */
   .hub .years.chron{padding:0 var(--mpad-l)}
-  .hub .yt{margin:24px 0 32px;padding:20px 0}
+  .hub .yt{margin:44px 0 32px;padding:20px 0}  /* 위 44 — 짧은 실이 빠진 자리(12/26) */
   .hub .yt-h{font-size:var(--m-18)}
   .hub .yt ul+.yt-h{padding-top:30px}
   .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(17px,4.5vw,19px);line-height:1.6}

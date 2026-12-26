@@ -311,12 +311,11 @@
 
   // ④ 소개 허브(11/23 동원 "소개는 B랑 C 합치면" → 시안 기준/브랜드 시안/소개허브시안_v2/BC_합침 · "둘 다 넣어"):
   // 연도 롤 — 큰 연도가 화면 가운데선을 지나면 왼쪽(휴대폰은 위 띠) 연도의 바뀐 자리만 0.4초 굴러 바뀜(왼쪽 자리부터 45ms) · 눈금을 누르면 그 해로
-  // 가운데 실 — 스크롤만큼 먹색으로 차오름(화면 55%까지) · 실 끝(첫 문 위 선)에 닿으면 매듭 → 선이 가운데서 양옆으로 → 첫 문 그림이 가운데 틈에서 열림
   // 큰 연도 — 숫자가 마스크 아래에서 60ms씩 · 문 2~4 — 화면에 18% 들어오면 열림. 움직임 줄이기면 다 펼친 채(실 표시만 스크롤 따라)
   (() => {
     const hub = document.querySelector("#me.hub");
     if (!hub) return;
-    const yt = hub.querySelector(".yt"), flow = hub.querySelector(".hflow"), thread = hub.querySelector(".thread");  // 12/13 연표 한 장(.yt)
+    const yt = hub.querySelector(".yt");  // 12/13 연표 한 장(.yt)
     const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 12/13 갈래 다섯 칸(.gps) — 실 끝 · 나타남 · 넘김 자리
     // 갈래 다섯 칸 — 마우스를 올리거나 초점을 받은 칸이 넓어짐(11/28 '툭 끊기는 바뀜 없게' — 넓이는 CSS가 0.6초에 이음)
     const cells = g1 ? [...g1.querySelectorAll(".gp")] : [];
@@ -342,19 +341,10 @@
       row_.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse" && !row_.querySelector(":focus-visible")) rest_(); });
       row_.addEventListener("focusout", ev => { if (!row_.contains(ev.relatedTarget)) rest_(); });
     }
-    if (!yt || !g1 || !thread) return;
+    if (!yt || !g1) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
-    // 12/13 동원 "이거 위에 꼬다리 이 상자 위에까지 연결해줘" — 실은 다섯 칸 윗선(.gps-row)까지(전엔 칸을 감싼 자리 .gps 위에서 끊겨 칸과 사이가 빔)
-    // 12/13 동원 "이 선 끊지말고 계속 연결 해야지" — 첫 화면 선(.hi-line) 끝 점에서 바로 이어 다섯 칸 윗선까지 한 줄(전엔 점과 연표 사이가 비었음)
-    const layout = () => {
-      const ft = flow.getBoundingClientRect().top, hl = hub.querySelector(".hi-line"), up = hl ? Math.max(0, ft - hl.getBoundingClientRect().bottom) : 0;
-      thread.style.top = -up + "px";
-      thread.style.height = Math.max(0, (g1.querySelector(".gps-row") || g1).getBoundingClientRect().top - ft + up) + "px";
-    };
-    addEventListener("resize", layout);
-    if (window.ResizeObserver) new ResizeObserver(layout).observe(hub);
-    if (document.fonts) document.fonts.ready.then(() => { if (!dead) layout(); });
+    // 12/26 동원 "이 줄 이제 없어도 될 거 같아" — 소개 첫 화면에서 다섯 칸까지 내려가던 검은 실(.hi-line · .thread)을 뺌(연표가 한 단이 되어 꿸 것이 없음)
     if (motion) {
       // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.
       // 이제 가운데(연도) · 위쪽 45%(다섯 칸)에 올 때 켜고, 화면에 35% 아래만 남으면 꺼서 다시 올 때 또 움직임
@@ -386,7 +376,6 @@
     });
     const h0 = /^#(y\d+)$/.exec(location.hash);
     if (h0) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => { if (!dead) toYear(h0[1], false); }));
-    layout();
   })();
 
   // ② 탁본 — 시 칸 글자는 움직이지 않음(10/27 숨 재기 4 — 한 줄씩 찍힘은 「탁본」 한 장에만, 아래 길게 누르기)
