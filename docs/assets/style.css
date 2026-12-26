@@ -26,11 +26,11 @@ html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:
 @font-face{font-family:"NRD";src:url("fonts/newsreader-italic.woff2?v=b9e1b46bb4") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 
 @font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-light.woff2?v=237255a497") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp.woff2?v=677bed58e7") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-bold.woff2?v=032820eea7") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-light.woff2?v=1690e0b392") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-regular.woff2?v=592408ad48") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-semibold.woff2?v=49c73ec094") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp.woff2?v=e7d9a9e6ae") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JMJ";src:url("fonts/ndw-serif-jp-bold.woff2?v=d9ab489610") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-light.woff2?v=12941db4d7") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-regular.woff2?v=488a9390b9") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JGO";src:url("fonts/ndw-sans-jp-semibold.woff2?v=fb1763be5b") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-first.woff2?v=1beaf3c9bd") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"JMJF";src:url("fonts/ndw-serif-jp-bold-first.woff2?v=72b7718a65") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"JGOF";src:url("fonts/ndw-sans-jp-light-first.woff2?v=d2d1975b74") format("woff2");font-weight:300;font-display:swap}
@@ -1969,9 +1969,8 @@ main>#me.hub{display:block;padding:0 0 64px}
 
 
 .hub .endp{box-sizing:border-box;min-height:100vh;min-height:100svh;padding:var(--top) 16px 0;display:flex;align-items:center;justify-content:center}
-.endp figure{margin:0;width:min(780px,100%,calc((100vh - var(--top) - 150px) * 1.5));width:min(780px,100%,calc((100svh - var(--top) - 150px) * 1.5))}
+.endp figure{margin:0;width:min(780px,100%,calc((100vh - var(--top) - 110px) * 1.5));width:min(780px,100%,calc((100svh - var(--top) - 110px) * 1.5))}
 .endp img{display:block;width:100%;height:auto;aspect-ratio:3/2}
-.endp figcaption{margin-top:16px;text-align:center;font:400 calc(12px * var(--fs))/1.6 var(--sans);color:var(--ink);opacity:.55}
 .js .hub.mo .endp figure{opacity:0;translate:0 14px;transition:opacity .9s ease,translate .9s ease}
 .js .hub.mo .endp.in figure{opacity:1;translate:none}
 @media (max-width:699px){.hub .endp{min-height:70vh;min-height:70svh;padding-top:0}}
