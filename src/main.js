@@ -3867,7 +3867,7 @@
       raf = 0;
       let more = !!drag;
       if (anim) {  // 떠오르기 · 돌아가기
-        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.back || anim.io ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.io ? (1 - Math.cos(Math.PI * k)) / 2 : anim.back ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
         P = mix(anim.p0, anim.p1, u); ry = ryT = mix(anim.ry0, anim.ry1, u); rx = rxT = mix(anim.rx0, 0, u);
         if (k < 1) more = true; else { const done = anim.done; anim = null; if (done) done(); }
       } else if (!drag) {
@@ -3878,7 +3878,7 @@
       if (dlg && dlg.open) { render(); if (more) kick(); }
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-    const fly = (p1, ry1, back, done, turn) => {  // turn — 한 바퀴 도는 움직임의 걸리는 때(ms · 천천히 시작해 천천히 멈춤)
+    const fly = (p1, ry1, back, done, turn) => {  // turn — 반 바퀴 도는 움직임의 걸리는 때(ms · 고르게 천천히 시작해 천천히 멈춤)
       spin = 0;
       if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
       anim = { t0: performance.now(), ms: turn || (back ? 500 : 650), p0: P, p1, ry0: ry, ry1, rx0: rx, back, io: !!turn, done }; kick();
@@ -3887,7 +3887,8 @@
     const close = () => {
       if (!dlg || !dlg.open || (anim && anim.back)) return;
       dlg.classList.remove("on");
-      fly(0, base + 360 * Math.round((ry - base) / 360), true, () => { dlg.close(); finish(); });  // 누른 면 쪽으로 가깝게 돌며 제자리로
+      const to = base + 360 * Math.round((ry - base) / 360);
+      fly(0, to, true, () => { dlg.close(); finish(); }, Math.abs(to - ry) > 30 ? 1100 : 0);  // 누른 면 쪽으로 가깝게 돌며 제자리로 — 돌 것이 있으면 천천히
     };
     const build = () => {
       dlg = document.createElement("dialog");
@@ -3917,6 +3918,7 @@
         e.preventDefault(); spin = 0; ryT += d[0]; rxT = clamp(rxT + d[1], -35, 35); kick();
       });
       dlg.addEventListener("pointerdown", e => {
+        if (anim && anim.io && e.target === dim) { close(); return; }  // 도는 중에도 빈 곳을 누르면 닫힘
         if (e.button || anim || e.target === x) return;
         drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ry, rx, last: e.clientX, moved: false, out: e.target === dim, on: !!e.target.closest(".bk3-box") };
         spin = 0; dlg.setPointerCapture(e.pointerId); dlg.classList.add("drag");
@@ -3934,7 +3936,7 @@
         const tap = !drag.moved && e.type === "pointerup", out = tap && drag.out, turn = tap && drag.on;
         drag = null; dlg.classList.remove("drag");
         if (out) close();  // 책 밖 빈 곳을 그냥 누르면 닫힘
-        else if (turn) fly(1, ry + 360, false, null, 1100);  // 12/26 동원 '누르면 옆으로 한 바퀴'
+        else if (turn) fly(1, 180 * Math.round(ry / 180) + 180, false, null, 1600);  // 12/26 동원 '차분하게 반 바퀴' — 누르면 반대 면으로
         else kick();
       };
       dlg.addEventListener("pointerup", up);
@@ -3949,7 +3951,7 @@
       show("hidden");
       render();
       void dlg.offsetWidth; dlg.classList.add("on");
-      fly(1, base + 360, false, null, 1100);  // 떠오르며 옆으로 한 바퀴
+      fly(1, base + 360, false, null, 2400);  // 12/26 동원 '열 때도 차분하게 우아하게 발레처럼' — 천천히 한 바퀴 돌며 떠오름
     }));
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
