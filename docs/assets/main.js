@@ -4572,7 +4572,7 @@
     const fly = (p1, ry1, back, done, turn) => {  // turn — 도는 움직임의 걸리는 때(ms · 고르게 천천히 시작해 천천히 멈춤)
       spin = 0;
       if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
-      anim = { t0: performance.now(), ms: turn || (back ? 500 : 650), p0: P, p1, ry0: ry, ry1, rx0: rx, back, io: !!turn, done }; kick();
+      anim = { t0: performance.now(), ms: turn || (back ? 500 : 650), p0: P, p1, ry0: ry, ry1, rx0: rx - 360 * Math.round(rx / 360), back, io: !!turn, done }; kick();
     };
     const finish = () => { if (open) show(""); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
     const close = () => {
@@ -4606,7 +4606,7 @@
         const d = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
         e.stopPropagation();
         if (!d || anim) return;
-        e.preventDefault(); spin = 0; ryT += d[0]; rxT = clamp(rxT + d[1], -35, 35); kick();
+        e.preventDefault(); spin = 0; ryT += d[0]; rxT += d[1]; kick();
       });
       dlg.addEventListener("pointerdown", e => {
         // 책이 옆으로 돌아 얇아져도 앞에서 보던 네모 안은 책 — 같은 자리를 이어 눌러도 닫히지 않게
@@ -4620,8 +4620,9 @@
         if (!drag || e.pointerId !== drag.id) return;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-        ry = ryT = drag.ry + dx * 0.5; rx = rxT = clamp(drag.rx - dy * 0.3, -35, 35);
-        spin = still() ? 0 : clamp((e.clientX - drag.last) * 0.5, -14, 14); drag.last = e.clientX;
+        const side = Math.cos(drag.rx * Math.PI / 180) < 0 ? -1 : 1;  // 12/26 동원 '왜 360도 회전이 안돼' — 위아래 35° 제한을 품 · 거꾸로일 때도 옆 방향은 손 따라
+        ry = ryT = drag.ry + dx * 0.5 * side; rx = rxT = drag.rx - dy * 0.5;
+        spin = still() ? 0 : clamp((e.clientX - drag.last) * 0.5, -14, 14) * side; drag.last = e.clientX;
         kick();
       });
       const up = e => {
