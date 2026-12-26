@@ -4558,7 +4558,7 @@
       raf = 0;
       let more = !!drag;
       if (anim) {  // 떠오르기 · 돌아가기
-        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.back ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+        const k = clamp((now - anim.t0) / anim.ms, 0, 1), u = anim.back || anim.io ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
         P = mix(anim.p0, anim.p1, u); ry = ryT = mix(anim.ry0, anim.ry1, u); rx = rxT = mix(anim.rx0, 0, u);
         if (k < 1) more = true; else { const done = anim.done; anim = null; if (done) done(); }
       } else if (!drag) {
@@ -4569,10 +4569,10 @@
       if (dlg && dlg.open) { render(); if (more) kick(); }
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-    const fly = (p1, ry1, back, done) => {
+    const fly = (p1, ry1, back, done, turn) => {  // turn — 한 바퀴 도는 움직임의 걸리는 때(ms · 천천히 시작해 천천히 멈춤)
       spin = 0;
       if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
-      anim = { t0: performance.now(), ms: back ? 500 : 650, p0: P, p1, ry0: ry, ry1, rx0: rx, back, done }; kick();
+      anim = { t0: performance.now(), ms: turn || (back ? 500 : 650), p0: P, p1, ry0: ry, ry1, rx0: rx, back, io: !!turn, done }; kick();
     };
     const finish = () => { if (open) show(""); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
     const close = () => {
@@ -4609,7 +4609,7 @@
       });
       dlg.addEventListener("pointerdown", e => {
         if (e.button || anim || e.target === x) return;
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ry, rx, last: e.clientX, moved: false, out: e.target === dim };
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ry, rx, last: e.clientX, moved: false, out: e.target === dim, on: !!e.target.closest(".bk3-box") };
         spin = 0; dlg.setPointerCapture(e.pointerId); dlg.classList.add("drag");
       });
       dlg.addEventListener("pointermove", e => {
@@ -4622,9 +4622,11 @@
       });
       const up = e => {
         if (!drag || e.pointerId !== drag.id) return;
-        const tap = !drag.moved && drag.out && e.type === "pointerup";
+        const tap = !drag.moved && e.type === "pointerup", out = tap && drag.out, turn = tap && drag.on;
         drag = null; dlg.classList.remove("drag");
-        if (tap) close(); else kick();  // 책 밖 빈 곳을 그냥 누르면 닫힘
+        if (out) close();  // 책 밖 빈 곳을 그냥 누르면 닫힘
+        else if (turn) fly(1, ry + 360, false, null, 1100);  // 12/26 동원 '누르면 옆으로 한 바퀴'
+        else kick();
       };
       dlg.addEventListener("pointerup", up);
       dlg.addEventListener("pointercancel", up);
@@ -4638,7 +4640,7 @@
       show("hidden");
       render();
       void dlg.offsetWidth; dlg.classList.add("on");
-      fly(1, base, false);
+      fly(1, base + 360, false, null, 1100);  // 떠오르며 옆으로 한 바퀴
     }));
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
