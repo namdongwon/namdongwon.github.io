@@ -4533,10 +4533,12 @@
     if (document.fonts) document.fonts.ready.then(ask);  // 글꼴이 오면 탭 폭이 달라짐 — 밑줄 다시 맞춤
   })();
   // 12/17 동원 '넣어' — 시집 뒤표지를 누르면 입체 책이 떠오르고 끌어서 돌려 봄(시안 기준/브랜드 시안/시집_입체책팝업_시안_v1.mp4)
+  // 12/26 동원 '이거도 똑같이 책 누르면 돌려보기' — 첫 화면 앞표지도 같은 창(앞표지에서 떠올라 앞표지로 돌아감)
   (() => {
-    const open = document.querySelector("#bookcard button.obj");
-    if (!open || typeof HTMLDialogElement !== "function") return;
-    const thumb = open.querySelector("img.bk");
+    const opens = [...document.querySelectorAll("#bookcard button.obj, .bx-cov button")];
+    if (!opens.length || typeof HTMLDialogElement !== "function") return;
+    let open = null, thumb = null, base = 180;  // 누른 책 · 그 그림 · 돌아갈 면(0 앞 · 180 뒤)
+    const show = v => { (base ? [...open.querySelectorAll("img")] : [open.parentElement]).forEach(i => { i.style.visibility = v; }); };
     let dlg = null, stage, box, shade, raf = 0, P = 0, ry = 180, rx = 0, ryT = 180, rxT = 0, spin = 0, anim = null, drag = null, BW = 0, BH = 0;
     const still = () => reduce || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mix = (a, b, k) => a + (b - a) * k, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -4572,11 +4574,11 @@
       if (still()) { P = p1; ry = ryT = ry1; rx = rxT = 0; anim = null; render(); if (done) done(); return; }
       anim = { t0: performance.now(), ms: back ? 500 : 650, p0: P, p1, ry0: ry, ry1, rx0: rx, back, done }; kick();
     };
-    const finish = () => { thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = ""; }); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
+    const finish = () => { if (open) show(""); drag = null; anim = null; cancelAnimationFrame(raf); raf = 0; };
     const close = () => {
       if (!dlg || !dlg.open || (anim && anim.back)) return;
       dlg.classList.remove("on");
-      fly(0, 180 + 360 * Math.round((ry - 180) / 360), true, () => { dlg.close(); finish(); });  // 가까운 뒤표지 쪽으로 돌며 제자리로
+      fly(0, base + 360 * Math.round((ry - base) / 360), true, () => { dlg.close(); finish(); });  // 누른 면 쪽으로 가깝게 돌며 제자리로
     };
     const build = () => {
       dlg = document.createElement("dialog");
@@ -4627,16 +4629,17 @@
       dlg.addEventListener("pointerup", up);
       dlg.addEventListener("pointercancel", up);
     };
-    open.addEventListener("click", () => {
+    opens.forEach(btn => btn.addEventListener("click", () => {
       if (!dlg) build();
       if (dlg.open) return;
-      size(); P = 0; ry = ryT = 180; rx = rxT = 0;
+      open = btn; thumb = btn.querySelector("img"); base = btn.closest("#bookcard") ? 180 : 0;
+      size(); P = 0; ry = ryT = base; rx = rxT = 0;
       dlg.showModal();
-      thumb.parentElement.querySelectorAll("img").forEach(i => { i.style.visibility = "hidden"; });
+      show("hidden");
       render();
       void dlg.offsetWidth; dlg.classList.add("on");
-      fly(1, 180, false);
-    });
+      fly(1, base, false);
+    }));
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
   })();

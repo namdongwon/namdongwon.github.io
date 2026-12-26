@@ -2874,7 +2874,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목이 sticky로 붙고, 아래 차례 판 머리가 살짝 보이다가 올라와 덮음 · 덮이는 동안 첫 화면이 물러남)
         # 덮는 판부터 아래는 D — 고정 가로 넘김 차례(#toc) · 「탁본」 펼쳐 읽기(#poem이 한 면 = 한 연 읽기 화면이 됨) · 이달의 한 줄 · 팔레트 · 사기(#bookcard)
         "home": f"""  <div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}">
-    <div class="bx-hi"><figure class="bx-cov"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" fetchpriority="high" draggable="false"></figure>
+    <div class="bx-hi"><figure class="bx-cov"><button type="button" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" fetchpriority="high" draggable="false"></button></figure>
       <div class="bx-tt"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
   </section>
