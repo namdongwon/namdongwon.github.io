@@ -317,11 +317,11 @@
     if (!hub) return;
     const yt = hub.querySelector(".yt");  // 12/13 연표 한 장(.yt)
     const g1 = hub.querySelector(".gps"), gates = g1 ? [g1] : [];  // 갈래 다섯 줄(.gps — 12/26 · 올림 · 누름은 CSS) — 나타남 · 넘김 자리
-    if (!yt || !g1) return;
+    if (!yt) return;  // 12/26 다섯 줄이 없는 판도 연표는 움직임
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
     // 12/26 조명판 — 빛이 마우스 · 손가락을 따라옴(--mx: 그림 칸 안 자리 · 벗어나면 제자리) · 움직임 줄이기면 빛은 제자리
-    if (!reduce) {
+    if (!reduce && g1) {
       const lit = ev => {
         const r = ev.target.closest && ev.target.closest(".gp");
         if (!r) return;
@@ -333,8 +333,9 @@
       on(g1, "pointerout", ev => { const r = ev.target.closest && ev.target.closest(".gp"); if (r && !r.contains(ev.relatedTarget)) r.style.removeProperty("--mx"); });
     }
     // 오른쪽 아래 위 · 아래 단추가 어두운 줄 위에 있으면 밝은 색(.dk)
-    const fabs = [...document.querySelectorAll(".totop")], room = g1.querySelector(".gps-row");
+    const fabs = [...document.querySelectorAll(".totop")], room = g1 && g1.querySelector(".gps-row");
     const lamp = () => {
+      if (!room) return;
       const r = room.getBoundingClientRect();
       fabs.forEach(f => { const b = f.getBoundingClientRect(), y = b.top + b.height / 2; f.classList.toggle("dk", r.top <= y && r.bottom >= y); });
     };

@@ -900,6 +900,7 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
 # 첫 화면(소개) 다섯 줄 — 사진 폭 · 긴 줄에서만 쓰는 '첫 화면 사진' 높이 자리(파일 · 관리 화면 값이 그대로일 때만 — 관리 화면에서 자리를 다시 잡으면 그 값)
+HOME_ROWS = False  # 12/26 동원 "그냥 차례만 보여도 되지 않을까" — 첫 화면 다섯 줄을 내지 않는 판(스테이징 확인 중 · True면 다시 나옴)
 ROW_SIZES = "(max-width:699px) calc(100vw - 104px), 76vw"  # 줄 사진이 차지하는 폭 — style.css .gps-row 왼쪽 칸(휴대폰 104px · 넓은 창 23.8vw)의 나머지
 ROW_POS = {("ph_0411.jpg", "30% 50%"): "30% 40%"}  # 천장 사진 — 긴 줄에선 둥근 창 가운데가 보이게
 PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "back": "book", "write": "guestbook", "rc-feat": "rococo", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
@@ -2384,6 +2385,7 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<span class="ff-vr" aria-hidden="true"></span><div class="lng">{langs}</div></div></div></div></div>')
     FOOT[lang] = colo  # 처리방침 · 404 쪽도 같은 푸터(12/8 — 전엔 두 쪽에 푸터가 없었음)
 
+    rows_box = f'<div class="gps" data-si="{t("si_work")}"><div class="gps-row">{rows_html}</div></div>' if HOME_ROWS else ""
     secs = ("me", "poem", "photo", "video", "contact", "guestbook", "rococo", "music")  # 음악(11/17)은 ui.json nav 여덟째  # 로코코(11/15)는 ui.json nav 일곱째 — 앞 여섯 차례는 그대로  # 방명록(11/2)은 ui.json nav 여섯째 낱말 — 앞 다섯 차례는 그대로
     navname = dict(zip(secs, L["nav"]))  # 낱말은 ui.json nav 그대로(찾기 칸 이름도 이 차례로 씀)
     others = [x for x in LANGS if x != lang]  # 다른 판 — og:locale:alternate · hreflang · 언어 줄
@@ -2884,7 +2886,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
-      <div class="gps" data-si="{t("si_work")}"><div class="gps-row">{rows_html}</div></div></div>
+      {rows_box}</div>
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
