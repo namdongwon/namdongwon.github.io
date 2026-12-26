@@ -238,7 +238,7 @@
   let isStepScrolling = () => false;
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
   if (motion) {
-    const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio)")];
+    const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio, .hi-yrs)")];
     const toc = document.querySelector("#toc.bx-toc");
     const tocItems = toc ? [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")] : [];
     const grouped = new Set([...aboutIntro, ...tocItems]);

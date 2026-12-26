@@ -2897,7 +2897,7 @@ def render(site, poem, videos, photos, lang="ko"):
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
         # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
-    <div class="hi"><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h")}</h2><p class="bio">{e(S["tagline"])}</p></div>
+    <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
       <div class="gps" data-si="{t("si_work")}"><div class="gps-row">{doors_html}</div></div></div>
@@ -3682,7 +3682,7 @@ def main():
             raise SystemExit(f"일본어판 첫 화면 작은 판을 만들 원본을 찾지 못함: {name}")
     print(f"일본어판 글꼴에 남긴 글자 {len(set(text_ja))}자")
     # 러시아어판 글꼴(11/6 — RU_FONTS): 러시아어판 쪽 · 처리방침의 글자만(한글은 뺌 — 러시아어판의 한국어는 본명조 · Pretendard 한국어 판이 그림)
-    text_ru = HANGUL.sub("", used_text([*(no_pal(h) for h in pages["ru"].values()), *([priv["ru"]] if priv.get("ru") else []), *priv_old.get("ru", {}).values()]))
+    text_ru = HANGUL.sub("", used_text([*(no_pal(h) for h in pages["ru"].values()), *([priv["ru"]] if priv.get("ru") else []), *priv_old.get("ru", {}).values()])) + load("ui.json")["label_me"]["ru"].upper()  # 속표지 "소개" 말은 화면에서 대문자(12/26)
     for name, out in RU_FONTS:
         src = srcs.get(name) or find(JA_DIR if name.startswith("Source") else PTD_DIR, name)
         if src:

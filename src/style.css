@@ -1999,8 +1999,6 @@ main>#me.hub{display:block;padding:0 0 64px}
 
 @media (min-width:768px){
   .hub .hi{padding:calc(64px + 44px) 64px 0}
-  .hub .hi .h2{font-size:46px}
-  .hub .hi .bio{font-size:19px}
   .chron{padding:64px 0 0}
   .rail{left:48px;right:auto;top:50%;display:block;height:auto;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:translate(-8px,-50%);opacity:0;transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s .45s}
   .rail.on{opacity:1;transform:translate(0,-50%);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s}
@@ -2038,11 +2036,11 @@ main>#me.hub{display:block;padding:0 0 64px}
 /* 12/13 About Me D안(동원 "D로 하자") — 첫 화면 한 장: 옅은 큰 '첫 해—끝 해' 위에 About Me · 밑으로 실이 내려감. 연도 칸: 옅은 큰 연도가 뒤 · 작은 연도 · 배운 것이 앞.
    옅은 색은 먹과 바탕을 섞어(어두운 화면에서도 옅게) · 칸은 바탕색이라 가운데 실은 칸 사이에서만 보임 · 칸 사이 가운데에 매듭 */
 .hub .hi{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100svh - var(--top));padding:48px 20px}
-.hub .hi-yrs{align-self:stretch;position:relative;z-index:-1;margin:0 0 calc(-.5em - 80px);font:400 clamp(58px,15.2vw,290px)/1 var(--serif);letter-spacing:.04em;white-space:nowrap;text-align:center;color:color-mix(in srgb,var(--ink) 6%,var(--bg));pointer-events:none}
-.hub .hi .h2{font-size:clamp(46px,4.8vw,92px)}
-.hub .hi .label{margin-bottom:0}
-@media (max-width:767px){.hub .hi-yrs{margin-bottom:calc(-.5em - 64px)}}
-@media (max-width:359px){.hub .hi-yrs{font-size:15.2vw}}  /* 320 · 340 — 58px 바닥이면 '2016—2026'이 화면 밖으로 밀어 옆으로 흔들렸음(12/14) · 360부터는 그대로 */
+/* 속표지 — 옛 책 속표지처럼 넓게 벌린 대문자 두 줄 · 소개 · 한 줄 · 해(12/26 동원 '이거로 가자' · 2차 시안 4번). 벌린 만큼 오른쪽에 남는 자간은 margin-right로 되돌려 가운데를 맞춤 */
+.hub .hi .label{margin:0 -.5em 4svh 0;font:400 clamp(16px,1.4vw,22px)/1.4 var(--serif);letter-spacing:.5em;color:var(--ink)}
+.hub .hi .h2{margin:0 -.24em 0 0;font-size:clamp(46px,min(6.9vw,12svh),124px);line-height:1.34;letter-spacing:.24em;text-transform:uppercase}
+.hub .hi .bio{margin-top:5svh;font-size:clamp(17px,1.5vw,26px);line-height:1.6}
+.hub .hi-yrs{margin:7svh -.16em 0 0;font:400 clamp(15px,1.25vw,20px)/1.4 var(--serif);letter-spacing:.16em;color:var(--ink)}
 @media (min-width:1024px){.hub .hi{min-height:100svh}}
 /* 12/26 연표 '차례' 꼴(동원 "6 차례로 가자" — 시안 연표_만든것_시안_2026-12-26/3차/06) — 가운데 한 단: 낸 것 · 만든 것(크게) · 배운 것(작게) · 태어남, 줄마다 글 … 점선 … 해. */
 .hub .years.chron{max-width:min(1080px,max(920px,64vw));padding:0 20px}
@@ -2266,17 +2264,11 @@ main>#me.hub{display:block;padding:0 0 64px}
   .tk-c .tm{display:inline}
   .tk-c .ct{display:inline;margin:0;font-size:var(--m-14);color:var(--muted)}
 
-  /* ── 2. 소개(.hi) — 한 화면 높이 · 큰 연도 장식 겹침 · 긴 실 → 머리글 묶음 + 짧은 실 ──── */
-  .hub .hi{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;column-gap:12px;
-           min-height:0;padding:72px var(--mpad) 0}
-  .hub .hi>*{grid-column:1/-1;justify-self:center}
-  /* ‘1995—2027 | 소개’ 한 줄 — 연도는 About Me 뒤에 겹쳐 흐리게 깔지 않고 읽히는 글로 */
-  .hub .hi .hi-yrs{grid-column:1;justify-self:end;align-self:center;z-index:auto;margin:0;
-                   font:600 var(--m-14)/1.4 var(--sans);letter-spacing:.12em;color:var(--muted)}
-  .hub .hi .label{grid-column:2;justify-self:start;align-self:center;gap:12px;margin:0;font-size:var(--m-14);line-height:1.4;color:var(--muted)}
-  .hub .hi .label::before{content:"";width:1px;height:12px;background:var(--line)}
-  .hub .hi .h2{margin-top:14px;font-size:clamp(44px,12vw,54px);line-height:1.1}
-  .hub .hi .bio{max-width:20em;margin-top:18px;font-size:var(--m-18);line-height:1.7}
+  /* ── 2. 소개(.hi) — 속표지 · 휴대폰도 한 화면을 혼자 씀(12/26) ──────────── */
+  .hub .hi{padding:48px var(--mpad)}
+  .hub .hi .label{font-size:var(--m-16)}
+  .hub .hi .bio{max-width:20em;font-size:var(--m-18);line-height:1.7}
+  .hub .hi .hi-yrs{font-size:var(--m-14)}
 
   /* ── 3. 연표(.yt) — 차례 꼴: 만든 것 18px · 배운 것 15px ───────────────────── */
   .hub .years.chron{padding:0 var(--mpad-l)}
