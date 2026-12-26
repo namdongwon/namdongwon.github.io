@@ -1670,8 +1670,9 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 /* 맨 위로(11/1 밤 동원 "고야드 홈페이지 처럼 … 스크롤 내리면, 오른쪽에 저거 올라가는 버튼 나와서 누르면 바로 맨 위로"): 고야드 실측(goyard.com/kr_ko · 1440 · 390) —
    22px 동그라미 · 1px 테두리 · 8×6 꺾쇠 · 컴퓨터 오른쪽 · 아래 75px / 휴대폰 40px · 300px까지 숨고 400px에서 보임 · 누르면 부드럽게 위로.
    색은 먹(금색 대신 — 원리만) · 자리는 단에 맞춰 컴퓨터 72 · 휴대폰 오른쪽 20(옆 여백) · 아래 36 · 360px에서 나타남(main.js) · 누르는 자리는 46px(::before) · 숨은 동안은 초점도 받지 않음(visibility) */
-.totop{position:fixed;right:20px;bottom:36px;z-index:9;display:flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s,box-shadow .2s ease,color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
-.totop.on{opacity:1;visibility:visible;transition:opacity .3s,box-shadow .2s ease,color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
+.totop{position:fixed;right:20px;bottom:36px;z-index:9;display:flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:1px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s,filter .3s ease,box-shadow .2s ease,color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
+.totop.on{opacity:1;visibility:visible;transition:opacity .3s,filter .3s ease,box-shadow .2s ease,color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
+.totop.dk{filter:invert(.93)}:root[data-theme="dark"] .totop.dk{filter:none}@media (prefers-color-scheme:dark){:root[data-theme="system"] .totop.dk{filter:none}}  /* 12/26 소개 다섯 줄(어두운 면) 위에서만 밝게 — main.js */
 .totop::before{content:"";position:absolute;inset:-12px}
 .totop svg{display:block;width:8px;height:6px;fill:none;stroke:currentColor;stroke-width:1}
 @media (hover:hover){.totop:hover{background:var(--ink);color:var(--bg)}}
@@ -2087,42 +2088,77 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-r{gap:8px}
 .hub .yt-d{flex-basis:16px}
 }
-/* 갈래 다섯 줄 — 12/26 동원 '6번'(시안 기준/브랜드 시안/소개_다섯칸_깔끔_시안_2026-12-26 · OMA 꼴): 왼쪽 명조 이름 · 오른쪽 화면 끝까지 긴 그림 · 줄 사이 흰 틈.
-   다섯 줄이 늘 한 화면 — 칸 높이는 화면, 위 여백은 맨 위 띠 몫(올릴 때 띠가 그 위에 얹힘). 왼쪽 칸은 subgrid로 다섯 줄이 같은 폭(긴 이름 · 큰 글자면 넓어짐) */
+/* 갈래 다섯 줄 — 12/26 동원 '불 꺼진 방의 조명'(시안 기준/브랜드 시안/소개_다섯줄_연출_시안_2026-12-26 3번 · "글자랑 같이 이미지가 같이 나오게"): 줄마다 화면 왼쪽 끝부터 오른쪽 끝까지 어두운 한 면 · 이름은 그 안 왼쪽 밝은 글자 · 줄 사이 가는 어두운 선.
+   물건마다 빛 하나 · 올리면 밝아지고 빛이 마우스를 따라옴(--mx — main.js) · 다섯 줄이 늘 한 화면(위 여백은 맨 위 띠 몫). 왼쪽 칸은 subgrid로 다섯 줄이 같은 폭(긴 이름 · 큰 글자면 넓어짐) · .gp-ph는 크기를 담는 칸(cqw = 그림 칸 폭 · cqh = 줄 높이) */
 .hub .gps{box-sizing:border-box;height:100vh;height:100svh;padding:var(--top) 0 0}
-.gps-row{display:grid;grid-template-columns:minmax(104px,max-content) minmax(0,1fr);grid-auto-rows:minmax(0,1fr);row-gap:4px;height:100%}
-.gp{position:relative;display:grid;grid-column:1/-1;grid-template-columns:subgrid;grid-template-rows:minmax(0,1fr);min-height:0;color:var(--ink)}
-.gp-nm{align-self:center;justify-self:start;padding:0 8px 0 20px;font:400 20px/1.3 var(--serif);white-space:nowrap;transition:opacity .25s ease-in-out}
+.gps-row{display:grid;grid-template-columns:minmax(104px,max-content) minmax(0,1fr);grid-auto-rows:minmax(0,1fr);row-gap:1px;height:100%;background:#262628}
+.gp{position:relative;display:grid;grid-column:1/-1;grid-template-columns:subgrid;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden;background:#0b0b0c;color:#f2f0ea;isolation:isolate}
+/* 위에서 떨어지는 빛 — 그림 칸 기준이지만 이름 쪽으로 번져 이어짐 */
+.gp::before{content:"";position:absolute;grid-column:2;grid-row:1;top:-110%;height:240%;left:var(--mx,var(--lx,50%));aspect-ratio:10/3;translate:-50% 0;background:radial-gradient(closest-side,rgba(255,240,216,.42),rgba(255,240,216,.14) 48%,transparent);opacity:.75;pointer-events:none;transition:left .9s cubic-bezier(.22,.61,.2,1),opacity .8s ease-in-out}
+.gp-nm{position:relative;z-index:1;grid-row:1;align-self:center;justify-self:start;padding:0 8px 0 20px;font:400 20px/1.3 var(--serif);white-space:nowrap;transition:opacity .25s ease-in-out}
 .gp-nm>span{padding-bottom:5px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s ease-in-out}
 .gp-more{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.gp-ph{position:relative;grid-column:2;overflow:hidden;background:var(--ph)}
-.gp-ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transition:transform 1.1s cubic-bezier(.22,.61,.2,1)}
-/* 12/26 동원 '실제의 모습' — 표지 · 표장 · 음반은 자르지 않고 옅은 바탕 가운데(줄 높이의 86% · 표장은 둘레 여백이 있어 80%). 어둡게 화면에서도 바탕은 옅게(표장 짙은 파랑 · 흰 표지) */
-.gp-obj{background:#f3f3f2}
-.gp-obj img,.gp-disc{position:absolute;left:50%;top:50%;translate:-50% -50%;width:auto;height:86%;right:auto;bottom:auto;object-fit:contain}
-.gp-book .gp-obj img{aspect-ratio:600/881;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.14)}
-.gp-music .gp-obj img{aspect-ratio:1;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.14)}
-.gp-rococo .gp-obj img{aspect-ratio:1;height:80%}
-/* 곡이 없을 때 음반(CSS) — 올리거나 초점이 가면 제자리에서 돎 */
-.gp-disc{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#111 0 1.4%,#e9e4da 1.6% 17%,transparent 17.2%),conic-gradient(from 15deg,transparent 0,rgba(255,255,255,.2) 10%,transparent 22%,transparent 50%,rgba(255,255,255,.2) 60%,transparent 72%),repeating-radial-gradient(circle,#141414 0 3px,#2e2e2e 3px 4px)}
-.gp:hover .gp-disc,.gp:focus-visible .gp-disc{animation:gpspin 3.6s linear infinite}
-@keyframes gpspin{to{transform:rotate(360deg)}}
+.gp-ph{position:relative;z-index:1;grid-column:2;grid-row:1;overflow:hidden;container-type:size;-webkit-mask:linear-gradient(90deg,transparent,#000 12%);mask:linear-gradient(90deg,transparent,#000 12%)}  /* 왼쪽 끝은 어둠으로 — 이름 칸과 경계 없이 */
+.gp-ph span,.gp-ph img{position:absolute;display:block}
+.gp-ph img{max-width:none;transition:transform 1.3s cubic-bezier(.22,.61,.2,1),filter .8s ease-in-out}
+/* 시집 — 선 책(앞표지 + 책등) · 어둠 속 뒷표지 · 바닥선 */
+.gp-ph .gp-fl{left:0;right:0;bottom:0;height:12%;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 60%,transparent);border-top:1px solid rgba(255,255,255,.09)}
+.gp-ph .gp-far{height:74cqh;aspect-ratio:600/881;left:calc(50% - 92cqh);top:18cqh;filter:blur(2px) brightness(.5);transform:perspective(1100px) rotateY(30deg)}
+.gp-ph .gp-bk{height:92cqh;aspect-ratio:600/881;left:50%;top:4cqh;translate:-50% 0;transform-style:preserve-3d;transform:perspective(1100px) rotateY(12deg);transition:transform 1.3s cubic-bezier(.22,.61,.2,1),filter .8s ease-in-out;filter:brightness(.96)}
+.gp-bk img{inset:0;width:100%;height:100%;backface-visibility:hidden}
+.gp-bk .gp-sp{width:7%;left:-7%;right:auto;transform-origin:100% 50%;transform:rotateY(-90deg);filter:brightness(.66)}
+.gp-bk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.02),transparent 34%,rgba(0,0,0,.24));box-shadow:0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.5)}
+/* 사진 — 천장 빛이 가장자리에서 어둠으로. 원본 폭(1080px)보다 크게 늘리지 않음 */
+.gp-photo .gp-ph img{left:50%;top:0;width:min(100cqw,1080px);height:100%;translate:-50% 0;object-fit:cover;-webkit-mask:radial-gradient(ellipse 53% 135% at 50% 45%,#000 52%,rgba(0,0,0,.55) 76%,transparent 97%);mask:radial-gradient(ellipse 53% 135% at 50% 45%,#000 52%,rgba(0,0,0,.55) 76%,transparent 97%);transform-origin:50% 42%}
+/* 유튜브 — 영사기 빛과 화면 */
+.gp-video{--lx:70%}
+.gp-video .gp-ph{--sw:min(330cqh,90cqw);--sr:9cqw}
+.gp-ph .gp-gl{right:var(--sr);top:6cqh;width:var(--sw);height:88cqh;object-fit:cover;object-position:48% 0;filter:blur(26px) brightness(.8);transform:scale(1.25);opacity:.65}
+.gp-ph .gp-scr{right:var(--sr);top:6cqh;width:var(--sw);height:88cqh;transform:perspective(900px) rotateY(-14deg);transform-origin:100% 50%;transition:transform 1.3s cubic-bezier(.22,.61,.2,1)}
+.gp-scr img{inset:0;width:100%;height:100%;object-fit:cover}
+.gp-scr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 22px rgba(0,0,0,.35)}
+.gp-ph .gp-bm{left:2cqw;top:0;bottom:0;right:calc(var(--sr) + var(--sw)*.9);background:linear-gradient(90deg,rgba(236,244,220,.62),rgba(226,238,205,.17) 55%,rgba(226,238,205,.07));clip-path:polygon(0 46%,100% 10%,100% 90%,0 54%)}
 /* 영화 스틸 출처 — 늘 보임 */
-.gp-cr{position:absolute;left:0;right:0;bottom:0;padding:8px 8px 4px;text-align:right;font:300 11px/1.3 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.55);background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
-@media (max-width:767px){.gp-cr{font-size:var(--m-14)}}
-.gp:hover .gp-ph img,.gp:focus-visible .gp-ph img{transform:scale(1.025)}
+.gp-ph .gp-cr{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:8px 8px 4px;text-align:right;font:300 11px/1.3 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.6);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+/* 음악 — 눕힌 음반(홈 · 고정된 빛 · 가운데 딱지). 올리면 딱지가 돎 */
+.gp-ph .gp-tt{left:50%;top:-102cqh;width:680cqh;height:680cqh;margin:-191cqh 0 0 -340cqh;transform:perspective(1200px) rotateX(70deg)}
+.gp-tt .gp-disc{inset:0;border-radius:50%;box-shadow:0 0 0 2px #333,0 0 60px rgba(255,255,255,.08);background:radial-gradient(circle closest-side,#0a0a0a 0 33.8%,transparent 34%),radial-gradient(circle closest-side,transparent 47.6%,rgba(0,0,0,.75) 47.8% 48.5%,transparent 48.7% 60.6%,rgba(0,0,0,.75) 60.8% 61.4%,transparent 61.6% 75.4%,rgba(0,0,0,.75) 75.6% 76.3%,transparent 76.5% 87.6%,rgba(0,0,0,.75) 87.8% 88.4%,transparent 88.6% 96.2%,#0b0b0b 96.4% 99%,#3a3a3a 99.4%),repeating-radial-gradient(circle,#121212 0 1.6px,#242424 2.4px 3px)}
+.gp-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -12deg,transparent 0 4%,rgba(255,255,255,.44) 9%,rgba(255,255,255,.07) 14%,transparent 20% 50%,rgba(255,255,255,.07) 55%,rgba(255,255,255,.36) 60%,transparent 68%);-webkit-mask:radial-gradient(circle closest-side,transparent 37%,#000 37.5%);mask:radial-gradient(circle closest-side,transparent 37%,#000 37.5%);transition:transform 1.8s cubic-bezier(.22,.61,.2,1)}
+.gp-tt .gp-dot{left:33%;top:33%;width:34%;height:34%;border-radius:50%;background:radial-gradient(circle closest-side,#0a0a0a 0 4%,transparent 4.6%),conic-gradient(#efe9dc,#cfc8b8 25%,#f6f1e6 50%,#c9c2b1 75%,#efe9dc)}
+.gp:hover .gp-dot,.gp:focus-visible .gp-dot,.gp:active .gp-dot{animation:gpspin 3.6s linear infinite}
+@keyframes gpspin{to{transform:rotate(360deg)}}
+.gp-ph .gp-art{left:50%;top:50%;translate:-50% -50%;height:88cqh;aspect-ratio:1;object-fit:contain;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 40px rgba(255,240,216,.18)}
+@media (max-width:699px){.gp-ph .gp-tt{width:360cqh;height:360cqh;margin:-28cqh 0 0 -180cqh}}
+/* 로코코 — 표장은 모양 · 색 그대로, 빛은 뒤에만 은은히 */
+.gp-ph .gp-glow{left:50%;top:50%;height:190cqh;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(206,222,255,.3),rgba(120,160,255,.14) 48%,transparent);opacity:.8;transition:opacity .8s ease-in-out}
+.gp-ph .gp-mark{left:50%;top:50%;width:112cqh;height:112cqh;translate:-50% -50%}
+/* 사진 · 화면 위 그늘 — 밝은 자리가 빛을 따라 옮겨 감 */
+.gp-photo .gp-ph::after,.gp-video .gp-ph::after{content:"";position:absolute;z-index:3;top:0;bottom:0;width:300%;left:var(--mx,var(--lx,50%));translate:-50% 0;background:radial-gradient(ellipse 24% 160% at 50% 40%,transparent 18%,rgba(0,0,0,.34));pointer-events:none;transition:left .9s cubic-bezier(.22,.61,.2,1),opacity .8s ease-in-out}
+/* 올림 · 초점 · 누름 — 더 밝게 */
+.gp:hover::before,.gp:focus-visible::before,.gp:active::before{opacity:1}
+.gp:hover .gp-ph::after,.gp:focus-visible .gp-ph::after,.gp:active .gp-ph::after{opacity:.55}
+.gp:hover .gp-bk,.gp:focus-visible .gp-bk,.gp:active .gp-bk{transform:perspective(1100px) rotateY(3deg);filter:brightness(1.05)}
+.gp-photo:hover .gp-ph img,.gp-photo:focus-visible .gp-ph img,.gp-photo:active .gp-ph img{transform:scale(1.04);filter:brightness(1.12)}
+.gp:hover .gp-scr,.gp:focus-visible .gp-scr,.gp:active .gp-scr{transform:perspective(900px) rotateY(-7deg)}
+.gp:hover .gp-scr img,.gp:focus-visible .gp-scr img,.gp:active .gp-scr img{filter:brightness(1.08)}
+.gp:hover .gp-disc::before,.gp:focus-visible .gp-disc::before,.gp:active .gp-disc::before{transform:rotate(46deg)}
+.gp:hover .gp-glow,.gp:focus-visible .gp-glow,.gp:active .gp-glow{opacity:1}
 .gp:hover .gp-nm>span,.gp:focus-visible .gp-nm>span{background-size:100% 1px}
 .gp:active .gp-nm{opacity:.6}
-/* 초점 테두리는 안쪽 두 겹(먹 + 바탕) — 사진이 화면 끝에 닿아 밖 테두리는 잘리고, 어두운 사진 위에서도 보이게 */
 .gp:focus-visible{outline:0}
-.gp:focus-visible::after{content:"";position:absolute;inset:0;border:2px solid var(--ink);box-shadow:inset 0 0 0 2px var(--bg);pointer-events:none}
+.gp:focus-visible::after{content:"";position:absolute;z-index:5;inset:0;border:2px solid #f2f0ea;pointer-events:none}
+@media (max-width:767px){.gp-ph .gp-cr{font-size:var(--m-14)}}
+/* 표지 글씨는 줄 높이에서 작아 읽히지 않아 책 옆에 제목을 같이 둠(700px부터 — 옆자리가 있을 때) */
+@media (min-width:700px) and (max-height:500px){.gp-ph .gp-cr{padding:2px 8px}}  /* 낮은 화면: 출처 띠를 얇게 — 머리를 안 덮게 */
+/* 휴대폰: 출처가 여러 줄이어도 화면(머리)을 덮지 않게 — 화면이 남는 높이를 가짐 */
+@media (max-width:699px){.gp-video .gp-ph{display:flex;flex-direction:column}.gp-video .gp-ph .gp-scr{position:relative;right:auto;top:auto;flex:1 1 0;min-height:0;height:auto;margin:4px var(--sr) 0 auto}.gp-video .gp-ph .gp-cr{position:relative;flex:none;padding:2px 8px;line-height:1.2;background:none}}@media (max-width:359px){.gp-video .gp-ph .gp-cr{font-size:11px;padding:2px 6px}}  /* 아주 좁은 폰: 긴 출처가 두 줄에 서게 */
 @media (min-width:700px){
-  .gps-row{grid-template-columns:minmax(max(150px,23.8vw),max-content) minmax(0,1fr);row-gap:6px}
+  .gps-row{grid-template-columns:minmax(max(150px,23.8vw),max-content) minmax(0,1fr)}
   .gp-nm{padding:0 16px 0 40px;font-size:clamp(22px,2.1vw,32px)}
 }
 .js .hub.mo .gp{opacity:0;translate:0 16px;transition:opacity .45s ease-in-out,translate .45s ease-in-out}
 .js .hub.mo .gps.in .gp{opacity:1;translate:none;transition-delay:calc(var(--i) * .06s)}
-@media (prefers-reduced-motion:reduce){.gp,.js .hub.mo .gp,.gp *{transition:none!important;animation:none!important}.gp:hover .gp-ph img,.gp:focus-visible .gp-ph img{transform:none}}
+@media (prefers-reduced-motion:reduce){.gp,.js .hub.mo .gp,.gp *,.gp::before,.gp *::before,.gp *::after{transition:none!important;animation:none!important}.gp:hover .gp-bk,.gp:focus-visible .gp-bk,.gp:active .gp-bk{transform:perspective(1100px) rotateY(12deg)}.gp-photo:hover .gp-ph img,.gp-photo:focus-visible .gp-ph img,.gp-photo:active .gp-ph img{transform:none}.gp:hover .gp-scr,.gp:focus-visible .gp-scr,.gp:active .gp-scr{transform:perspective(900px) rotateY(-14deg)}.gp:hover .gp-disc::before,.gp:focus-visible .gp-disc::before,.gp:active .gp-disc::before{transform:none}}
 @media print{.rail{display:none!important}}
 
 /* ── 음악 v3(11/23 동원 "음악은 a랑 d랑 합치면" → 시안 기준/브랜드 시안/음악페이지시안_v3/AD_합침 · "둘 다 넣어"): 곡을 누르면 표지 뒤에서 판이 나와 돌고(A · Erased Tapes)

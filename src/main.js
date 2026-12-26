@@ -320,6 +320,28 @@
     if (!yt || !g1) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
+    // 12/26 조명판 — 빛이 마우스 · 손가락을 따라옴(--mx: 그림 칸 안 자리 · 벗어나면 제자리) · 움직임 줄이기면 빛은 제자리
+    if (!reduce) {
+      const lit = ev => {
+        const r = ev.target.closest && ev.target.closest(".gp");
+        if (!r) return;
+        const b = r.querySelector(".gp-ph").getBoundingClientRect();
+        r.style.setProperty("--mx", Math.max(0, Math.min(b.width, ev.clientX - b.left)) + "px");
+      };
+      on(g1, "pointermove", lit, { passive: true });
+      on(g1, "pointerdown", lit, { passive: true });
+      on(g1, "pointerout", ev => { const r = ev.target.closest && ev.target.closest(".gp"); if (r && !r.contains(ev.relatedTarget)) r.style.removeProperty("--mx"); });
+    }
+    // 오른쪽 아래 위 · 아래 단추가 어두운 줄 위에 있으면 밝은 색(.dk)
+    const fabs = [...document.querySelectorAll(".totop")], room = g1.querySelector(".gps-row");
+    const lamp = () => {
+      const r = room.getBoundingClientRect();
+      fabs.forEach(f => { const b = f.getBoundingClientRect(), y = b.top + b.height / 2; f.classList.toggle("dk", r.top <= y && r.bottom >= y); });
+    };
+    on(window, "scroll", lamp, { passive: true });
+    on(window, "resize", lamp, { passive: true });
+    OFF.push(() => fabs.forEach(f => f.classList.remove("dk")));
+    lamp();
     // 12/26 동원 "이 줄 이제 없어도 될 거 같아" — 소개 첫 화면에서 다섯 칸까지 내려가던 검은 실(.hi-line · .thread)을 뺌(연표가 한 단이 되어 꿸 것이 없음)
     if (motion) {
       // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.

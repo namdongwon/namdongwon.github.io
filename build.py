@@ -2687,11 +2687,11 @@ def render(site, poem, videos, photos, lang="ko"):
              + (ythead("tl_learned") + ytlist("yt-study", learned) if learned else "")
              + ytlist("yt-born", [(y, [(k, x)]) for y, k, x, st in born]) + '</div>')
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
-    # 첫 화면 갈래 다섯 줄 — 12/26 동원 '6번'(시안 기준/브랜드 시안/소개_다섯칸_깔끔_시안_2026-12-26 '가로 다섯 줄'): 왼쪽 명조 이름 · 오른쪽 화면 끝까지 긴 그림 · 화면에 설명 글 · 단추 없음
+    # 첫 화면 갈래 다섯 줄 — 12/26 동원 '6번'(가로 다섯 줄) 짜임 + '불 꺼진 방의 조명'(시안 기준/브랜드 시안/소개_다섯줄_연출_시안_2026-12-26 3번): 줄마다 어두운 한 면 · 왼쪽 명조 이름 · 물건에 빛 · 화면에 설명 글 · 단추 없음
     # 줄 차례는 맨 위 메뉴(NAV_PG) · 이름은 메뉴 낱말 그대로 · 설명(gp_*) · 단추 글(tk_cta · door_go)은 화면 읽기 도구용으로만 남김(.gp-more — 관리 화면 칸이 그대로 씀)
-    # 12/26 동원 "실제의 모습들을 가져와야지 — 내 시집 · 내 로코코 로고": 그림은 그 갈래의 진짜 것 · 제 색 그대로
-    #   시집 = 표지 · 음악 = 앨범 표지(없으면 도는 음반) · 로코코 = 정한 표장 — 셋은 자르지 않고 옅은 바탕 가운데(.gp-obj)
-    #   사진 = photos.json door(file · pos — 관리 화면 '첫 화면 사진으로')가 먼저, 그 파일이 없으면 설명 있는 첫 사진 → 첫 사진 · 유튜브 = 다음 편 스틸(나간 편이 있으면 새 편 썸네일) + 출처
+    # 12/26 동원 "실제의 모습들을 가져와야지" — 그림은 그 갈래의 진짜 것 · 제 색 그대로
+    #   시집 = 선 책(앞표지 · 책등) + 어둠 속 뒷표지 · 음악 = 앨범 표지(없으면 누운 음반) · 로코코 = 정한 표장 · 유튜브 = 다음 편 스틸(나간 편이 있으면 새 편 썸네일) 영사 화면 + 출처
+    #   사진 = photos.json door(file · pos — 관리 화면 '첫 화면 사진으로')가 먼저, 그 파일이 없으면 설명 있는 첫 사진 → 첫 사진
     def row_img(src, extra=""):
         return f'<img src="{src}" alt="" loading="lazy" decoding="async"{extra}>'
     rows_html, gn = "", 0
@@ -2699,9 +2699,10 @@ def render(site, poem, videos, photos, lang="ko"):
         key_ = {"book": "poem", "photo": "photo", "video": "video", "music": "music", "rococo": "rococo"}.get(pg_)
         if not key_:
             continue
-        img_, obj_ = "", pg_ in ("book", "music", "rococo")
+        art_ = ""
         if pg_ == "book":
-            img_ = row_img(f"{P}assets/img/cover.jpg", ' width="600" height="881"')
+            art_ = ('<span class="gp-fl"></span>' + row_img(f"{P}assets/img/back.jpg", ' class="gp-far"')
+                    + '<span class="gp-bk">' + row_img(f"{P}assets/img/spine.jpg", ' class="gp-sp"') + row_img(f"{P}assets/img/cover.jpg", ' width="600" height="881"') + '</span>')
         elif pg_ == "photo":
             fp_ = PH.get("door") or {}  # (위의 door는 시집 '문 장면' 칸 — 이름을 겹치지 않게)
             pk = next((p for p in PH["items"] if p["file"] == fp_.get("file")), None)
@@ -2713,27 +2714,29 @@ def render(site, poem, videos, photos, lang="ko"):
             stem_ = e(Path(pk["file"]).stem)
             big_ = f"{P}assets/img/photos/{stem_}.{photo_pick(psrc(pk))[0]}"
             wide_ = out_size(psrc(pk), 1080)[0]
-            img_ = row_img(big_, f' srcset="{P}assets/img/photos/wall/{stem_}.webp {min(480, wide_)}w, {big_} {wide_}w" sizes="{ROW_SIZES}" style="object-position:{pos}"')
+            art_ = row_img(big_, f' srcset="{P}assets/img/photos/wall/{stem_}.webp {min(480, wide_)}w, {big_} {wide_}w" sizes="{ROW_SIZES}" style="object-position:{pos}"')
         elif pg_ == "video":
             uu = V["upcoming"]
+            src_, at_ = "", ""
             if V["items"]:
-                img_ = row_img(f'https://i.ytimg.com/vi/{e(V["items"][0]["youtube_id"])}/hqdefault.jpg')
-            else:
-                if uu.get("stills"):
-                    img_ = row_img(f"{P}assets/img/stills/1.jpg", ' style="object-position:48% 28%"')  # 긴 줄에서 인물 얼굴이 보이게
-                elif uu.get("thumb"):
-                    img_ = row_img(f"{P}assets/img/next.jpg")
-                if img_ and uu.get("credit"):
-                    img_ += f'<span class="gp-cr">{keep(e(uu["credit"]))}</span>'
+                src_ = f'https://i.ytimg.com/vi/{e(V["items"][0]["youtube_id"])}/hqdefault.jpg'
+            elif uu.get("stills"):
+                src_, at_ = f"{P}assets/img/stills/1.jpg", ' style="object-position:48% 0"'  # 위를 맞춤 — 머리가 잘리지 않게
+            elif uu.get("thumb"):
+                src_ = f"{P}assets/img/next.jpg"
+            if src_:
+                art_ = ('<span class="gp-bm"></span>' + row_img(src_, ' class="gp-gl"') + '<span class="gp-scr">' + row_img(src_, at_) + '</span>')
+                if not V["items"] and uu.get("credit"):
+                    art_ += f'<span class="gp-cr">{keep(e(uu["credit"]))}</span>'
         elif pg_ == "music":
-            img_ = row_img(mu_cover) if mu_cover else '<span class="gp-disc"></span>'
+            art_ = row_img(mu_cover, ' class="gp-art"') if mu_cover else '<span class="gp-tt"><span class="gp-disc"></span><span class="gp-dot"></span></span>'
         else:
-            img_ = row_img(f"{P}assets/img/rococo-mark.svg", ' width="108" height="108"')
+            art_ = '<span class="gp-glow"></span>' + row_img(f"{P}assets/img/rococo-mark.svg", ' class="gp-mark" width="108" height="108"')
         gn += 1
         go_ = t("tk_cta") if pg_ == "book" else t("door_go", page=e(navname[key_]))
         rows_html += (f'<a class="gp gp-{pg_}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-nm"><span>{e(navname[key_])}</span></span>'
                       f'<span class="gp-more"> <span class="gp-t">{t("gp_" + pg_)}</span> <span class="gp-go">{go_}</span></span>'
-                      f'<span class="gp-ph{" gp-obj" if obj_ else ""}">{img_}</span></a>')
+                      f'<span class="gp-ph">{art_}</span></a>')
 
     def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
         # 첫 화면(아이콘 · 슬로건 두 줄 · 한 줄 · 홈 폰 떠오름) → 넓은 창은 폰이 붙고 왼쪽 기능 ①~⑤ 진행(지금 것만 먹 · 나머지 .2 · 폰 화면 겹쳐 바뀜 · 01/05 · 눈금 · 폰 밖 카드) → 믿음 두 줄 → 끝 칸
