@@ -129,11 +129,13 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 
 .gb3-nav {
-  max-width:1120px; display:grid; grid-template-columns:repeat(2,46px) 34px repeat(2,46px);
+  /* 12/26 눌러 보기 점검 4 — '처음 · 끝' 칸(양 끝)은 글이 긴 말(러 'Начало')만큼 둘이 똑같이 넓어져 낱말 가운데서 꺾이지 않고 가운데 막대는 그대로 */
+  max-width:min(1120px,100%); width:max-content; display:grid; grid-template-columns:1fr 46px 34px 46px 1fr;
   justify-content:center; align-items:center; gap:6px; margin:var(--book-nav-gap) auto 0;
 }
 .gb3-nav button {
-  background:transparent; border:1px solid transparent; padding:0 7px; border-radius:4px;
+  min-width:46px; white-space:nowrap;
+  background:transparent; border:1px solid transparent; padding:0 2px; border-radius:4px;
   transition:background .2s ease, border-color .2s ease, opacity .2s ease, transform .12s ease;
 }
 @media (hover:hover) { .gb3-nav button:hover:not([aria-disabled=true]) { background:#e7e7e7; } }
@@ -234,7 +236,8 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 @media(max-width:350px) {
   .gb3-exhibit { padding-inline:19px; }
-  .gb3-nav { grid-template-columns:repeat(2,44px) 30px repeat(2,44px); }
+  .gb3-nav { grid-template-columns:1fr 44px 30px 44px 1fr; }
+  .gb3-nav button { min-width:44px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .gb3 *, .gb3-dialog * { transition:none!important; animation:none!important; scroll-behavior:auto!important; }

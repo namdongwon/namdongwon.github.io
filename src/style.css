@@ -1328,6 +1328,26 @@ html.sr-on{overflow:hidden}
 @media (max-width:359px){
   .js .top .logo{letter-spacing:.08em}
 }
+/* 12/26 눌러 보기 점검 2 — 좁은 폰에서 '메뉴 · 닫기' 글이 로고에 겹치던 것: 옆 칸이 min-width 44px까지 눌려 글이 삐져나왔음 → 옆 칸은 제 글보다 좁아지지 않게(로고가 비켜남) ·
+   그만큼 자리가 모자라는 폭에서만 띠 글자 크게(--fs)에 위 끝을 두고(320에서는 보통 크기) 안 보이는 여백을 줄임 */
+@media (max-width:767px){
+  .js .top{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);justify-content:start}
+  .js .top .mb{white-space:nowrap}
+}
+@media (max-width:449px){
+  .js .top .mb{font-size:min(var(--m-15),calc(10px + 1.5625vw))}
+  html.js .top .act a.cta{font-size:min(var(--m-14),calc(9px + 1.5625vw))}
+}
+@media (max-width:399px){
+  .js .top{column-gap:0}
+  .js .top .mb{padding-right:4px}
+  .top .mb .nwd{margin-left:2px}
+}
+@media (max-width:319px){  /* 접는 폰 겉 화면(280) — 옆으로 넘치지 않게 */
+  .js .top .logo,.js:is(:lang(es),:lang(ru)) .top .logo{font-size:9px;letter-spacing:.04em}
+  .js .top .sq{width:32px}
+  html.js .top .act a.cta{padding:0 6px}
+}
 
 /* 12/16 모바일 반응형 통합 시안 — 모바일 메뉴 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
 @media (max-width:767px){
@@ -1616,6 +1636,7 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 .tk-btn{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;margin-top:16px;padding:16px 20px;border-radius:var(--btn-r);background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);white-space:nowrap}  /* 긴 막대 — 글 왼쪽 · 화살표 ↗ 오른쪽 끝 */
 .tk-c{position:absolute;right:20px;bottom:22px;margin:0;text-align:right;font:600 12.5px/1.3 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}  /* 시계 영어 두 줄(11/1 밤 '영어로 … AM PM') — TOKA '8:07 AM / JAKARTA, ID' */
 .tk-c .tm{display:block}.tk-c .ct{display:block;margin-top:2px;font:600 11px/1.3 var(--sans);letter-spacing:.04em}
+@media (min-width:768px) and (max-width:899px) and (orientation:landscape){.tk-p{left:50%;transform:translateX(-50%)}}  /* 휴대폰 가로 — 휴대폰 세로용 left:-44px가 남아 몸이 왼쪽 밖으로 잘리던 것(12/26) */
 @media (max-width:899px) and (max-height:700px){.tk-s .ab{display:none}.tk-l{bottom:64px}.tk-l .tt{font-size:16px}.tk-btn{margin-top:12px}}  /* 키 낮은 휴대폰(320×640 · 375×667)은 오른쪽 작은 한 줄을 빼고 제목을 줄여 왼쪽 묶음과 닿지 않게 */
 :root[data-theme="dark"] .tk-p{filter:brightness(1.7)}  /* 어두운 바탕에서 어두운 옷이 묻히지 않게 */
 @media (prefers-color-scheme:dark){:root[data-theme="system"] .tk-p{filter:brightness(1.7)}}
@@ -2308,6 +2329,12 @@ main>#me.hub{display:block;padding:0 0 64px}
   .gp-video::before{height:64px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.62) 55%,transparent)}
   .gp-cr{left:16px;right:16px;top:10px;font-size:var(--m-14);line-height:1.45}
 }
+/* 12/26 눌러 보기 점검 1 — 600~767에서 '600 위는 한 줄' 규칙과 위 휴대폰(두 줄 크기) 글자가 겹쳐 이름이 오른쪽으로 잘리던 것 → 이 폭은 넓은 창과 같은 한 줄 크기(768과 이어짐) */
+@media (min-width:600px) and (max-width:767px){
+  .tk-w{font-size:min(calc((100vw - 140px) * .1574),30svh)}
+  .tk-p{margin-top:calc(min((100vw - 140px) * .1574,30svh) * .2)}
+}
+
 /* 12/22 점검 9 — 로코코 칸 글이 두 줄이 되는 말 · 폭에서만 표장을 글 위쪽으로 작게(글이 짙은 파랑 위에 얹혀 안 읽히지 않게 · 시집 칸 막대와 같은 뜻). 한 줄인 곳(한국어 등)은 그대로 */
 @media (max-width:480px){:lang(es) .gp-rl img{top:32%;height:62%}}
 @media (max-width:440px){:is(:lang(fr),[data-fs]:lang(ru)) .gp-rl img{top:32%;height:62%}}
@@ -3747,7 +3774,11 @@ html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  /* 먹 푸터 위에
   /* 말 이름은 약자보다 길어서(Español · Русский) 320px에서 '설정'과 맞붙음 → 줄이 모자라면 언어만 다음 줄 오른쪽으로 */
   .foot .colo.ff .ff-r{flex-wrap:wrap;gap:8px}  /* 줄 사이 8px — 언어 단추의 넓힌 누름(-8px)이 위 줄 설정 단추를 덮지 않게 */
   .foot .colo.ff .ff-r .lng{margin-left:auto}
+  /* 12/26 눌러 보기 점검 3 — 글자 '더 크게' + 320에서 큰 이름이 332px까지 나가 화면이 옆으로 밀리던 것: 이름은 화면 폭을 넘지 않게 · 처음 나타날 때 자간이 벌어지는 동안도 잘라 둠 */
+  .ff-nm{font-size:min(calc(19px * var(--fs,1)),6.5vw)}
+  .ff-nmw{overflow-x:clip}
 }
+@media (max-width:359px){html[data-fs]:lang(ru) .ff-l nav+.ff-vr+nav .ff-lks{grid-template-columns:1fr}}  /* 12/26 점검 3 — 러시아어 긴 낱말 'конфиденциальности'가 두 칸을 밀어 '쿠키 설정' 단추가 339px까지 나감 → 글자를 키운 좁은 폰만 한 줄에 하나 */
 
 /* 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠 · Cooper Hewitt 색 보기 원리):
    벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩 — 마우스로 가로지르면 그 띠가 사진 한 장 너비로 넓어지며 사진이 드러남 · 아래는 날짜 · 캡션만 · 바탕은 무채색(사진 색만) */
