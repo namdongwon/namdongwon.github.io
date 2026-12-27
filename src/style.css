@@ -3799,3 +3799,16 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   html.ndw-snap .foot .colo.ff{min-height:100vh;min-height:100lvh}
   html.ndw-snap .foot .ff-nmw{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 }
+
+/* 12/28 휴대폰 비교 시안 2 · 5번(동원 "2번 5번 넣자" — 기준/브랜드 시안/휴대폰비교시안_v1.html)
+   2 열린 메뉴(휴대폰 · 태블릿)에서 지금 페이지 이름에 가는 밑줄 — 컴퓨터 메뉴의 밑줄과 같은 뜻 */
+.mnu ol a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:9px}
+/* 5 작은 링크의 누르는 자리 44 — 사진 창 아래 두 링크(14px) · 준비 중 페이지의 채널 링크(모양은 그대로, 자리만). :is(a,.pvl)는 위쪽 올림 밑줄 규칙보다 세게 */
+@media (max-width:767px){
+  .pvf{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .pvf small{font-size:14px;color:var(--muted)}
+  .pvf small :is(a,.pvl){display:inline-flex;align-items:center;min-height:44px;font:400 14px/1 var(--sans);border-bottom:0;text-decoration-line:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:5px}
+  .pvf small .pvl::before{inset:0}
+  .wait-l{position:relative}
+  .wait-l::before{content:"";position:absolute;inset:-12px -8px}
+}
