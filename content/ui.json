@@ -2693,14 +2693,6 @@
     "es": "{m} fotos",
     "fr": "{m} photos"
   },
-  "door_go": {
-    "ko": "{page} 보기",
-    "en": "Go to {page}",
-    "ja": "{page}を見る",
-    "ru": "Перейти: {page}",
-    "es": "Ir a {page}",
-    "fr": "Aller à {page}"
-  },
   "gb_ask": {
     "ko": "방명록 한 줄 남기시겠어요?",
     "en": "Would you like to leave a line in the guestbook?",
@@ -3109,46 +3101,6 @@
     "es": "Cerrar",
     "fr": "Fermer"
   },
-  "gp_book": {
-    "ko": "문을 열고 나오면 살아 있는 것들로 가득 차 있다",
-    "en": "Open the Door, Step Out, and It Is Full of Living Things",
-    "ja": "扉をあけて出ると、生きているものたちで満ちている",
-    "ru": "Открой дверь и выйди — всё полно живого",
-    "es": "Abre la puerta, sal, y todo está lleno de seres vivos",
-    "fr": "Ouvre la porte, sors, et tout est plein d’êtres vivants"
-  },
-  "gp_photo": {
-    "ko": "nam_dong_won_",
-    "en": "nam_dong_won_",
-    "ja": "nam_dong_won_",
-    "ru": "nam_dong_won_",
-    "es": "nam_dong_won_",
-    "fr": "nam_dong_won_"
-  },
-  "gp_video": {
-    "ko": "아름다울 남",
-    "en": "Beautiful Nam",
-    "ja": "美しいナム",
-    "ru": "Прекрасный Нам",
-    "es": "Bello Nam",
-    "fr": "Beau Nam"
-  },
-  "gp_music": {
-    "ko": "음악 앨범 발매 대기 중",
-    "en": "Music album awaiting release",
-    "ja": "音楽アルバム、発売準備中",
-    "ru": "Музыкальный альбом ждёт выхода",
-    "es": "Álbum de música a la espera de publicación",
-    "fr": "Album de musique en attente de sortie"
-  },
-  "gp_rococo": {
-    "ko": "웹앱 ‘로코코’ 론칭 대기 중",
-    "en": "Web app ‘Rococo’ awaiting launch",
-    "ja": "ウェブアプリ「ロココ」、公開準備中",
-    "ru": "Веб-приложение «Rococo» ждёт запуска",
-    "es": "La aplicación web «Rococo», a la espera de su lanzamiento",
-    "fr": "Application web « Rococo » en attente de lancement"
-  },
   "tl_learned": {
     "ko": "배운 것",
     "en": "Studies",
@@ -3164,14 +3116,6 @@
     "ru": "Издано и сделано",
     "es": "Publicado y creado",
     "fr": "Publié et créé"
-  },
-  "si_work": {
-    "ko": "작업",
-    "en": "Work",
-    "ja": "作品",
-    "ru": "Работы",
-    "es": "Obra",
-    "fr": "Travaux"
   },
   "si_end": {
     "ko": "그림",
