@@ -30,216 +30,224 @@
     {
       "year": "2013",
       "month": "",
-      "text": "영화학 독학",
+      "text": "영화학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in film studies",
+        "text": "Film studies",
         "note": ""
       },
       "ja": {
-        "text": "映画学を独学",
+        "text": "映画学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение киноведения",
+        "text": "Киноведение",
         "note": ""
       },
       "es": {
-        "text": "Estudia cine de forma autodidacta",
+        "text": "Cine",
         "note": ""
       },
       "fr": {
-        "text": "Étudie le cinéma en autodidacte",
+        "text": "Cinéma",
         "note": ""
       }
     },
     {
       "year": "2018",
       "month": "",
-      "text": "철학 독학",
+      "text": "철학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in philosophy",
+        "text": "Philosophy",
         "note": ""
       },
       "ja": {
-        "text": "哲学を独学",
+        "text": "哲学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение философии",
+        "text": "Философия",
         "note": ""
       },
       "es": {
-        "text": "Estudia filosofía de forma autodidacta",
+        "text": "Filosofía",
         "note": ""
       },
       "fr": {
-        "text": "Étudie la philosophie en autodidacte",
+        "text": "Philosophie",
         "note": ""
       }
     },
     {
       "year": "2018",
       "month": "",
-      "text": "인문학 독학",
+      "text": "인문학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in the humanities",
+        "text": "Humanities",
         "note": ""
       },
       "ja": {
-        "text": "人文学を独学",
+        "text": "人文学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение гуманитарных наук",
+        "text": "Гуманитарные науки",
         "note": ""
       },
       "es": {
-        "text": "Estudia humanidades de forma autodidacta",
+        "text": "Humanidades",
         "note": ""
       },
       "fr": {
-        "text": "Étudie les sciences humaines en autodidacte",
+        "text": "Sciences humaines",
         "note": ""
       }
     },
     {
       "year": "2019",
       "month": "",
-      "text": "사진학 독학",
+      "text": "사진학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in photography",
+        "text": "Photography",
         "note": ""
       },
       "ja": {
-        "text": "写真学を独学",
+        "text": "写真学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение фотографии",
+        "text": "Фотография",
         "note": ""
       },
       "es": {
-        "text": "Estudia fotografía de forma autodidacta",
+        "text": "Fotografía",
         "note": ""
       },
       "fr": {
-        "text": "Étudie la photographie en autodidacte",
+        "text": "Photographie",
         "note": ""
       }
     },
     {
       "year": "2023",
       "month": "",
-      "text": "미술학 독학",
+      "text": "미술학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in art studies",
+        "text": "Art studies",
         "note": ""
       },
       "ja": {
-        "text": "美術学を独学",
+        "text": "美術学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение искусствоведения",
+        "text": "Искусствоведение",
         "note": ""
       },
       "es": {
-        "text": "Estudia teoría del arte de forma autodidacta",
+        "text": "Teoría del arte",
         "note": ""
       },
       "fr": {
-        "text": "Étudie la théorie de l’art en autodidacte",
+        "text": "Théorie de l’art",
         "note": ""
       }
     },
     {
       "year": "2024",
       "month": "",
-      "text": "전시 기획 독학",
+      "text": "전시 기획",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in exhibition curating",
+        "text": "Exhibition curating",
         "note": ""
       },
       "ja": {
-        "text": "展示企画を独学",
+        "text": "展示企画",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение выставочного кураторства",
+        "text": "Выставочное кураторство",
         "note": ""
       },
       "es": {
-        "text": "Estudia comisariado de exposiciones de forma autodidacta",
+        "text": "Comisariado de exposiciones",
         "note": ""
       },
       "fr": {
-        "text": "Étudie le commissariat d’exposition en autodidacte",
+        "text": "Commissariat d’exposition",
         "note": ""
       }
     },
     {
       "year": "2025",
       "month": "",
-      "text": "공간학 독학",
+      "text": "공간학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in spatial studies",
+        "text": "Spatial studies",
         "note": ""
       },
       "ja": {
-        "text": "空間学を独学",
+        "text": "空間学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение теории пространства",
+        "text": "Теория пространства",
         "note": ""
       },
       "es": {
-        "text": "Estudia teoría del espacio de forma autodidacta",
+        "text": "Teoría del espacio",
         "note": ""
       },
       "fr": {
-        "text": "Étudie la théorie de l’espace en autodidacte",
+        "text": "Théorie de l’espace",
         "note": ""
       }
     },
     {
       "year": "2026",
       "month": "",
-      "text": "시학 독학",
+      "text": "시학",
+      "col": "study",
       "note": "",
       "url": "",
       "en": {
-        "text": "Self-study in poetics",
+        "text": "Poetics",
         "note": ""
       },
       "ja": {
-        "text": "詩学を独学",
+        "text": "詩学",
         "note": ""
       },
       "ru": {
-        "text": "Самостоятельное изучение поэтики",
+        "text": "Поэтика",
         "note": ""
       },
       "es": {
-        "text": "Estudia poética de forma autodidacta",
+        "text": "Poética",
         "note": ""
       },
       "fr": {
-        "text": "Étudie la poétique en autodidacte",
+        "text": "Poétique",
         "note": ""
       }
     },

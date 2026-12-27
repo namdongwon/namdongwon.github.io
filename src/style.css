@@ -2084,7 +2084,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 @media (min-width:768px){
   .hub .years.chron{max-width:clamp(760px,50.3vw,860px)}
   .hub .yt p,.hub .yt .yt-y{font-size:clamp(15px,1.06vw,18px)}
-  .hub .yt-h{margin-right:-.2em;font-size:clamp(16px,1.2vw,20px);letter-spacing:.2em}
+  .hub .yt-h{font-size:clamp(20px,1.25vw,24px)}  /* 12/28 동원 '1' — Works · Studies(시안 기준/브랜드 시안/연표제목시안_v1) */
 }
 @media (min-width:768px){.hub .yt{margin-bottom:24svh}}  /* 다음 칸(마지막 장 그림) 윗선이 화면 바로 밑 */
 @media (max-width:767px){
@@ -2202,7 +2202,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   /* ── 3. 연표(.yt) — 차례 꼴: 모든 줄 같은 크기(12/27) ───────────────────── */
   .hub .years.chron{padding:0 var(--mpad-l)}
   .hub .yt{margin:44px 0 30px;padding:20px 0}  /* 위 44 — 짧은 실이 빠진 자리(12/26) */
-  .hub .yt-h{font-size:var(--m-18)}
+  .hub .yt-h{font-size:var(--m-21,21px)}
   .hub .yt ul+.yt-h{padding-top:30px}
   .hub .yt p,.hub .yt .yt-y{font-size:var(--m-16);line-height:1.6}
 
@@ -2642,7 +2642,8 @@ html.bx-lock{overflow:hidden}
 .bx-buy .kchip{display:inline-flex;align-items:center;margin-right:8px;padding:4px 8px;border-radius:2px;background:#fff}.bx-buy .kchip .kbm{height:24px;margin:0;vertical-align:0}  /* 12/13 색 교보 마크 — 먹 단추 안 흰 바탕 */
 .bx-buy .cta{gap:12px}.bx-buy .kchip{flex:none}  /* '· in Korean' 꼬리는 흰 칸 밖 먹 바탕 위(build.py) · 320에서 왼쪽 글이 흰 칸에 붙지 않게(12/14) */
 @media (max-width:359px){.bx-buy .cta{gap:8px;padding:0 12px}}  /* 긴 꼬리(러 · 프)는 두 줄로 접혀 단추 안에 */
-@media (max-width:359px){html:lang(ru) .bx-buy .cts .kbr{display:none}}  /* 12/17 러시아어 320: '· на корейском' 꼬리가 줄지 못해 화살표 ↗가 단추 밖(26px)으로 잘림 → 꼬리는 단추 밑 안내 글에 같은 말이 있어 뺌(aria-label에는 남음) */
+@media (max-width:359px){html:lang(ru) .bx-buy .cts .kbr,html:lang(es) .bx-buy .cts .kbr,html:lang(fr) .bx-buy .cts .kbr{display:none}}
+@media (max-width:429px){html[data-fs="xl"]:lang(ru) .bx-buy .cts .kbr{display:none}}  /* 12/28 402·글자 가장 크게: 꼬리가 두 줄로 접히며 화살표가 가장자리에 붙음 */  /* 12/17 러시아어 320: '· на корейском' 꼬리가 줄지 못해 화살표 ↗가 단추 밖(26px)으로 잘림 → 꼬리는 단추 밑 안내 글에 같은 말이 있어 뺌(aria-label에는 남음) */
 .bx-buy .cta .ar,.bx-rd .cta .ar{display:inline-block;margin-left:4px;transition:transform .45s var(--bx-o)}
 @media (hover:hover){.bx-buy .cta:hover,.bx-rd .cta:hover{background:#2e2e2e}.bx-buy .cta:hover .ar,.bx-rd .cta:hover .ar{transform:translate(3px,-3px)}}
 .js .bx-buy .cta:active,.js .bx-rd .cta:active{transform:scale(.985);opacity:.82}
@@ -2753,6 +2754,7 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   #home.bx-hero button.buy.shr{padding:0 12px;background:none;color:var(--ink)}
   #home.bx-hero .buy.shr svg{margin-left:.35em}
   #home.bx-hero .whr{grid-column:1/-1;justify-self:center;margin-top:6px;font-size:var(--m-14)}
+  @media (max-width:359px){html:lang(ru) #home.bx-hero .buyrow,html:lang(fr) #home.bx-hero .buyrow{grid-template-columns:minmax(0,1fr)}}  /* 12/28 320·글자 크게: 'Поставить на полку' 첫 글자가 잘림 → 공유를 아랫줄로 */
   #home.bx-hero .whr .kbm{height:26px}
 
   /* ── 2. 차례 — 15px 제목 · 13px 부 머리 · 13px 끝 두 편 → 17px · 14px · 16px, 줄마다 숨 ───────────── */
@@ -2782,6 +2784,10 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-buy .plab>div{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0}
   .bx-buy .plab dt{font-size:var(--m-14);line-height:1.6;color:var(--muted)}
   .bx-buy .plab dd{word-break:keep-all;overflow-wrap:anywhere}
+  /* 12/28 'Материа/л' · 'Издател/ь' — 76px 고정 칸 대신 줄들이 한 칸 너비를 함께 씀(subgrid를 모르는 옛 브라우저는 위 76px 그대로) */
+  .bx-buy .plab{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr)}
+  .bx-buy .plab>div{grid-column:1/-1;grid-template-columns:subgrid}
+  .bx-buy .plab dt{min-width:76px;word-break:keep-all;overflow-wrap:normal}
   .bx-buy .note{font-size:var(--m-14)}
   /* 사는 단추 — 14px → 16px, 높이 56px, 오른쪽 작은 글 11px → 14px */
   .bx-buy .cta{height:auto;min-height:56px;margin-top:30px;font-size:var(--m-16);line-height:1.3}
