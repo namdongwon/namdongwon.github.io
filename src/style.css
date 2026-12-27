@@ -617,7 +617,7 @@ html.pv-on{overflow:hidden}
 .pv.on{opacity:1;transform:none;filter:none}
 .pv :is(.pvh,.pva,.pvf,.pvd){transition:opacity .3s ease}.pv .pva{transition:opacity .3s ease,background-color .2s ease,color .2s ease}  /* 11/28 사진 창 넘김 단추 — 올림 색도 0.2초(위 줄이 덮어 툭 바뀌었음) */.pv.bare :is(.pvh,.pva,.pvf,.pvd){opacity:0;pointer-events:none}  /* ① 사진만 남기기(11/4 — 사진을 누르면 숨김 · 다시 누르면 돌아옴) */
 .pv .pvs{touch-action:pan-x}.pv figure{transition:transform .25s var(--e2)}.pv.drag figure{transition:none}.pv.drag{background:color-mix(in srgb,var(--bg) calc(var(--pvbg,1) * 100%),transparent)}.pv.drag :is(.pvh,.pva,.pvf,.pvd){opacity:0}  /* ④ 아래로 끌어 닫기(11/4) — 옆 넘김만 브라우저에, 세로는 스크립트가 */
-.pv .pvs img{transition:transform .25s var(--e2)}.pv.zg .pvs img{transition:none}  /* ⑫ 사진 확대(11/5 'A 손짓만') — 두 번 톡은 0.25초로 커지고 손가락 동안은 바로 따라옴 */
+.pv .pvs img{transition:transform .25s var(--e2),opacity .25s var(--e2)}.pv.zg .pvs img{transition:none}  /* ⑫ 사진 확대(11/5 'A 손짓만') — 두 번 톡은 0.25초로 커지고 손가락 동안은 바로 따라옴 */
 .pv.zoom .pvs{touch-action:none;overflow:hidden}.pv.zoom .pvs figure{overflow:visible;z-index:1}.pv .pvs img{transform-origin:0 0}  /* 커진 동안은 옆 넘김을 쉼 · 사진은 제 칸 밖으로 나와 보임 */
 @media (prefers-reduced-motion:reduce){.pv .pvs img{transition:none}}:root[data-motion="reduce"] .pv .pvs img{transition:none}
 .pvh{flex:none;display:flex;align-items:center;justify-content:space-between;height:var(--top);padding:0 20px;border-bottom:1px solid var(--rule)}
@@ -1555,7 +1555,7 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 /* 불러오는 중 고리(11/6 'B 둥근 고리' — 위 '맨 위로'와 같은 먹 고리 · 4분의 3 · 0.8초에 한 바퀴): 0.3초 넘게 걸릴 때만 나타남(빨리 오면 깜빡이지 않게) · 움직임 줄이기면 돌지 않음 */
 .spin{display:inline-block;width:22px;height:22px;box-sizing:border-box;border:1.5px solid transparent;border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--ink) .75turn,var(--line) 0) border-box;vertical-align:middle;opacity:0;animation:spin .8s linear infinite,spin-in 0s .3s forwards;pointer-events:none}
 @keyframes spin{to{transform:rotate(1turn)}}@keyframes spin-in{to{opacity:1}}
-.pvs figure .spin{position:absolute;left:50%;top:50%;translate:-50% -50%}.pvs figure.is-settled .spin{display:none}
+.pvph{position:absolute;left:50%;top:50%;translate:-50% -50%;background:var(--ph)}.pvs figure.is-settled .pvph{opacity:0;transition:opacity 0s .3s}.pvs figure img{position:relative}.pvs figure:not(.is-settled) img{opacity:0}  /* 12/27 사진 오기 전 회색 틀 — 사진이 그 위에 0.25초로 나타난 뒤 틀은 걷힘 */
 .vbox .vsp{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%}
 .msg .msp{width:14px;height:14px;margin:-2px 8px 0 0}
 .navsp{position:fixed;left:50%;bottom:36px;z-index:1000;translate:-50% 0}  /* 가운데 맞춤은 translate(돌기 transform과 따로) */

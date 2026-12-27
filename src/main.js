@@ -1030,7 +1030,7 @@
     const place = () => {  // 지금 장 사진의 자리(그 장 안에서의 자리라 넘기는 동안 흔들리지 않음)
       if (pv.hidden) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth)), f = view.children[k], img = f && f.querySelector("img");
-      if (!img || !img.naturalWidth) return;
+      if (!img || !(img.naturalWidth || img.style.width)) return;  // 오기 전에도 회색 틀 자리에 맞춤(12/27)
       // 사진 칸(.pvs)이 창보다 좁을 수 있어(⑭) 칸의 자리(vr − wr)를 더함 — 그 장 안에서의 자리는 그대로라 넘기는 동안 흔들리지 않음
       const r = img.getBoundingClientRect(), fr = f.getBoundingClientRect(), vr = view.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
       wrap.style.setProperty("--il", `${vr.left - wr.left + r.left - fr.left}px`);
@@ -1045,10 +1045,15 @@
     const fit = () => {
       if (pv.hidden || zm.z > 1) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth)), f = view.children[k], img = f && f.querySelector("img");
-      if (!img || !img.naturalWidth) return;
+      const r = img && (img.naturalWidth ? img.naturalWidth / img.naturalHeight : +img.dataset.r);
+      if (!r) return;
       const cs = getComputedStyle(f), padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), gap = innerWidth >= 768 ? 64 : 20;
-      const w = Math.max(160, Math.min(wide() ? room() : wrap.clientWidth - gap * 2, Math.round((view.clientHeight - padV) * img.naturalWidth / img.naturalHeight)));
+      const w = Math.max(160, Math.min(wide() ? room() : wrap.clientWidth - gap * 2, Math.round((view.clientHeight - padV) * r)));
       if (Math.abs(view.offsetWidth - w) > 1) { view.style.width = `${w}px`; view.scrollLeft = k * w; }
+      if (!img.naturalWidth) {  // 12/27 동원 "옆으로 넘기면 … 벌어지는데" — 사진이 오기 전에도 같은 크기의 회색 틀(전엔 칸이 화면 폭만큼 벌어지고 글 칸이 밀림)
+        const h = Math.min(view.clientHeight - padV, w / r), ph = f.querySelector(".pvph");
+        [img, ph].forEach(el => { el.style.width = `${h * r}px`; el.style.height = `${h}px`; });
+      }
     };
     const upd = () => {
       const k = Math.min(n, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) + 1);
@@ -1088,6 +1093,7 @@
     }, { passive: true });
     let shutT = 0;  // 닫기 끝손질 타이머
     const gone = () => { clearTimeout(shutT); shutT = 0; pv.hidden = true; view.textContent = ""; zm.img = null; zm.z = 1; pv.classList.remove("zoom", "zg"); };
+    const near = i => [i - 1, i + 1].forEach(j => { const l = posts[j]; if (l && l.length) new Image().src = l[j < i ? l.length - 1 : 0]; });  // 지금 장이 온 뒤 옆 게시물을 미리 받음(12/27)
     const open = (i, btn, start = 0) => {  // start: 흐르는 벽(11/3)에서 누른 그 사진부터
       const list = posts[i] || [];
       if (!list.length) return;  // 12/8 한 장짜리 게시물도 엶(전엔 2장 미만이면 돌아감)
@@ -1104,10 +1110,15 @@
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
         img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
-        img.addEventListener("load", () => { f.classList.add("is-settled"); pin(f); });
+        img.addEventListener("load", () => { img.style.width = img.style.height = ""; f.classList.add("is-settled"); pin(f); if (k === start) near(i); });
         img.addEventListener("error", () => f.classList.add("is-settled"));
-        f.append(img, spinEl());  // 불러오는 중 고리(11/6 'B 둥근 고리') — 0.3초 넘게 걸릴 때만 보임(CSS) · 사진이 오면 숨김
-        if (img.complete && img.naturalWidth) f.classList.add("is-settled");
+        const s = info[i] && info[i].s && info[i].s[k];
+        if (s) img.dataset.r = s[0] / s[1];
+        const ph = document.createElement("span");  // 오기 전 회색 틀(12/27 — 전엔 둥근 고리) · 크기는 fit()이 · 사진이 그 위에 부드럽게
+        ph.className = "pvph";
+        ph.setAttribute("aria-hidden", "true");
+        f.append(ph, img);
+        if (img.complete && img.naturalWidth) { f.classList.add("is-settled"); if (k === start) near(i); }
         view.append(f);
       });
       foot.innerHTML = pcaps[i] ? pcaps[i].innerHTML : "";

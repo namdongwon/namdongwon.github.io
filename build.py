@@ -1754,7 +1754,8 @@ def render(site, poem, videos, photos, lang="ko"):
     def tags_of(c):
         body = "\n".join(x.rstrip() for x in re.sub(r"(^|\s)#\S+", r"\1", c).splitlines()).strip()
         return re.sub(r"\n{3,}", "\n\n", body), re.findall(r"#\S+", c)
-    info_js = json.dumps([dict(zip(("t", "g"), tags_of(p.get("full") or p.get("where") or ""))) for p in PH["items"]], ensure_ascii=False).replace("</", "<\\/")
+    info_js = json.dumps([{**dict(zip(("t", "g"), tags_of(p.get("full") or p.get("where") or ""))), "s": [out_size(f, 1080) for f in (psrc(p), *p.get("kids", []))]}  # s: 사진 크기(12/27 — 오기 전에도 칸을 사진 모양으로)
+                          for p in PH["items"]], ensure_ascii=False).replace("</", "<\\/")
     pv = (f'<div class="pv" role="dialog" aria-modal="true" aria-label="{t("pv_label")}" hidden><div class="pvh"><p class="pvc" aria-live="polite"></p>'
           f'<button type="button" class="pvx">{t("close")}</button></div><div class="pvb"><div class="pvw"><div class="pvs" tabindex="0" aria-label="{t("pv_label")}"></div>'
           f'<button type="button" class="pva pvp" aria-label="{t("pv_prev")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 4 5.8 8l4 4"/></svg></button><button type="button" class="pva pvn" aria-label="{t("pv_next")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.2 4 4 4-4 4"/></svg></button></div>'  # 11/23 동원 인스타그램 캡처 "이 화살표랑 색상" — 글자 ←→ 대신 굵은 꺾쇠 그림  # 넘기기 단추 — 마우스로 보는 컴퓨터에서만(10/26 동원 "컴퓨터에서는 확대해도 안 넘어가는 거 같네")
