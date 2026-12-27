@@ -899,10 +899,6 @@ SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"wh
 # · 버튼 '같은 도메인 아래 주소 (권장)' · "지금 구조 만들어"): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
 PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
-# 첫 화면(소개) 다섯 줄 — 사진 폭 · 긴 줄에서만 쓰는 '첫 화면 사진' 높이 자리(파일 · 관리 화면 값이 그대로일 때만 — 관리 화면에서 자리를 다시 잡으면 그 값)
-HOME_ROWS = False  # 12/26 동원 "그냥 차례만 보여도 되지 않을까" — 첫 화면 다섯 줄을 내지 않는 판(스테이징 확인 중 · True면 다시 나옴)
-ROW_SIZES = "(max-width:699px) calc(100vw - 104px), 76vw"  # 줄 사진이 차지하는 폭 — style.css .gps-row 왼쪽 칸(휴대폰 104px · 넓은 창 23.8vw)의 나머지
-ROW_POS = {("ph_0411.jpg", "30% 50%"): "30% 40%"}  # 천장 사진 — 긴 줄에선 둥근 창 가운데가 보이게
 PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "back": "book", "write": "guestbook", "rc-feat": "rococo", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
@@ -2688,57 +2684,6 @@ def render(site, poem, videos, photos, lang="ko"):
              + (ythead("tl_learned") + ytlist("yt-study", learned) if learned else "")
              + ytlist("yt-born", [(y, [(k, x)]) for y, k, x, st in born]) + '</div>')
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
-    # 첫 화면 갈래 다섯 줄 — 12/26 동원 '6번'(가로 다섯 줄) 짜임 + '불 꺼진 방의 조명'(시안 기준/브랜드 시안/소개_다섯줄_연출_시안_2026-12-26 3번): 줄마다 어두운 한 면 · 왼쪽 명조 이름 · 물건에 빛 · 화면에 설명 글 · 단추 없음
-    # 줄 차례는 맨 위 메뉴(NAV_PG) · 이름은 메뉴 낱말 그대로 · 설명(gp_*) · 단추 글(tk_cta · door_go)은 화면 읽기 도구용으로만 남김(.gp-more — 관리 화면 칸이 그대로 씀)
-    # 12/26 동원 "실제의 모습들을 가져와야지" — 그림은 그 갈래의 진짜 것 · 제 색 그대로
-    #   시집 = 선 책(앞표지 · 책등) + 어둠 속 뒷표지 · 음악 = 앨범 표지(없으면 누운 음반) · 로코코 = 정한 표장 · 유튜브 = 다음 편 스틸(나간 편이 있으면 새 편 썸네일) 영사 화면 + 출처
-    #   사진 = photos.json door(file · pos — 관리 화면 '첫 화면 사진으로')가 먼저, 그 파일이 없으면 설명 있는 첫 사진 → 첫 사진
-    def row_img(src, extra=""):
-        return f'<img src="{src}" alt="" loading="lazy" decoding="async"{extra}>'
-    rows_html, gn = "", 0
-    for pg_ in NAV_PG:
-        key_ = {"book": "poem", "photo": "photo", "video": "video", "music": "music", "rococo": "rococo"}.get(pg_)
-        if not key_:
-            continue
-        art_ = ""
-        if pg_ == "book":
-            art_ = ('<span class="gp-fl"></span>' + row_img(f"{P}assets/img/back.jpg", ' class="gp-far"')
-                    + '<span class="gp-bk">' + row_img(f"{P}assets/img/spine.jpg", ' class="gp-sp"') + row_img(f"{P}assets/img/cover.jpg", ' width="600" height="881"') + '</span>')
-        elif pg_ == "photo":
-            fp_ = PH.get("door") or {}  # (위의 door는 시집 '문 장면' 칸 — 이름을 겹치지 않게)
-            pk = next((p for p in PH["items"] if p["file"] == fp_.get("file")), None)
-            pos = fp_.get("pos") if pk and re.fullmatch(r"\d{1,3}% \d{1,3}%", fp_.get("pos") or "") else "50% 58%"
-            pk = pk or next((p for p in PH["items"] if p.get("alt") and not is_art(p)), PH["items"][0] if PH["items"] else None)
-            if not pk:
-                continue
-            pos = ROW_POS.get((pk["file"], pos), pos)
-            stem_ = e(Path(pk["file"]).stem)
-            big_ = f"{P}assets/img/photos/{stem_}.{photo_pick(psrc(pk))[0]}"
-            wide_ = out_size(psrc(pk), 1080)[0]
-            art_ = row_img(big_, f' srcset="{P}assets/img/photos/wall/{stem_}.webp {min(480, wide_)}w, {big_} {wide_}w" sizes="{ROW_SIZES}" style="object-position:{pos}"')
-        elif pg_ == "video":
-            uu = V["upcoming"]
-            src_, at_ = "", ""
-            if V["items"]:
-                src_ = f'https://i.ytimg.com/vi/{e(V["items"][0]["youtube_id"])}/hqdefault.jpg'
-            elif uu.get("stills"):
-                src_, at_ = f"{P}assets/img/stills/1.jpg", ' style="object-position:48% 0"'  # 위를 맞춤 — 머리가 잘리지 않게
-            elif uu.get("thumb"):
-                src_ = f"{P}assets/img/next.jpg"
-            if src_:
-                art_ = ('<span class="gp-bm"></span>' + row_img(src_, ' class="gp-gl"') + '<span class="gp-scr">' + row_img(src_, at_) + '</span>')
-                if not V["items"] and uu.get("credit"):
-                    art_ += f'<span class="gp-cr">{keep(e(uu["credit"]))}</span>'
-        elif pg_ == "music":
-            art_ = row_img(mu_cover, ' class="gp-art"') if mu_cover else '<span class="gp-tt"><span class="gp-disc"></span><span class="gp-dot"></span></span>'
-        else:
-            art_ = '<span class="gp-glow"></span>' + row_img(f"{P}assets/img/rococo-mark.svg", ' class="gp-mark" width="108" height="108"')
-        gn += 1
-        go_ = t("tk_cta") if pg_ == "book" else t("door_go", page=e(navname[key_]))
-        rows_html += (f'<a class="gp gp-{pg_}" href="~R~{pg_}/" style="--i:{gn - 1}"><span class="gp-nm"><span>{e(navname[key_])}</span></span>'
-                      f'<span class="gp-more"> <span class="gp-t">{t("gp_" + pg_)}</span> <span class="gp-go">{go_}</span></span>'
-                      f'<span class="gp-ph">{art_}</span></a>')
-
     def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
         # 첫 화면(아이콘 · 슬로건 두 줄 · 한 줄 · 홈 폰 떠오름) → 넓은 창은 폰이 붙고 왼쪽 기능 ①~⑤ 진행(지금 것만 먹 · 나머지 .2 · 폰 화면 겹쳐 바뀜 · 01/05 · 눈금 · 폰 밖 카드) → 믿음 두 줄 → 끝 칸
         # 휴대폰은 고정을 풀고 기능 = 카드 한 장. 기능 하나 = 1.0화면(시안 1.2에서 줄임 — 동원 '전체를 짧게'). 단추는 status 그대로(preparing → 'artrococo.com · 곧 열려요' 글자 · 스토어 배지 없음)
@@ -2860,7 +2805,6 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
                 + "\n".join(blocks) + f"\n    {dock}\n  </section>\n")
 
-    rows_box = f'<div class="gps" data-si="{t("si_work")}"><div class="gps-row">{rows_html}</div></div>' if HOME_ROWS else ""
     end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{P}assets/img/end-1536.webp" '
                f'srcset="{P}assets/img/end-800.webp 800w, {P}assets/img/end-1536.webp 1536w" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
                f'width="1536" height="1024" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
@@ -2885,12 +2829,12 @@ def render(site, poem, videos, photos, lang="ko"):
         # 길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 · 읽은 사람의 한 줄은 그대로(같은 .poem · .ln)
         "poem": "",  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 칸을 내지 않음(글은 content/poem*.txt에 남음)
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
-        # 소개 허브(11/23) — 약력 → 연혁 → 갈래 문. '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
+        # 소개 허브(11/23) — 약력 → 연혁 → 마지막 장 그림(12/26 — 갈래 다섯 줄은 뺌). '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
-      {end_box}{rows_box}</div>
+      {end_box}</div>
   </section>
 """,
         "photo": f"""  <section id="photo" class="wallp" aria-labelledby="photo-t">
@@ -3687,8 +3631,7 @@ def main():
 
     if (CONTENT / "img/rococo-icon.png").exists():  # 로코코 앱 아이콘(11/15 — 메뉴 펼침 칸 · 원본 ~/작업/로코코/artrococo/brand · content/img/rococo-출처.txt)
         (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-icon.png", ASSETS / "img/rococo-icon.png")
-    (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-mark.svg", ASSETS / "img/rococo-mark.svg")  # 12/14 새 심볼
-    shutil.copy2(CONTENT / "img/rococo-app.png", ASSETS / "img/rococo-app.png")  # 12/14 새 앱 아이콘(로코코 페이지)
+    (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-app.png", ASSETS / "img/rococo-app.png")  # 12/14 새 앱 아이콘(로코코 페이지)
     for src_, dst_ in ((CONTENT / "music", ASSETS / "music"), (CONTENT / "img/music", ASSETS / "img/music")):  # 음악(11/17) — 소리 파일 · 표지
         if src_.is_dir():
             shutil.copytree(src_, dst_, dirs_exist_ok=True)
