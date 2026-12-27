@@ -3403,6 +3403,20 @@
     on(mobile, "change", showFooter);
     OFF.push(() => { observer.disconnect(); H.classList.remove("ff-in"); });
   }
+  // 12/27 휴대폰 연표: 둥근 단추가 오른쪽 연도(1995)를 덮던 것 — 연표 줄이 단추 자리(화면 아래 22%)에 들어오면 감춤(바닥글과 같은 방식)
+  const yearRows = document.querySelector(".hub .years .yt");
+  if (toTop && yearRows && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)");
+    let under = false;
+    const showYears = () => H.classList.toggle("ff-yt", mobile.matches && under);
+    const observer = new IntersectionObserver(entries => {
+      under = entries[entries.length - 1].isIntersecting;
+      showYears();
+    }, { rootMargin: "-78% 0px 0px 0px" });
+    observer.observe(yearRows);
+    on(mobile, "change", showYears);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-yt"); });
+  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {

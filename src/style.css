@@ -1696,10 +1696,11 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
   /* 바닥글 정보 칸(.ff-bot)이 단추 자리(화면 아래 60~156px)에 들어오면 위 · 아래 단추를 감춤(통합 때 찾은 겹침:
      '맨 위로' 단추가 바닥글 '언어 · 쿠키 설정'을 덮음). 바닥글 맨 위 'NAMDONGWON.COM'이 이미 '맨 위로' 링크라 기능은 그대로.
      감추기는 기존 .totop 투명도 전환(.3s)을 그대로 씀 — 동작 줄이기면 바로 */
-  html.ff-in .totop.on{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+  /* 12/27 연표(.hub .yt)가 단추 자리에 있을 때도 감춤(ff-yt) — 오른쪽 연도를 덮었음 */
+  html.ff-in .totop.on,html.ff-yt .totop.on{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
 }
-@media (max-width:767px) and (prefers-reduced-motion:reduce){html.ff-in .totop.on{transition:none}}
-@media (max-width:767px){:root[data-motion="reduce"].ff-in .totop.on{transition:none}}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){html.ff-in .totop.on,html.ff-yt .totop.on{transition:none}}
+@media (max-width:767px){:root[data-motion="reduce"].ff-in .totop.on,:root[data-motion="reduce"].ff-yt .totop.on{transition:none}}
 
 /* 당겨서 새로 고침(11/5 — 앱 안 브라우저 · 홈 화면 앱만, main.js가 만듦) · 11/14 살 여덟 개(시안 당겨서새로고침시안_v1 A) — 아이폰은 당겨 생긴 위 빈 칸 가운데, 아니면 띠 아래 · 당긴 만큼 살이 하나씩 · 놓으면 돎(0.8초에 한 바퀴 · 살마다 옅어짐) */
 .ptr{position:fixed;left:50%;top:0;z-index:44;width:26px;height:26px;margin-left:-13px;opacity:0;pointer-events:none;transition:opacity .15s}
