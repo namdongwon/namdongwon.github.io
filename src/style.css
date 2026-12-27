@@ -3812,3 +3812,8 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   .wait-l{position:relative}
   .wait-l::before{content:"";position:absolute;inset:-12px -8px}
 }
+/* 12/28 동원 "푸터는 저게 안 보여야지 올릴때 보여야지" — 처리방침 위 띠도 본문 페이지 띠(⑥)처럼: 내리면 올라가 숨고, 조금이라도 올리면 나타남 */
+.ppt{transition:transform .25s var(--e2)}
+.ppt.hide{transform:translateY(-100%)}
+:root[data-motion="reduce"] .ppt{transition:none}
+@media (prefers-reduced-motion:reduce){.ppt{transition:none}}

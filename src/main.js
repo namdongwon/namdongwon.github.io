@@ -1835,6 +1835,19 @@
     place();
   })();
 
+  // 처리방침 위 띠(.ppt) — 12/28 동원 "올릴때 보여야지": 맨 위 띠 ⑥과 같은 규칙(내리면 숨고 올리면 나타남 · 맨 위 120px 안 · 띠 안 초점이면 늘 보임)
+  const ppt = document.querySelector(".ppt");
+  if (ppt) {
+    let py = scrollY;
+    addEventListener("scroll", () => {
+      const y = scrollY;
+      if (y > py + 4 && y > 120 && !ppt.contains(document.activeElement)) ppt.classList.add("hide");
+      else if (y < py - 4 || y <= 120) ppt.classList.remove("hide");
+      py = y;
+    }, { passive: true });
+    ppt.addEventListener("focusin", () => ppt.classList.remove("hide"));
+  }
+
   // 맨 위 띠: 넘기면 아래 선이 생기고 뒤가 흐리게 비침
   const top = document.querySelector(".top");
   if (top) {
