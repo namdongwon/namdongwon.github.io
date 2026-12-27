@@ -2687,6 +2687,14 @@ def render(site, poem, videos, photos, lang="ko"):
     chron = ('<div class="yt">' + (ythead("tl_made") + ytlist("yt-made", made) if made else "")
              + (ythead("tl_learned") + ytlist("yt-study", learned) if learned else "")
              + ytlist("yt-born", [(y, [(k, x)]) for y, k, x, st in born]) + '</div>')
+    # 12/27 각주 번호는 화면에 보이는 차례로(두 목록이 최근 것부터라 원고 차례로 매기면 위에서부터 거꾸로) — 각주 목록도 같은 차례
+    seen_ = []
+    def renum(m):
+        seen_.append(int(m.group(1)) - 1)
+        return f'<sup class="fr">{len(seen_)}</sup>'
+    chron = re.sub(r'<sup class="fr">(\d+)</sup>', renum, chron)
+    if seen_:
+        fnb = '<ol class="fn">' + "".join(f'<li><b>{i}</b><span>{note_html(notes[n], lang)}</span></li>' for i, n in enumerate(seen_, 1)) + '</ol>'
     # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
     # 첫 화면 갈래 다섯 줄 — 12/26 동원 '6번'(가로 다섯 줄) 짜임 + '불 꺼진 방의 조명'(시안 기준/브랜드 시안/소개_다섯줄_연출_시안_2026-12-26 3번): 줄마다 어두운 한 면 · 왼쪽 명조 이름 · 물건에 빛 · 화면에 설명 글 · 단추 없음
     # 줄 차례는 맨 위 메뉴(NAV_PG) · 이름은 메뉴 낱말 그대로 · 설명(gp_*) · 단추 글(tk_cta · door_go)은 화면 읽기 도구용으로만 남김(.gp-more — 관리 화면 칸이 그대로 씀)
