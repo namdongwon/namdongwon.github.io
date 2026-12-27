@@ -1935,12 +1935,9 @@ main>#me.hub{display:block;padding:0 0 64px}
 .hub .yt-d{flex:1 0 28px;align-self:last baseline;height:2px;background:radial-gradient(circle,var(--faint) 1px,transparent 1.2px) 100% 0/9px 2px repeat-x}
 .hub .yt-y{flex:none;font:400 clamp(15px,1.25vw,20px)/1.5 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--muted)}
 .hub .yt p{margin:0;font:400 clamp(15px,1.25vw,20px)/1.5 var(--serif);color:var(--muted);word-break:keep-all;text-wrap:balance}
-.hub .yt-made .yt-r{padding:8px 0}
-.hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(20px,1.875vw,31px);line-height:1.5;color:var(--ink);letter-spacing:-.02em}
-.hub .yt-made .yt-y{letter-spacing:0}
-.hub .yt-study .yt-r,.hub .yt-born .yt-r{padding:6px 0}
+.hub .yt-r{padding:6px 0}  
 .hub .yt ul.yt-born{padding-top:16px}
-.hub .yt-study p{display:inline}
+.hub .yt-made p,.hub .yt-study p{display:inline}
 
 .hub .yt p a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--line);transition:text-decoration-color .35s ease,opacity .2s ease}
 .hub .yt p a:hover,.hub .yt p a:focus-visible{text-decoration-color:var(--ink)}
@@ -1954,9 +1951,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 
 @media (min-width:768px){
   .hub .years.chron{max-width:clamp(760px,50.3vw,860px)}
-  .hub .yt-made .yt-r{padding:6px 0}
-  .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(18px,1.46vw,24px)}
-  .hub .yt-study p,.hub .yt-born p,.hub .yt-study .yt-y,.hub .yt-born .yt-y{font-size:clamp(15px,1.06vw,18px)}
+  .hub .yt p,.hub .yt .yt-y{font-size:clamp(15px,1.06vw,18px)}
   .hub .yt-h{margin-right:-.2em;font-size:clamp(16px,1.2vw,20px);letter-spacing:.2em}
 }
 @media (min-width:768px){.hub .yt{margin-bottom:24svh}}  
@@ -2066,8 +2061,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   .hub .yt{margin:44px 0 30px;padding:20px 0}  
   .hub .yt-h{font-size:var(--m-18)}
   .hub .yt ul+.yt-h{padding-top:30px}
-  .hub .yt-made p,.hub .yt-made .yt-y{font-size:clamp(17px,4.5vw,19px);line-height:1.6}
-  .hub .yt-study p,.hub .yt-born p,.hub .yt-study .yt-y,.hub .yt-born .yt-y{font-size:var(--m-16);line-height:1.6}
+  .hub .yt p,.hub .yt .yt-y{font-size:var(--m-16);line-height:1.6}
 
 }
 
