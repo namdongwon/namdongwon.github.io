@@ -1007,33 +1007,10 @@
     const hub = document.querySelector("#me.hub");
     if (!hub) return;
     const yt = hub.querySelector(".yt");  // 12/13 연표 한 장(.yt)
-    const g1 = hub.querySelector(".gps"), gates = [...hub.querySelectorAll(".gps, .endp")];  // 갈래 다섯 줄(.gps — 12/26 · 올림 · 누름은 CSS) — 나타남 · 넘김 자리
-    if (!yt) return;  // 12/26 다섯 줄이 없는 판도 연표는 움직임
+    const gates = [...hub.querySelectorAll(".endp")];  // 마지막 장 그림 — 나타남
+    if (!yt) return;
     if (motion) hub.classList.add("mo");
     else { yt.classList.add("in"); gates.forEach(g => g.classList.add("in")); }
-    // 12/26 조명판 — 빛이 마우스 · 손가락을 따라옴(--mx: 그림 칸 안 자리 · 벗어나면 제자리) · 움직임 줄이기면 빛은 제자리
-    if (!reduce && g1) {
-      const lit = ev => {
-        const r = ev.target.closest && ev.target.closest(".gp");
-        if (!r) return;
-        const b = r.querySelector(".gp-ph").getBoundingClientRect();
-        r.style.setProperty("--mx", Math.max(0, Math.min(b.width, ev.clientX - b.left)) + "px");
-      };
-      on(g1, "pointermove", lit, { passive: true });
-      on(g1, "pointerdown", lit, { passive: true });
-      on(g1, "pointerout", ev => { const r = ev.target.closest && ev.target.closest(".gp"); if (r && !r.contains(ev.relatedTarget)) r.style.removeProperty("--mx"); });
-    }
-    // 오른쪽 아래 위 · 아래 단추가 어두운 줄 위에 있으면 밝은 색(.dk)
-    const fabs = [...document.querySelectorAll(".totop")], room = g1 && g1.querySelector(".gps-row");
-    const lamp = () => {
-      if (!room) return;
-      const r = room.getBoundingClientRect();
-      fabs.forEach(f => { const b = f.getBoundingClientRect(), y = b.top + b.height / 2; f.classList.toggle("dk", r.top <= y && r.bottom >= y); });
-    };
-    on(window, "scroll", lamp, { passive: true });
-    on(window, "resize", lamp, { passive: true });
-    OFF.push(() => fabs.forEach(f => f.classList.remove("dk")));
-    lamp();
     // 12/26 동원 "이 줄 이제 없어도 될 거 같아" — 소개 첫 화면에서 다섯 칸까지 내려가던 검은 실(.hi-line · .thread)을 뺌(연표가 한 단이 되어 꿸 것이 없음)
     if (motion) {
       // 12/13 동원 "그 밑에는 동작 안 하거든? 스크롤 내릴 때마다 동작하게 해줘" — 전엔 화면에 살짝 걸리자마자 한 번만 켜서, 다음 연도는 도착 전에 이미 끝나 있었음.
@@ -1744,7 +1721,7 @@
     const place = () => {  // 지금 장 사진의 자리(그 장 안에서의 자리라 넘기는 동안 흔들리지 않음)
       if (pv.hidden) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth)), f = view.children[k], img = f && f.querySelector("img");
-      if (!img || !img.naturalWidth) return;
+      if (!img || !(img.naturalWidth || img.style.width)) return;  // 오기 전에도 회색 틀 자리에 맞춤(12/27)
       // 사진 칸(.pvs)이 창보다 좁을 수 있어(⑭) 칸의 자리(vr − wr)를 더함 — 그 장 안에서의 자리는 그대로라 넘기는 동안 흔들리지 않음
       const r = img.getBoundingClientRect(), fr = f.getBoundingClientRect(), vr = view.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
       wrap.style.setProperty("--il", `${vr.left - wr.left + r.left - fr.left}px`);
@@ -1759,10 +1736,15 @@
     const fit = () => {
       if (pv.hidden || zm.z > 1) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth)), f = view.children[k], img = f && f.querySelector("img");
-      if (!img || !img.naturalWidth) return;
+      const r = img && (img.naturalWidth ? img.naturalWidth / img.naturalHeight : +img.dataset.r);
+      if (!r) return;
       const cs = getComputedStyle(f), padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), gap = innerWidth >= 768 ? 64 : 20;
-      const w = Math.max(160, Math.min(wide() ? room() : wrap.clientWidth - gap * 2, Math.round((view.clientHeight - padV) * img.naturalWidth / img.naturalHeight)));
+      const w = Math.max(160, Math.min(wide() ? room() : wrap.clientWidth - gap * 2, Math.round((view.clientHeight - padV) * r)));
       if (Math.abs(view.offsetWidth - w) > 1) { view.style.width = `${w}px`; view.scrollLeft = k * w; }
+      if (!img.naturalWidth) {  // 12/27 동원 "옆으로 넘기면 … 벌어지는데" — 사진이 오기 전에도 같은 크기의 회색 틀(전엔 칸이 화면 폭만큼 벌어지고 글 칸이 밀림)
+        const h = Math.min(view.clientHeight - padV, w / r), ph = f.querySelector(".pvph");
+        [img, ph].forEach(el => { el.style.width = `${h * r}px`; el.style.height = `${h}px`; });
+      }
     };
     const upd = () => {
       const k = Math.min(n, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) + 1);
@@ -1802,6 +1784,7 @@
     }, { passive: true });
     let shutT = 0;  // 닫기 끝손질 타이머
     const gone = () => { clearTimeout(shutT); shutT = 0; pv.hidden = true; view.textContent = ""; zm.img = null; zm.z = 1; pv.classList.remove("zoom", "zg"); };
+    const near = i => [i - 1, i + 1].forEach(j => { const l = posts[j]; if (l && l.length) new Image().src = l[j < i ? l.length - 1 : 0]; });  // 지금 장이 온 뒤 옆 게시물을 미리 받음(12/27)
     const open = (i, btn, start = 0) => {  // start: 흐르는 벽(11/3)에서 누른 그 사진부터
       const list = posts[i] || [];
       if (!list.length) return;  // 12/8 한 장짜리 게시물도 엶(전엔 2장 미만이면 돌아감)
@@ -1818,10 +1801,15 @@
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
         img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
-        img.addEventListener("load", () => { f.classList.add("is-settled"); pin(f); });
+        img.addEventListener("load", () => { img.style.width = img.style.height = ""; f.classList.add("is-settled"); pin(f); if (k === start) near(i); });
         img.addEventListener("error", () => f.classList.add("is-settled"));
-        f.append(img, spinEl());  // 불러오는 중 고리(11/6 'B 둥근 고리') — 0.3초 넘게 걸릴 때만 보임(CSS) · 사진이 오면 숨김
-        if (img.complete && img.naturalWidth) f.classList.add("is-settled");
+        const s = info[i] && info[i].s && info[i].s[k];
+        if (s) img.dataset.r = s[0] / s[1];
+        const ph = document.createElement("span");  // 오기 전 회색 틀(12/27 — 전엔 둥근 고리) · 크기는 fit()이 · 사진이 그 위에 부드럽게
+        ph.className = "pvph";
+        ph.setAttribute("aria-hidden", "true");
+        f.append(ph, img);
+        if (img.complete && img.naturalWidth) { f.classList.add("is-settled"); if (k === start) near(i); }
         view.append(f);
       });
       foot.innerHTML = pcaps[i] ? pcaps[i].innerHTML : "";
@@ -3563,12 +3551,6 @@
   // 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자") — 마우스가 가로지르면 그 자리 띠가 사진 한 장 너비로 넓어짐(나머지는 고르게 좁아짐 ·
   // 고르는 자리는 처음 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 아래 캡션 크로스페이드(날짜 · 캡션만) · 휴대폰은 첫 탭 펼침 · 둘째 탭 열기(옆으로 쓸면 훑어 봄) ·
   // 키보드 초점도 펼침 · 여는 것은 지금 게시물 창(.pop — 누른 띠 자리에서 커지며 누른 장부터)
-  // 첫 화면 '사진' 칸을 눌렀다는 표시 — 사진 페이지가 한 번 읽고 지움(맨 위 메뉴로 들어오면 없음)
-  docOn("click", ev => {
-    const im = ev.target.closest && ev.target.closest("a.gp-photo") && ev.target.closest("a.gp-photo").querySelector("img");
-    if (!im) return;
-    try { sessionStorage.setItem("xs-peek", `${Date.now()}|${(im.getAttribute("src") || "").split("/").pop().split(".")[0]}`); } catch (x) { /* 저장소가 막힌 창 */ }
-  }, true);
   const xbar = document.querySelector("#photo .xs-bar");
   const stage = document.querySelector("#photo .mp-stage");
   if (xbar && stage) {
@@ -3690,39 +3672,21 @@
         const r = xbar.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .3;
         const busy = on >= 0 || document.hidden || H.classList.contains("pv-on") || !!xbar.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && xbar.matches(":hover"));  // 초점은 키보드로 잡은 것만 — 사진 창을 닫고 돌아온 초점까지 세면 다시 안 흐름
         const go = seen && !busy;
-        if (go && peek >= 0) {  // 첫 화면 '사진' 칸의 사진 — 딱 한 번 3초 펼쳤다 덮음
-          const k = peek;
-          peek = -1;
-          peeking = true;
-          grow(k);
-          cover = setTimeout(() => { peeking = false; if (on === k) grow(-1); later(REST); }, 3000);  // 덮는 타이머는 따로 — 스침 · 세로 스크롤이 5초를 다시 세도 안 지워짐
-          return;
-        }
         if (go) play();
         later(go ? WAVE + REST : REST);
       }, ms);
     };
-    // 12/13 밤 동원 "소개 페이지를 누른 사람들은 … 반짝이가 지나간 뒤에 이게 한 번 3초 나왔다가 다시 덮이게" — 첫 화면 '사진' 칸으로 들어온 때만,
-    // 첫 물결 뒤에 그 칸에 실린 사진의 띠를 3초 펼쳤다 덮음. 이어서 "다른 게 열려도 5초동안 마우스 오버 안 하면 저 천장이 열리게 … 딱 한 번만" —
-    // 누른 자리 때문에 다른 사진이 먼저 열려도 버리지 않고 기다렸다가, 띠에서 손을 뗀 지 5초 뒤에 한 번 펼침(보는 동안에는 끼어들지 않음)
-    let waves = false, peek = -1, peeking = false, cover = 0;
-    const hand = () => { clearTimeout(cover); peeking = false; };  // 일부러 띠를 펼친 때만 손에 맡김(마우스가 띠 위에서 움직임 · 손가락 탭 · 옆으로 쓸기 · 키보드 초점)
-    try {
-      const [at, stem] = (sessionStorage.getItem("xs-peek") || "").split("|");
-      sessionStorage.removeItem("xs-peek");
-      if (stem && Date.now() - at < 15000) peek = strips.findIndex(s => s.dataset.mpSrc.split("/").pop().split(".")[0] === stem);
-    } catch (x) { /* 저장소가 막힌 창 */ }
+    let waves = false;
     const waveObserver = IntersectionObserver && new IntersectionObserver(es => {
       if (!canWave() || !es.some(e => e.isIntersecting && e.intersectionRatio >= .3)) return;
       waveObserver.disconnect();
       waves = true;
       play();
-      later(peek >= 0 ? WAVE : WAVE + REST);  // 칸의 사진이 있으면 물결이 지나가는 대로
+      later(WAVE + REST);
     }, { threshold: .3 });
     if (waveObserver) {
       ["pointermove", "pointerdown", "pointerleave", "focusout"].forEach(k => xbar.addEventListener(k, ev => {
         if (mobile.matches) return;
-        if (ev.pointerType && ev.pointerType !== "touch") hand();
         if (waves) later(REST);
       }, { passive: true }));
     }
@@ -3753,10 +3717,6 @@
       if (!waveObserver) return;
       if (!canWave()) {
         stopWave();
-        if (reducedWave() && !mobile.matches) {
-          peek = -1;
-          if (peeking) { hand(); grow(-1); }
-        }
         return;
       }
       if (waves) { if (!again) later(REST); }
@@ -3764,15 +3724,11 @@
     };
     new MutationObserver(syncWave).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
     mobileReduce.addEventListener("change", syncWave, o_());
-    OFF.push(() => { hand(); stopWave(); });
-    if (mobile.matches) {
-      selectMobile(peek < 0 ? mobileIndex : peek, peek >= 0);
-      peek = -1;
-    }
+    OFF.push(() => stopWave());
+    if (mobile.matches) selectMobile(mobileIndex, false);
     mobile.addEventListener("change", () => {
       if (mobile.matches) {
         const selected = on;
-        hand();
         grow(-1);
         selectMobile(selected < 0 ? mobileIndex : selected);
         showStage();
@@ -3793,7 +3749,6 @@
       const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
       if (d) {
         ev.preventDefault();
-        hand();
         byKey = true;
         grow(Math.max(0, Math.min(strips.length - 1, on + d)));
         if (xbar.contains(document.activeElement)) strips[on].focus({ preventScroll: true });  // 초점이 띠에 있으면 함께 — Enter가 펼친 사진을 열게
@@ -3807,7 +3762,7 @@
         grow(pick(ev.clientX)); return;
       }
       const dx = down ? Math.abs(ev.clientX - down.x) : 0;
-      if (down && (down.moved || (dx > 8 && dx > Math.abs(ev.clientY - down.y)))) { down.moved = true; hand(); grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄(세로 스크롤은 아님)
+      if (down && (down.moved || (dx > 8 && dx > Math.abs(ev.clientY - down.y)))) { down.moved = true; grow(pick(ev.clientX)); }  // 손가락으로 옆으로 쓸면 훑어 봄(세로 스크롤은 아님)
     });
     xbar.addEventListener("pointerdown", ev => { if (!mobile.matches) { ptype = ev.pointerType; down = ev.pointerType === "touch" ? { x: ev.clientX, y: ev.clientY, moved: false } : null; } });
     xbar.addEventListener("pointerup", () => { setTimeout(() => { down = null; }, 0); });
@@ -3825,7 +3780,6 @@
         selectMobile(k);
         return;
       }
-      hand();
       if (ev.detail === 0) { grow(k); return; }  // 키보드 Enter · Space — 그 띠를 그대로 엶
       if (ptype === "touch") {
         if ((down && down.moved) || k !== on) { ev.stopPropagation(); ev.preventDefault(); if (!(down && down.moved)) grow(k); return; }  // 첫 탭은 펼치기 · 쓸고 뗀 것은 열지 않음
@@ -3840,11 +3794,11 @@
     xbar.addEventListener("focusin", ev => {
       const t = ev.target.closest(".xs-st");
       if (!t || !t.matches(":focus-visible")) return;
-      if (mobile.matches) selectMobile(strips.indexOf(t), false); else { hand(); grow(strips.indexOf(t)); }
+      if (mobile.matches) selectMobile(strips.indexOf(t), false); else grow(strips.indexOf(t));
     });
     xbar.addEventListener("focusout", ev => { if (!mobile.matches && !xbar.contains(ev.relatedTarget) && !H.classList.contains("pv-on")) grow(-1); });
     // 게시물 창을 닫았을 때 마우스가 이미 막대 밖이면(창이 막대를 덮는 동안 나가서 pointerleave가 안 옴) — 다음 움직임에 원래대로
-    docOn("pointermove", ev => { if (!mobile.matches && on >= 0 && !peeking && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
+    docOn("pointermove", ev => { if (!mobile.matches && on >= 0 && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
     addEventListener("resize", () => { if (!mobile.matches && on >= 0) grow(on, true); }, { passive: true });
   }
   // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
@@ -4258,7 +4212,7 @@
     // 멈출 자리 = 칸 머리 — 내릴 땐 맨 위 띠가 숨으므로(⑥ 120px 아래 내리면 숨는 띠) 화면 맨 위에, 올릴 땐 띠가 나오므로 띠 바로 아래에(11/15 동원 "멈추는 자리가 어색" —
     // 실측: 내려 멈춘 소개 칸 위에 앞 화면 사람 사진 · SEOUL, KOREA가 띠 높이 64px만큼 남았음)
     // 11/23 밤 소개 허브(동원 "연표 스크롤이 답답하고 … 연표 끝난 부분의 스크롤 내림도 딱 안 맞춰져"): 멈출 자리 —
-    // 연표 한 장은 화면 가운데 · 갈래 다섯 줄은 화면 한 장(12/26) · 연표 안 한 몸짓은 화면 78% 안의 가장 아래 연도 머리까지(next)
+    // 연표 한 장은 화면 가운데 · 마지막 장 그림은 화면 한 장(12/26) · 연표 안 한 몸짓은 화면 78% 안의 가장 아래 연도 머리까지(next)
     // 자리는 몸짓마다 그때 화면에서 다시 잼(글꼴 · 그림이 늦게 와 높이가 바뀌어도 맞음)
     let YS = new Set();  // 그중 연도 머리 자리
     const stops = (d = 1) => {
@@ -4269,8 +4223,8 @@
       s.push([me.offsetTop, ""]);  // 12/13 동원 "내려서 나올때랑 올려서 나올때 달라" — 소개 · 연표 · 다섯 칸은 어느 쪽에서 와도 같은 자리(올릴 때 나오는 맨 위 띠는 칸 위 여백에 얹힘)
       if (me.classList.contains("hub")) {
         me.querySelectorAll(".yt").forEach(n => s.push([at(n) - Math.max(th, (innerHeight - n.offsetHeight) / 2, 0), ""]));  // 12/13 연표 한 장이 화면 가운데 — 위 여백이 띠보다 좁은 낮은 창만 올릴 때 띠 아래로
-        me.querySelectorAll(".endp, .gps").forEach(g => {  // 12/26 다섯 줄 — 칸 = 화면 한 장(휴대폰도)
-          const r = g.querySelector(".gps-row, figure"), off = r ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
+        me.querySelectorAll(".endp").forEach(g => {  // 12/26 마지막 장 — 칸 = 화면 한 장(휴대폰도)
+          const r = g.querySelector("figure"), off = r ? r.getBoundingClientRect().top - g.getBoundingClientRect().top : 0;  // 칸 위 여백(띠가 들어갈 자리)
           s.push([at(g) - Math.max(0, th - off), ""]);
         });
       }
@@ -4658,11 +4612,11 @@
     if (!me || !document.querySelector(".tk")) return;
     const names = uiText("si_items", "처음|소개|지금|기록|다음 페이지").split("|");
     const hub = me.classList.contains("hub");
-    // 11/24 동원 "예전에 우리 왼쪽에 선으로 되는 것들 … 왜 사라졌어 지금 있어야지" — 소개 허브의 칸으로 되살림: 처음 · 소개 · 연표 · 갈래 문 여섯(메뉴 이름 그대로)
+    // 11/24 동원 "예전에 우리 왼쪽에 선으로 되는 것들 … 왜 사라졌어 지금 있어야지" — 소개 허브의 칸으로 되살림: 처음 · 소개 · 연표 · 마지막 장
     // 연혁 구간은 왼쪽 연도 롤(.rail)이 같은 몫이라 롤이 떠 있는 동안만 물러남(아래 hide)
     const items = hub
       ? [[names[0], null], [names[1], me], [(me.querySelector(".rail .rk") || {}).textContent || uiText("si_years", "연표"), me.querySelector(".chron")],
-         ...[...me.querySelectorAll(".endp, .gps")].map(g => [g.dataset.si || "", g])].filter(([n, el], i) => i === 0 || (n && el))
+         ...[...me.querySelectorAll(".endp")].map(g => [g.dataset.si || "", g])].filter(([n, el], i) => i === 0 || (n && el))
       : names.map((n, i) => [n, [null, me, me.querySelector(".now"), me.querySelector(".rec"), document.querySelector(".nxp")][i]]).filter(([, el], i) => i === 0 || el);
     if (items.length < 3) return;
     const nav = document.createElement("nav");
