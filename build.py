@@ -2653,7 +2653,7 @@ def render(site, poem, videos, photos, lang="ko"):
         study = col == "study" if col in ("study", "made") else k["text"].strip().endswith(" 독학")
         yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(study_name(r["text"], lang) if study else r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), study))
     # 12/26 동원 "6 차례로 가자"(어드민 세션에서 시안 기준/브랜드 시안/연표_만든것_시안_2026-12-26/3차/06_차례): 두 기둥(12/13)을 접고 차례 꼴 —
-    # 낸 것 · 만든 것(크게, 줄마다 … 점선 … 해) → 배운 것(작게, 같은 해는 한 줄) → 맨 끝 태어남(원고 첫 줄이 혼자 배운 것이 아닐 때)
+    # 낸 것 · 만든 것(줄마다 … 점선 … 해) → 배운 것(같은 해는 한 줄) → 맨 끝 태어남(원고 첫 줄이 혼자 배운 것이 아닐 때) · 12/27부터 크기 · 색은 모두 같음
     flat = [(y, k, x, st) for y, rows in yg for k, x, st in rows]
     born = flat[:1] if flat and not flat[0][3] else []
     made = [(y, [(k, x)]) for y, k, x, st in flat[len(born):] if not st]
