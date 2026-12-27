@@ -3335,8 +3335,53 @@ SCALE_ALLOW = {
     **{(".cz", p): "동의 창 — 고야드에서 잰 값" for p in ("padding", "margin", "margin-top", "gap", "top", "right", "left", "inset", "font", "letter-spacing")},
 }
 
+# 선택자 · 속성 · 값이 모두 똑같을 때만 허용(12/27 단 정리) — 위 SCALE_ALLOW는 선택자 '머리'라 넓게 걸려, 새로 두는 값은 여기에 정확히 적음.
+# 값을 바꾸면 다시 알림이 뜨니 까닭이 그대로인지 보고 고침.  (까닭, ((선택자, 속성, 값), …))
+SCALE_EXACT = (
+    ("좁은 폰에서 띠의 '메뉴 · 이름 · 연락하기'가 겹치지 않게 맞춘 값(12/17 · 12/26)", (
+        (".js:is(:lang(es),:lang(ru)) .top .logo", "font-size", "9px"),
+        (".js:is(:lang(es),:lang(ru)) .top .logo", "letter-spacing", ".06em"),
+        (".js .top .mb", "font-size", "min(var(--m-15),calc(10px + 1.5625vw))"),  # 10 · 9px는 폭 따라 줄이는 식의 상수
+        ("html.js .top .act a.cta", "font-size", "min(var(--m-14),calc(9px + 1.5625vw))"),
+    )),
+    ("메뉴 맨 아래 언어 여섯이 한 줄에 들어가게(12.5px이면 320 · 390 · 402폭에서 두 줄 — 12/27 실측)", (
+        (".mnu .mlang", "font", "400 12px/1.5 var(--sans)"),
+    )),
+    ("바깥 여백에서 뺀 만큼을 안에서 되돌려 글 왼쪽 · 오른쪽 줄을 맞춤(한쪽만 바꾸면 어긋남)", (
+        (".js .top .mb", "padding", "0 10px"),  # .js .top padding calc(mpad - 10px)
+        (".ppt .ppb", "padding", "0 10px"),  # .ppt padding calc(mpad - 10px)
+        ("nav.bt a", "padding", "0 10px"),  # nav.bt padding calc(mpad - 10px)
+        (".srch .x", "margin-right", "-10px"), (".srch .x", "padding", "0 10px"),
+        (".nf .nfp", "margin", "8px 0 0 -10px"), (".nf .nfp a", "padding", "0 10px"),
+        (".vx-chap ol a", "padding", "0 10px"),  # ol padding calc(vx-pad - 10px)
+        (".vx-chap ol a::after", "left", "10px"), (".vx-chap ol a::after", "right", "10px"),  # 밑줄을 글 폭에
+    )),
+    ("누르는 자리 44px", (
+        (".ff-nm", "padding", "13px 0"),  # 13 + 글 19 + 13 = 45px(12px이면 43px)
+        (".mnu .mlang a,.mnu .mlang span[aria-current]", "padding", "0 3px"),  # 320폭 English 누르는 폭 44px(2px이면 42px)
+    )),
+    ("가운데 맞춤 · 그림과 선의 자리(바꾸면 어긋남 · 잘림)", (
+        ("#guestbook .gx-go", "top", "5px"),  # 56px 알약 안 44px 단추
+        (".vx .dots", "margin", "6px 0 0 -11px"), (".vx .dots button::after", "left", "11px"), (".vx .dots button::after", "right", "11px"), (".vx .dots button::after", "top", "21px"),  # 44px 단추 가운데 22px 선
+        ("#photo .mp-scrub b", "top", "10px"),  # 12px 색 띠 한가운데의 24px 눈금
+        (".rca-feat::before", "top", "32px"),  # 25px 번호 동그라미 아래에서 선 시작
+        (".rca-fs .rca-phone", "padding", "5px"),  # 휴대폰 그림 테두리(안 화면 둥글기 30 - 5)
+        (".ff-lks a::after,.ff-lks button::after", "bottom", "10px"),  # 44px 줄 안 밑줄 자리
+        (".tk-s .s", "margin", "-28px 0 0"),  # 인물 사진이 흐려지는 끝에 머리글을 걸침
+        (".tk-w", "line-height", ".86"),  # 첫 화면 큰 영어 이름 두 줄(시안 그대로)
+        (".bk3-tt", "top", "24px"), (".bk3-tt", "top", "40px"),  # 책 팝업 제목을 닫기 단추 높이에
+        (".colo .fsz button+button span", "top", "-1.2px"), (".colo .fsz button+button+button span", "top", "-2.4px"),  # 크기 다른 '가' 셋의 밑선(12/17 실측)
+        (".gx-pw.op .gx-fine", "padding-bottom", "24px"), (".gx-pw.op .gx-fine", "margin-bottom", "-24px"),  # 남기기 단추 그림자가 잘리지 않게(12/16)
+    )),
+    ("동원이 고른 시안 값 — 벌린 자간이 그 꼴(12/26 속표지 · 연표 제목)", (
+        (".hub .hi .label", "letter-spacing", ".5em"), (".hub .hi .h2", "letter-spacing", ".24em"), (".hub .hi .h2", "line-height", "1.34"),
+        (".hub .hi-yrs", "letter-spacing", ".16em"), (".hub .yt-h", "letter-spacing", ".2em"),
+    )),
+)
+
 
 def scale_check():
+    exact = {key for _, keys in SCALE_EXACT for key in keys}
     css = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), (SRC / "style.css").read_text(encoding="utf-8"), flags=re.S)  # 주석은 같은 길이 공백(줄 번호 그대로)
     bad, ok = [], 0
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
@@ -3359,7 +3404,7 @@ def scale_check():
             if not off:
                 continue
             narrow = ".top nav" in sel and "max-width" in media and prop in ("gap", "padding-left")  # 좁은 폭 메뉴 맞춤값(단 머리 주석)
-            if narrow or any(sel.startswith(a) and prop == b for a, b in SCALE_ALLOW):
+            if narrow or (sel, prop, val) in exact or any(sel.startswith(a) and prop == b for a, b in SCALE_ALLOW):
                 ok += 1
             else:
                 bad.append(f"L{css[:m.start(2) + d.start()].count(chr(10)) + 1} {sel[:40]} {prop} {' '.join(off)}")
