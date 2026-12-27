@@ -2616,7 +2616,8 @@ def render(site, poem, videos, photos, lang="ko"):
         with Image.open(ME_IMG) as im:
             # 대체 글(11/2 동원 버튼 '짧은 설명 넣기 (권장)' — 전엔 빈칸이라 hiddentext 알림 · 화면 읽기에 아무 말 없음): ui.json me_alt 세 판
             tk_pic = f'<img class="tk-p" src="{P}assets/img/me.webp" alt="{t("me_alt")}" width="{im.width}" height="{im.height}" decoding="async" fetchpriority="high">' + TK_PGO_JS  # 받는 대로 보이기 — main.js(느린 휴대폰에서 2초+)를 기다리지 않음(11/14 'A 사람 먼저')
-    tk = (f'<div class="tk"><p class="tk-w" aria-hidden="true" lang="en">{" ".join(f"<span>{w}</span>" for w in t("tk_word").split())}</p>{tk_pic}'
+    # 12/27 휴대폰 C4 '도판 한 장'(동원 "C4 좋다" · 둘째 장은 같은 날 뺌) — 사진 틀(.tk-f): 컴퓨터에선 없는 것처럼(contents)
+    tk = (f'<div class="tk"><p class="tk-w" aria-hidden="true" lang="en">{" ".join(f"<span>{w}</span>" for w in t("tk_word").split())}</p><span class="tk-f">{tk_pic}</span>'
           f'<div class="tk-s"><p class="s" lang="en">{tk_big}</p><p class="ab">{tk_about}</p></div>'
           f'<div class="tk-l"><p class="k">{t("tk_kick")}</p><p class="tt">{tk_title}</p>'
           f'<a class="tk-btn" href="~R~book/"><span>{t("tk_cta")}</span><span aria-hidden="true">↗</span></a></div>'
@@ -3247,6 +3248,21 @@ def page_404(site, ja=True):
              'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n);'
              'var f=document.getElementById("nf-foot"),t=document.getElementById("nf-foot-"+L);'
              'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
+    # 12/27 동원 "페이지 찾을 수 없음 화면 만들면 되지" — 휴대폰(767 이하)은 한 화면 한 장: 보는 사람 말 하나만(① 주소 앞 칸 ② 브라우저 말 ③ 한국어) · 다른 말은 작은 글자 한 줄(눌러 바꿈).
+    # 원래 글은 건드리지 않고 휴대폰 칸(.nf-one · .nf-more)을 덧붙여 CSS가 그것만 보임 — 컴퓨터 · 스크립트 꺼짐은 지금처럼. 위 nf_js(순서 바꾸기)보다 먼저 돌아야 원래 마디를 잡음
+    nf_one = ('<script>(function(T,N){var M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),k=h&&h.nextElementSibling;if(!k)return;'
+              'var q=function(s){return M.querySelector(s)},S={ko:{b:k.nextElementSibling.querySelector("a"),n:q(\'nav[lang="ko"]\')}};'
+              'for(var x in T)if(x!=="ko")S[x]={b:q(\'p[lang="\'+x+\'"]:not(.lead) a\'),n:q(\'nav[lang="\'+x+\'"]\')};'
+              'var has=function(x){return T.hasOwnProperty(x)&&S[x]&&S[x].b&&S[x].n},m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1];'
+              'if(!L||!has(L)){L="ko";var a=navigator.languages||[navigator.language||""];for(var i=0;i<a.length;i++){var c=String(a[i]).slice(0,2).toLowerCase();if(has(c)){L=c;break}}}'
+              'var el=function(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n},one=el("div","nf-one"),more=el("p","nf-more");'
+              'var f=document.getElementById("nf-foot"),ko=f&&Array.prototype.map.call(f.childNodes,function(n){return n.cloneNode(true)}),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
+              'function show(L){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
+              'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang);'
+              'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-motion")!=="reduce"&&one.animate)one.animate([{opacity:0},{opacity:1}],{duration:250,easing:"ease"})};more.append(u)}'
+              'if(!small.matches)return;document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
+              'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){if(L==="ko")f.replaceChildren.apply(f,ko.map(function(n){return n.cloneNode(true)}));else f.replaceChildren(s.content.cloneNode(true));f.lang=L}}'
+              'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
@@ -3259,7 +3275,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main>{nf_foot}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}</body></html>
+{five("en", "/en/")}{jp}</main>{nf_foot}{nf_one}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}</body></html>
 """
 
 
