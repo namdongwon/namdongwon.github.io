@@ -2566,7 +2566,7 @@
       const tk = document.querySelector(".tk"), below = !!tk && tk.getBoundingClientRect().bottom < innerHeight / 2;
       fogT.classList.toggle("on", y > 8 && !tk);
       fogT.classList.toggle("up", top.classList.contains("hide"));
-      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-btn");  // 12/17 휴대폰 첫 화면 '시집 보기'가 안개 자리에 있는 동안은 아래 안개를 걷음(단추가 덮여 안 보였음)
+      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-s .ab");  // 12/17 휴대폰 첫 화면 끝 줄이 안개 자리에 있는 동안은 아래 안개를 걷음(12/27 C4: 끝 줄 = 소개 글 — 마지막 줄이 흐려졌음)
       fogB.classList.toggle("on", !below && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
         && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
     };
@@ -4094,6 +4094,33 @@
     on(mobile, "change", showFooter);
     OFF.push(() => { observer.disconnect(); H.classList.remove("ff-in"); });
   }
+  // 12/27 휴대폰 연표: 둥근 단추가 오른쪽 연도(1995)를 덮던 것 — 연표 줄이 단추 자리(화면 아래 22%)에 들어오면 감춤(바닥글과 같은 방식)
+  const yearRows = document.querySelector(".hub .years .yt");
+  if (toTop && yearRows && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)");
+    let under = false;
+    const showYears = () => H.classList.toggle("ff-yt", mobile.matches && under);
+    const observer = new IntersectionObserver(entries => {
+      under = entries[entries.length - 1].isIntersecting;
+      showYears();
+    }, { rootMargin: "-78% 0px 0px 0px" });
+    observer.observe(yearRows);
+    on(mobile, "change", showYears);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-yt"); });
+  }
+  // 12/27 휴대폰 시집: 둥근 단추가 차례 · 뒤표지 글의 오른쪽 끝을 덮던 것 — 글 칸이 화면 아래쪽에 걸친 동안 감춤(연표와 같은 방식)
+  const textAreas = document.querySelectorAll(".bx-stage>#toc, #bookcard");
+  if (toTop && textAreas.length && "IntersectionObserver" in window) {
+    const mobile = matchMedia("(max-width: 767px)"), under = new Set();
+    const showText = () => H.classList.toggle("ff-tx", mobile.matches && under.size > 0);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); });
+      showText();
+    }, { rootMargin: "-60% 0px 0px 0px" });
+    textAreas.forEach(el => observer.observe(el));
+    on(mobile, "change", showText);
+    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-tx"); });
+  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {
@@ -4297,6 +4324,53 @@
       if (YS.has(up[i])) while (i > 0 && YS.has(up[i - 1]) && up[i - 1] >= y - span) i--;
       return Math.max(up[i], y - reach);
     };
+    // 12/27 휴대폰(손가락): 컴퓨터 휠과 같은 자리(stops)에 칸 맞춤 표식(.snapm)을 놓음(동원 "다른 페이지들도 … 랜딩페이지처럼 한 번에") —
+    // 손가락 스크롤은 가로채지 않고 브라우저의 scroll-snap이 멈춤 · 한 화면보다 긴 칸은 한 화면이 안 되게 고르게 나눔 · 내려갈 때와 올라올 때 같은 자리
+    (() => {
+      const phone = matchMedia("(max-width:767px) and (min-height:501px) and (hover:none) and (pointer:coarse)");
+      const marks = [], probe = document.createElement("i");
+      probe.className = "snapp"; probe.setAttribute("aria-hidden", "true");  // 100svh — 사파리 막대가 오르내려도 안 바뀌는 화면 높이
+      document.body.append(probe);
+      const lay = () => {
+        if (dead) return;
+        const act = phone.matches && !still();
+        H.classList.toggle("ndw-snap", act);
+        if (!act) { marks.splice(0).forEach(m => m.remove()); return; }
+        const vh = probe.offsetHeight || innerHeight, end = Math.max(0, H.scrollHeight - vh), out = [0];
+        // 바닥글은 따로 셈 — 글 칸들은 바닥글 머리(ft)까지만 나누고, 마지막은 맨 끝(end). 사파리는 막대가 접히면 화면이 80px쯤 커져 ft · end가 어긋남.
+        const colo = document.querySelector("footer.foot .colo.ff");
+        const ft = colo ? Math.min(end, Math.round(colo.getBoundingClientRect().top + scrollY)) : end;
+        const long = !!colo && colo.offsetHeight > parseFloat(getComputedStyle(colo).minHeight) + 48;  // 바닥글이 한 화면보다 김 → 머리 · 끝 두 자리(안 그러면 윗부분을 못 읽음) · 48px까지는 이름 위 빈 여백뿐이라 끝 한 자리
+        const base = stops(1).filter(v => v < ft - 100);
+        base.push(ft);
+        base.forEach(v => {
+          const a = out[out.length - 1], gap = v - a;
+          if (gap < 100) return;  // 너무 가까운 자리는 하나로
+          const n = gap > vh + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫 · 칸이 넓을수록 손가락이 긴 밀기에도 두 칸을 안 넘음
+          for (let i = 1; i <= n; i++) out.push(Math.round(a + gap * i / n));
+        });
+        if (end - out[out.length - 1] > 0) { if (long || out.length < 2) out.push(end); else out[out.length - 1] = end; }
+        while (marks.length < out.length) { const m = document.createElement("i"); m.className = "snapm"; m.setAttribute("aria-hidden", "true"); document.body.append(m); marks.push(m); }
+        while (marks.length > out.length) marks.pop().remove();
+        out.forEach((y, i) => { const t = y + "px"; if (marks[i].style.top !== t) marks[i].style.top = t; });
+      };
+      let wait = 0, width = innerWidth;
+      const later = () => { clearTimeout(wait); wait = setTimeout(lay, 120); };
+      // 글을 쓰는 동안은 맞춤을 끔(키보드가 올라올 때 화면이 튀지 않게) — 다 쓰고 화면을 다시 밀 때 켬(누르기만으론 안 움직임) · 두 손가락으로 키운 동안도 끔
+      const field = el => el instanceof Element && el.matches("textarea, select, [contenteditable=true], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])");
+      const zoomed = () => !!window.visualViewport && window.visualViewport.scale > 1.02;
+      docOn("focusin", e => { if (field(e.target)) H.classList.add("snap-off"); });
+      docOn("touchmove", () => { if (!field(document.activeElement) && !zoomed()) H.classList.remove("snap-off"); }, { passive: true });
+      if (window.visualViewport) on(window.visualViewport, "resize", () => { if (zoomed()) H.classList.add("snap-off"); });
+      on(phone, "change", later);
+      addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; later(); } }, { passive: true });
+      addEventListener("load", later);
+      if (document.fonts) document.fonts.ready.then(later);
+      if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.body);
+      new MutationObserver(later).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
+      OFF.push(() => { clearTimeout(wait); marks.splice(0).forEach(m => m.remove()); probe.remove(); H.classList.remove("ndw-snap", "snap-off"); });
+      lay();
+    })();
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
     scrollGuestbook = (element, animate, arrived) => {
       const padding = element === guestbook ? 0 : parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
