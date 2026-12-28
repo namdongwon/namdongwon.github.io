@@ -2982,6 +2982,9 @@ def render(site, poem, videos, photos, lang="ko"):
         # 11/18 휴대폰 · 태블릿 메뉴 맨 아래 언어 줄(전엔 메뉴에 언어가 없어 바닥글까지 내려가야 했음) — 지금 판은 굵은 글자 · 다른 판은 같은 쪽 그 판으로(~L:말~ · .lang이라 보던 칸으로도)
         mlang = (f'<p class="mlang" role="group" aria-label="{t("lng_pick")}">{GLOBE_ICON}' + "".join(f'<span aria-current="true" lang="{x}">{LANG_NAME[x]}</span>' if x == lang else f'<a class="lang" href="~L:{x}~" hreflang="{x}" lang="{x}">{LANG_NAME[x]}</a>' for x in LANGS) + '</p>')
         mnu = "".join(f'<li><a href="{link(pg)}" data-pg="{pg}"' + (' aria-current="page"' if pg == k else "") + f'>{e(navname[top_of[pg]])}</a></li>' for pg in NAV_PG)
+        # 12/28 동원 '2번 시안처럼' — 휴대폰 맨 위 띠는 표장 · 메뉴만, 찾기 · 연락하기는 메뉴 맨 아래 두 줄(.mnu-u — 768부터는 숨김: 태블릿은 띠에 그대로 있음)
+        mnu += (f'<li class="mnu-u"><button type="button" class="msq" aria-haspopup="dialog">{t("search_label")}</button></li>'
+                f'<li class="mnu-u"><a href="{link("contact")}"' + (' aria-current="page"' if k == "contact" else "") + f'>{t("nav_cta")}</a></li>')
         lang_href = {x: f'{PP}{"" if x == "ko" else x + "/"}{kp}' for x in others}  # 같은 쪽의 다른 판 — 바닥글 '언어' 줄(~L:말~)
         ptitle = title if not k else f'{L["nav"][secs.index(top_of[k])]} — {S["name"]}'
         tab = S["logo"] if not k else f'{S["logo"]} — {L["nav"][secs.index(top_of[k])]}'  # 탭 제목은 표장 먼저(11/3 동원 "내 지금 웹사이트 이렇게 나오는 것도 바꾸자" → 목업 탭제목시안_v1 'B 표장만') — 링크 미리보기(og) · 읽기 도구용 h1은 이름 · 소개 그대로
@@ -3406,8 +3409,8 @@ SCALE_EXACT = (
         (".cvh-ft", "margin", "0 var(--mpad-r,24px) 52px var(--mpad-l,24px)"),
         (".cvh-go", "padding-bottom", "5px"), (".cvh-go i", "margin-left", "9px"),
         ("html:root header.top", "padding", "0 40px"), ("html:root header.top .logo", "letter-spacing", ".055em"),
-        ("html:root header.top .logo", "font-size", "clamp(9px,calc(8.3vw - 16px),17px)"),  # 휴대폰 표장 — 폭에 맞춰 17px까지
-        ("html:root:lang(ja) header.top .logo", "font-size", "clamp(9px,calc(8.3vw - 19px),17px)"),
+        ("html.js:root header.top .logo", "font-size", "17px"), ("html.js:root header.top .logo", "letter-spacing", ".055em"),  # 휴대폰 표장(시안 값)
+        ("html.js:root header.top", "padding-left", "var(--mpad-l,24px)"), ("html.js:root header.top .mb", "padding", "0 10px"),
     )),
 )
 

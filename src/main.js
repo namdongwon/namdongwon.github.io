@@ -1622,6 +1622,8 @@
     };
     if (/^#p\d+$/.test(location.hash)) goTo(location.hash);  // 다른 쪽 찾기 결과로 사진 쪽에 온 사람(10/31 쪽 나누기 — photo/#p3) — 그 장으로 넘김
     sq.addEventListener("click", () => open(sq));
+    const msq = document.querySelector(".mnu .msq");  // 휴대폰 메뉴 안의 '검색'(12/28) — 메뉴를 닫고 엶 · 닫으면 '메뉴' 단추로
+    if (msq) msq.addEventListener("click", () => open(closeMobileMenuForSearch() || sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
     const sclose = srch.querySelector(".sr-close");  // 넓은 창 아래 '검색 닫기'(11/15 시안 A) — 위 닫기와 같게
     if (sclose) sclose.addEventListener("click", () => srch.querySelector(".x").click());
