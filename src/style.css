@@ -1629,9 +1629,8 @@ html:has(.lsug) .cvh{margin-top:0;height:calc(100svh - var(--top) - var(--lsug,0
 .cvh-bk>.cvh-cv::after{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.13);background:linear-gradient(90deg,rgba(0,0,0,.16) 0,rgba(0,0,0,.03) 1.4%,rgba(255,255,255,.2) 2.1%,rgba(0,0,0,.075) 3.1%,rgba(0,0,0,.012) 5.2%,rgba(0,0,0,0) 40%,rgba(0,0,0,.055) 100%)}
 .cvh-sp{top:0;bottom:0;left:calc(var(--t) * var(--k) / -2);width:calc(var(--t) * var(--k));background:var(--cvh-ph);transform:rotateY(-90deg)}
 .cvh-bk>.cvh-sp::after{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.13) 60%,rgba(0,0,0,.2))}
-.cvh-tx{position:absolute;left:40px;bottom:44px;width:270px}
-.cvh-cap{margin:0 0 12px;font:400 calc(12px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif;letter-spacing:.17em;font-variant-numeric:lining-nums}
-.cvh-ab{font:400 calc(14.5px * var(--fs,1))/1.8 var(--sans);color:var(--cvh-sub)}
+.cvh-tx{position:absolute;left:40px;bottom:49px}  /* 12/28 동원 '2번' — CREATIVE STUDIO만, 글자 밑선을 오른쪽 '시집 보기'에 맞춤 */
+.cvh-cap{margin:0;font:400 calc(19px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif;letter-spacing:.17em;font-variant-numeric:lining-nums;white-space:nowrap}
 .cvh-ft{position:absolute;right:40px;bottom:44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;min-width:270px;max-width:calc(100% - 80px);padding-top:14px;border-top:1px solid var(--cvh-ln);font:400 calc(14.5px * var(--fs,1))/1.5 var(--sans)}
 .cvh-go{position:relative;display:inline-block;padding-bottom:5px;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;white-space:nowrap}
 .cvh-go::before{content:"";position:absolute;inset:-12px -8px}  /* 누르는 자리 44px */
@@ -1649,8 +1648,7 @@ html:has(.lsug) .cvh{margin-top:0;height:calc(100svh - var(--top) - var(--lsug,0
 @media (max-width:767px){
   .cvh{display:flex;flex-direction:column;min-height:520px}
   .cvh-tx{position:static;width:auto;min-height:calc(248 * min(100vw / 402,100svh / 874) + (100svh - 874 * min(100vw / 402,100svh / 874)) / 2);padding:102px var(--mpad-r,24px) 16px var(--mpad-l,24px)}
-  .cvh-cap{margin-bottom:9px;font-size:calc(11px * var(--fs,1))}
-  .cvh-ab{max-width:236px;font-size:calc(14px * var(--fs,1));line-height:1.75}
+  .cvh-cap{font-size:calc(17px * var(--fs,1));letter-spacing:.15em}
   .cvh-st{position:relative;inset:auto;flex:1 1 0;min-height:0;container-type:size;--k:min(min(calc(100cqw / 402),calc(100svh / 874)),calc(100cqh / 372))}
   .cvh-st>*{left:calc(50cqw + (var(--x) - 201) * var(--k));top:calc((var(--y) - 248) * var(--k))}
   .cvh-s2{--x:262;--y:462;--w:190;--h:130;transform:skewX(-55deg) scaleY(.4)}

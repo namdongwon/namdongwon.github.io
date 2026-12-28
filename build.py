@@ -2607,17 +2607,15 @@ def render(site, poem, videos, photos, lang="ko"):
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
     # 소개 쪽은 소개만(10/31 동원 "애초에 랜딩페이지랑 각자 따로 놀게 하면 좋잖아, 굳이 저렇게 소개에서 링크를 깔 필요가 없잖아") — 쪽 사이 길은 맨 위 띠 메뉴가 맡음(갈래 넷 목록 뺌)
     # 소개 첫 화면 '한 권'(12/28 동원 — 시안 기준/브랜드 시안/첫화면_시안_2026-12-28/3번 "정확히 저대로"): 창 전체 높이의 회색 네 단 바탕 · 표지 + 책등 입체 책 · 그림자 세 겹 ·
-    #   왼쪽 아래 CREATIVE STUDIO(ui.json tk_big) + 소개 글(tk_about) · 오른쪽 아래 tk_kick + tk_cta ↗(book/). 값은 시안 1px 단위(--k) · 768px부터 1440×900 배치, 아래는 402×874 배치(style.css .cvh).
+    #   왼쪽 아래 CREATIVE STUDIO(ui.json tk_big) 하나 · 오른쪽 아래 tk_kick + tk_cta ↗(book/). 값은 시안 1px 단위(--k) · 768px부터 1440×900 배치, 아래는 402×874 배치(style.css .cvh).
+    #   12/28 동원 '2번'(시안 첫화면_글자크기_2026-12-28.html) — 아래 소개 글(tk_about)은 첫 화면에서 빼고 글자를 로고 크기(19px · 휴대폰 17px)로. tk_about은 메뉴 '소개' 판 · 공유 카드에 그대로
     #   전의 큰 이름 · 뒷모습 사진 · 시계 첫 화면(11/1 TOKA식 ~ 12/27)은 뺌 — 원고 값(tk_word · tk_title · tk_clock · me_alt)은 ui.json에 그대로
-    cvh_about = t("tk_about", city=t("tk_city"))
-    if lang == "ko":  # 시안 줄 나눔 — '…리뷰하고, / 시를 쓰는 …'
-        cvh_about = cvh_about.replace(", ", ",<br>", 1)
     with Image.open(CONTENT / site["book"]["cover"]) as im:
         cv_w, cv_h = im.width, im.height
     with Image.open(CONTENT / site["book"]["spine"]) as im:
         sp_w, sp_h = im.width, im.height
     cover_alt = t("cover_alt", book=e(book["title"]))
-    hero = (f'<div class="cvh"><div class="cvh-tx"><p class="cvh-cap" lang="en">{" ".join(t("tk_big").split("|"))}</p><p class="cvh-ab">{cvh_about}</p></div>'
+    hero = (f'<div class="cvh"><div class="cvh-tx"><p class="cvh-cap" lang="en">{" ".join(t("tk_big").split("|"))}</p></div>'
             f'<div class="cvh-st"><i class="cvh-s2" aria-hidden="true"></i><i class="cvh-s1" aria-hidden="true"></i><i class="cvh-s3" aria-hidden="true"></i>'
             f'<div class="cvh-box"><div class="cvh-bk"><div class="cvh-sp" aria-hidden="true"><img src="{P}assets/img/spine-full.jpg" width="{sp_w}" height="{sp_h}" alt="" decoding="async" draggable="false"></div>'
             f'<div class="cvh-cv"><img src="{P}assets/img/cover-full.jpg" width="{cv_w}" height="{cv_h}" alt="{cover_alt}" fetchpriority="high" decoding="async" draggable="false"></div></div>{CVH_JS}</div></div>'
@@ -3403,9 +3401,9 @@ SCALE_EXACT = (
         (".hub .hi-yrs", "letter-spacing", ".16em"), (".hub .yt-h", "letter-spacing", ".2em"),
     )),
     ("동원이 고른 시안 값 — 첫 화면 '한 권'(12/28 시안 3번 '정확히 저대로' · 맨 위 띠 비율까지: 좌우 40 · 글 14.5 · 14px)", (
-        (".cvh-tx", "left", "40px"), (".cvh-tx", "padding", "102px var(--mpad-r,24px) 16px var(--mpad-l,24px)"),
-        (".cvh-cap", "font", '400 calc(12px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif'), (".cvh-cap", "letter-spacing", ".17em"), (".cvh-cap", "margin-bottom", "9px"),
-        (".cvh-ab", "font", "400 calc(14.5px * var(--fs,1))/1.8 var(--sans)"), (".cvh-ab", "line-height", "1.75"),
+        (".cvh-tx", "left", "40px"), (".cvh-tx", "bottom", "49px"), (".cvh-tx", "padding", "102px var(--mpad-r,24px) 16px var(--mpad-l,24px)"),
+        (".cvh-cap", "font", '400 calc(19px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif'), (".cvh-cap", "letter-spacing", ".17em"), (".cvh-cap", "letter-spacing", ".15em"),
+        (".cvh-cap", "font-size", "calc(17px * var(--fs,1))"),
         (".cvh-ft", "right", "40px"), (".cvh-ft", "gap", "8px 24px"), (".cvh-ft", "padding-top", "14px"), (".cvh-ft", "font", "400 calc(14.5px * var(--fs,1))/1.5 var(--sans)"),
         (".cvh-ft", "margin", "0 var(--mpad-r,24px) 52px var(--mpad-l,24px)"),
         (".cvh-go", "padding-bottom", "5px"), (".cvh-go i", "margin-left", "9px"),
