@@ -468,7 +468,7 @@ def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝�
 
     def both(k):
         e_ = e(en[k]["en"])
-        return f'<span class="cz-en">{e_}</span>' if L[k] == en[k]["en"] else f'{g(k)} <span class="cz-en">- {e_}</span>'
+        return f'<span class="cz-en">{e_}</span>' if L[k] == en[k]["en"] else f'{g(k)}<span class="cz-dash">&nbsp;-</span> <span class="cz-en">{e_}</span>'  # 줄표는 앞말에 붙임 — 좁으면 영어만 다음 줄로
     l1 = (f'<div class="cz-box cz-1" role="dialog" aria-modal="true" aria-label="{g("cz_label")}" hidden>'  # 셋 다 처음엔 숨김 — 숨긴 상자의 aria-modal을 main.js가 '다른 창 열림'으로 읽어 ⌘K 찾기가 막혔음(11/1 arrow 시험)
           f'<p class="cz-lg">{site.upper()}</p>'
           f'<p class="cz-m"><span class="cz-hi">{g("cz_hello").replace("{site}", site)}</span> {g("cz_text")}<span class="cz-how">{g("cz_how")}</span></p>'
