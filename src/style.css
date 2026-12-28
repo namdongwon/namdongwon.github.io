@@ -458,7 +458,6 @@ html:not(.share-ready) #home.bx-hero .buy.shr{display:none}
 .pbook .bk .sh{bottom:-10px;height:14px}
 .pbook .t{font:400 15px/1.5 var(--serif)}
 html:lang(ko) .pbook .t,html:lang(ja) .pbook .t{text-indent:-.6em}
-:is(html:lang(ko),html:lang(ja)) .tk-l p.tt{text-indent:-.6em}  /* 첫 화면 시집 제목 『 내어 걸기(11/15 — 둘째 줄 첫머리와 맞게 · 본명조 『 앞 빈 0.605em 실측) */
 .hgs{text-indent:-.1em}html:lang(ja) .hgs{text-indent:-.68em}  /* 고딕 줄의 여는 부호 내어 걸기(11/15 — 바닥글 · 메뉴 펼침 카드 이름 '「탁본」 읽기'): 글꼴 실측 앞 빈 — 한국어 Pretendard 「 0.107em · 일본어 고딕 「 0.679em */  /* 『 첫 줄 내어 걸기(본명조 『 앞 빈 0.605em — 10/26 다시 잼) — 둘째 줄과 첫머리가 맞게(10/24) */
 .pbook .t small{text-indent:0}
 .pbook .t small{display:block;margin-top:8px;font:300 11px/1.6 var(--sans);color:var(--muted)}
@@ -681,9 +680,6 @@ html[data-motion="reduce"] .pv.hop :is(.pvw,.pvi,.pvf){animation:none}
 .top .sq svg{width:16px;height:16px}
 /* 11/18 넓은 창 검색 빈 칸(동원 버튼 "A 빈 칸(1280부터) (권장)" — NN/g: 넓은 창은 돋보기만 말고 보이는 글 칸 · 시안 기준/브랜드 시안/UX여섯째시안_v1/⑯) — 누르면 지금처럼 찾기 창 · 1024~1279는 자리가 빠듯해 돋보기만 */
 .top .sq .sqt{display:none;font:400 12.5px/1 var(--sans);letter-spacing:.04em}
-@media (min-width:1280px) and (hover:hover),(min-width:1280px) and (pointer:fine){.js .top .sq{justify-content:flex-start;gap:8px;width:160px;height:32px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:var(--btn-r);background:var(--bg)}.js .top .sq .sqt{display:inline}header.top .lsw-top{margin-right:-2px}}  /* 칸일 때는 ▾ → 칸 테두리를 칸 → 연락하기(16)와 같게 */
-@media (min-width:1280px) and (hover:hover),(min-width:1280px) and (pointer:fine){.js .top .act a.cta{height:32px;margin:0;padding-top:0;padding-bottom:0}}  /* 11/19 동원 버튼 "A 둘 다 32 (권장)"(시안 헤더높이시안_v1) — 검색 칸(32)과 연락하기(28.5)의 위 · 아래 선이 1.75px씩 어긋나던 것 · 검색이 칸으로 보이는 폭에서만 · 글자 자리는 그대로 */
-@media (min-width:1280px) and (hover:hover){.js .top .sq:hover{border-color:var(--ink);color:var(--ink)}}
 .js .top .sq{position:relative}
 html.sr-on{overflow:hidden}
 .srch{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}  /* 창 안 스크롤이 끝나도 쪽으로 넘기지 않음 · 쪽은 main.js가 묶음(11/16 아이폰) */
@@ -879,7 +875,7 @@ html.sr-on{overflow:hidden}
    메뉴 이름 · 돋보기에 같게, 글자 뒤 ::after라 자리가 밀리지 않음 · 모서리는 단추와 같은 2px · 손가락 기기는 그대로(올림이 없음) */
 .top nav a::after,.js .top .sq::after{content:"";position:absolute;z-index:-1;border-radius:var(--btn-r);background:transparent}
 .top nav a::after{inset:-2px -8px}.js .top .sq::after{inset:-2px -4px}
-@media (hover:hover){.js .top .sq:hover::after{background:var(--hv)}}  /* 11/22 동원 "gnb 마우스 오버시 회색상자 이제 없어도 될 거 같아" — GNB 메뉴 올림 회색 판 뺌(커서 먹고리 · 먹색 글자로 충분) · 찾기 칸은 그대로 */
+@media (max-width:767px) and (hover:hover){.js .top .sq:hover::after{background:var(--hv)}}  /* 11/22 동원 "gnb 마우스 오버시 회색상자 이제 없어도 될 거 같아" — GNB 메뉴 올림 회색 판 뺌(커서 먹고리 · 먹색 글자로 충분) · 찾기 칸은 그대로 */
 /* 헤더 표장 NAM DONGWON은 올려도 반응 없음 — '모든 단추는 반응'의 예외(11/6 동원 "밑줄 없어도 될 거 같아" → 시안 헤더이름호버시안_v1 버튼 "반응 모두 빼기") */
 /* 마우스 올림 빈 곳 채우기(11/6 동원 "이거 웹사이트도 똑같아" — 전수 점검 기준/브랜드 시안/site_hover_audit_v1.py 119개 중 35개 반응 없음 → 예시 사이트마우스올림시안_v1 'A 사이트 결 (권장)'):
    글 링크는 밑줄 · 밑줄 단추(.buy · .go)는 한 단 옅게 · 선 단추는 옅은 바탕 · 먹 단추(시집 보기)는 한 단 옅게(#3a3a3a) · 이미 정한 올림(연락하기 · 남기기 · 사진 칸 ↗)은 그대로 · 0.12초 · 마우스 기기에서만 */
@@ -887,12 +883,11 @@ html.sr-on{overflow:hidden}
   :is(.mail .ml,main a:not([class]):not(.nxp a),.pvf small a,.pvl,.ctl label):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}  /* 다음 쪽 카드(.nxp)는 밑줄 없이 옅은 바탕만(11/6 동원 '카드 같은 것들은 글자가 밑줄까지는 필요 없을 거 같아') */
   :is(.buy,.go):hover{color:var(--muted);border-color:var(--muted)}
   :is(.cp,.colo .thm button,.rc-d):hover{background:var(--hv);border-radius:var(--btn-r)}
-  .tk-btn:hover{background:color-mix(in srgb,var(--ink) 80%,var(--bg))}  /* 먹 단추 한 단 옅게 — 밝게는 #3a3a3a 꼴 · 어둡게는 밝은 단추가 한 단 어둡게(11/6 전체 점검: #3a3a3a 그대로면 어둡게에서 글자가 묻혔음 · 대비 1.6) */
   .btoc summary:hover{color:var(--ink)}
   :is(#home dd .go,.pbook .plab .go):hover{border-bottom-color:var(--muted)}  /* 더 센 선택자의 밑줄도 함께 옅게 */
   .ask-off a.buy:hover{background:color-mix(in srgb,var(--ink) 80%,var(--bg))}  /* 차례 부 줄(접힘) — 옅은 글이 먹으로(점검에서 반응 없음) */
   :is(main a:not([class]):not(.nxp a),.pvf small a,#poem a:not([class]),#guestbook a:not([class]):not(.nxp a)):hover{color:var(--muted)}  /* 이미 밑줄이 있는 글 링크(「탁본」 속 · 처리방침)는 한 단 옅게 */
-  :is(.buy,.go,.cp,.colo .thm button,.tk-btn,.ctl label){transition:color .2s ease,background-color .2s ease,border-color .2s ease,text-decoration-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
+  :is(.buy,.go,.cp,.colo .thm button,.ctl label){transition:color .2s ease,background-color .2s ease,border-color .2s ease,text-decoration-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
 }
 .send:not(:disabled):active{background:var(--ink);color:var(--bg)}  /* 누르는 동안 먹으로(10/24 ⑨ A) */
 .msg{min-height:1.4em;font:300 12.5px/1.5 var(--sans);color:var(--muted)}
@@ -1639,56 +1634,95 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 @media (prefers-reduced-motion:no-preference){.ask-off a.buy{transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease,border-color .2s ease}.ask-off a.buy::after{display:none}  /* 먹 단추 아래에 밑줄 단추용 먹 줄이 붙던 것 뺌(11/6 전체 점검) */.ask-off a.buy.pull{transition:transform .18s ease-out}}
 /* ⑩ 쪽 사이 원형 전환(11/1)은 11/19 뺌 — 동원 버튼 "A 원 빼기"(먹 화면이 다음 쪽이 올 때까지 남던 것) · 쪽 사이는 @view-transition 0.25초 겹쳐 바뀜만 */
 
-/* 소개 첫 화면(11/1 동원 "내 웹사이트 랜딩 페이지 … TOKA 이런 느낌이면 좋겠다" → 버튼 "A 뒷모습 (권장)" — 시안 기준/브랜드 시안/첫화면_TOKA시안_v1_휴대폰_지금·A·B.png):
-   띠 아래 한 화면을 꽉 채움 — 화면 폭의 큰 이름(본명조 700 · 옅은 --mark) 앞에 선 사람(흑백 그림 · 아래로 흐려짐) · 오른쪽 한 문장 · 왼쪽 첫 시집 + 각진 먹 단추 · 구석 서울 시각.
-   TOKA 미리보기 실측의 짜임(큰 이름 · 그 앞의 사람 · 양옆 작은 글 · 구석 시각)과 들어오는 차례만 옮기고 색은 흰 바탕 · 무채색. 그 아래로 소개 칸은 전과 같음 */
-.tk{position:relative;height:calc(100svh - var(--top));min-height:560px;overflow:hidden;color:var(--ink)}
-.tk-w{position:absolute;left:0;right:0;top:12px;margin:0;text-align:center;font:600 calc((100vw - 40px) * .2397)/.86 "NRDF","NRD",serif;letter-spacing:-.035em;color:var(--mark);white-space:nowrap}  /* 큰 이름 영어(11/1 밤 B nam dongwon) — Newsreader 600, 휴대폰은 두 줄(dongwon이 옆 여백 안 폭에 꽉 차는 크기 — 390px에서 84px) */
-.tk-w span{display:block}
-.tk-c .tm .d{display:inline-block;position:relative;overflow:hidden;vertical-align:top;white-space:pre}.tk-c .tm .d>span{display:inline-block;transition:transform .45s var(--e2)}.tk-c .tm .d>.in{position:absolute;left:0;top:0;transform:translateY(100%)}.tk-c .tm .d>.in.go{transform:none}.tk-c .tm .d>.out{transform:translateY(-100%)}  /* 2차 ⑦ 시계 숫자가 굴러 올라옴(11/4) */
-@media (min-width:600px){.tk-w{font-size:min(calc((100vw - 140px) * .1574),30svh)}.tk-w span{display:inline-block}}  /* 600px 위는 한 줄(1440px에서 205px) */
-.tk-f{display:contents}  /* 휴대폰 C4의 사진 틀 — 컴퓨터에선 없는 것처럼 */
-.tk-p{position:absolute;top:72px;left:-44px;width:auto;height:calc(100% - 286px);-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)}
-.tk-s{position:absolute;right:20px;top:calc(72px + (100% - 286px) * .42);width:max-content;margin:0}  /* v2(11/1 밤 'A CREATIVE STUDIO'): 오른쪽 큰 영어 두 줄 + 레퍼런스 문장 꼴 한 줄 — TOKA 'CREATIVE STUDIO' · 문단 */
-.tk-s .s{margin:0;font:300 26px/1 "NRDF","NRD",serif;letter-spacing:0}.tk-s .s span{display:block}
-.tk-s .ab{max-width:156px;margin:12px 0 0;font:300 11px/1.5 var(--sans);color:var(--muted)}.tk-s .ab b{font-weight:600;color:var(--ink)}  /* 도시는 굵게(레퍼런스 'Jakarta, Indonesia'처럼) */
-.tk-l{position:absolute;left:20px;bottom:72px;display:grid;justify-items:stretch;max-width:calc(100% - 40px)}  /* 단추가 제목 폭만큼(TOKA 'GET STARTED'가 글 묶음 폭) */
-.tk-l .k{margin:0 0 12px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
-.tk-l .tt{margin:0;font:400 18px/1.3 var(--serif)}  /* 제목 두 줄(ui.json tk_title — 11/1 밤 '가득 차 있다』를 것들로 옆으로') */
-.tk-btn{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;margin-top:16px;padding:16px 20px;border-radius:var(--btn-r);background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);white-space:nowrap}  /* 긴 막대 — 글 왼쪽 · 화살표 ↗ 오른쪽 끝 */
-.tk-c{position:absolute;right:20px;bottom:22px;margin:0;text-align:right;font:600 12.5px/1.3 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}  /* 시계 영어 두 줄(11/1 밤 '영어로 … AM PM') — TOKA '8:07 AM / JAKARTA, ID' */
-.tk-c .tm{display:block}.tk-c .ct{display:block;margin-top:2px;font:600 11px/1.3 var(--sans);letter-spacing:.04em}
-@media (min-width:768px) and (max-width:899px) and (orientation:landscape){.tk-p{left:50%;transform:translateX(-50%)}}  /* 휴대폰 가로 — 휴대폰 세로용 left:-44px가 남아 몸이 왼쪽 밖으로 잘리던 것(12/26) */
-@media (max-width:899px) and (max-height:700px){.tk-s .ab{display:none}.tk-l{bottom:64px}.tk-l .tt{font-size:16px}.tk-btn{margin-top:12px}}  /* 키 낮은 휴대폰(320×640 · 375×667)은 오른쪽 작은 한 줄을 빼고 제목을 줄여 왼쪽 묶음과 닿지 않게 */
-:root[data-theme="dark"] .tk-p{filter:brightness(1.7)}  /* 어두운 바탕에서 어두운 옷이 묻히지 않게 */
-@media (prefers-color-scheme:dark){:root[data-theme="system"] .tk-p{filter:brightness(1.7)}}
-@media (min-width:900px){
-  .tk{min-height:640px}
-  .tk-w{top:calc(26% + 130px - .86em)}  /* 한 줄이 낮아 이름을 내려 머리(26%)가 글자 아래쪽을 가리게 */
-  .tk-p{top:26%;left:50%;height:90%;transform:translateX(-50%)}  /* 사람은 가운데(v2 — 오른쪽 큰 글이 영어 두 줄로 좁아져 왼쪽 제목과 같은 틈으로, 폭마다 잰 틈 30px 넘게) */
-  .tk-s{left:auto;right:64px;top:47%}  /* TOKA 오른쪽 큰 글(88px 두 줄 · 높이 47%) */
-  .tk-s .s{font-size:min(80px,5.6vw)}.tk-s .ab{max-width:min(380px,26vw);margin-top:22px;font-size:15px}  /* 작은 한 줄 폭이 큰 글보다 넓으면 묶음이 왼쪽으로 늘어 얼굴에 얹힘(1024px 실측) — 큰 글 폭 안으로 */
-  .tk-l{left:64px;bottom:auto;top:47%}
-  .tk-l .k{font-size:12.5px}
-  .tk-l .tt{font-size:min(30px,2.1vw);line-height:1.2}  /* TOKA 왼쪽 큰 글 — 제목 두 줄 */
-  .tk-btn{margin-top:22px;font-size:15px}
-  .tk-c{right:64px;bottom:36px;font-size:20px}.tk-c .ct{font-size:12.5px}  /* TOKA 시각 20px · 도시 12px */
-}
-  /* 좁은 컴퓨터 · 태블릿 가로는 단추를 제목 아래로 — 한 줄이면 사람 옷 위에 얹힘(1024px 실측) */
-@media (min-width:900px) and (max-width:1199px){.tk-p{height:80%}.tk-l .tt{font-size:min(30px,1.8vw)}}
-@media (min-width:1200px) and (max-width:1499px){.tk-p{transform:translateX(-46%)}}  /* 1280 · 1440은 왼쪽 틈(12 · 25px)이 좁고 오른쪽(107 · 131px)이 넉넉해 사람을 조금 오른쪽으로 — 폭마다 잰 틈 */  /* 좁은 컴퓨터 · 태블릿 가로는 사람을 조금 작게 — 왼쪽 제목 끝 · 오른쪽 큰 글이 머리 · 얼굴에 얹히지 않게(1024px 실측) */
-/* 들어오는 차례(TOKA 미리보기 실측 — 글자 0–0.35초 → 사람 0.35–0.65초 → 글줄 0.9–1.8초 → 단추 2초쯤): main.js가 글꼴을 받은 뒤 .go. 자바스크립트가 없으면 처음부터 다 섬 */
+/* 소개 첫 화면 '한 권'(12/28 동원 — 시안 기준/브랜드 시안/첫화면_시안_2026-12-28/3번 "정확히 저대로" · 아래 경계 또렷하게): 창 전체 높이(맨 위 띠가 위에 얹힘) ·
+   회색 네 단 바탕(벽 → 바닥) · 표지 + 책등 입체 책 · 그림자 세 겹(긴 그늘 · 바닥 번짐 · 밑선) · 왼쪽 아래 CREATIVE STUDIO + 소개 · 오른쪽 아래 '시집 · 2026 · 시집 보기 ↗'.
+   --k = 시안 1px(책 · 그림자만 창에 맞춰 커지고 글 · 띠는 그대로 — 768px부터 1440×900 배치 · 그 아래는 402×874 배치) · 좌표는 시안 값 --x · --y · --w · --h */
+@font-face{font-family:"NDC";src:url("fonts/ndw-bodoni-cap.woff2") format("woff2");font-weight:400;font-display:swap}
+.cvh{--cvh-ink:#111;--cvh-sub:#333;--cvh-ln:#bdbdba;--cvh-bg1:#f4f4f3;--cvh-bg2:#fafaf9;--cvh-bg3:#f1f1f0;--cvh-bg4:#e9e9e7;--cvh-s1a:rgba(0,0,0,.34);--cvh-s1b:rgba(0,0,0,.11);--cvh-s2a:rgba(0,0,0,.24);--cvh-s2b:rgba(0,0,0,.07);--cvh-s3:rgba(0,0,0,.55);--cvh-ph:#f6f6f4;--cvh-dim:1;
+  position:relative;container-type:size;height:100vh;height:100svh;min-height:400px;margin-top:calc(-1 * var(--top));overflow:hidden;color:var(--cvh-ink);line-height:1.5;background:linear-gradient(180deg,var(--cvh-bg1) 0,var(--cvh-bg2) 46%,var(--cvh-bg3) 69%,var(--cvh-bg4) 100%)}
+:root[data-theme="dark"] .cvh{--cvh-ink:var(--ink);--cvh-sub:#cbcac5;--cvh-ln:var(--line);--cvh-bg1:#171717;--cvh-bg2:#1d1d1c;--cvh-bg3:#141414;--cvh-bg4:#0d0d0d;--cvh-s1a:rgba(0,0,0,.8);--cvh-s1b:rgba(0,0,0,.4);--cvh-s2a:rgba(0,0,0,.65);--cvh-s2b:rgba(0,0,0,.28);--cvh-s3:rgba(0,0,0,.85);--cvh-ph:#262626;--cvh-dim:.86}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .cvh{--cvh-ink:var(--ink);--cvh-sub:#cbcac5;--cvh-ln:var(--line);--cvh-bg1:#171717;--cvh-bg2:#1d1d1c;--cvh-bg3:#141414;--cvh-bg4:#0d0d0d;--cvh-s1a:rgba(0,0,0,.8);--cvh-s1b:rgba(0,0,0,.4);--cvh-s2a:rgba(0,0,0,.65);--cvh-s2b:rgba(0,0,0,.28);--cvh-s3:rgba(0,0,0,.85);--cvh-ph:#262626;--cvh-dim:.86}}
+html:has(.lsug) .cvh{margin-top:0;height:calc(100svh - var(--top) - var(--lsug,0px))}  /* 언어 안내 띠(처음 온 외국어 손님)가 있으면 그 아래 남은 화면 */
+.cvh-st{position:absolute;inset:0;--k:min(calc(100cqw / 1440),calc(100cqh / 900))}
+.cvh-st>*{position:absolute;left:calc(50cqw + (var(--x) - 720) * var(--k));top:calc(50cqh + (var(--y) - 450) * var(--k));width:calc(var(--w) * var(--k));height:calc(var(--h) * var(--k))}
+.cvh-s2{--x:850;--y:546;--w:420;--h:200;transform:skewX(-58deg) scaleY(.42);transform-origin:0 100%;background:linear-gradient(90deg,var(--cvh-s2a),var(--cvh-s2b) 45%,transparent 88%);filter:blur(calc(24 * var(--k)))}
+.cvh-s1{--x:470;--y:722;--w:500;--h:74;transform:rotate(-4deg);background:radial-gradient(closest-side,var(--cvh-s1a),var(--cvh-s1b) 55%,transparent);filter:blur(calc(12 * var(--k)))}
+.cvh-s3{--x:549;--y:756;--w:356;--h:8;transform:rotate(-5.2deg);border-radius:50%;background:var(--cvh-s3);filter:blur(calc(3 * var(--k)))}
+.cvh-box{--x:516;--y:150;--w:408;--h:604;--t:42;perspective:calc(2400 * var(--k));perspective-origin:50% 38%}
+.cvh-bk{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry,29deg))}  /* 마우스 따라 29 ± 8도(main.js --ry) */
+.cvh-bk>div{position:absolute;backface-visibility:hidden}
+.cvh-bk img{display:block;width:100%;height:100%;filter:brightness(var(--cvh-dim))}
+.cvh-bk>div::after{content:"";position:absolute;inset:0}
+.cvh-cv{inset:0;background:var(--cvh-ph);transform:translateZ(calc(var(--t) * var(--k) / 2))}
+.cvh-bk>.cvh-cv::after{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.13);background:linear-gradient(90deg,rgba(0,0,0,.16) 0,rgba(0,0,0,.03) 1.4%,rgba(255,255,255,.2) 2.1%,rgba(0,0,0,.075) 3.1%,rgba(0,0,0,.012) 5.2%,rgba(0,0,0,0) 40%,rgba(0,0,0,.055) 100%)}
+.cvh-sp{top:0;bottom:0;left:calc(var(--t) * var(--k) / -2);width:calc(var(--t) * var(--k));background:var(--cvh-ph);transform:rotateY(-90deg)}
+.cvh-bk>.cvh-sp::after{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.13) 60%,rgba(0,0,0,.2))}
+.cvh-tx{position:absolute;left:40px;bottom:44px;width:270px}
+.cvh-cap{margin:0 0 12px;font:400 calc(12px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif;letter-spacing:.17em;font-variant-numeric:lining-nums}
+.cvh-ab{font:400 calc(14.5px * var(--fs,1))/1.8 var(--sans);color:var(--cvh-sub)}
+.cvh-ft{position:absolute;right:40px;bottom:44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;min-width:270px;max-width:calc(100% - 80px);padding-top:14px;border-top:1px solid var(--cvh-ln);font:400 calc(14.5px * var(--fs,1))/1.5 var(--sans)}
+.cvh-go{position:relative;display:inline-block;padding-bottom:5px;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;white-space:nowrap}
+.cvh-go::before{content:"";position:absolute;inset:-12px -8px}  /* 누르는 자리 44px */
+.cvh-go i{margin-left:9px;font-style:normal;font-family:"ARW",var(--sans)}
+@media (hover:hover){.cvh-go:hover{opacity:.55}}
+.cvh-go:active{opacity:.4}
 @media (prefers-reduced-motion:no-preference){
-  .js .tk:not(.go) :is(.tk-w span,.tk-s,.tk-l,.tk-c){opacity:0}.js .tk:not(.pgo) .tk-p{opacity:0}
-  .tk.go .tk-w span{animation:tkUp .5s var(--ease) both}.tk.go .tk-w span:nth-child(2){animation-delay:.08s}.tk.go .tk-w span:nth-child(3){animation-delay:.16s}
-  .tk.pgo .tk-p{animation:tkInP .35s ease both}  /* 사람은 이름 글꼴을 기다리지 않음(11/14 동원 'A 사람 먼저' — 시안 첫화면사진먼저시안_v1 · 느린 휴대폰 망 LCP 2.9초) — main.js가 사진이 오면 .pgo */
-  .tk.go .tk-c{animation:tkIn .3s ease .6s both}
-  .tk.go .tk-s{animation:tkSweep .9s var(--ease) .9s both}
-  .tk.go .tk-l{animation:tkIn .4s ease 1.6s both}.tk.go .tk-btn{animation:tkIn .3s ease 1.85s both}
+  .cvh-bk{transition:transform .9s var(--ease)}
+  .cvh-go{transition:opacity .25s}
+  .js .cvh-bk img{opacity:0;transition:opacity .35s ease}.js .cvh-bk img.on{opacity:1}
+  .cvh{transition:height .25s ease,margin-top .25s ease}
 }
-@keyframes tkUp{from{transform:translateY(55%);opacity:0}}
-@keyframes tkIn{from{opacity:0}}@keyframes tkInP{from{opacity:.02}}  /* 사진은 0이 아닌 .02에서 — 크롬은 투명도 0으로 그린 것을 '보임'으로 치지 않아, 0에서 서서히면 LCP를 다음 그리기(약 1초 뒤)로 잡음(11/14 실측 3.26 → 끈 채 2.29초) */
-@keyframes tkSweep{from{clip-path:inset(0 0 100% 0);transform:translateY(12px)}to{clip-path:inset(0)}}
+:root[data-motion="reduce"] :is(.cvh,.cvh-bk,.cvh-bk img,.cvh-go){transition:none!important}
+@media (min-width:768px) and (max-height:500px){.cvh-ft{max-width:270px}}  /* 눕힌 휴대폰 — 긴 말(러시아어)은 두 줄로 접어 책 옆 */
+@media (max-width:767px){
+  .cvh{display:flex;flex-direction:column;min-height:520px}
+  .cvh-tx{position:static;width:auto;min-height:calc(248 * min(100vw / 402,100svh / 874) + (100svh - 874 * min(100vw / 402,100svh / 874)) / 2);padding:102px var(--mpad-r,24px) 16px var(--mpad-l,24px)}
+  .cvh-cap{margin-bottom:9px;font-size:calc(11px * var(--fs,1))}
+  .cvh-ab{max-width:236px;font-size:calc(14px * var(--fs,1));line-height:1.75}
+  .cvh-st{position:relative;inset:auto;flex:1 1 0;min-height:0;container-type:size;--k:min(min(calc(100cqw / 402),calc(100svh / 874)),calc(100cqh / 372))}
+  .cvh-st>*{left:calc(50cqw + (var(--x) - 201) * var(--k));top:calc((var(--y) - 248) * var(--k))}
+  .cvh-s2{--x:262;--y:462;--w:190;--h:130;transform:skewX(-55deg) scaleY(.4)}
+  .cvh-s1{--x:66;--y:564;--w:280;--h:48;transform:none}
+  .cvh-s3{--x:105;--y:583;--w:200;--h:6;transform:rotate(-4deg)}
+  .cvh-box{--x:88;--y:248;--w:228;--h:337;--t:25;perspective:calc(1500 * var(--k))}
+  .cvh-ft{position:static;flex:none;min-width:0;max-width:none;margin:0 var(--mpad-r,24px) 52px var(--mpad-l,24px);font-size:calc(14px * var(--fs,1))}
+}
+
+/* 12/28 맨 위 띠(768px부터 · 모든 페이지) — 첫 화면 시안 3번의 띠: 좌우 40 · 표장 19px · 메뉴 14px 보통 굵기 · 간격 34 · 오른쪽 'KOR · 검색 · 연락하기' 글자만(상자 · 그림 · 화살표 없음) */
+@media (min-width:768px){
+  html:root header.top{padding:0 40px;column-gap:16px}
+  html:root header.top .logo{font-size:19px;line-height:24px;letter-spacing:.055em;color:var(--ink)}
+  html:root header.top nav{flex-wrap:nowrap;gap:clamp(12px,calc(5vw - 38px),34px);font:400 14px/1 var(--sans);letter-spacing:0;color:var(--ink);white-space:nowrap}
+  html:root header.top .act{gap:clamp(16px,calc(5vw - 38px),24px);margin-left:0}
+  html:root header.top .mb{font:400 14px/1 var(--sans);letter-spacing:0;color:var(--ink)}
+  html:root header.top .lsw-top{margin:0}
+  html:root header.top .lsw-top summary{gap:0;padding:6px 0;font:400 14px/1 var(--sans);letter-spacing:0;color:var(--ink)}
+  html:root header.top .lsw-top .cr{display:none}
+  html:root header.top .sq{width:auto;height:auto;margin:0;padding:6px 0;border:0;background:none;color:var(--ink)}
+  html:root header.top .sq svg{display:none}
+  html:root header.top .sq .sqt{display:inline;font:400 14px/1 var(--sans);letter-spacing:0}
+  html:root header.top .act a.cta{height:auto;min-height:0;margin:0;padding:6px 0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:400 14px/1 var(--sans);letter-spacing:0}
+  html:root header.top .act a.cta.on{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px}  /* 연락 페이지의 지금 표시(먹 상자가 없어져 밑줄로) */
+}
+@media (min-width:768px) and (hover:hover){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta):hover{opacity:.55}}
+@media (min-width:768px){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta):active{opacity:.4}}
+@media (min-width:768px) and (prefers-reduced-motion:no-preference){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta){transition:opacity .25s,transform .12s cubic-bezier(.2,0,0,1)}}
+/* 첫 페이지: 첫 화면 위에서는 띠가 투명(회색 바탕이 비침) → 내려가면 흰 바탕 + 가는 선(.35s) · 첫 화면에 있는 동안은 지금 페이지 점 · 밑줄을 숨김(main.js가 .past) */
+html.js body.lp .top{transition:transform .25s var(--e2),box-shadow .35s,background-color .35s}
+html.js body.lp .top.sc{background:color-mix(in srgb,var(--bg) 95%,transparent)}
+html.js body.lp .top:not(.sc){background:transparent;box-shadow:0 1px 0 transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.js:has(.mm.vis) body.lp .top,html.js.mnu-on body.lp .top{background:var(--bg)}  /* 메뉴 판 · 메뉴 창이 열리면 띠도 흰 바탕 */
+html.js body.lp .top:not(.past) nav :is(.ul,.dt){opacity:0}
+:root[data-motion="reduce"] body.lp .top{transition:none!important}
+@media (prefers-reduced-motion:reduce){html.js body.lp .top{transition:none}}
+/* 휴대폰: 시안 3번의 글자 크기(표장 17px · '메뉴' 14px 보통 굵기) — 띠 높이 · 자리는 그대로(검색 · 연락하기가 있어 표장은 폭에 맞춰 줄어듦 · 가장 좁은 폰에서도 겹치지 않는 값) */
+@media (max-width:767px){
+  html:root header.top .logo{font-size:clamp(9px,calc(8.3vw - 16px),17px);letter-spacing:.055em}
+  html:root:lang(ja) header.top .logo{font-size:clamp(9px,calc(8.3vw - 19px),17px)}
+  html:root header.top .mb{font-weight:400;font-size:var(--m-14)}
+}
+@media (max-width:319px){html:root header.top .logo{letter-spacing:.04em}}  /* 접는 폰 겉 화면(280) 러시아어가 2px 넘치던 것 */
+
 /* 맨 위로(11/1 밤 동원 "고야드 홈페이지 처럼 … 스크롤 내리면, 오른쪽에 저거 올라가는 버튼 나와서 누르면 바로 맨 위로"): 고야드 실측(goyard.com/kr_ko · 1440 · 390) —
    22px 동그라미 · 1px 테두리 · 8×6 꺾쇠 · 컴퓨터 오른쪽 · 아래 75px / 휴대폰 40px · 300px까지 숨고 400px에서 보임 · 누르면 부드럽게 위로.
    색은 먹(금색 대신 — 원리만) · 자리는 단에 맞춰 컴퓨터 72 · 휴대폰 오른쪽 20(옆 여백) · 아래 36 · 360px에서 나타남(main.js) · 누르는 자리는 46px(::before) · 숨은 동안은 초점도 받지 않음(visibility) */
@@ -1819,7 +1853,6 @@ main.nf h1.h2{margin-top:0}
   .colo .mot input::before,.colo .mot input::after{forced-color-adjust:none}
   .colo .mot input::before{border-color:CanvasText}.colo .mot input::after{background:CanvasText}
   .colo .mot input:checked::before{border-color:Highlight;background:Highlight}.colo .mot input:checked::after{background:Canvas}
-  .tk-w{opacity:.22}  /* GrayText는 윈도 고대비(검정)에서 초록이라 더 튐 — 시스템 글 색 그대로 투명도만 낮춤 */
 }
 .gbf .msg.cut{color:var(--ink)}  /* 붙여 넣은 글이 잘렸다는 알림은 먹으로(11/6 ⑫) */
 .vt .og .on{display:inline-block}  /* 원제 + 마침표는 들어가면 한 덩어리(11/6 — 'リリイ・ / シュシュ' · 마침표 홀로 갈렸음) · 줄보다 길면 그 안에서 갈림 */
@@ -2156,26 +2189,6 @@ main>#me.hub{display:block;padding:0 0 64px}
 /* 12/16 모바일 반응형 통합 시안 — 홈 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
 @media (max-width:767px){
 
-  /* ── 1. 첫 화면(.tk) — 12/27 C4 '도판 한 장'(동원 "C4 좋다" — 시안 휴대폰 홈 C1–C5) ─────
-     머리 줄(CREATIVE STUDIO ↔ SEOUL, KOREA) · 1px 틀 안 사진 · 이름 한 줄 · 선 아래 시각 ↔ 소개. 한 번 밀면 바로 소개(About Me) — 시안의 둘째 장(시집)은 같은 날 뺌(동원 "별로인 거 같아") · 휴대폰에선 시집 안내를 감춤(메뉴에 있음)
-     낮은 화면에선 틀만 줄어듦(svh) · 긴 언어는 글이 늘고 틀이 줄어 겹치지 않음 */
-  .tk{--p1:calc(100svh - var(--top) - var(--lsug,0px));display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto minmax(160px,1fr) auto auto;
-      align-content:start;height:auto;min-height:var(--p1);padding:0 22px}
-  .tk-l{display:none}
-  .tk-s,.tk-c{display:contents}
-  .tk-s .s,.tk-c .ct{grid-row:1;grid-column:1/-1;align-self:start;position:static;margin:0;padding-top:16px;font:600 11px/1.3 var(--sans);letter-spacing:.04em;color:var(--ink);white-space:nowrap}
-  .tk-s .s{justify-self:start}
-  .tk-c .ct{justify-self:end;display:block}
-  .tk-s .s span{display:inline}.tk-s .s span+span{margin-left:.28em}
-  .tk-f{display:block;grid-row:2;grid-column:1/-1;position:relative;overflow:hidden;margin-top:12px;border:1px solid var(--ink)}
-  .tk-p{position:absolute;top:0;left:50%;width:min(113.5%,540px);transform:translateX(-51.5%);max-width:none;height:auto;margin:36px 0 0;-webkit-mask-image:none;mask-image:none}  /* 시안 값: 402에서 폭 404 · 왼쪽 -30 · 위 36 — 폭에 비례 */
-  .tk-w{grid-row:3;grid-column:1/-1;position:static;inset:auto;margin:30px 0 30px -2px;text-align:left;font-size:min(calc((100vw - 44px) * .162),72px);line-height:1;color:var(--ink);opacity:1}
-  .tk-w span{display:inline-block;position:static}
-  .tk-c .tm{grid-row:4;grid-column:1;display:block;padding:12px 0 30px;border-top:1px solid var(--rule);font:600 12.5px/1.6 var(--sans);text-align:left}
-  .tk-s .ab{grid-row:4;grid-column:2;display:block;position:static;max-width:none;min-height:92px;margin:0;padding:12px 0 30px;border-top:1px solid var(--rule);font:400 var(--m-14)/1.6 var(--sans);color:var(--muted);word-break:keep-all}
-  .tk-s .ab b{font-weight:400;color:inherit}
-  @media (max-height:500px){.tk{grid-template-rows:auto 300px auto auto;min-height:0}.tk-p{width:340px;margin-top:22px}}  /* 눕힌 휴대폰(667×375) — 화면에 맞추면 틀이 납작해짐: 틀 높이를 정해 두고 내려 봄(칸 맞춤도 꺼지는 높이) */
-
   /* ── 2. 소개(.hi) — 속표지 · 휴대폰도 한 화면을 혼자 씀(12/26) ──────────── */
   .hub .hi{padding:48px var(--mpad)}
   .hub .hi .label{font-size:var(--m-16)}
@@ -2190,13 +2203,6 @@ main>#me.hub{display:block;padding:0 0 64px}
   .hub .yt p,.hub .yt .yt-y{font-size:var(--m-16);line-height:1.6}
 
 }
-/* 첫 화면 등장(휴대폰 C4) — .tk-s · .tk-c를 display:contents로 풀어 상자가 없어졌으니 글마다 부드러운 등장을 따로 줌(동작 줄이기면 바로 보임) · 사진(.tk-p) · 이름은 컴퓨터와 같은 것 */
-@media (max-width:767px) and (prefers-reduced-motion:no-preference){
-  :root.js:not([data-motion="reduce"]) .tk:not(.go) :is(.tk-s,.tk-c)>*{opacity:0}
-  :root.js:not([data-motion="reduce"]) .tk.go :is(.tk-s .s,.tk-c .ct){animation:tkIn .4s ease .3s both}
-  :root.js:not([data-motion="reduce"]) .tk.go :is(.tk-s .ab,.tk-c .tm){animation:tkIn .5s ease .6s both}
-}
-
 /* ── 12/8 방명록 E 한 장씩(동원 '방명록 E로 하자' — 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩 · 레퍼런스 Lines · Readwise Daily Review · Cosmos):
    실린 글 0편이면 가운데 한 줄 + 알약 칸 · 실린 글은 한 편씩 종이 한 장(넘김 ← → · 키보드 · 밀기 · n / N · 칸 선 · 종이 더미 · 귀 접힘 · 낱말마다 올라오는 글) ·
    마지막 장 뒤 먹 끝 화면 + 알약. 상태는 section.gx[data-mode=empty|read|end](main.js) · 1편이면 data-one(화살표 · 더미 · n / N 숨김) · 이름은 모두 gx-(탁본 .sheet · 문의 .ask와 겹치지 않게) */

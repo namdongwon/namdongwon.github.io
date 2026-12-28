@@ -30,7 +30,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 CONTENT = HERE / "content"
-ME_IMG = CONTENT / "img/me_back.png"  # 소개 첫 화면의 사람(11/1 TOKA식 A) — 동원 사진에서 사람만 남긴 흑백(뒤 작품은 지워짐). 없으면 첫 화면은 이름 · 글만
+ME_IMG = CONTENT / "img/me_back.png"  # 사진 창 · 찾기의 작은 얼굴(me.webp) — 사람만 남긴 흑백(11/1). 12/28까지는 소개 첫 화면의 사람 사진이기도 했음
+# 소개 첫 화면 '한 권'(12/28 시안 3번)의 작은 머리글(CREATIVE STUDIO — ui.json tk_big) 글꼴: Bodoni Moda 400 · 작은 크기 보정 12 고정, 영문 · 숫자 · 문장부호 + tk_big 글자만
+CAP_FONT = ("ndw-bodoni-cap.woff2", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 400, "opsz": 12})
 SRC = HERE / "src"
 DOCS = HERE / "docs"
 ASSETS = DOCS / "assets"
@@ -847,8 +849,7 @@ def stanzas_of(text):
 # 첫 그림이 그려지기 전에 html에 표시를 붙인다: js(움직임을 켬) · seen(다시 온 방문). 첫 방문 문 장면은 12/28에 코드째 지움(12/19엔 휴대폰만 껐었음) — 저장 열쇠 이름 door는 '시집 페이지를 열어 본 적'으로 남음
 PTR_ICONS = {"dot": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',  # 설정 '마우스' 두 그림(12/17)
              "system": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 18 13l-5.6.8 3.2 6-2.7 1.4-3.1-6L6 19z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'}
-HEAD_JS = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{var m=H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches,
-if(localStorage.getItem("door"))H.classList.add("seen");else localStorage.setItem("door","1")}catch(x){}__CIN__})();</script>"""
+HEAD_JS = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{if(localStorage.getItem("door"))H.classList.add("seen");else localStorage.setItem("door","1")}catch(x){}__CIN__})();</script>"""
 # 문이 없는 쪽(소개 · 인스타그램 · 유튜브 · 연락)의 머리 스크립트 — js · 고른 화면 · 다시 온 표시만. 문을 본 표시(door)는 시집 쪽에서만 남김(소개로 먼저 와도 시집 쪽 첫 방문에 문이 열리게)
 HEAD_JS_PLAIN = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{if(localStorage.getItem("door"))H.classList.add("seen")}catch(x){}__CIN__})();</script>"""
 # 쪽 사이 원형 전환(11/1 동원 버튼 '권하는 묶음으로 (권장)' — ⑩ '페이지 인트로'): 메뉴를 누른 쪽이 남긴 자리(sessionStorage cto: x · y · 때)가 5초 안이면
@@ -914,8 +915,8 @@ PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", 
 # · main.js를 못 받으면 .js · .intro를 빼서 글이 숨은 채로 남지 않게(전엔 <script onerror>) — main.js 태그 바로 뒤에 두어 오류 알림보다 먼저 붙음
 MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
 PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
-# · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
-TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
+# · 소개 첫 화면 책 그림이 오면(이미 와 있어도) img에 on — 빈 책 꼴(회색 면) 위로 0.35초에 스며듦 · Turbo로 갈아 끼운 화면은 main.js가 같은 일을 함
+CVH_JS = '<script data-turbo-eval="false">(function(b){[].forEach.call(b.querySelectorAll("img"),function(i){function g(){i.classList.add("on")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})})(document.currentScript.previousElementSibling)</script>'
 # 12/18 처리방침 점검 제안 2(동원 '2번만 진행' — 기준/처리방침 정리 제안 목록): 안 쓰는 곳은 허용하지 않음 — Clarity(*.clarity.ms · c.bing.com)는 analytics.clarity를 켠 때만,
 # 구글 폼(docs.google.com — connect · form-action)은 방명록 Worker가 없어 구글 폼으로 받는 쪽일 때만. main()이 켜짐을 CSP_CFG에 적음
 CSP_CFG = {"clarity": False, "cfwa": False}  # 12/19 cfwa(Cloudflare Web Analytics)도 켜진 때만 — 12/19 동원이 방문 수 측정을 GA4 하나로 줄여 site.json analytics.cloudflare를 비움
@@ -2603,25 +2604,22 @@ def render(site, poem, videos, photos, lang="ko"):
     # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
     # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
     # 소개 쪽은 소개만(10/31 동원 "애초에 랜딩페이지랑 각자 따로 놀게 하면 좋잖아, 굳이 저렇게 소개에서 링크를 깔 필요가 없잖아") — 쪽 사이 길은 맨 위 띠 메뉴가 맡음(갈래 넷 목록 뺌)
-    # 소개 첫 화면(11/1 동원 "내 웹사이트 랜딩 페이지 https://motionsites.ai/?prompt=toka-hero 이런 느낌이면 좋겠다" → 시안 기준/브랜드 시안/첫화면_TOKA시안_v1 → 버튼 "A 뒷모습 (권장)",
-    #   v2 11/1 밤 → 시안 기준/브랜드 시안/첫화면_TOKA_v2시안_A·B.png → 버튼 "A CREATIVE STUDIO (권장)"): 화면 폭의 큰 이름(nam dongwon — 세 판 같은 로고, 옅은 회색) 앞에 선 사람 ·
-    #   오른쪽 큰 영어 두 줄(레퍼런스 문구 'CREATIVE STUDIO' — ui.json tk_big)과 그 아래 레퍼런스 문장 꼴 한 줄(도시는 굵게 — tk_about) · 왼쪽 첫 시집 제목 두 줄과 제목 폭만큼 긴 '시집 소개 페이지 보러 가기 ↗' ·
-    #   구석 시계는 영어 두 줄(9:58 PM / SEOUL, KOREA — 동원 "시계는 그냥 차라리 영어로 … AM PM 쓰면", main.js가 서울 시각을 채움). 아래 소개 칸은 이 말을 되풀이하지 않음. 들어오는 차례는 style.css(.tk.go)
-    tk_title = "<br>".join(t("tk_title").split("|"))  # 제목 두 줄(줄은 |) · 영어는 기울임
-    tk_title = f"<i>{tk_title}</i>" if lat else tk_title
-    tk_big = "".join(f"<span>{w}</span>" for w in t("tk_big").split("|"))
-    tk_about = t("tk_about", city=f"<b>{t('tk_city')}</b>")
-    tk_pic = ""
-    if ME_IMG.exists():
-        with Image.open(ME_IMG) as im:
-            # 대체 글(11/2 동원 버튼 '짧은 설명 넣기 (권장)' — 전엔 빈칸이라 hiddentext 알림 · 화면 읽기에 아무 말 없음): ui.json me_alt 세 판
-            tk_pic = f'<img class="tk-p" src="{P}assets/img/me.webp" alt="{t("me_alt")}" width="{im.width}" height="{im.height}" decoding="async" fetchpriority="high">' + TK_PGO_JS  # 받는 대로 보이기 — main.js(느린 휴대폰에서 2초+)를 기다리지 않음(11/14 'A 사람 먼저')
-    # 12/27 휴대폰 C4 '도판 한 장'(동원 "C4 좋다" · 둘째 장은 같은 날 뺌) — 사진 틀(.tk-f): 컴퓨터에선 없는 것처럼(contents)
-    tk = (f'<div class="tk"><p class="tk-w" aria-hidden="true" lang="en">{" ".join(f"<span>{w}</span>" for w in t("tk_word").split())}</p><span class="tk-f">{tk_pic}</span>'
-          f'<div class="tk-s"><p class="s" lang="en">{tk_big}</p><p class="ab">{tk_about}</p></div>'
-          f'<div class="tk-l"><p class="k">{t("tk_kick")}</p><p class="tt">{tk_title}</p>'
-          f'<a class="tk-btn" href="~R~book/"><span>{t("tk_cta")}</span><span aria-hidden="true">↗</span></a></div>'
-          f'<p class="tk-c" aria-hidden="true" lang="en"><span class="tm"></span><span class="ct">{t("tk_clock")}</span></p></div>\n')
+    # 소개 첫 화면 '한 권'(12/28 동원 — 시안 기준/브랜드 시안/첫화면_시안_2026-12-28/3번 "정확히 저대로"): 창 전체 높이의 회색 네 단 바탕 · 표지 + 책등 입체 책 · 그림자 세 겹 ·
+    #   왼쪽 아래 CREATIVE STUDIO(ui.json tk_big) + 소개 글(tk_about) · 오른쪽 아래 tk_kick + tk_cta ↗(book/). 값은 시안 1px 단위(--k) · 768px부터 1440×900 배치, 아래는 402×874 배치(style.css .cvh).
+    #   전의 큰 이름 · 뒷모습 사진 · 시계 첫 화면(11/1 TOKA식 ~ 12/27)은 뺌 — 원고 값(tk_word · tk_title · tk_clock · me_alt)은 ui.json에 그대로
+    cvh_about = t("tk_about", city=t("tk_city"))
+    if lang == "ko":  # 시안 줄 나눔 — '…리뷰하고, / 시를 쓰는 …'
+        cvh_about = cvh_about.replace(", ", ",<br>", 1)
+    with Image.open(CONTENT / site["book"]["cover"]) as im:
+        cv_w, cv_h = im.width, im.height
+    with Image.open(CONTENT / site["book"]["spine"]) as im:
+        sp_w, sp_h = im.width, im.height
+    cover_alt = t("cover_alt", book=e(book["title"]))
+    hero = (f'<div class="cvh"><div class="cvh-tx"><p class="cvh-cap" lang="en">{" ".join(t("tk_big").split("|"))}</p><p class="cvh-ab">{cvh_about}</p></div>'
+            f'<div class="cvh-st"><i class="cvh-s2" aria-hidden="true"></i><i class="cvh-s1" aria-hidden="true"></i><i class="cvh-s3" aria-hidden="true"></i>'
+            f'<div class="cvh-box"><div class="cvh-bk"><div class="cvh-sp" aria-hidden="true"><img src="{P}assets/img/spine-full.jpg" width="{sp_w}" height="{sp_h}" alt="" decoding="async" draggable="false"></div>'
+            f'<div class="cvh-cv"><img src="{P}assets/img/cover-full.jpg" width="{cv_w}" height="{cv_h}" alt="{cover_alt}" fetchpriority="high" decoding="async" draggable="false"></div></div>{CVH_JS}</div></div>'
+            f'<div class="cvh-ft"><span>{t("tk_kick")}</span><a class="cvh-go" href="~R~book/">{t("tk_cta")}<i aria-hidden="true">↗</i></a></div></div>\n')
     # 아래 소개 칸의 약력은 첫 화면 왼쪽 책 제목과 겹치지 않게 제목을 뺌(11/1 밤) — '첫 시집 『…』로' → '첫 시집으로' · 第一詩集『…』で → 第一詩集で · 영어 ', *…*' 뺌. 검색 · 다른 곳의 약력은 그대로
     bio_me = (re.sub(r"\s*『[^』]*』로", "으로", S["bio"]) if lang == "ko" else re.sub(r"『[^』]*』", "", S["bio"]) if lang == "ja"
               else re.sub(r"\s*«[^»]*»", "", S["bio"]) if lang == "ru"  # 러시아어판(11/6) — '… сборником стихов «…».' → '… сборником стихов.'
@@ -2840,7 +2838,7 @@ def render(site, poem, videos, photos, lang="ko"):
         "poem": "",  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 칸을 내지 않음(글은 content/poem*.txt에 남음)
         "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
         # 소개 허브(11/23) — 약력 → 연혁 → 마지막 장 그림(12/26 — 갈래 다섯 줄은 뺌). '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
-        "me": f"""  {tk}  <section id="me" class="hub" aria-labelledby="me-t">
+        "me": f"""  {hero}  <section id="me" class="hub" aria-labelledby="me-t">
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
       <div class="years chron">{chron}</div>{fnb}<div class="now" hidden></div>
@@ -2955,6 +2953,8 @@ def render(site, poem, videos, photos, lang="ko"):
         bpg = k == "book"
         logo_pre = f'<link rel="preload" href="{P}assets/fonts/{LOGO_FONT[0]}" as="font" type="font/woff2" crossorigin>' + "\n"  # 표장 글꼴(2.5KB · 11/19 0시) — 시집 쪽 밖에서도 미리(f-string 안 백슬래시는 3.9에서 안 됨 — 밖에서 만듦)
 
+        cvh_pre = f'<link rel="preload" href="{P}assets/img/cover-full.jpg" as="image" fetchpriority="high">' + "\n" + f'<link rel="preload" href="{P}assets/fonts/{CAP_FONT[0]}" as="font" type="font/woff2" crossorigin>' + "\n"
+
         def link(pg):  # 같은 판의 쪽 주소 — 이 쪽에서 본 상대 주소
             return "./" if pg == k else R + (f"{pg}/" if pg else "") or "./"
 
@@ -2999,6 +2999,7 @@ def render(site, poem, videos, photos, lang="ko"):
             tab = stitle
         if not (card and k == "book"):
             otitle, odesc = stitle or otitle, sdesc or odesc
+        body_cls = "" if k else ' class="lp"'
         sidx = json.dumps([[*x[:3], go(x[3]), *x[4:]] for x in items], ensure_ascii=False).replace("</", "<\\/")
         body = "".join(sec[s] for s in PAGES[k])
         # 12/13 동원 "이 다음 페이지 이것도 빼도 될 거 같아" — 쪽 끝 다음 쪽 카드(11/3~)를 모든 쪽에서 뺌
@@ -3040,10 +3041,10 @@ def render(site, poem, videos, photos, lang="ko"):
 <meta name="apple-mobile-web-app-title" content="NAM DONGWON">
 {TURBO_HEAD if k in TURBO_PG else ""}{HEAD_JS if bpg else HEAD_JS_PLAIN}{PAGE_SHARE_JS}
 {SPEC_RULES}
-{preload if bpg else logo_pre}<link rel="stylesheet" href="{P}assets/style.css">
+{preload if bpg else logo_pre}{cvh_pre if not k else ""}<link rel="stylesheet" href="{P}assets/style.css">
 <script type="application/ld+json">{ld_js}</script>{crumb}{pg_ld}
 </head>
-<body>
+<body{body_cls}>
 <a class="skip" href="#main">{t("skip")}</a>
 <header class="top"><a class="logo" href="{link("")}">{e(S.get("logo") or S["name"])}</a><button type="button" class="mb" aria-expanded="false" aria-controls="mnu" data-open="{t("menu")}" data-close="{t("close")}">{t("menu")}</button>
   <nav aria-label="{t("nav_label")}">{nav}</nav><div class="act">{act}</div></header>
@@ -3338,7 +3339,7 @@ SCALE_ALLOW = {
     (".ff-nm", "letter-spacing"): "푸터 F 표장 NAMDONGWON.COM — 시안 실측 자간(휴대폰 .16em · 넓은 창 .2em · 12/8 동원 '일단 F로')",
     (".colo .mot input", "margin"): "스위치 누르는 자리 24px의 줄 높이 되돌림(11/3)", (".colo .mot input::before", "top"): "스위치 틀 자리", (".colo .mot input::after", "left"): "스위치 손잡이 자리", (".colo .mot input:checked::after", "left"): "스위치 손잡이 자리(켬)",
     (".ptr", "margin-left"): "26px 당겨서 새로 고침 표시 가운데(11/14)", (".skip", "left"): "화면 밖에 숨김", (".hp", "left"): "방명록 빈칸 함정 — 화면 밖",
-    (".top nav a::before", "inset"): "누르는 자리 44px", (".tk-w", "font"): "첫 화면 큰 영어 이름 — 두 줄 간격 .86(시안 그대로)", (".pbook .bk .sh", "bottom"): "책 그림자 자리",
+    (".top nav a::before", "inset"): "누르는 자리 44px", (".pbook .bk .sh", "bottom"): "책 그림자 자리",
     (".top nav .lang .fl", "line-height"): "국기 줄 높이 0", (".years sup.fr", "font"): "각주 위첨자 줄 높이 0",
     (".lsw .cr", "top"): "바닥글 언어 고르개 화살표를 대문자 가운데에 — 토스 실측 맞춤(11/17 동원 \"바로 글자 중간에\")", (".lsw .cr", "margin-left"): "화살표를 글자에 붙임 — 토스 실측(11/17 동원 \"좀 더 붙어있는 거 같지 않아?\")", (".top .lsw-top .cr", "top"): "맨 위 줄 언어 화살표를 글자 가운데(32)에 — 실측(11/18 동원 \"kor 자체가 지금 크기나 위치가 안 맞잖아\")",
     (".vplay .play", "margin"): "58px 동그라미 가운데", (".touch", "margin"): "58px 동그라미 가운데",
@@ -3385,8 +3386,6 @@ SCALE_EXACT = (
         (".rca-feat::before", "top", "32px"),  # 25px 번호 동그라미 아래에서 선 시작
         (".rca-fs .rca-phone", "padding", "5px"),  # 휴대폰 그림 테두리(안 화면 둥글기 30 - 5)
         (".ff-lks a::after,.ff-lks button::after", "bottom", "10px"),  # 44px 줄 안 밑줄 자리
-        (".tk-s .s", "margin", "-28px 0 0"),  # 인물 사진이 흐려지는 끝에 머리글을 걸침
-        (".tk-w", "line-height", ".86"),  # 첫 화면 큰 영어 이름 두 줄(시안 그대로)
         (".bk3-tt", "top", "24px"), (".bk3-tt", "top", "40px"),  # 책 팝업 제목을 닫기 단추 높이에
         (".colo .fsz button+button span", "top", "-1.2px"), (".colo .fsz button+button+button span", "top", "-2.4px"),  # 크기 다른 '가' 셋의 밑선(12/17 실측)
         (".gx-pw.op .gx-fine", "padding-bottom", "24px"), (".gx-pw.op .gx-fine", "margin-bottom", "-24px"),  # 남기기 단추 그림자가 잘리지 않게(12/16)
@@ -3398,6 +3397,17 @@ SCALE_EXACT = (
     ("동원이 고른 시안 값 — 벌린 자간이 그 꼴(12/26 속표지 · 연표 제목)", (
         (".hub .hi .label", "letter-spacing", ".5em"), (".hub .hi .h2", "letter-spacing", ".24em"), (".hub .hi .h2", "line-height", "1.34"),
         (".hub .hi-yrs", "letter-spacing", ".16em"), (".hub .yt-h", "letter-spacing", ".2em"),
+    )),
+    ("동원이 고른 시안 값 — 첫 화면 '한 권'(12/28 시안 3번 '정확히 저대로' · 맨 위 띠 비율까지: 좌우 40 · 글 14.5 · 14px)", (
+        (".cvh-tx", "left", "40px"), (".cvh-tx", "padding", "102px var(--mpad-r,24px) 16px var(--mpad-l,24px)"),
+        (".cvh-cap", "font", '400 calc(12px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif'), (".cvh-cap", "letter-spacing", ".17em"), (".cvh-cap", "margin-bottom", "9px"),
+        (".cvh-ab", "font", "400 calc(14.5px * var(--fs,1))/1.8 var(--sans)"), (".cvh-ab", "line-height", "1.75"),
+        (".cvh-ft", "right", "40px"), (".cvh-ft", "gap", "8px 24px"), (".cvh-ft", "padding-top", "14px"), (".cvh-ft", "font", "400 calc(14.5px * var(--fs,1))/1.5 var(--sans)"),
+        (".cvh-ft", "margin", "0 var(--mpad-r,24px) 52px var(--mpad-l,24px)"),
+        (".cvh-go", "padding-bottom", "5px"), (".cvh-go i", "margin-left", "9px"),
+        ("html:root header.top", "padding", "0 40px"), ("html:root header.top .logo", "letter-spacing", ".055em"),
+        ("html:root header.top .logo", "font-size", "clamp(9px,calc(8.3vw - 16px),17px)"),  # 휴대폰 표장 — 폭에 맞춰 17px까지
+        ("html:root:lang(ja) header.top .logo", "font-size", "clamp(9px,calc(8.3vw - 19px),17px)"),
     )),
 )
 
@@ -3628,7 +3638,7 @@ def main():
         else:
             raise SystemExit(f"글꼴을 찾지 못함: {name}")
     if "NR" in srcs:
-        subset_font(srcs["NR"], ASSETS / "fonts" / EN_FIRST, fte["serif"] + load("ui.json")["tk_word"]["ko"] + load("ui.json")["tk_big"]["ko"], False)  # 소개 첫 화면 큰 이름(11/1 밤 영어)도 작은 판에 — 첫 글자가 늦지 않게
+        subset_font(srcs["NR"], ASSETS / "fonts" / EN_FIRST, fte["serif"], False)
     elif EN_FIRST in keep:
         (ASSETS / "fonts" / EN_FIRST).write_bytes(keep[EN_FIRST])
     else:
@@ -3681,6 +3691,19 @@ def main():
         (ASSETS / "fonts" / LOGO_FONT[0]).write_bytes(keep[LOGO_FONT[0]])
     else:
         raise SystemExit(f"표장 작은 판을 만들 원본을 찾지 못함: {lsrc}")
+    csrc = PTD_DIR / CAP_FONT[1]  # 첫 화면 머리글(12/28) — 표장과 같은 원본을 400 · 12로 고정한 판(.cache) · 원본이 없으면(시험 사본) 지난 판
+    if csrc.exists():
+        from fontTools.varLib import instancer
+        from fontTools.ttLib import TTFont
+        st_ = csrc.stat(); fixed = HERE / ".cache" / f"cap-{st_.st_size}-{st_.st_mtime_ns}-{'-'.join(f'{k}{v}' for k, v in CAP_FONT[2].items())}.ttf"
+        if not fixed.exists():
+            fixed.parent.mkdir(parents=True, exist_ok=True)
+            instancer.instantiateVariableFont(TTFont(str(csrc)), CAP_FONT[2]).save(str(fixed))
+        subset_font(fixed, ASSETS / "fonts" / CAP_FONT[0], "".join(chr(c_) for c_ in range(0x20, 0x7F)) + "".join(load("ui.json")["tk_big"].values()), False)
+    elif CAP_FONT[0] in keep:
+        (ASSETS / "fonts" / CAP_FONT[0]).write_bytes(keep[CAP_FONT[0]])
+    else:
+        raise SystemExit(f"첫 화면 머리글 작은 판을 만들 원본을 찾지 못함: {csrc}")
     ftj = first_text(pages["ja"]["book"])  # 일본어판 첫 화면 작은 판(JA_FIRST)
     for out, (whole, kind) in JA_FIRST.items():
         name = next(n for n, o in JA_FONTS if o == whole)
@@ -3758,6 +3781,8 @@ def main():
     # 첫 화면 서 있는 책(10/24)의 뒤표지·책등 — 교보 최종 표지 파일에서 자른 그림. 앞표지와 같은 폭 600px, 책등은 9mm 비율(600×9/128 ≈ 42px)
     save_jpg(CONTENT / site["book"]["back"], ASSETS / "img/back.jpg", 600, quality=84)
     save_jpg(CONTENT / site["book"]["spine"], ASSETS / "img/spine.jpg", 42, quality=88)
+    save_jpg(cover, ASSETS / "img/cover-full.jpg", 1000, quality=84)  # 소개 첫 화면 책(12/28) — 408px를 2배 화면에서도 또렷하게
+    save_jpg(CONTENT / site["book"]["spine"], ASSETS / "img/spine-full.jpg", 100, quality=88)
     # 소개 첫 화면의 사람(11/1) — 투명 바탕 그대로 WebP(원고 PNG 300KB → 52KB). 원본 사진 · 사람만 남기기는 기준/브랜드 시안/첫화면_TOKA시안_v1/
     if ME_IMG.exists():  # 디스크 저장(11/4 점심 QA — 이 한 장에 1.8초 · 원본 지문이 같으면 .cache/me의 지난 결과)
         hit = HERE / ".cache/me" / (hashlib.sha1(ME_IMG.read_bytes() + b"|me82-v1").hexdigest()[:20] + ".webp")

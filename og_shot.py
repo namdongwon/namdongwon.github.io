@@ -1,7 +1,7 @@
 """첫 화면(/ · 여섯 판) 공유 카드 그림을 진짜 화면으로 찍는다 — content/og/og-home.jpg · og-home-<말>.jpg (1200×630)
 
 11/21 동원 "공유 카드 이런식으로 보여주는 게 더 멋있을 거 같아 딱 이런 느낌"(꾸민 카드 대신 첫 화면을 그대로 찍은 모습).
-빌드(build.py)는 크롬을 띄우지 않고 찍어 둔 그림을 docs/assets에 그대로 옮기기만 함 — 그래서 첫 화면 모습(헤더 · 큰 이름 · 사람 · 메뉴 이름)이
+빌드(build.py)는 크롬을 띄우지 않고 찍어 둔 그림을 docs/assets에 그대로 옮기기만 함 — 그래서 첫 화면 모습(맨 위 띠 · 시집 책 · 아래 글 · 메뉴 이름)이
 바뀌면 이 스크립트를 다시 돌려 그림을 새로 찍고 커밋한다.
 
 쓰는 법(웹사이트 폴더에서): 먼저 빌드 → tools/.venv/bin/python og_shot.py
@@ -68,10 +68,10 @@ def main():
             ev("document.fonts.ready.then(() => 1)")
             ev(f"(() => {{ const st = document.createElement('style'); st.textContent = {HIDE!r}; document.head.appendChild(st); return 1 }})()")
             end = time.time() + 15
-            while time.time() < end and not ev("!!document.querySelector('.tk.go.pgo')"):
+            while time.time() < end and not ev("!!document.querySelector('.cvh-cv img.on')"):
                 c.pump(0.1)
             t0 = time.time()
-            while time.time() - t0 < 3:  # 등장 움직임(글 · 사람 · 메뉴 점)이 다 서도록
+            while time.time() - t0 < 3:  # 책 그림이 다 스며들도록
                 c.pump(0.1)
             png = base64.b64decode(c.send("Page.captureScreenshot", {"format": "png"}, s)["data"])
             im = Image.open(io.BytesIO(png)).convert("RGB").resize((1200, 630), Image.LANCZOS)

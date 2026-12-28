@@ -1805,7 +1805,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".cvh")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     // 12/14 동원 "아래 대고 있으면 위에 gnb는 계속 나와야지 왜 사라지니": 메뉴 판이 열려 있는 동안(마우스가 판 위 — 띠 높이 + 40보다 아래)에는 띠를 숨기지 않음
     const mmOn = () => { const p = document.getElementById("mm"); return !!p && p.classList.contains("vis") && !p.hasAttribute("inert"); };
     docOn("pointermove", ev => {
@@ -1814,9 +1814,13 @@
       if (want === near) return;
       near = want; top.classList.toggle("hide", !near);
     }, { passive: true });
+    // 12/28 소개 첫 화면 위에서는 지금 페이지 점 · 밑줄을 숨김 — 띠가 첫 화면을 다 지나면 .past(style.css body.lp)
+    const cvh0 = document.querySelector(".cvh");
+    const past = () => { if (cvh0) top.classList.toggle("past", cvh0.getBoundingClientRect().bottom <= top.offsetHeight + 1); };
     const sc = () => {
       if (H.classList.contains("sr-on")) return;  // 찾기 창이 쪽을 묶은 동안(scrollY 0)은 띠를 건드리지 않음(11/16)
       const y = scrollY;
+      past();
       if (H.dataset.srBack) { delete H.dataset.srBack; ly = y; top.classList.toggle("sc", y > 8); return; }  // 찾기 창을 닫고 제자리로 돌아온 한 번 — 숨기지 않음
       top.classList.toggle("sc", y > 8);
       if (homeStep()) {  // 12/13 동원 "스크롤 내려서 나올때랑 올려서 나올때 달라" — 소개(첫 화면)는 올릴 때도 띠를 숨긴 채(내려올 때와 같은 화면) · 맨 위 120px 안 · 마우스가 화면 위 끝에 오면 나타남
@@ -1836,19 +1840,17 @@
     document.body.append(fogT, fogB);
     const fog = () => {
       const y = scrollY;
-      // 12/26 동원 "첫 화면에 아래에 약간 그라데이션은 좋은데 아래는 위아래 그라데이션 하면 안 좋은 거 같아" — 소개 페이지는 첫 화면(.tk) 아래 안개만 두고, 반 넘게 내려오면 위아래 모두 걷음
-      const tk = document.querySelector(".tk"), below = !!tk && tk.getBoundingClientRect().bottom < innerHeight / 2;
-      fogT.classList.toggle("on", y > 8 && !tk);
+      // 12/28 첫 화면 '한 권'은 아래 경계를 또렷하게(동원) — 소개 페이지는 위 · 아래 안개 모두 없음(12/26~27의 첫 화면 아래 안개를 걷음)
+      const hm = !!document.querySelector(".cvh");
+      fogT.classList.toggle("on", y > 8 && !hm);
       fogT.classList.toggle("up", top.classList.contains("hide"));
-      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-s .ab");  // 12/17 휴대폰 첫 화면 끝 줄이 안개 자리에 있는 동안은 아래 안개를 걷음(12/27 C4: 끝 줄 = 소개 글 — 마지막 줄이 흐려졌음)
-      fogB.classList.toggle("on", !below && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
-        && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
+      fogB.classList.toggle("on", !hm && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight);  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
     };
     const toph = () => H.style.setProperty("--toph", top.offsetHeight + "px");
     toph(); fog();
     if (document.fonts) document.fonts.ready.then(fog);  // 글꼴이 바뀌며 단추 자리가 달라진 뒤 한 번 더
     addEventListener("scroll", () => requestAnimationFrame(fog), { passive: true });  // 띠 숨김(sc)이 먼저 정해진 뒤에
-    addEventListener("resize", () => { toph(); fog(); }, { passive: true });
+    addEventListener("resize", () => { toph(); fog(); past(); }, { passive: true });
     sc();  // 쪽 가운데에서 다시 열어도(새로 고침 · #주소) 처음부터 맞게 — 연락하기 상자의 테두리 · 먹 채움이 이 표시를 따름(10/29 고침 2)
     addEventListener("scroll", sc, { passive: true });
   }
@@ -3293,39 +3295,25 @@
 
   // ⑩ 쪽 사이 원형 전환(11/1)은 11/19 뺌 — 동원 "시집 누르고 페이지 넘길때마다 이렇게 검은색으로 되는 거 … 없애거나 아니면 다른 거로 치환하자" → 시안 기준/브랜드 시안/쪽전환시안_v1(느린 망: 먹 화면을 거쳐 5초 · 뺀 뒤 3.5초) → 버튼 "A 원 빼기"
   //   쪽 사이는 이미 있는 0.25초 겹쳐 바뀜(@view-transition) + 늦을 때만 프리로더(머리 PL_JS)
-  // 소개 첫 화면(11/1 첫 화면 TOKA식 A): 큰 이름의 글꼴이 오면 들어오는 차례를 켬(.go — 글자 → 사람 → 시각 → 한 문장 → 첫 시집 · 단추, style.css).
-  // 글꼴은 0.8초까지만 기다림(문 장면과 같은 원칙 — 늦으면 대신 글꼴로 시작하고 온 뒤 바뀜). 구석 시각은 서울 시각을 30초마다 — 세 판 모두 영어(9:58 PM)
-  const tk = document.querySelector(".tk");
-  if (tk) {
-    const w = tk.querySelector(".tk-w"), go = () => tk.classList.add("go");
-    // 사람 사진은 글꼴을 기다리지 않고 사진이 오는 대로(11/14 'A 사람 먼저' — 느린 휴대폰 망에서 사진을 1.4초에 받고도 글꼴 0.8초 + 0.35초를 더 기다려 LCP 2.9초)
-    const ph = tk.querySelector(".tk-p"), pgo = () => tk.classList.add("pgo");
-    if (ph && !(ph.complete && ph.naturalWidth)) { ph.addEventListener("load", pgo, { once: true }); ph.addEventListener("error", pgo, { once: true }); } else pgo();
-    if (w && document.fonts && document.fonts.load) Promise.race([document.fonts.load(`${getComputedStyle(w).fontWeight} 1em ${getComputedStyle(w).fontFamily}`, w.textContent), new Promise(r => setTimeout(r, 800))]).then(go, go);
-    else go();
-    const tm = tk.querySelector(".tk-c .tm");
-    if (tm && window.Intl) {
-      const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Seoul" });  // 세 판 모두 영어 9:58 PM(11/1 밤 동원 "시계는 그냥 차라리 영어로 … AM PM")
-      // 2차 ⑦ 분이 바뀌면 바뀐 숫자만 아래에서 굴러 올라옴 0.45초(11/4 동원 'A 바뀐 숫자만 굴러감' — 갤러리UX열_v1 17 · NumberFlow) · 화면 읽기는 시각 통째(aria-label)
-      // 분 경계에 맞춰 바뀜(전엔 30초마다 확인이라 최대 30초 늦었음) · 움직임 줄이기면 바로 바뀜
-      const cell = ch => { const d = document.createElement("span"), i = document.createElement("span"); d.className = "d"; d.dataset.ch = ch; i.textContent = ch; d.append(i); return d; };
-      const tick = () => {
-        const s = fmt.format(new Date()), still = H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-        tm.setAttribute("aria-label", s);
-        if (still || tm.children.length !== s.length) { tm.textContent = ""; [...s].forEach(ch => tm.append(cell(ch))); return; }
-        [...s].forEach((ch, k) => {
-          const d = tm.children[k];
-          if (d.dataset.ch === ch) return;
-          d.dataset.ch = ch;
-          const o = d.firstChild, n = document.createElement("span");
-          n.textContent = ch; n.className = "in";
-          d.append(n);
-          requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add("out"); n.classList.add("go"); }));
-          setTimeout(() => { o.remove(); n.className = ""; }, 500);
-        });
-      };
-      tick();
-      setTimeout(() => { if (dead) return; tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);  // 12/21 — 첫 1분 안에 페이지를 떠났어도 이 타이머가 새로 걸려 떠난 화면의 시계를 돌리던 것(디버깅 13)
+  // 소개 첫 화면 '한 권'(12/28 시안 3번): 책 그림은 오는 대로 스며들고(.on), 마우스가 책 둘레(좌우 60px)에 오면 29 ± 8도 돌아 책등이 보임 — 마우스 있는 기기만 · 움직임 줄이기면 그대로
+  const cvh = document.querySelector(".cvh");
+  if (cvh) {
+    cvh.querySelectorAll(".cvh-bk img").forEach(im => {
+      const got = () => im.classList.add("on");
+      if (im.complete) got(); else { im.addEventListener("load", got, { once: true }); im.addEventListener("error", got, { once: true }); }
+    });
+    const box = cvh.querySelector(".cvh-box"), bk = box && box.querySelector(".cvh-bk");
+    if (bk) {
+      const fine = matchMedia("(hover: hover) and (pointer: fine)");
+      const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const rest = () => bk.style.removeProperty("--ry");
+      cvh.addEventListener("mousemove", ev => {
+        if (!fine.matches || still()) { rest(); return; }
+        const b = box.getBoundingClientRect();
+        if (ev.clientX < b.left - 60 || ev.clientX > b.right + 60 || ev.clientY < b.top || ev.clientY > b.bottom) { rest(); return; }
+        bk.style.setProperty("--ry", (29 - ((ev.clientX - b.left) / b.width - .5) * 16) + "deg");
+      }, { passive: true });
+      cvh.addEventListener("mouseleave", rest);
     }
   }
 
@@ -3503,7 +3491,7 @@
   // 휠 한 번(또는 ↓ · PageDown · Space)이면 다음 칸 머리로 0.8초(ease-in-out — hasy fullPage scrollingSpeed 800 실측) · 칸이 한 화면보다 길면 한 화면씩 ·
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
-    const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
+    const me = document.getElementById("me"), home = me && document.querySelector(".cvh"), book = document.querySelector(".bx-stage");
     const page = document.querySelector("#photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이") · '준비 중' 세 페이지도(12/17)
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
@@ -3957,7 +3945,7 @@
   // 넓은 창(1024~)에서만 · 첫 화면 사람 사진 위에서도 보이게 색 뒤집기(mix-blend difference) · 누르면 그 칸으로 · 키보드 초점도 올린 것과 같게
   (() => {
     const me = document.getElementById("me");
-    if (!me || !document.querySelector(".tk")) return;
+    if (!me || !document.querySelector(".cvh")) return;
     const names = uiText("si_items", "처음|소개|지금|기록|다음 페이지").split("|");
     const hub = me.classList.contains("hub");
     // 11/24 동원 "예전에 우리 왼쪽에 선으로 되는 것들 … 왜 사라졌어 지금 있어야지" — 소개 허브의 칸으로 되살림: 처음 · 소개 · 연표 · 마지막 장
