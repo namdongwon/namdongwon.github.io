@@ -113,7 +113,8 @@ button{font:inherit;color:inherit}
 
 /* 맨 위: 휴대폰은 메뉴만, 컴퓨터는 이름 로고 + 메뉴 */
 .top{position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end;align-items:center;min-height:var(--top);padding:0 20px;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:box-shadow .4s}  /* 아래 재생 띠(.mini)와 같은 흰 86% · 흐림 16px(10/24 ⑨) */
-.top{box-shadow:0 1px 0 var(--barline)}  /* 띠 아래 가는 선 — 맨 위에서도 늘(11/3 동원 '이 선 … 맨위로 올려도 보였으면' — 전엔 내려가야(.sc) 보였음) — 어두운 모드에서도 보이게 색 낱말(10/28 모양 점검 ⑧ — 검정 값이라 어둡게에서 사라졌음) */
+html.js .top:not(.sc){box-shadow:0 1px 0 transparent}  /* 12/28 동원 "2번 첫 화면처럼" — 모든 페이지에서 맨 위에서는 선 없음, 내려간 뒤(.sc) 띠가 보일 때만 선(시안 기준/브랜드 시안/맨위띠_구분선_2026-12-28.html) · 스크립트가 꺼진 브라우저는 선 그대로 */
+.top{box-shadow:0 1px 0 var(--barline)}  /* 띠 아래 가는 선 —맨 위에서도 늘(11/3 동원 '이 선 … 맨위로 올려도 보였으면' — 전엔 내려가야(.sc) 보였음) — 어두운 모드에서도 보이게 색 낱말(10/28 모양 점검 ⑧ — 검정 값이라 어둡게에서 사라졌음) */
 /* 메뉴가 띠보다 넓으면(글 간격을 넓힌 읽기 도구 · 폭 280px 영어판) 두 줄로 내려가고 띠가 그만큼 높아짐 — 전엔 'About'이 화면 왼쪽 밖으로 밀려 볼 수 없었음(10/27 점검 a11y 13 · WCAG 1.4.12). 보통 화면에서는 한 줄 그대로 */
 @media (max-width:767px){.top nav{margin:0 auto}}  /* 10/31 동원 'gnb 가운데로' — 휴대폰은 오른쪽 찾기 · 연락하기 앞 남는 자리의 가운데(한가운데면 상자와 겹침). 넓은 읽기 도구면 전처럼 두 줄로 */  /* 두 줄로 내려가기 전에 왼쪽 여백 20px까지는 씀 — 한국어판 280px처럼 여백 안에서 한 줄로 들어가던 화면은 전과 같게 */
 .top .logo{display:none;position:relative;font:400 13px/1 "NDD",Didot,"Bodoni 72",serif;letter-spacing:.2em;white-space:nowrap}  /* 11/18 밤 Didot 13px · .2em(자간 시안 v3 → 동원 버튼 "T2 .2em (권장)" · 같은 밤 스테이징 보고 동원 "표장 크기 좀만 더 줄이자" 14 → 13 · 동원 "A로 … NAM DONGWON 띄어 쓰고 자간 넓게" → 시안 표장글꼴시안_v1 v2 → 버튼 "A5 14px · .3em") — 옛 고딕 12px · .3em */  /* 표장 NAM DONGWON(11/3 동원 '이름 표기 여덟' → 버튼 "2 자간 넓게 가늘게" — 목업 사이트헤더이름표기시안_v2_여덟 · 바닥글 표장 NAMDONGWON.COM과 한 결) — 전엔 '남 동원' 본명조 굵게 18 */
@@ -133,11 +134,10 @@ button{font:inherit;color:inherit}
 .top nav a.on{color:var(--ink)}
 .top nav .ul{position:absolute;left:0;bottom:1px;width:0;height:1.5px;background:var(--ink);opacity:0;pointer-events:none}
 .top nav .ul.on{opacity:1}
-.top nav .dt{position:absolute;left:0;top:-1px;width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:0;pointer-events:none}.top nav .dt.on{opacity:1}@media (prefers-reduced-motion:no-preference){.top nav .dt{transition:opacity .3s}}  /* 지금 쪽 이름 위 점(11/4 동원 · recent.design 꼴) — 글자 머리 2px 위 */
 /* GNB 올림 — 그 항목만 또렷 · 나머지 희미하게(11/21 동원 "gnb 마우스 오버시 그 항목만 좀 표시되고 다른 항목들은 희미하게 표현하는 것도 좋다 토스처럼" — 토스 뉴스룸 실측 research_notes/쪽 열림 토스/toss_gnb_dim_1121.md:
    올린 항목 1 · 나머지 0.5(지금 페이지도) · opacity 0.2초 · 지금 페이지가 아닌 걸 올리면 그 밑줄 · 점도 함께 0.5) — 마우스 기기만 · 움직임 줄이기면 바로 */
 @media (hover:hover) and (pointer:fine){.top nav:has(> a:hover) > a:not(:hover){opacity:.5}
-.top nav:has(> a:hover:not(.on)) > :is(.ul,.dt).on{opacity:.5}}  /* 11/21 동원 "마우스를 뗄 때도 계속 방명록 글자만 진해져 전체 다시 색깔이 돌아와야" — 펼친 칸 · 띠 위에서 남기던 것(.hov — 토스 꼴)은 뺌: 메뉴 이름에서 떼면 바로 전체 원래 색 */
+.top nav:has(> a:hover:not(.on)) > .ul.on{opacity:.5}}  /* 11/21 동원 "마우스를 뗄 때도 계속 방명록 글자만 진해져 전체 다시 색깔이 돌아와야" — 펼친 칸 · 띠 위에서 남기던 것(.hov — 토스 꼴)은 뺌: 메뉴 이름에서 떼면 바로 전체 원래 색 */
 /* 휴대폰 메뉴 단추(11/1 밤 동원 버튼 "B 메뉴 단추" — 방명록을 더하면 메뉴 다섯이 휴대폰 한 줄에 안 들어가, 명품 사이트 휴대폰 꼴로): 띠 왼쪽 '메뉴' → 띠 아래로 쪽 목록(쪽 이름만 큰 명조 · 가는 줄 — 11/1 동원 "url 은 빼").
    스크립트가 없으면 전처럼 메뉴 넷 · 컴퓨터 · 태블릿(768 위)은 그대로 */
 .top .mb{display:none;position:relative;margin-right:auto;padding:6px 0;border:0;background:none;font:600 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--ink);cursor:pointer}
@@ -974,7 +974,7 @@ html.sr-on{overflow:hidden}
   /* 개인정보 처리방침 쪽(10/27) */
 /* 처리방침 '서한'(12/28 동원 "이대로 넣어주고" — 시안 기준/브랜드 시안/처리방침서한시안_v3): 가운데 흐름 580px · 명조 · 절 번호는 따로 한 줄 · 넓은 숨 · 끝맺음(세로줄 · 표장 · 돌아가기).
    11/20 토스식(1040px · 고딕 · 회색 목차 상자 · 본문 언어 고르개)을 바꿈 — 언어는 바닥글 단추. 표장(위 띠 · 끝맺음)은 올림 · 누름에 변화 없음(11/20 동원) */
-.ppt{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:80px;padding:0 64px;background:var(--bg);border-bottom:1px solid transparent}
+.ppt{position:sticky;top:var(--tb);z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:80px;padding:0 64px;background:var(--bg);border-bottom:1px solid transparent}
 .ppt.at{border-bottom-color:var(--rule)}  /* 내려간 뒤에만 아래 선(main.js) */
 .ppt a{color:var(--ink);text-decoration:none}
 .ppl{font:400 13px/1 "NDD",Didot,"Bodoni 72",serif;letter-spacing:.2em;white-space:nowrap}
@@ -1566,7 +1566,7 @@ html:is(:lang(ko),:lang(ja)) .cz :is(.cz-dd,.cz-ex,.cz-d>p,.cz-vc ul,.cz-ui,.cz-
 .js img.fi{opacity:0;transition:opacity .5s linear}.js img.fi.ld{opacity:1}  /* ① 스며듦 */
 .top{transition:transform .25s var(--e2),box-shadow .4s}.top.hide{transform:translateY(-100%)}  /* ⑥ 내리면 숨는 띠 */
 .buy .ar{display:inline-block;margin-left:.3em;transition:transform var(--mid) var(--e2)}  /* ⑤ 화살표 */
-.fog{position:fixed;left:0;right:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease-out,transform .25s var(--e2)}.fog.t{top:0;height:min(96px,12svh);transform:translateY(var(--toph,56px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.t.up{transform:none}.fog.b{bottom:0;height:min(91px,12svh);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.on{opacity:1}@media print{.fog{display:none}}  /* 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — 갤러리UX열_v1 00 · dmcg.co 실측 11단 곡선 · 아래 91px): 글이 맨 위 띠 밑 · 화면 아래 끝에서 스며듦 · 위는 띠를 따라(숨으면 화면 맨 위) · 맨 위 · 맨 아래에선 0.35초에 사라짐 · 맨 위로 단추(9) · 띠(10) 아래 */
+.fog{position:fixed;left:0;right:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease-out,transform .25s var(--e2)}.fog.t{top:var(--tb);height:min(96px,12svh);transform:translateY(var(--toph,56px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.t.up{transform:none}.fog.b{bottom:0;height:min(91px,12svh);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.on{opacity:1}@media print{.fog{display:none}}  /* 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — 갤러리UX열_v1 00 · dmcg.co 실측 11단 곡선 · 아래 91px): 글이 맨 위 띠 밑 · 화면 아래 끝에서 스며듦 · 위는 띠를 따라(숨으면 화면 맨 위) · 맨 위 · 맨 아래에선 0.35초에 사라짐 · 맨 위로 단추(9) · 띠(10) 아래 */
 .totop{border:1.5px solid transparent!important;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--ink) calc(var(--p,0) * 1turn),var(--line) 0) border-box!important}  /* ⑩A 테두리가 곧 진행 줄(원 하나) */
 @media (hover:hover){.totop:hover{box-shadow:inset 0 0 0 12px var(--ink)}}  /* 11/28 툭 끊김 — 바탕 그라데이션을 바꿔 끼우면 전환이 안 돼 툭 채워졌음 → 안쪽 그림자로 0.2초에 먹이 참(진행 테두리는 그대로) */  /* 올리면 먹으로 채움(11/6 동원 "마우스 올리면 화살표가 사라져" — 위 진행 줄의 !important 바탕이 먹 채움을 덮어 흰 화살표가 흰 바탕에 묻혔음) */
 /* 불러오는 중 고리(11/6 'B 둥근 고리' — 위 '맨 위로'와 같은 먹 고리 · 4분의 3 · 0.8초에 한 바퀴): 0.3초 넘게 걸릴 때만 나타남(빨리 오면 깜빡이지 않게) · 움직임 줄이기면 돌지 않음 */
@@ -1583,14 +1583,10 @@ html:is(:lang(ko),:lang(ja)) .cz :is(.cz-dd,.cz-ex,.cz-d>p,.cz-vc ul,.cz-ui,.cz-
    헤더는 그대로(이름을 붙여 쪽 겹침에서 뺌) · 지금 쪽 점 · 밑줄도 이름을 붙여 쪽 사이로 이어 옮김 — 점은 0.45초 동안 12px 떴다 앉음(옆은 .45,.05,.4,1 · 위아래는 오를 때 감속 · 내릴 때 가속)
    전엔 누를 때 JS가 0.45초 튀게 했는데 미리 받은 다음 쪽이 0.13초 만에 떠서 튀는 모습 없이 39px 옆으로 뚝 넘어갔음(실측 v2_dotpath)
    본문: 옛 쪽은 0.15초에 옅어지고 · 새 쪽 첫 화면 글 · 그림은 머리 스크립트(pagereveal)가 위에서부터 0.06초 차례로 흐림 8px → 또렷 0.6초(토스 실측 곡선 .333,.667,.667,1) */
-header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw-dot}.top nav .ul.on{view-transition-name:ndw-ul}
+header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw-ul}
 :root.thx::view-transition-old(*),:root.thx::view-transition-new(*){animation-duration:.36s;animation-timing-function:ease}  /* ⑦ 화면 밝게 · 어둡게가 0.36초 겹쳐 바뀜(11/4) — 헤더도 같은 0.36초 */
 :root:not(.thx)::view-transition-old(root){animation:.15s ease-out both ndw-vto}:root:not(.thx)::view-transition-new(root){animation:none}
 @keyframes ndw-vto{to{opacity:0}}
-:root:not(.thx)::view-transition-group(ndw-dot){animation-duration:.45s;animation-timing-function:cubic-bezier(.45,.05,.4,1)}
-:root:not(.thx)::view-transition-image-pair(ndw-dot){animation:ndw-hop .45s both}
-@keyframes ndw-hop{0%{transform:none;animation-timing-function:cubic-bezier(.33,1,.68,1)}50%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.32,0,.67,0)}100%{transform:none}}
-::view-transition-old(ndw-dot),::view-transition-new(ndw-dot){animation:none}::view-transition-old(ndw-dot){opacity:0}
 :root:not(.thx)::view-transition-group(ndw-ul){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media (hover:hover) and (pointer:fine){
   .buy,button.buy{border-bottom-color:var(--line)}  /* 12/17 동원 '공유 혼자 진한색' — 단추(공유)도 옆 링크와 같은 옅은 밑줄 */  /* ④ 옅은 줄 위로 먹 줄이 왼쪽에서 그어짐 — 손가락 기기는 지금처럼 먹 줄 */
@@ -1702,17 +1698,25 @@ html:has(.lsug) .cvh{margin-top:0;height:calc(100svh - var(--top) - var(--lsug,0
   html:root header.top .sq svg{display:none}
   html:root header.top .sq .sqt{display:inline;font:400 14px/1 var(--sans);letter-spacing:0}
   html:root header.top .act a.cta{height:auto;min-height:0;margin:0;padding:6px 0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:400 14px/1 var(--sans);letter-spacing:0}
-  html:root header.top .act a.cta.on{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px}  /* 연락 페이지의 지금 표시(먹 상자가 없어져 밑줄로) */
+  /* 12/28 동원 '밑줄 4번'(기준/브랜드 시안/메뉴밑줄_두께_2026-12-28.html) — 샤넬 꼴: 지금 페이지 밑줄은 글자 바로 아래가 아니라 띠 바닥에 3px. 50% = 메뉴 높이의 절반, 8px = 맨 위 검은 선 */
+  html:root header.top nav .ul{height:3px;bottom:calc(50% - (var(--top) - 8px) / 2)}
+  html:root header.top .act a.cta.on::after{content:"";position:absolute;left:0;right:0;bottom:calc(50% - (var(--top) - 8px) / 2);height:3px;background:var(--ink)}  /* 연락 페이지의 지금 표시 — 메뉴 밑줄과 같은 자리 */
 }
 @media (min-width:768px) and (hover:hover){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta):hover{opacity:.55}}
 @media (min-width:768px){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta):active{opacity:.4}}
 @media (min-width:768px) and (prefers-reduced-motion:no-preference){html:root header.top :is(.lsw-top summary,.sq,.mb,.act a.cta){transition:opacity .25s,transform .12s cubic-bezier(.2,0,0,1)}}
+/* 12/28 동원 '선 8px'(기준/브랜드 시안/맨위검은선_2026-12-28.html) — 샤넬 꼴: 모든 페이지 화면 맨 위 검은 선(휴대폰 6px · 시안 값). 띠 높이는 그대로 · 띠가 숨어도 선은 남으므로 붙는 것 · 착지 자리는 --tb만큼 아래 */
+:root{--tb:6px}@media (min-width:768px){:root{--tb:8px}}
+html:root header.top{border-top:var(--tb) solid #000}  /* 띠 안 자리(아래 고정 선이 그 위를 덮음) */
+.tbar{position:fixed;left:0;right:0;top:0;height:calc(var(--tb) + 6px);background-color:var(--bg);box-shadow:inset 0 var(--tb) 0 #000;clip-path:inset(0 0 6px 0);z-index:12}  /* 늘 보이는 선 — 12/28 동원 '샤넬은 밑으로 내리고 위로 올릴 때도 저 검은선이 보여'. 띠 · 탭 줄 · 장 줄(8–11) 위, 메뉴 창 · 찾기 · 사진 크게 보기(30–60) 아래.
+  아이폰 사파리(12/28 시뮬레이터 확인): 맨 위에 닿은 12px 이상 진짜 요소의 바탕색으로 상태 막대를 칠함(::before는 안 봄) → 12px · 흰 바탕으로 두고 아래 6px은 잘라 화면에는 선만 */
+@media print{.tbar{display:none}}
 /* 첫 페이지: 첫 화면 위에서는 띠가 투명(회색 바탕이 비침) → 내려가면 흰 바탕 + 가는 선(.35s) · 첫 화면에 있는 동안은 지금 페이지 점 · 밑줄을 숨김(main.js가 .past) */
 html.js body.lp .top{transition:transform .25s var(--e2),box-shadow .35s,background-color .35s}
 html.js body.lp .top.sc{background:color-mix(in srgb,var(--bg) 95%,transparent)}
 html.js body.lp .top:not(.sc){background:transparent;box-shadow:0 1px 0 transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.js:has(.mm.vis) body.lp .top,html.js.mnu-on body.lp .top{background:var(--bg)}  /* 메뉴 판 · 메뉴 창이 열리면 띠도 흰 바탕 */
-html.js body.lp .top:not(.past) nav :is(.ul,.dt){opacity:0}
+html.js body.lp .top:not(.past) nav .ul{opacity:0}
 :root[data-motion="reduce"] body.lp .top{transition:none!important}
 @media (prefers-reduced-motion:reduce){html.js body.lp .top{transition:none}}
 /* 휴대폰(12/28 동원 '2번 시안처럼'): 띠는 왼쪽 표장 17px · 오른쪽 '메뉴' 14px 보통 굵기 둘뿐 — 찾기 · 연락하기는 메뉴 맨 아래 두 줄(.mnu-u) · 띠 높이는 그대로 · 스크립트 없는 화면은 띠에 그대로 */
@@ -1879,7 +1883,7 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
 .cur-on.cur-ctx,.cur-on.cur-ctx *{cursor:auto!important}  /* 11/21 우클릭 메뉴가 떠 있는 동안 — 브라우저가 마우스 자리를 안 알려 줘 점이 못 따라감 → 그동안은 기본 화살표 · 점은 숨김(cursor.js) */
 .cur{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:5px;background:transparent;-webkit-backdrop-filter:invert(1) brightness(1.7);backdrop-filter:invert(1) brightness(1.7);pointer-events:none;z-index:2147483647;transform:translate3d(-100px,-100px,0);transition:width .2s var(--e2),height .2s var(--e2),border-radius .2s var(--e2),opacity .2s}
 .cur.dn{width:8px;height:8px}.cur.off{opacity:0}.cur-on :is(.cur-ink,.cur-ink *){color:var(--ink)!important}  /* 원이 덮은 회색 링크 글자 → 먹색(반전되면 순흰 · 11/10 동원 "전부 흰색으로") */.cur.lk{width:32px;height:32px;border-radius:16px;-webkit-backdrop-filter:invert(1) brightness(1.35);backdrop-filter:invert(1) brightness(1.35);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15.25' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15.25' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}  /* 12/17 동원 '화살표 고리가 삐뚤거려' — 그라데이션 마스크(가장자리 0.3px)는 배율 1 화면에서 계단 → 벡터 원으로(글자 링크 고리와 같은 매끈함) */  /* 12/8 동원 "마우스 오버시 변환되는 거 통일해야할 거 같아 고리로 통일하자" — 단추 · 아이콘 · 검색 칸도 꽉 찬 반전 원 대신 1.5px 고리(글자 링크 .pl과 같은 굵기) · 고리 선만 반전이라 검은 단추 위에선 흰 고리 · 흰 바탕에선 먹 고리 */.cur.lk.dn{width:28px;height:28px}.ttp{position:fixed;left:0;top:0;z-index:2147483646;padding:6px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font:500 12.5px/1.2 var(--sans);letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity .15s var(--e2),transform .15s var(--e2)}.ttp.up{transform:translateY(2px)}.ttp.on{opacity:1;transform:none}  /* 기호 단추 말풍선(11/11 동원 — 검은 말풍선 · 흰 글) · 어둡게는 반대로 */
-@media (prefers-reduced-motion:reduce){.ttp{transition:none}}.cur.pl{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none;box-shadow:inset 0 0 0 1.5px var(--ink)}  /* 언어 목록 줄 — 반전 없이 테두리만, 국기 본래 색(11/10 동원) */.cur.pl.pd{box-shadow:inset 0 0 0 1.5px #efeae0}  /* 12/9 먹 바탕 푸터 위 고리는 아이보리(푸터 글자 색) */  /* 링크 · 단추 위 32px(11/10 동원 버튼 "32px (권장)" — 두 글자 낱말이 원 안에 들어와 반전) · 누르면 28 · 밝기 1.35 + 가장자리 1.2px 부드럽게(11/10 동원 "글자 왤케 깨지지?" — 1920 모니터(배율 1)에서 1.7이 글자 회색 단계를 뭉개고 원 가장자리가 계단 → 버튼 "1.35 + 가장자리 (권장)" · 평소 10px 점은 1.7 그대로) */.cur:is(.tx,.sl){width:2px;height:var(--tx-h,18px);border-radius:1px}.cur:is(.tx,.sl).dn{width:2px}  /* 글 칸 위 I빔(11/10 동원 "지금 마우스 포인터와 매칭되게 만들어야하지 않냐") — 같은 반전 · 점에서 막대로 0.2초 */  /* 11/9 밤 동원 "11로 해보자 그리고 흰색하면 글자가 가려" → 11px · 점 뒤를 반전 + 1.7배 밝게(backdrop-filter · 동원 "내 몸에 오버하면 회색이야 흰색이어야지" — 1.4는 사진 진회색 위에서 연회색): 흰 바탕 → 검은 점 · 흰 글자 / 검정 · 진회색 단추(#111 · #444) → 순흰 점 · 그 위 흰 글자는 검게 — 바탕 밝기 읽기(.lt)는 뺌 */
+@media (prefers-reduced-motion:reduce){.ttp{transition:none}}.cur.pl{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none;box-shadow:inset 0 0 0 1.5px var(--ink)}  /* 언어 목록 줄 — 반전 없이 테두리만, 국기 본래 색(11/10 동원) */.cur.pl.pd{box-shadow:inset 0 0 0 1.5px #fff}  /* 12/9 먹 바탕 푸터 위 고리는 푸터 글자 색(12/28 흰색) */  /* 링크 · 단추 위 32px(11/10 동원 버튼 "32px (권장)" — 두 글자 낱말이 원 안에 들어와 반전) · 누르면 28 · 밝기 1.35 + 가장자리 1.2px 부드럽게(11/10 동원 "글자 왤케 깨지지?" — 1920 모니터(배율 1)에서 1.7이 글자 회색 단계를 뭉개고 원 가장자리가 계단 → 버튼 "1.35 + 가장자리 (권장)" · 평소 10px 점은 1.7 그대로) */.cur:is(.tx,.sl){width:2px;height:var(--tx-h,18px);border-radius:1px}.cur:is(.tx,.sl).dn{width:2px}  /* 글 칸 위 I빔(11/10 동원 "지금 마우스 포인터와 매칭되게 만들어야하지 않냐") — 같은 반전 · 점에서 막대로 0.2초 */  /* 11/9 밤 동원 "11로 해보자 그리고 흰색하면 글자가 가려" → 11px · 점 뒤를 반전 + 1.7배 밝게(backdrop-filter · 동원 "내 몸에 오버하면 회색이야 흰색이어야지" — 1.4는 사진 진회색 위에서 연회색): 흰 바탕 → 검은 점 · 흰 글자 / 검정 · 진회색 단추(#111 · #444) → 순흰 점 · 그 위 흰 글자는 검게 — 바탕 밝기 읽기(.lt)는 뺌 */
 .rip{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);pointer-events:none;z-index:2147483646;transform:translate(-50%,-50%);animation:rip .6s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(5.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cur,.rip{display:none}}:root[data-motion="reduce"] :is(.cur,.rip){display:none}
@@ -1898,14 +1902,14 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
 /* 시집 페이지 위 탭 줄(11/18 동원 UX 넷 시안 ② "b를 넣는 건 좋은데 gnb 자리는 어디로 간거야" → GNB 자리 시안 ②B_GNB자리 → 버튼 "B 탭 줄 넣기 (권장)" — 애플 제품 페이지 짜임):
    넓은 창(768~)에서 첫 화면(책)을 지나면 나타남 · GNB가 보이면 그 바로 아래, 내려서 GNB가 숨으면 맨 위로 같은 움직임(.25s) · 지금 칸만 먹 + 밑줄 · main.js가 만듦 */
 .bt{position:fixed;left:0;right:0;top:var(--bt-y,var(--top));z-index:9;display:flex;align-items:center;gap:20px;height:44px;padding:0 20px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--barline);font:500 13px/1 var(--sans);color:var(--muted);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,transform .25s var(--e2,ease)}  /* 휴대폰(11/18 'A 위 탭 줄') — 옆으로 밀리는 한 줄 · '시집' 이름 뺌 */
-.bt::-webkit-scrollbar{display:none}.bt.on{opacity:1;visibility:visible}.bt.up{transform:translateY(calc(-1 * var(--bt-y,var(--top))))}.bt b{display:none}
-.bt a{position:relative;flex:none;display:flex;align-items:center;align-self:stretch;padding:0;color:inherit;text-decoration:none;white-space:nowrap}  /* 띠 높이에 맞춰 섬 — 글자 크게(xl)에서 밑줄이 띠 밖으로 2px 나가던 것(11/18 글자 크게 점검) */.bt a.on{color:var(--ink)}.bt a{transition:color .3s ease}.bt-ul{position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--ink);pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1)}.bt a:active{opacity:.6}
+.bt::-webkit-scrollbar{display:none}.bt.on{opacity:1;visibility:visible}.bt.up{transform:translateY(calc(var(--tb) - var(--bt-y,var(--top))))}.bt b{display:none}
+.bt a{position:relative;flex:none;display:flex;align-items:center;align-self:stretch;padding:0;color:inherit;text-decoration:none;white-space:nowrap}  /* 띠 높이에 맞춰 섬 — 글자 크게(xl)에서 밑줄이 띠 밖으로 2px 나가던 것(11/18 글자 크게 점검) */.bt a.on{color:var(--ink)}.bt a{transition:color .3s ease}.bt-ul{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--ink);pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1)}.bt a:active{opacity:.6}
 html.sr-on .bt,html.mnu-on .bt,html.pv-on .bt{visibility:hidden}
 @media (min-width:768px){
   .bt{gap:30px;height:48px;overflow:visible}.bt b{display:block}
   .bt{position:fixed;left:0;right:0;top:var(--bt-y,var(--top));z-index:9;display:flex;align-items:center;gap:30px;height:48px;padding:0 20px;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--barline);font:500 13px/1 var(--sans);color:var(--muted);opacity:0;visibility:hidden;transform:translateY(0);transition:opacity .2s,visibility .2s,transform .25s var(--e2,ease)}
   .bt.on{opacity:1;visibility:visible}
-  .bt.up{transform:translateY(calc(-1 * var(--bt-y,var(--top))))}
+  .bt.up{transform:translateY(calc(var(--tb) - var(--bt-y,var(--top))))}
   .bt b{margin-right:auto;font:600 15px/1 var(--serif);color:var(--ink);cursor:pointer}
   .bt a{position:relative;padding:0;color:inherit;text-decoration:none;white-space:nowrap}
   .bt a:hover,.bt a.on{color:var(--ink)}
@@ -1995,7 +1999,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 .years.chron{margin-top:0;border-top:0;list-style:none}
 .hub>.fn,.hflow>.fn{max-width:1060px;margin:12px auto 0;padding:0 20px}
 /* 연도 롤 — 휴대폰은 위 띠(높이 48) */
-.rail{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;background:var(--bar,rgba(255,255,255,.96));border-bottom:1px solid var(--rule);transform:translateY(-100%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.rail{position:fixed;left:0;right:0;top:var(--tb);z-index:40;display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;background:var(--bar,rgba(255,255,255,.96));border-bottom:1px solid var(--rule);transform:translateY(-100%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .rail.on{transform:none;visibility:visible;transition:transform .45s var(--ease),visibility 0s}
 .rk{margin:0;font:600 11px/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
 .odo{display:flex;font:400 22px/1.2 var(--serif);height:1.2em;color:var(--ink)}
@@ -2841,7 +2845,7 @@ main>section#video.vx{display:block;padding:0;--vx-pad:20px;--vx-ct:var(--top);-
 .vx-chap ol a.on{color:var(--ink)}
 .vx-chap ol a .n{margin-right:6px;font:300 11px/1 var(--sans);letter-spacing:.04em;color:var(--line);vertical-align:1px;transition:color .3s}
 .vx-chap ol a.on .n{color:var(--faint)}
-.vx-chap .ul{position:absolute;left:0;bottom:-1px;width:0;height:2px;background:var(--ink);opacity:0;transition:transform .55s var(--vx-e),width .55s var(--vx-e),opacity .3s}
+.vx-chap .ul{position:absolute;left:0;bottom:-1px;width:0;height:3px;background:var(--ink);opacity:0;transition:transform .55s var(--vx-e),width .55s var(--vx-e),opacity .3s}
 .vx-chap .ul.on{opacity:1}
 .vx-chap .pg{position:absolute;left:0;bottom:-1px;width:100%;height:1px;background:var(--ink);opacity:.22;transform:scaleX(0);transform-origin:left}
 .vx .roll{display:inline-block;height:14px;overflow:hidden;color:var(--ink);font-weight:400;vertical-align:top}
@@ -3152,7 +3156,7 @@ html:not(.js) .vx-reel .vx-stg{position:relative;top:auto;height:auto;min-height
   .vx-chap ol a{position:relative;display:flex;align-items:center;gap:6px;min-height:50px;padding:0 10px;font-size:var(--m-15);line-height:1.3;color:var(--muted)}
   .vx-chap ol a .n{margin:0;font-size:var(--m-14);letter-spacing:0;vertical-align:0;color:var(--muted)}
   .vx-chap ol a.on,.vx-chap ol a.on .n{color:var(--ink)}
-  .vx-chap ol a::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--vx-e)}
+  .vx-chap ol a::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--vx-e)}
   .vx-chap ol a.on::after{transform:none}
 
   /* ── 3. 장 안 — 라벨 11~12.5px → 14px · 본문 15px 가는 글 → 16px 보통 굵기 ── */
@@ -3517,11 +3521,9 @@ main>section#rococo.rca .rca-tags li{border-color:transparent;background:var(--h
 
 /* 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 바탕 #252525 · 아이보리 #efeae0 · 링크 74% · 옅은 글 56% · 선 12% ·
    한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남 1.8초 한 번) + 바닥 한 줄 · 위 선 없음(흰 본문 → 먹 면이 곧 경계) · 푸터 안 색은 변수로 다시 정해 설정 · 언어 목록도 따름 */
-.foot:has(>.colo.ff){--bg:#252525;--ink:#efeae0;--muted:rgba(239,234,224,.74);--faint:rgba(239,234,224,.56);--rule:rgba(239,234,224,.12);--line:rgba(239,234,224,.12);--hv:rgba(239,234,224,.07);--ph:rgba(239,234,224,.07);--bar:#252525;color-scheme:dark;
+.foot:has(>.colo.ff){--bg:#000;--ink:#fff;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.5);--rule:rgba(255,255,255,.16);--line:rgba(255,255,255,.16);--hv:rgba(255,255,255,.08);--ph:rgba(255,255,255,.08);--bar:#000;color-scheme:dark;  /* 12/28 동원 '검정 푸터 3번'(기준/브랜드 시안/검정푸터_2026-12-28.html) — 샤넬 꼴 완전 검정 + 흰 글자(전 #252525 + 아이보리) · 어둡게 화면도 같음 */
   position:relative;padding:0;background:var(--bg);color:var(--ink)}
-.foot:has(>.colo.ff) ::selection{background:rgba(239,234,224,.22);color:var(--ink)}
-/* 12/10 어둡게 화면 — 푸터(#252525)가 본문(#141414)보다 밝던 것을 한 단 어둡게(#0d0d0d)로 · 아이보리 글자 · 선은 그대로 */
-:root[data-theme="dark"] .foot:has(>.colo.ff){--bg:#0d0d0d;--bar:#0d0d0d}@media (prefers-color-scheme:dark){:root[data-theme="system"] .foot:has(>.colo.ff){--bg:#0d0d0d;--bar:#0d0d0d}}
+.foot:has(>.colo.ff) ::selection{background:rgba(255,255,255,.22);color:var(--ink)}
 .foot .colo.ff{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:max(100svh,760px);margin:0;padding:0;border:0;text-align:left;font:400 calc(11px * var(--fs,1))/1.6 var(--sans)}
 .ff-nmw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .ff-nm{display:inline-block;margin-right:-.16em;font:400 19px/1 "NDD",serif;letter-spacing:.16em;color:var(--ink);text-decoration:none;white-space:nowrap;transition:opacity .35s ease}

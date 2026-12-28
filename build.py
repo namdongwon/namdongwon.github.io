@@ -3061,7 +3061,7 @@ def render(site, poem, videos, photos, lang="ko"):
 <script id="ui" type="application/json">{ui_js}</script>
 {f'<script src="{P}assets/turbo.js" defer data-turbo-eval="false"></script>{chr(10)}' if k in TURBO_PG else ""}<script src="{P}assets/main.js" defer data-turbo-eval="false"></script>{MAIN_ERR_JS}
 <script src="{P}assets/cursor.js" defer data-turbo-eval="false"></script>
-{consent_html(L, ga, urlparse(base).netloc or base, clarity(site), cf_consent(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}</body>
+{consent_html(L, ga, urlparse(base).netloc or base, clarity(site), cf_consent(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}<div class="tbar" aria-hidden="true"></div></body>
 </html>
 """
         html_ = re.sub(r'href="(#[\w-]+)"', lambda m: f'href="{go(m.group(1))}"', html_)  # 칸 사이 링크(첫 화면 '「탁본」 읽기' · 차례 · 찾기 추천 …)를 쪽 주소로
@@ -3210,7 +3210,7 @@ def page_privacy(site, lang, ver=None):
 {secs}
 <div class="end">{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}<div class="rl"></div><a class="ppl sg" href="{up}">{e(site.get("logo") or site["name"])}</a>
 <p class="back"><a href="{up}">{g(P["back"])}</a></p></div>
-</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script></body></html>
+</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script><div class="tbar" aria-hidden="true"></div></body></html>
 """
 
 
@@ -3282,7 +3282,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main>{nf_foot}{nf_one}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}</body></html>
+{five("en", "/en/")}{jp}</main>{nf_foot}{nf_one}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}<div class="tbar" aria-hidden="true"></div></body></html>
 """
 
 
