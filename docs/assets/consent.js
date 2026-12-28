@@ -1,5 +1,5 @@
 /* 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — GA4는 동의한 방문만 셈.
-   세 단계(고야드 · Didomi와 같은 길): 첫 창 .cz-1 → '자세히 알아보기 →' 동의 관리 .cz-2 → '파트너 보기' 파트너 선택 .cz-3(첫 창의 '1개 파트너사'도 여기로)
+   세 단계(고야드 · Didomi와 같은 길): 첫 창 .cz-1('모두 수락' · '쿠키 설정' · 바깥 누르기 · Esc는 거절 — 12/28) → 동의 관리 .cz-2 → '파트너 보기' 파트너 선택 .cz-3
    고른 것은 이 기기 localStorage 'consent-ga'에만 {p1 콘텐츠 성과 측정, p2 기기에 정보 저장 및/또는 액세스, g Google Analytics Products, (c Clarity), (f Cloudflare Web Analytics — 12/17), at 고른 때, v 동의 문구 판 번호(11/19)}
    GA4는 p1 · p2 · g가 모두 동의일 때, namdongwon.com 주소에서만 받음
    창은 고르기 전에만 저절로 뜸(namdongwon.com · 이 맥 시험은 ?consent=show) · 시집 쪽 첫 방문은 문 장면이 끝난 뒤 · 처리방침 쪽은 저절로 뜨지 않음(읽고 고르시게)
@@ -183,22 +183,25 @@
     if (okF(v)) loadF(); else wipeF();
     close();
   };
-  box[0].querySelector(".cz-x").addEventListener("click", () => decide(Object.fromEntries(KEYS.map(k => [k, false]))));  // 동의 없이 계속하기
-  box[0].querySelector(".cz-yes").addEventListener("click", () => decide(Object.fromEntries(KEYS.map(k => [k, true]))));  // 동의 후 닫기
+  const all = x => Object.fromEntries(KEYS.map(k => [k, x]));
+  box[0].querySelector(".cz-yes").addEventListener("click", () => decide(all(true)));  // 모두 수락
   box[0].querySelector(".cz-more").addEventListener("click", () => show(2));
-  box[0].querySelector(".cz-pt").addEventListener("click", () => show(3));
   box[1].querySelector(".cz-vb").addEventListener("click", () => show(3));
   box[2].querySelector(".cz-bk").addEventListener("click", () => show(2));
   w.querySelectorAll(".cz-sv").forEach(b => b.addEventListener("click", () =>
     decide({ p1: draft.p1 === true, p2: draft.p2 === true, g: draft.g !== false, ...(cid ? { c: draft.c !== false } : {}), ...(fid ? { f: draft.f !== false } : {}) })));  // 파트너를 고르지 않았으면 목적 고른 대로
-  const shut = () => (saved ? close() : show(1));  // × · Esc — 고른 적이 없으면 첫 창으로(고야드와 같음)
+  const shut = () => (saved ? close() : show(1));  // 안쪽 두 창의 × · 바깥 · Esc — 고른 적이 없으면 첫 창으로(고야드와 같음)
+  // 첫 창의 바깥 · Esc(12/28 동원이 고른 시안 — 거절 글 단추 없음): 고른 적이 없으면 거절로 저장하고 닫음 · 고른 적이 있으면(파트너가 늘어 다시 물을 때) 아무것도 바꾸지 않고 닫기만
+  const dismiss = () => (saved ? close() : decide(all(false)));
+  const leave = () => (box[0].hidden ? shut() : dismiss());
   w.querySelectorAll(".cz-c").forEach(b => b.addEventListener("click", shut));
   // 11/20 동원 "상자가 아니라 다른 곳 마우스 눌러도 나갈 수 있게 … 웹사이트에 이런 비슷한 거 있으면 전부 다": 상자 바깥 바탕을 누르면 ×와 같음
-  // (누르기 시작과 끝이 모두 바탕일 때만 — 상자 안 글을 끌어 고르다 바깥에서 놓아도 닫히지 않게) · 첫 창(동의를 아직 안 고름)은 그대로 — 고를 때까지 남음
+  // (누르기 시작과 끝이 모두 바탕일 때만 — 상자 안 글을 끌어 고르다 바깥에서 놓아도 닫히지 않게) · 12/28부터 첫 창도(leave)
+  // 첫 창은 되돌릴 수 없는 거절이라 이어 누른 것(두 번 누르기 · 눌러둔 키 반복)은 세지 않음 — 안쪽 창에서 첫 창으로 돌아온 바로 그 손에 거절되지 않게
   let downW = false;
   w.addEventListener("pointerdown", ev => { downW = ev.target === w; });
-  w.addEventListener("click", ev => { if (ev.target === w && downW && box[0].hidden) shut(); downW = false; });
-  w.addEventListener("keydown", ev => { if (ev.key === "Escape" && box[0].hidden) { ev.preventDefault(); ev.stopPropagation(); shut(); } });
+  w.addEventListener("click", ev => { if (ev.target === w && downW && !(ev.detail > 1)) leave(); downW = false; });
+  w.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) leave(); } });
   const sk = w.querySelector(".cz-sk");
   if (sk) sk.addEventListener("click", ev => { ev.preventDefault(); w.querySelector("#cz-sv3").focus(); });  // "저장"으로 건너뛰기 — 주소에 #를 남기지 않게
 
