@@ -210,11 +210,7 @@
   const ask = !saved || (cid && saved.c === undefined) || (fid && saved.f === undefined);  // 파트너가 늘면(11/3 Clarity · 12/17 Cloudflare) 전에 고른 기기에도 한 번 다시 물음 — 동의 관리 도구(CMP)의 '파트너 목록이 바뀌면 다시 묻기' 관행
   applyAnalytics(saved);  // 다시 묻는 동안에도 GA4는 전에 고른 대로
   if (ask && (live || /[?&]consent=show\b/.test(location.search)) && !document.querySelector("main.pp")) {
-    const go = () => open(1);
-    if (H.classList.contains("intro")) {  // 시집 쪽 첫 방문 — 문 장면이 끝나면(main.js가 intro를 뗌)
-      const mo = new MutationObserver(() => { if (!H.classList.contains("intro")) { mo.disconnect(); go(); } });
-      mo.observe(H, { attributes: true, attributeFilter: ["class"] });
-    } else go();
+    open(1);
   }
   return { open, close, refreshAnalytics, w };
   };

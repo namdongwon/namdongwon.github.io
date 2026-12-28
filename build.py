@@ -112,7 +112,7 @@ ARROW = ("bon-myeongjo-arrow.woff2", "←↑→↓↗")  # 화살표만 담은 �
 # 첫 화면 작은 판(10/27 동원 "첫 화면 작은 글꼴은 B로 하자"): 한국어판 첫 화면에 보이는 글자만 담아 미리 받는 판(CSS BMJF · PTDF) — 통째 판(본명조 보통 · 굵게 182KB)을
 # 미리 받느라 style.css · main.js가 늦던 것을 덜어 냄(시험용 복사본 실측: 느린 4G 문 열림 3.6 → 3.1초 · 보통 LTE 1.5 → 1.3초, 다 선 화면 같음). 통째 판은 아래 칸에서 그대로 씀
 FIRST = {  # 작은 판: (같은 원본의 통째 판, 담을 글자 — first_text())
-    "bon-myeongjo-first.woff2": ("bon-myeongjo.woff2", "door"),           # 문 글자(.door .t, 400)
+    "bon-myeongjo-first.woff2": ("bon-myeongjo.woff2", "door"),           # 본명조 400 작은 판(부제 · 큰 제목)
     "bon-myeongjo-bold-first.woff2": ("bon-myeongjo-bold.woff2", "hs"),   # 첫 화면 부제(#home .hs, 700)
     "ndw-sans-light-first.woff2": ("ndw-sans-light.woff2", "home"),       # 첫 화면 작은 글자(#home, 300)
     "ndw-sans-semibold-first.woff2": ("ndw-sans-semibold.woff2", "home"), # 첫 화면 작은 글자(#home, 600)
@@ -299,7 +299,7 @@ def clarity(site):
         raise SystemExit("Clarity(analytics.clarity)를 켜려면 개인정보 처리방침(content/privacy.json)에 Clarity 문구(when \"clarity\")가 먼저 있어야 함")
     return cid
 
-FS_SKIP = re.compile(r"\.cz|\.top\b|\.door|\.fsz|#palette|\.mnu|#home|\.buy\b|\.whr")  # 글자 크기에서 빼는 곳 — 동의 창(줄 높이를 px로 맞춤) · 맨 위 띠(휴대폰 한 줄에 단추 넷) · 문 장면 · 글자 단추 자신 · 팔레트 · 휴대폰 메뉴 목록 · 시집 첫 화면(책과 글이 한 줄에 — 320px 영어판 더 크게에서 책이 밀려 잘렸음, 스테이징 11/3) · 첫 화면 단추 .buy · 서점 이름 .whr(#home 밖 선택자로 꾸밈)
+FS_SKIP = re.compile(r"\.cz|\.top\b|\.fsz|#palette|\.mnu|#home|\.buy\b|\.whr")  # 글자 크기에서 빼는 곳 — 동의 창(줄 높이를 px로 맞춤) · 맨 위 띠(휴대폰 한 줄에 단추 넷) · 문 장면 · 글자 단추 자신 · 팔레트 · 휴대폰 메뉴 목록 · 시집 첫 화면(책과 글이 한 줄에 — 320px 영어판 더 크게에서 책이 밀려 잘렸음, 스테이징 11/3) · 첫 화면 단추 .buy · 서점 이름 .whr(#home 밖 선택자로 꾸밈)
 
 
 def split_sel(sel):
@@ -844,19 +844,18 @@ def stanzas_of(text):
         out.append(cur)
     return out
 
-# 12/19 동원 '모바일 버전 시집 페이지 열 때 문 열리는 거 없애 이전 코드잖아' — 휴대폰(≤767) 첫 방문에는 문 장면을 건너뛰고 본 것으로만 적어 둠(?door로 부르면 그대로 봄 · 넓은 창은 그대로)
-# 첫 그림이 그려지기 전에 html에 표시를 붙인다: js(움직임을 켬) · intro(문 장면 — 첫 방문 한 번만, '동작 줄이기'나 #주소로 들어오면 생략, ?door면 다시 봄)
+# 첫 그림이 그려지기 전에 html에 표시를 붙인다: js(움직임을 켬) · seen(다시 온 방문). 첫 방문 문 장면은 12/28에 코드째 지움(12/19엔 휴대폰만 껐었음) — 저장 열쇠 이름 door는 '시집 페이지를 열어 본 적'으로 남음
 PTR_ICONS = {"dot": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',  # 설정 '마우스' 두 그림(12/17)
              "system": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 18 13l-5.6.8 3.2 6-2.7 1.4-3.1-6L6 19z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'}
 HEAD_JS = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{var m=H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches,
-again=/[?&]door\\b/.test(location.search);if(matchMedia("(max-width:767px)").matches&&!localStorage.getItem("door"))localStorage.setItem("door","1");if(!m&&!location.hash&&(again||!localStorage.getItem("door"))){H.classList.add("intro");localStorage.setItem("door","1")}else if(localStorage.getItem("door"))H.classList.add("seen")}catch(x){}__CIN__})();</script>"""
+if(localStorage.getItem("door"))H.classList.add("seen");else localStorage.setItem("door","1")}catch(x){}__CIN__})();</script>"""
 # 문이 없는 쪽(소개 · 인스타그램 · 유튜브 · 연락)의 머리 스크립트 — js · 고른 화면 · 다시 온 표시만. 문을 본 표시(door)는 시집 쪽에서만 남김(소개로 먼저 와도 시집 쪽 첫 방문에 문이 열리게)
 HEAD_JS_PLAIN = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{if(localStorage.getItem("door"))H.classList.add("seen")}catch(x){}__CIN__})();</script>"""
 # 쪽 사이 원형 전환(11/1 동원 버튼 '권하는 묶음으로 (권장)' — ⑩ '페이지 인트로'): 메뉴를 누른 쪽이 남긴 자리(sessionStorage cto: x · y · 때)가 5초 안이면
 # 첫 그림 전에 cin을 붙여 그 자리에서 원이 닫힌 채 시작(여는 건 main.js) · '동작 줄이기' · 시집 첫 방문 문 장면(intro)이면 원 없이
 # 11/19 저녁 쪽 열림 C(동원 버튼 "C 토스식 차례로 또렷 (권장)" — 시안 쪽열림시안_v1 · 토스 실측 research_notes/쪽 열림 토스): 쪽 사이로 넘어와 그려지기 직전(pagereveal · View Transition일 때만)
 # 첫 화면에 보이는 글 · 그림을 위에서부터 0.06초 차례로 흐림 8px → 또렷 0.6초(곡선 .333,.667,.667,1) — 많아야 10개(끝까지 약 1.2초) · 문 장면 · 움직임 줄이기면 안 함 · main.js(defer)는 늦어 머리에
-STAG_JS = ('addEventListener("pagereveal",function(e){try{if(!e.viewTransition||H.classList.contains("intro")||H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+STAG_JS = ('addEventListener("pagereveal",function(e){try{if(!e.viewTransition||H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
            'var vh=innerHeight,seen=[],L=[];document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(function(el){'
            'if(el.closest(".xs-st"))return;for(var q=el.parentElement;q;q=q.parentElement)if(seen.indexOf(q)>=0)return;var r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.top>vh||r.bottom<0)return;seen.push(el);L.push([r.top,r.left,el])});'
            'L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});L.slice(0,10).forEach(function(x,i){x[2].animate([{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0)"}],{duration:600,delay:i*60,easing:"cubic-bezier(.333,.667,.667,1)",fill:"backwards"})})}catch(x){}});')
@@ -882,7 +881,7 @@ TURBO_HEAD = '<meta name="view-transition" content="same-origin">\n<meta name="t
 # 프리로더(11/18 밤 동원 "개인 포트폴리오 사이트인데 있는 게 낫지 않을까 좀 있어 보이잖아" → '늦을 때만' → 시안 기준/브랜드 시안/프리로더시안_v1 → 버튼 "A 이름 + 가는 줄 (권장)"):
 # 관리 화면 로딩(admin.css .boot)과 같은 꼴 — 0.4초가 지나도 쪽이 아직 다 안 왔을 때(DOMContentLoaded 전 — readyState는 뒤로 미룬 스크립트를 기다리기 전에 interactive가 되어 못 씀)만 NAMDONGWON · CREATIVE STUDIO + 흐르는 먹 줄 · 다 그려지면(DOMContentLoaded) 0.45초에 걷힘 · 4초 상한
 # 첫 방문 문 장면(html.intro) 때는 띄우지 않음 · 고른 화면(어둡게)과 움직임 줄이기를 따름 · style.css가 아직 안 왔을 수 있어 색 · 꼴은 붙여 씀(CSP style-src 'unsafe-inline') · 읽기 도구엔 숨김
-PL_JS = ('(function(){var H=document.documentElement;if(H.classList.contains("intro"))return;var el,ok=0,t=setTimeout(function(){if(ok)return;'
+PL_JS = ('(function(){var H=document.documentElement;var el,ok=0,t=setTimeout(function(){if(ok)return;'
          'var th=H.getAttribute("data-theme"),d=th==="dark"||(th==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),bg=d?"#141414":"#fff",ink=d?"#ecebe6":"#111",mu=d?"#8c8b87":"#717171",ln=d?"#2a2a2a":"#e6e6e6",'
          'rm=H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches;el=document.createElement("div");el.id="pl";el.setAttribute("aria-hidden","true");'
          'el.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:"+bg+";transition:opacity .45s ease";'
@@ -913,7 +912,7 @@ PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", 
 # frame-ancestors · report-uri는 meta로 안 됨 — 뺌. 스타일은 JS가 style을 바꾸고 style 속성 셋이 있어 'unsafe-inline' 그대로
 # 이벤트 속성 대신 쓰는 작은 스크립트(12/6 제안 11 — CSP에서 'unsafe-hashes' 빼기): 같은 글이라 쪽마다 해시 하나
 # · main.js를 못 받으면 .js · .intro를 빼서 글이 숨은 채로 남지 않게(전엔 <script onerror>) — main.js 태그 바로 뒤에 두어 오류 알림보다 먼저 붙음
-MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js","intro")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
+MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListener("error",function(){document.documentElement.classList.remove("js")})})(document.querySelector(\'script[src$="assets/main.js"]\'))</script>'
 PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
 # · 첫 화면 사람 사진이 오면(이미 와 있어도) .tk에 pgo — main.js가 더 늦게 같은 일을 이어 받음(전엔 <img onload · onerror>)
 TK_PGO_JS = '<script data-turbo-eval="false">(function(i){var t=i&&i.closest(".tk");if(!t)return;function g(){t.classList.add("pgo")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})(document.currentScript.previousElementSibling)</script>'
@@ -1175,16 +1174,15 @@ def used_text(pages):
 
 
 def first_text(page):
-    # 첫 화면 작은 판(FIRST)에 담을 글자 — 만든 한국어판 쪽에서: 문 글자(.door .t) · 부제(#home .hs) · #home 전체(이름 치는 중간 글자 data-type 포함).
+    # 첫 화면 작은 판(FIRST)에 담을 글자 — 만든 한국어판 쪽에서: 부제(#home .hs) · #home 전체(이름 치는 중간 글자 data-type 포함).
     # 빈칸 · 부호(ALWAYS[95:])는 다른 판처럼 늘 담음(가는 본명조 큰 제목 판과 같은 규칙)
     home = re.search(r'<section id="home".*?</section>', page, re.S).group(0)
     plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s))  # noqa: E731
-    door = plain(re.search(r'<div class="door".*?<i class="gap"></i></div>', page, re.S).group(0))
     hs = plain("".join(re.findall(r'<(?:p|span) class="hs[^"]*"[^>]*>(.*?)</(?:p|span)>', home, re.S)))  # 11/1 h1 안의 큰 · 작은 제목은 span(시집 쪽 h1)
     ht = plain("".join(re.findall(r'<(?:p|span) class="ht[^"]*"[^>]*>(.*?)</(?:p|span)>', home, re.S)))
     sans = plain(home) + "".join(re.findall(r'data-type="([^"]*)"', home))
-    out = {k: unicodedata.normalize("NFC", v + " " + ALWAYS[95:]) for k, v in (("door", door), ("hs", hs), ("home", sans))}
-    out["serif"] = unicodedata.normalize("NFC", door + ht + hs + " ")  # 영어판 Newsreader 작은 판 — 문 글자 · 큰 제목 · 부제만(부호 · ASCII 통째는 빼서 가볍게, 없는 글자는 통째 판으로)
+    out = {k: unicodedata.normalize("NFC", v + " " + ALWAYS[95:]) for k, v in (("door", hs + ht), ("hs", hs), ("home", sans))}
+    out["serif"] = unicodedata.normalize("NFC", ht + hs + " ")  # 영어판 Newsreader 작은 판 — 큰 제목 · 부제만(부호 · ASCII 통째는 빼서 가볍게, 없는 글자는 통째 판으로)
     return out
 
 
@@ -1692,9 +1690,6 @@ def render(site, poem, videos, photos, lang="ko"):
         stz.append("<p>" + "<br>".join(spans) + "</p>")  # 11/18 행 사이 <br>(화면에선 .poem>p>br 숨김) — 읽기 모드(사파리 읽기 도우미 · 파이어폭스 리더)는 우리 CSS를 빼서 행이 '있다숨 쉬는'처럼 붙었음(Readability 실측)
 
     # 첫 방문의 문 — 시집 제목 첫 줄이 두 문짝에 걸쳐 적힘(움직임은 main.js)
-    door_t = e(book.get("door", book["title_lines"][0]))
-    door = (f'<div class="door" aria-hidden="true"><div class="p l"><div class="t">{door_t}</div></div>'
-            f'<div class="p r"><div class="t">{door_t}</div></div><i class="gap"></i></div>')
     # 탁본 한 장 — 「탁본」을 길게 누르면 열리는 검은 먹 종이(움직임·간직하기는 main.js). 자바스크립트가 없으면 숨은 채로.
     # 끝 화면(10/27 동원 "A 같은 먹 종이" · "① 나머지 쉰아홉 편" — 레퍼런스 제안 ①): 다 찍히면 판권면과 같은 인사 · 종이책으로 가는 다리 한 문장,
     # '간직하기'를 마치면 그 자리가 교보 단추로(main.js) — 나가는 길은 사기 · 닫기 둘. 화면 읽기는 종이의 설명(aria-describedby)으로 두 줄을 읽음
@@ -3049,7 +3044,6 @@ def render(site, poem, videos, photos, lang="ko"):
 <script type="application/ld+json">{ld_js}</script>{crumb}{pg_ld}
 </head>
 <body>
-{door if bpg else ""}
 <a class="skip" href="#main">{t("skip")}</a>
 <header class="top"><a class="logo" href="{link("")}">{e(S.get("logo") or S["name"])}</a><button type="button" class="mb" aria-expanded="false" aria-controls="mnu" data-open="{t("menu")}" data-close="{t("close")}">{t("menu")}</button>
   <nav aria-label="{t("nav_label")}">{nav}</nav><div class="act">{act}</div></header>

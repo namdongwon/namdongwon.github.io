@@ -31,7 +31,7 @@
   const H = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || H.getAttribute("data-motion") === "reduce";  // 판권면 '움직임 줄이기' 스위치(11/1 밤)도 같은 값
   const motion = !reduce && "IntersectionObserver" in window;
-  const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 문 장면을 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
+  const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 시집 페이지를 열어 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
   const home = document.querySelector("#home");
   // 영어판(10/24): 안내 문구는 쪽에 실린 ui 글(content/ui.json → 빌드)에서 — 없으면 한국어 그대로.
   // 그림 자리는 이 스크립트가 있는 assets 폴더 기준(영어판은 한 칸 아래 폴더라 "assets/…"로는 못 찾음)
@@ -143,15 +143,14 @@
     }
     return { turnIn: () => { if (!drag) { take(); tween(REST, 1000); } }, back: () => { if (!drag) { seq++; go(2, 1400); } } };
   };
-  // 첫 화면 책만 처음에 책등이 보이게 비스듬히(78°) 서 있다가 26°로 돌아섬. 돌아서는 때는 문 장면이 정함
-  // (첫 방문: 문이 열리고 0.9초 뒤 — 표지가 0.6초부터 0.8초 동안 떠오르니 거의 다 보인 뒤 / 다시 온 사람: 책이 화면에 들어오면)
+  // 첫 화면 책만 처음에 책등이 보이게 비스듬히(78°) 서 있다가 26°로 돌아섬. 처음 온 사람은 책이 화면에 들어올 때 돌아섬
   const bk = home && home.querySelector(".bk");
   let bookIn = () => {};
   if (bk) {
     const t = turnable(bk, true);
     if (motion) bookIn = t.turnIn;
     // 메뉴 '시집 뒷면' 카드(book/#back — 11/17 동원 시안 'A 바로 뒷면'): 앞표지로 서는 대신 곧장 뒤표지로 돌아 섬
-    // 처음 온 사람(문 장면 · 화면에 들어올 때)은 bookIn 자리에서, 다시 온 사람(책이 처음부터 서 있음)은 0.25초 뒤 · 움직임 줄이기면 바로 그 면으로
+    // 처음 온 사람(화면에 들어올 때)은 bookIn 자리에서, 다시 온 사람(책이 처음부터 서 있음)은 0.25초 뒤 · 움직임 줄이기면 바로 그 면으로
     // 주소의 #back은 그대로 둠 — 열리는 도중에 지우면 쪽 겹쳐 바뀜(뷰 트랜지션)이 끊김(11/17 실측 InvalidStateError) · 새로 고쳐도 뒷면으로(그 주소가 곧 뒷면)
     if (location.hash === "#back") {
       if (motion) bookIn = t.back;
@@ -171,69 +170,11 @@
   const cardBook = document.querySelector(".pbook .bk");  // 시집 칸 책 카드 — 들어올 때 돌아서지 않고 만질 때만(10/25 A) · 누르기 · 키보드도 첫 화면 책과 같게(10/27 동원 "시집 칸에 있는 책도 똑같이")
   if (cardBook) turnable(cardBook, true);
 
-  // ① 문 — 첫 방문 한 번만(head의 스크립트가 html.intro를 붙였을 때). 문이 열리는 순간 이름이 나타남
-  // 글꼴은 문 글자 · 큰 제목에 쓰는 것만, 0.8초까지만 기다림 — 글꼴이 늦으면 검은 문 앞에서 오래 서 있게 되므로(늦게 온 글꼴은 그 뒤에 바뀌어 들어옴).
-  // 모든 글꼴(document.fonts.ready)을 기다리면 아래 칸의 통째 판까지 기다리게 됨 — 한국어판은 둘 다 첫 화면 작은 판이라 곧 옴(10/27 B)
-  const door = document.querySelector(".door");
-  if (H.classList.contains("intro") && door && motion) {
-    // 문 글자는 첫 화면 제목과 같은 자리 · 크기 · 두 줄 · 글꼴로(10/29 동원 '한 컷으로' — 새 눈 비평 그 밖 5): 문이 갈라지며 흰 글자가 같은 자리의 먹 글자로 남는 한 컷.
-    // 전엔 가운데 21px 한 줄이라 문이 열리면 글자가 바뀌어 보였음. 아래 글꼴 기다리기(want)도 이 모양으로 잼
-    const ht = home && home.querySelector(".ht");
-    const alignDoor = () => {
-      if (!ht || !door.isConnected) return;
-      const r = ht.getBoundingClientRect(), s = getComputedStyle(ht);
-      door.querySelectorAll(".t").forEach(t => {
-        t.innerHTML = ht.innerHTML;
-        Object.assign(t.style, { top: r.top + "px", paddingLeft: r.left + "px", fontFamily: s.fontFamily, fontWeight: s.fontWeight, fontSize: s.fontSize, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing });
-      });
-      door.classList.add("hd");
-    };
-    alignDoor();
-    addEventListener("resize", alignDoor, { passive: true });
-    // 글꼴 목록의 맨 앞 하나만 — fonts.load는 목록에 든 가족을 모두 받으므로, 통째로 넘기면 뒤의 통째 판(BMJ 보통 90KB)까지 기다림[실측 10/27 — 문 열림 3.9초]
-    const face = el => { const s = getComputedStyle(el); return document.fonts.load(`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily.split(",")[0]}`, el.textContent); };
-    const want = document.fonts ? Promise.all([door.querySelector(".t"), home && home.querySelector(".ht")].filter(Boolean).map(face)).catch(() => {}) : Promise.resolve();
-    let opened = false;
-    const openDoor = () => {  // 문 열림 — 이름은 0.15초 · 책은 0.9초 뒤로 겹쳐 두고, 1.4초 뒤 문을 걷어 냄
-      if (opened) return;
-      opened = true;
-      ["wheel", "touchmove", "keydown", "pointerdown"].forEach(k => removeEventListener(k, early, true));
-      door.classList.add("open");
-      H.classList.add("opened");
-      home.classList.add("go");
-      setTimeout(typeName, 150);
-      setTimeout(bookIn, 900);
-      setTimeout(() => { door.remove(); H.classList.remove("intro"); }, 1400);
-    };
-    // 기다리지 않는 사람(10/27 숨 재기 2) — 문이 덮은 동안 누르기 · 스크롤 · 키는 문을 바로 엶. 그 손짓은 문 뒤 쪽에 닿지 않게:
-    // 스크롤은 막고, 누름은 뒤따르는 click까지 삼킴(문이 열리며 손가락 밑에 링크가 드러나도 눌리지 않게 — 0.6초 안에 오지 않으면 풀어 둠)
-    const SCROLL_KEYS = [" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"];
-    const eat = ev => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
-    const early = ev => {
-      if (opened || (ev.type === "keydown" && (ev.metaKey || ev.ctrlKey || ev.altKey))) return;  // 브라우저 단축키는 그대로
-      if (ev.type === "wheel" || ev.type === "touchmove" || SCROLL_KEYS.includes(ev.key)) ev.preventDefault();
-      if (ev.type === "pointerdown") {
-        addEventListener("click", eat, true);
-        setTimeout(() => removeEventListener("click", eat, true), 600);
-      }
-      openDoor();
-    };
-    ["wheel", "touchmove", "keydown", "pointerdown"].forEach(k => addEventListener(k, early, { capture: true, passive: false }));
-    Promise.race([want, new Promise(r => setTimeout(r, 800))]).then(() => {
-      if (opened) return;
-      // 첫 화면이 3초 안에 다 서게(10/24 B) — 문 열림 1.55 → 1.1초, 나머지는 그 뒤로 겹쳐 둠
-      setTimeout(() => { if (!opened) door.classList.add("on"); }, 200);
-      setTimeout(() => { if (!opened) door.classList.add("lit"); }, 800);
-      setTimeout(openDoor, 1100);
-    });
-  } else {
-    H.classList.remove("intro");
-    // 한 문장이 숨은 채로 한 번 그려진 뒤에 'go'를 붙여야 흐림 → 또렷이 보임(같은 순간에 붙이면 그냥 나타남 — 10/24 실측)
-    if (home) requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add("go")));
-    // 다시 온 사람: 글꼴을 0.8초까지만 기다렸다가 바로 침
-    Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => setTimeout(typeName, 150));
-    if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
-  }
+  // 첫 화면 — 한 문장이 숨은 채로 한 번 그려진 뒤에 'go'를 붙여야 흐림 → 또렷이 보임(같은 순간에 붙이면 그냥 나타남 — 10/24 실측)
+  if (home) requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add("go")));
+  // 글꼴을 0.8초까지만 기다렸다가 바로 침
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => setTimeout(typeName, 150));
+  if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
 
   let isStepScrolling = () => false;
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
@@ -2986,7 +2927,7 @@
     // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
     const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
     const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
-    const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
+    const canWave = () => !mobile.matches && !reducedWave();
     const waveImages = strips.map(s => s.querySelector(".xs-wave"));
     const detailImages = strips.map(s => s.querySelector(".xs-detail"));
     detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("is-loaded"), { once: true }));
@@ -3530,7 +3471,7 @@
     };
     const set = (v, g) => { p = v; spokes.forEach((l, i) => l.classList.toggle("in", v >= (i + 1) / 8)); place(g); };
     addEventListener("touchstart", e => {
-      y0 = scrollY <= 0 && e.touches.length === 1 && !/(^| )(mnu|pv|sr|cz)-on( |$)/.test(H.className) && !e.target.closest(".sheet, .door") ? e.touches[0].clientY : null;
+      y0 = scrollY <= 0 && e.touches.length === 1 && !/(^| )(mnu|pv|sr|cz)-on( |$)/.test(H.className) && !e.target.closest(".sheet") ? e.touches[0].clientY : null;
     }, { passive: true });
     addEventListener("touchmove", e => {
       if (y0 === null) return;
@@ -4307,7 +4248,7 @@
   return () => {  // 떼기 — Turbo가 다음 페이지 body를 넣기 바로 앞(turbo:before-render)
     dead = true; AC.abort(); IV.forEach(i => clearInterval(i)); OB.forEach(o => o.disconnect());
     OFF.forEach(f => { try { f(); } catch (x) { /* 하나가 못 떼도 나머지는 뗌 */ } });
-    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "intro", "opened", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
+    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
     H.style.overflow = ""; H.style.removeProperty("--rbar-y"); delete H.dataset.srBack;
   };
   };
@@ -4324,7 +4265,7 @@
     // (전에는 새로 받아 마우스를 움직이기 전까지 점 대신 기본 화살표가 남았음)
     if (to.pathname === location.pathname && (to.search || to.href.includes("#"))) return false;
     if (history.state && history.state.layer) return false;  // 찾기 · 사진 창이 쌓은 기록 위에서는 새로 받음
-    if (/\/book\/$/.test(to.pathname) && !H.classList.contains("seen")) { try { if (!localStorage.getItem("door")) return false; } catch (x) { return false; } }  // 시집 첫 방문의 문 장면은 새로 받아야 나옴
+    if (/\/book\/$/.test(to.pathname) && !H.classList.contains("seen")) { try { if (!localStorage.getItem("door")) return false; } catch (x) { return false; } }  // 시집 첫 방문은 새로 받음(머리 시작 줄이 '다녀간 표시'를 남김)
     return true;
   };
   T.config.forms.mode = "off";  // 폼(방명록 · 찾기)은 지금처럼 — Turbo가 가로채지 않음
@@ -4400,7 +4341,7 @@
   });
   // 페이지 열림 토스식(11/19 동원 버튼 "C 토스식 차례로 또렷") — 새로 받을 때는 머리 스크립트(pagereveal)가 하던 것을 갈아 끼울 때도 같은 값으로
   const reveal = () => {
-    if (H.classList.contains("intro") || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return;
+    if (H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return;
     const vh = innerHeight, seen = [], L = [];
     document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(el => {
       if (el.closest(".xs-st")) return;  // 12/8 인스타그램 색 띠 사진은 띠 쪽 열림(왼쪽 끝 → 오른쪽 끝 물결)이 따로 함

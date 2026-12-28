@@ -15,10 +15,10 @@
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"PTDF";src:url("fonts/ndw-sans-light-first.woff2") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"PTDF";src:url("fonts/ndw-sans-semibold-first.woff2") format("woff2");font-weight:600;font-display:swap}
-html:lang(ko) .door .t,html:lang(ko) #home .hs{font-family:"BMJF",var(--serif)}
+html:lang(ko) #home .hs{font-family:"BMJF",var(--serif)}
 #home{--sans:"PTDF","PTD",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}  /* :root --sans 앞에 PTDF만 더함(PTDF는 ASCII도 담아 영어 첫 화면도) — --sans를 바꾸면 여기도 */
 @font-face{font-family:"NRDF";src:url("fonts/newsreader-first.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
-html:lang(en) .door .t,html:lang(es) .door .t,html:lang(fr) .door .t,html:lang(en) #home .ht,html:lang(es) #home .ht,html:lang(fr) #home .ht,html:lang(en) #home .hs,html:lang(es) #home .hs,html:lang(fr) #home .hs{font-family:"NRDF",var(--serif)}  /* 영어판 첫 화면 작은 판(10/27 점검) */
+html:lang(en) #home .ht,html:lang(es) #home .ht,html:lang(fr) #home .ht,html:lang(en) #home .hs,html:lang(es) #home .hs,html:lang(fr) #home .hs{font-family:"NRDF",var(--serif)}  /* 영어판 첫 화면 작은 판(10/27 점검) */
 .nf [lang="en"]{font-family:"NRD","ARW","BMJ",serif}  /* 404의 영어 두 줄 — 한국어 쪽 안이라 영어 글꼴 규칙을 못 받아 본명조 라틴으로 그려졌음(10/28 일본 디테일 ⑤) */
 html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:lang(en) .pgno i,html:lang(es) .pgno i,html:lang(fr) .pgno i,html:lang(en) .cap small i,html:lang(es) .cap small i,html:lang(fr) .cap small i,html:lang(en) .sheet .sbk i,html:lang(es) .sheet .sbk i,html:lang(fr) .sheet .sbk i{font-family:"NRD",serif;font-weight:400;font-size:1.15em;letter-spacing:0}  /* 작은 고딕 속 작품 제목은 Newsreader 기울인꼴 — 고딕엔 기울인꼴이 없어 브라우저가 비스듬히 밀어 그렸음(10/28 동원 'A 명조 기울인꼴로' — 모양 점검 ⑫) */
 /* 영어판(10/24 ⑤ B): Newsreader(Production Type · OFL) — 영어판만 씀(한국어판은 내려받지 않음). 가변 축 굵기 · 글자 크기 */
@@ -47,7 +47,7 @@ html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:
 @font-face{font-family:"RGO";src:url("fonts/ndw-sans-ru-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"RGO";src:url("fonts/ndw-sans-ru-semibold.woff2") format("woff2");font-weight:600;font-display:swap}
 html:lang(ru) #home{--sans:"RGO","PTDF","PTD",-apple-system,sans-serif}
-html:lang(ja) .door .t,html:lang(ja) #home .hs{font-family:"JMJF",var(--serif)}
+html:lang(ja) #home .hs{font-family:"JMJF",var(--serif)}
 html:lang(ja) #home{--sans:"JGOF","JGO","PTDF","PTD",-apple-system,"Hiragino Sans","Yu Gothic",sans-serif}  /* 일본어판 첫 화면 작은 고딕 판 — 라벨의 한국어 원제는 한국어판 작은 판(PTDF)이 */
 .nf [lang="ja"]{--serif:"NRD","JMJ","ARW","BMJ",serif;--body:"JGO","PTD",-apple-system,"Hiragino Sans",sans-serif;--sans:"JGO","PTD",-apple-system,"Hiragino Sans",sans-serif}  /* 404의 일본어 두 줄(한국어 쪽 안) */
 
@@ -428,8 +428,6 @@ html:not(.share-ready) #home.bx-hero .buy.shr{display:none}
 :root[data-theme="dark"] .bk .b>*{filter:brightness(.86)}:root[data-theme="dark"] .bk .sh{background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}
 @media (prefers-color-scheme:dark){:root[data-theme="system"] .bk .b>*{filter:brightness(.86)}:root[data-theme="system"] .bk .sh{background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}}  /* 어두운 모드: 흰 표지가 글자보다 밝아 눈부셨고 그림자가 안 보여 책이 떴음 → 책 면 0.86 · 그림자 .6(10/28 동원 'A 눈부심 덜기' — 모양 점검 ⑬) */
 @keyframes bk-safe{to{--ry:26deg}}
-@keyframes door-safe{to{opacity:0;visibility:hidden}}
-@keyframes intro-safe{to{opacity:1;transform:none;filter:none}}
 /* 창살 빛(10/25 빛 습작 B, 동원 "빛 습작은 B 창살 그림자로 하자") — 인스타 북카드 첫 장 '이른 아침 창살'처럼 십자 창 그림자가 비껴 들어와 첫 화면 책 위에 머묾.
    곱하기로 얹은 겹 하나(.win)가 책 둘레의 틀(시안의 360×450 화면 = 책 176px 둘레)을 덮고, 가장자리 20%(좌우) · 14%(위아래) 안에서 흰 바탕으로 사라짐.
    위치 · 굵기 · 흐림은 모두 책 폭(--w)에 비례 · 빛은 화면에 머물러 책을 돌리면 책이 빛 아래서 돎 · 눌리지 않음 · 시안 기준/브랜드 시안/light_study_mock_v1.py */
@@ -1063,23 +1061,6 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
 .colo .thm button[aria-pressed="true"]{color:var(--ink);background:linear-gradient(currentColor,currentColor) no-repeat 50% calc(50% + 12px)/16px 1.5px}  /* 고른 것은 먹 + 그림 너비만큼 밑줄 1.5px */
 @media (hover:hover) and (pointer:fine){.colo .thm button[aria-pressed="true"]:hover{background-color:var(--hv)}}  /* 고른 단추도 올리면 옅은 바탕(11/6 A) — 밑줄 그림은 그대로 */
 
-/* 첫 방문의 문 — '문을 열고 나오면'이 적힌 검은 두 문짝 → 문틈의 빛 → 열리면 사이트(html.intro일 때만, head의 짧은 스크립트가 붙임) */
-.door{display:none}
-.intro .door{display:block;position:fixed;inset:0;z-index:70;perspective:1000px}  /* 닫힌 문은 손짓을 받음 — 누르기 · 스크롤 · 키면 main.js가 바로 엶(10/27 숨 재기 2: 전엔 pointer-events:none이라 검은 문 뒤 '책장에 꽂기' 링크가 눌렸음) */
-.intro .door.open{pointer-events:none}  /* 열리기 시작하면 드러나는 쪽을 바로 만질 수 있게 */
-.door .p{position:absolute;top:0;bottom:0;width:50.4%;background:#0c0c0c;overflow:hidden;transition:transform 1.25s cubic-bezier(.65,0,.25,1)}
-.door .p.l{left:0;transform-origin:0 50%}
-.door .p.r{right:0;transform-origin:100% 50%}
-.door .t{position:absolute;top:50%;width:198.4%;transform:translateY(-50%);text-align:center;font:400 21px/1.7 var(--serif);color:#f2f2f2;letter-spacing:.04em;opacity:0;transition:opacity .7s}
-.door.hd .t{transform:none;text-align:left;box-sizing:border-box}  /* 문 글자를 첫 화면 제목 자리 · 크기로(10/29 동원 '한 컷으로' — 자리 · 글꼴 값은 main.js가 제목에서 재어 넣음) */
-.door .p.l .t{left:0}
-.door .p.r .t{right:0}
-.door .gap{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;opacity:0;box-shadow:0 0 22px 7px rgba(255,255,255,.5);transition:opacity .5s}
-.door.on .t{opacity:1}
-.door.lit .gap{opacity:1}
-.door.open .p.l{transform:rotateY(-104deg)}
-.door.open .p.r{transform:rotateY(104deg)}
-.door.open .gap{opacity:0;transition-duration:.2s}
 
 /* 「탁본」 길게 누르기 → 탁본 한 장(10/24) — 검은 먹 종이에 흰 글자. 누르는 동안만 나타나는 순간이라 검은 바탕 결정(⑤-2)의 예외 */
 .hint{display:none}
@@ -1161,9 +1142,6 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
   .js:not(.seen) #home .name:not(.ty){color:transparent;animation:name-show 0s 3s forwards}  /* 다시 온 방문(.seen — head 스크립트)은 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3 — 문처럼 첫 방문에만) */
   .js .name .caret{display:inline-block;width:.06em;height:.8em;margin-left:.16em;background:currentColor;vertical-align:-.04em;animation:caret 1s steps(1) infinite}
   .js .name .caret.off{opacity:0;width:0;margin-left:0;transition:opacity .4s,width 0s .4s,margin-left 0s .4s;animation:none}  /* 다 친 뒤엔 자리도 비움 — 이름 뒤 빈칸이 두 배였음(10/25 다듬기 가6) */
-  .intro #home .book{opacity:0;transform:translateY(26px);filter:blur(3px);animation:intro-safe .8s var(--ease) 4s forwards}
-  .intro .door{animation:door-safe .6s ease 4s forwards}  /* 문 안전장치(10/25 마지막 점검 A): main.js가 문을 못 걷으면 4초 뒤 스스로 — 정상이면 2.5초에 main.js가 문을 치움 */
-  .opened #home .book{opacity:1;transform:none;filter:none;transition:opacity .8s var(--ease) .6s,transform .8s var(--ease) .6s,filter .8s var(--ease) .6s}  /* 문 열림 0.6초 뒤부터(10/24 B, 지금 1.1초 뒤 1초) */
   /* 서 있는 책: 처음엔 책등이 보이게(78°) 서 있다가 main.js가 넘겨받아 26°로 돌림. 자바스크립트가 못 넘겨받으면 4초 뒤 스스로 제자리 */
   .js:not(.seen) .bk:not(.on) .b{--ry:78deg;animation:bk-safe 1.7s var(--ease) 4s forwards}
   /* 창살 빛: 책이 돌아설 때(main.js가 .on을 붙임) 창 그림자가 비껴 들어와 4초 동안 자리 잡음 · 자바스크립트가 못 넘겨받으면 책과 함께 4초 뒤 머문 자리로 떠오름 */
@@ -1253,7 +1231,6 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
     /* 칸 제목(.h2) · .ch2 h2와 같은 40px(10/29 그 밖 3) */
 
     /* 태블릿은 넷씩 두 줄 · 1024px부터 여덟 장 한 줄(아래) */
-  .door .t{font-size:30px}
   .rec .n{font-size:40px}
   .sheet{padding:0 calc(50vw - 280px)}
   .sheet .sf{padding-bottom:30px}
@@ -1280,7 +1257,7 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
 @media print{
   :root,:root[data-theme]{--bg:#fff;--ink:#111;--muted:#444;--faint:#555;--rule:#ddd;--line:#bbb;--ph:#f2f2f2;--hv:#f4f5f7;--wall:#fff;--mark:#e6e6e6;color-scheme:light}
   html,body{background:#fff!important;color:#111!important}
-  .top,.skip,.srch,.mini,.door,.sheet,.pv,.js .hint,#home .tip,#home .buyrow,.pva,.gbf,.ask,.colo .thm,.js .dot-n,.rec canvas.grid{display:none!important}
+  .top,.skip,.srch,.mini,.sheet,.pv,.js .hint,#home .tip,#home .buyrow,.pva,.gbf,.ask,.colo .thm,.js .dot-n,.rec canvas.grid{display:none!important}
   .js .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
   .js .label::after{transform:none!important}
   .rec .rl .n{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important}
