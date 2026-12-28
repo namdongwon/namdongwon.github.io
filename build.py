@@ -2469,9 +2469,10 @@ def render(site, poem, videos, photos, lang="ko"):
                         "promptHero": L["gb_ask"],
                         "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 
-    # 사이트 안 찾기(10/26 검색 A 전체 화면 창) — 맨 위 막대 돋보기 → 흰 한 장 · 추천 주제(content/search.json) · 찾을 거리(#sidx). 찾기는 main.js
+    # 사이트 안 찾기(10/26 검색 A 전체 화면 창 · 12/28 동원 '시안 6번' — 좁은 단에 아주 큰 '검색' · 굵은 밑줄 · 제안 네 줄) — 맨 위 막대 돋보기 → 흰 한 장 · 찾을 거리(#sidx). 찾기는 main.js
     # 칸 이름(10/26 동원 "소개나 시집 이런 대분류들도 검색될 수 있게") — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
     # 페이지 줄 그림 + 설명(11/16 동원 구글 캡처 "gnb에 좀 닿는 그런 검색들은 이미지로 넣을까?" → 시안 기준/브랜드 시안/찾기결과그림시안_v1 'A 그림 사각 (권장)'):
+    # (12/28 시안 6번부터 결과 줄은 제목 · 자리 글만 — 여섯째 값은 화면에 그리지 않음. 관리 화면 '결과 설명' 칸 · 시험이 사이트 글로 확인하므로 남김)
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
     sr_d = lambda k_, d_: f'{t("coming")} · {t("sn_" + k_)}' if page_soon(site, k_) else t(d_)  # noqa: E731  12/22 점검 8 — '준비 중'인 동안 찾기 결과의 한 줄도 그 페이지 안내와 같은 말로(site.json soon을 끄면 원래 설명)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
@@ -2542,28 +2543,21 @@ def render(site, poem, videos, photos, lang="ko"):
                     if it_[1] == ((m_.get(lang) or {}).get("title") or m_["title"]): lst_[i_] = add_al(it_, al_(m_["title"], *((m_.get(l) or {}).get("title") for l in LANGS)))
     sj = load("search.json") if (CONTENT / "search.json").exists() else {"suggest": []}
 
-    # 인기 검색어 순위(11/15 동원 무인양품 캡처 → 찾기창순위시안_v1 'B 진짜 순위 (권장)'): content/search_rank.json — 관리 화면이 주마다 GA4 search 이벤트(동의한 방문의 찾은 말 · 11/7부터)를
-    # 세어 판마다 상위 10을 씀 · 다섯 줄 넘게 있을 때만 순위(번호 · 1~3위 먹 · 지난주와 견준 변화), 없으면 지금 고른 목록을 '바로 가기'로(순위가 아니므로)
+    # 제안 네 줄(12/28 동원 '시안 6번') — content/search_rank.json 앞 4개(판별 term). 순위 번호 · 날짜 · 변화 표시는 그리지 않음.
+    # 순위(판마다 채운 줄 5줄 이상 · updated 또는 curated)가 없으면 content/search.json suggest 앞 4개
     rk = load("search_rank.json") if (CONTENT / "search_rank.json").exists() else {}
     # 11/24 원고 꼴(어드민 세션 제안 · 관리 화면 표와 같은 꼴): items[] 한 줄 = 한국어 term + 줄 안 판별 term · 옛 꼴(langs.{판}.items)도 읽음(순서가 어긋나도 안전)
     if rk.get("items") is not None:
         rk_src = [({**x, "term": x.get("term") or ""} if lang == "ko" else {**x, "term": ((x.get(lang) or {}).get("term") or "")}) for x in rk["items"]]
     else:
         rk_src = ((rk.get("langs") or {}).get(lang) or {}).get("items", [])
-    rk_items = [x for x in rk_src if (x.get("term") or "").strip()][:10]
-    rk_items = rk_items if len(rk_items) >= 5 and (rk.get("updated") or rk.get("curated")) else []
-    rk_cur = bool(rk.get("curated"))  # 동원이 정한 고정 순위(11/15) — 센 것이 아니라 날짜 · 변화 표시 없이 번호만
-    rk_when = "" if rk_cur or not rk_items else f'<small>{t("rank_when", date=dtxt(rk.get("updated", "")))}</small>'  # 기준 날짜(집계 순위일 때만)
+    rk_items = [x for x in rk_src if (x.get("term") or "").strip()]
+    rk_items = rk_items[:4] if len(rk_items) >= 5 and (rk.get("updated") or rk.get("curated")) else []
 
-    def rk_li(x, k):  # 순위 한 줄 — 누르면 그 말로 찾음(추천 줄과 같은 option · data-q)
-        prev, now = x.get("prev"), k + 1
-        chg = (t("rank_new") if prev is None else t("rank_same") if prev == now else t("rank_up", n=prev - now) if prev > now else t("rank_down", n=now - prev))
-        mark = (t("rank_new") if prev is None else "—" if prev == now else f"▲{NB}{prev - now}" if prev > now else f"▼{NB}{now - prev}")
-        tail = "" if rk_cur else f'<i aria-hidden="true">{mark}</i><span class="sr">{chg}</span>'
-        return (f'<li role="none"><button type="button" role="option" id="sg{k}" aria-selected="false" class="rk" data-q="{e(x["term"])}">'
-                f'<b>{now}</b><span>{e(x["term"])}</span>{tail}</button></li>')
+    def sug_opt(k):  # 방향키로 고르는 줄(option, id sg{k})
+        return f' role="option" id="sg{k}" aria-selected="false"'
 
-    def sug_li(x, k):  # 추천 주제 한 줄 — go: 쪽 안 자리 · 'buy'(교보) / q: 그 말로 찾기 · 줄마다 모든 칸, 안 쓰는 쪽은 ""(설계서 7절) · 방향키로 고르는 줄(option, id sg{k})
+    def sug_li(x, k):  # 바로 가기 한 줄 — go: 쪽 안 자리 · 'buy'(교보) / q: 그 말로 찾기 · 줄마다 모든 칸, 안 쓰는 쪽은 ""(설계서 7절)
         if tr_:  # 영어판은 en 칸으로 — en.label이 비었거나 찾을 말 줄인데 en.q가 비면 그 줄을 뺌(관리 화면 '영어 빔 — 영어판에서 숨겨짐'과 같은 규칙, 10/26) · 일본어판은 ja 칸으로 같은 규칙(11/1)
             o = x.get(lang) or {}
             if not o.get("label") or (x.get("q") and not o.get("q")):
@@ -2571,24 +2565,32 @@ def render(site, poem, videos, photos, lang="ko"):
             x = {**x, **o}
         if not x.get("label"):  # 이름이 빈 줄도 뺌(관리 화면이 막지만 원고를 손으로 고칠 때 대비)
             return ""
-        note = f'<i>{e(x.get("note", ""))}</i>'
-        hang = ' class="hang"' if x["label"][:1] in "「『" else ""  # 여는 부호로 시작하면 내어 걸기(본명조 앞 빈 0.6em 안팎)
-        opt = f' role="option" id="sg{k}" aria-selected="false"'
         if x.get("q"):
-            return f'<li role="none"><button type="button"{opt}{hang} data-q="{e(x["q"])}">{e(x["label"])}{note}</button></li>'
+            return f'<li role="none"><button type="button"{sug_opt(k)} data-q="{e(x["q"])}"><span>{e(x["label"])}</span></button></li>'
         href = book["buy_url"] if x.get("go") == "buy" else (x.get("go") or "#home")
         ext = href.startswith("http")
-        return (f'<li role="none"><a{opt}{hang} href="{e(href)}"' + (' target="_blank" rel="noopener"' if ext else "") + (gcc("찾기") if x.get("go") == "buy" else "")
-                + f'>{e(x["label"])}{" ↗" if ext else ""}{note}</a></li>')
-    # 입력 칸은 combobox — 추천 · 결과 목록(listbox) 가운데 보이는 쪽을 aria-controls로, 방향키로 고른 줄은 aria-activedescendant로(main.js)
+        return (f'<li role="none"><a{sug_opt(k)} href="{e(href)}"' + (' target="_blank" rel="noopener"' if ext else "") + (gcc("찾기") if x.get("go") == "buy" else "")
+                + f'><span>{e(x["label"])}{" ↗" if ext else ""}</span></a></li>')
+    sug_rows = [f'<li role="none"><button type="button"{sug_opt(k)} data-q="{e(x["term"])}"><span>{e(x["term"])}</span></button></li>' for k, x in enumerate(rk_items)]
+    if not sug_rows:
+        for x in sj["suggest"]:
+            li = sug_li(x, len(sug_rows))
+            if li:
+                sug_rows.append(li)
+            if len(sug_rows) == 4:
+                break
+    x_svg = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>'
+    lens = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="13.5" cy="13.5" r="10.5"/><path d="M21 21 30 30"/></svg>'
+    # 입력 칸은 combobox — 제안 · 결과 목록(listbox) 가운데 보이는 쪽을 aria-controls로, 방향키로 고른 줄은 aria-activedescendant로(main.js)
+    # 오른쪽 위는 '닫기' 글자만(12/28 동원 "x빼서 닫기만") · 읽기 도구 이름은 '검색 닫기'
     srch = (f'<div class="srch" role="dialog" aria-modal="true" aria-label="{t("search_label")}" hidden><div class="in">'
-            f'<div class="bar">{SEARCH_ICON}<input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="sr-sug" placeholder="{t("search_ph")}" data-ph-s="{t("search_ph_s")}" aria-label="{t("search_label")}" autocomplete="off" enterkeyhint="search">'
-            f'<button type="button" class="clr" aria-label="{t("search_clear")}" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9"/><path d="M6 6l6 6M12 6l-6 6"/></svg></button>'
-            f'<button type="button" class="x">{t("close")}</button></div>'
-            + (f'<p class="sr-lab" id="sr-lab">{t("search_suggest")}{rk_when}</p><ul class="sug rks" id="sr-sug" role="listbox" aria-labelledby="sr-lab">{"".join(rk_li(x, k) for k, x in enumerate(rk_items))}</ul>' if rk_items
-               else f'<p class="sr-lab" id="sr-lab">{t("search_quick")}</p><ul class="sug" id="sr-sug" role="listbox" aria-labelledby="sr-lab">{"".join(sug_li(x, k) for k, x in enumerate(sj["suggest"]))}</ul>')
-            + f'<p class="sr" role="status"></p><p class="sr-n" id="sr-n" hidden></p><ul class="sr-res" id="sr-res" role="listbox" aria-labelledby="sr-n"></ul><p class="sr-none" hidden><span>{t("search_none")}</span><small>{t("search_none_hint")}</small></p>'
-            f'<div class="sr-foot"><button type="button" class="sr-close">{t("search_close")}</button></div></div></div>\n')  # 넓은 창 닫기는 목록 아래 오른쪽(11/15 동원 '찾기칸시안_v1 A' — 무인양품 꼴) · 휴대폰은 위 닫기 그대로
+            f'<button type="button" class="x" aria-label="{t("search_close")}">{t("close")}</button><div class="sr-col">'
+            f'<div class="bar"><input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="sr-sug" placeholder="{t("search_ph")}" data-ph-s="{t("search_ph_s")}" aria-label="{t("search_label")}" autocomplete="off" enterkeyhint="search">'
+            f'<button type="button" class="clr" aria-label="{t("search_clear")}" hidden>{x_svg}</button>'
+            f'<button type="button" class="sgo" aria-label="{e(L["js"]["search_go"])}">{lens}</button></div>'
+            f'<p class="sr-lab" id="sr-lab">{t("search_suggest" if rk_items else "search_quick")}</p><ul class="sug" id="sr-sug" role="listbox" aria-labelledby="sr-lab">{"".join(sug_rows)}</ul>'
+            f'<p class="sr" role="status"></p><p class="sr-lab sr-n" id="sr-n" hidden>{t("search_results")}</p><ul class="sr-res" id="sr-res" role="listbox" aria-labelledby="sr-n" hidden></ul>'
+            f'<p class="sr-none" hidden><span>{t("search_none")}</span><small>{t("search_none_hint")}</small></p></div></div></div>\n')
     # 찾을 거리(#sidx)는 쪽마다 page()가 — 갈 곳(#t3 등)을 그 쪽에서 본 주소로 바꿔 넣음
 
     def paths(k):
@@ -3373,7 +3375,6 @@ SCALE_EXACT = (
     ("바깥 여백에서 뺀 만큼을 안에서 되돌려 글 왼쪽 · 오른쪽 줄을 맞춤(한쪽만 바꾸면 어긋남)", (
         (".js .top .mb", "padding", "0 10px"),  # .js .top padding calc(mpad - 10px)
         ("nav.bt a", "padding", "0 10px"),  # nav.bt padding calc(mpad - 10px)
-        (".srch .x", "margin-right", "-10px"), (".srch .x", "padding", "0 10px"),
         (".nf .nfp", "margin", "8px 0 0 -10px"), (".nf .nfp a", "padding", "0 10px"),
         (".vx-chap ol a", "padding", "0 10px"),  # ol padding calc(vx-pad - 10px)
         (".vx-chap ol a::after", "left", "10px"), (".vx-chap ol a::after", "right", "10px"),  # 밑줄을 글 폭에
@@ -3411,6 +3412,14 @@ SCALE_EXACT = (
         ("html:root header.top", "padding", "0 40px"), ("html:root header.top .logo", "letter-spacing", ".055em"),
         ("html.js:root header.top .logo", "font-size", "17px"), ("html.js:root header.top .logo", "letter-spacing", ".055em"),  # 휴대폰 표장(시안 값)
         ("html.js:root header.top", "padding-left", "var(--mpad-l,24px)"), ("html.js:root header.top .mb", "padding", "0 10px"),
+    )),
+    ("동원이 고른 시안 값 — 검색 창 6번(12/28 '그냥 기존 6번대로' · 좁은 단 · 아주 큰 '검색' · 자리 · 크기 · 간격 그대로)", (
+        (".srch .x", "right", "52px"), (".srch .x", "right", "max(25px,var(--sar))"),
+        (".srch .bar", "letter-spacing", "-.045em"), (".srch input", "line-height", "1.48"),
+        (".srch .sr-lab", "letter-spacing", "-.012em"), (".srch #sr-lab", "margin-top", "39px"), (".srch #sr-lab", "margin-top", "32px"),
+        (".srch .sug :is(a,button)", "letter-spacing", ".015em"),
+        (".srch :is(.sr-n,.sr-none)", "margin-top", "38px"), (".srch :is(.sr-n,.sr-none)", "margin-top", "32px"), (".srch .sr-t", "letter-spacing", "-.025em"),
+        (".srch .rc", "margin-top", "45px"), (".srch .rc-l", "column-gap", "18px"), (".srch .rc-l", "column-gap", "10px"), (".srch .bar", "padding-bottom", "9px"),
     )),
 )
 

@@ -1323,12 +1323,12 @@
     "fr": "Rechercher sur ce site"
   },
   "search_ph": {
-    "ko": "namdongwon.com 검색하기",
-    "en": "Search namdongwon.com",
-    "ja": "namdongwon.comを検索",
-    "ru": "Поиск по namdongwon.com",
-    "es": "Buscar en namdongwon.com",
-    "fr": "Rechercher sur namdongwon.com"
+    "ko": "검색",
+    "en": "Search",
+    "ja": "検索",
+    "ru": "Поиск",
+    "es": "Buscar",
+    "fr": "Rechercher"
   },
   "search_ph_s": {
     "_설명": "좁은 휴대폰(320 · 러시아어 · 프랑스어 402)에서 긴 문구가 칸을 넘으면 이 짧은 말로(11/15)",
@@ -1340,12 +1340,20 @@
     "fr": "Rechercher"
   },
   "search_suggest": {
-    "ko": "인기 검색어",
-    "en": "Popular searches",
-    "ja": "人気の検索",
-    "ru": "Популярные запросы",
-    "es": "Búsquedas populares",
-    "fr": "Recherches populaires"
+    "ko": "제안",
+    "en": "Suggestions",
+    "ja": "おすすめ",
+    "ru": "Предложения",
+    "es": "Sugerencias",
+    "fr": "Suggestions"
+  },
+  "search_results": {
+    "ko": "검색 결과",
+    "en": "Results",
+    "ja": "検索結果",
+    "ru": "Результаты",
+    "es": "Resultados",
+    "fr": "Résultats"
   },
   "search_none": {
     "ko": "결과 없음",
@@ -1539,7 +1547,6 @@
       "gb_promise_d": "모든 글을 읽고, {d}에 일부를 골라 실어요.",
       "kb_close": "Esc로 닫기",
       "recent_clear": "모두 지우기",
-      "recent_none": "최근 검색어가 없어요",
       "recent_del": "{q} 지우기",
       "gb_sent": "보냈습니다. 월요일에 읽겠습니다.",
       "gb_back": "쓰던 글 되돌리기",
@@ -1623,7 +1630,6 @@
       "gb_promise_d": "Every note is read, and a few are chosen on {d} to appear here.",
       "kb_close": "Press Esc to close",
       "recent_clear": "Clear all",
-      "recent_none": "No recent searches",
       "recent_del": "Remove {q}",
       "gb_sent": "Sent. I’ll read it on Monday.",
       "gb_back": "Restore draft",
@@ -1707,7 +1713,6 @@
       "gb_promise_d": "すべてのメッセージを読み、{d}に一部を選んで掲載します。",
       "kb_close": "Escで閉じる",
       "recent_clear": "すべて削除",
-      "recent_none": "最近の検索はありません",
       "recent_del": "{q}を削除",
       "gb_sent": "送信しました。月曜日に拝読します。",
       "gb_back": "書きかけを戻す",
@@ -1791,7 +1796,6 @@
       "gb_promise_d": "Все записи прочитываются; в {d}, несколько из них будут выбраны для публикации здесь.",
       "kb_close": "Esc — закрыть",
       "recent_clear": "Очистить всё",
-      "recent_none": "Недавних запросов нет",
       "recent_del": "Удалить {q}",
       "gb_sent": "Отправлено. Прочитаю в понедельник.",
       "gb_back": "Вернуть черновик",
@@ -1875,7 +1879,6 @@
       "gb_promise_d": "Se leen todas las notas y, el {d}, se eligen algunas para publicarlas aquí.",
       "kb_close": "Pulsa Esc para cerrar",
       "recent_clear": "Borrar todo",
-      "recent_none": "No hay búsquedas recientes",
       "recent_del": "Quitar {q}",
       "gb_sent": "Enviado. Lo leeré el lunes.",
       "gb_back": "Recuperar borrador",
@@ -1959,7 +1962,6 @@
       "gb_promise_d": "Chaque mot est lu, et quelques-uns seront choisis le {d} pour paraître ici.",
       "kb_close": "Échap pour fermer",
       "recent_clear": "Tout effacer",
-      "recent_none": "Aucune recherche récente",
       "recent_del": "Supprimer {q}",
       "gb_sent": "Envoyé. Je le lirai lundi.",
       "gb_back": "Restaurer le brouillon",
@@ -2346,52 +2348,12 @@
     "fr": "Aperçu : {page}"
   },
   "search_quick": {
-    "ko": "바로 가기",
-    "en": "Quick links",
-    "ja": "クイックリンク",
-    "ru": "Быстрые ссылки",
-    "es": "Accesos rápidos",
-    "fr": "Accès rapides"
-  },
-  "rank_when": {
-    "ko": "{date} 기준 · 한 주",
-    "en": "Week to {date}",
-    "ja": "{date}時点 · 1週間",
-    "ru": "Неделя до {date}",
-    "es": "Semana al {date}",
-    "fr": "Semaine au {date}"
-  },
-  "rank_new": {
-    "ko": "새로",
-    "en": "New",
-    "ja": "新",
-    "ru": "Новое",
-    "es": "Nuevo",
-    "fr": "Nouveau"
-  },
-  "rank_up": {
-    "ko": "{n}계단 오름",
-    "en": "Up {n}",
-    "ja": "{n}位上昇",
-    "ru": "Выше на {n}",
-    "es": "Sube {n}",
-    "fr": "Monte de {n}"
-  },
-  "rank_down": {
-    "ko": "{n}계단 내림",
-    "en": "Down {n}",
-    "ja": "{n}位下降",
-    "ru": "Ниже на {n}",
-    "es": "Baja {n}",
-    "fr": "Descend de {n}"
-  },
-  "rank_same": {
-    "ko": "그대로",
-    "en": "No change",
-    "ja": "変動なし",
-    "ru": "Без изменений",
-    "es": "Sin cambios",
-    "fr": "Inchangé"
+    "ko": "제안",
+    "en": "Suggestions",
+    "ja": "おすすめ",
+    "ru": "Предложения",
+    "es": "Sugerencias",
+    "fr": "Suggestions"
   },
   "search_close": {
     "ko": "검색 닫기",

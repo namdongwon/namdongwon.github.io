@@ -1309,8 +1309,8 @@
   if (sq && srch && sidx) {
     const items = JSON.parse(sidx.textContent);  // [갈래, 글, 자리, 갈 곳] · 칸 이름만 다섯째에 그 칸의 낱말(약력 · 차례 …)
     const inp = srch.querySelector("input"), res = srch.querySelector(".sr-res"), none = srch.querySelector(".sr-none");
-    const cnt = srch.querySelector(".sr-n"), lab = srch.querySelector(".sr-lab"), sug = srch.querySelector(".sug");
-    const clr = srch.querySelector(".clr");  // 친 글 지우기(11/4 동원 '오른쪽 끝에 x 동그라미 … 누르면 글자 다 사라지는 거') — 글이 있을 때만
+    const head = srch.querySelector(".sr-n"), lab = srch.querySelector(".sr-lab"), sug = srch.querySelector(".sug");  // head: '검색 결과' · lab: '제안'
+    const clr = srch.querySelector(".clr");  // 친 글 지우기(11/4) — 돋보기 왼쪽 가는 ×(12/28 시안 6번) · 글이 있을 때만
     const say = srch.querySelector('[role="status"]');  // 결과 수 · '없음'을 화면 읽기 프로그램에 — 늘 자리에 있는 한 줄에서 글만 바꿈(숨겼다 보이면 안 읽힘, 10/27 점검)
     let sayT = 0;
     const K = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -1405,21 +1405,20 @@
       if (act < 0) inp.removeAttribute("aria-activedescendant");
       else { inp.setAttribute("aria-activedescendant", o[act].id); o[act].scrollIntoView({ block: "nearest" }); }
     };
-    // 최근 찾은 말(11/6 동원 "아래에 남겨도 좋겠다 우리 검색어" · 무인양품 검색 창 → "웹은 왼쪽 오른쪽으로 보여달라니까? 앱은 최근 검색어가 위에"):
-    // 넓은 창은 왼쪽 최근 찾은 말 · 오른쪽 추천 두 단, 휴대폰은 추천 위에 칩 한 줄 · 이 기기에만(localStorage srch-recent — 서버로 보내지 않음) · 최근 다섯 ·
-    // 결과로 갈 때 친 글을 남김 · 누르면 그 말로 다시 찾음 · ×로 하나 · '모두 지우기' · 없으면 '최근 찾은 말이 없습니다'(무인양품 꼴) · 인기 검색어는 넣지 않음(검색어를 모아야 해서)
-    const RK = "srch-recent", srh = document.createElement("div"), rc = document.createElement("div"), rec = document.createElement("div");
-    srh.className = "srh"; rc.className = "rc"; rec.className = "sr-rec";
-    lab.before(srh); rec.append(lab, sug); srh.append(rc, rec);
+    // 최근 찾은 말(11/6 · 12/28 시안 6번) — 제안 아래 작은 가로 줄 · 이 기기에만(localStorage srch-recent — 서버로 보내지 않음) · 최근 다섯 ·
+    // 결과로 갈 때 친 글을 남김 · 누르면 그 말로 다시 찾음 · ×로 하나 · 머리 옆 작은 '모두 지우기' · 없으면 덩어리째 숨김
+    const RK = "srch-recent", rc = document.createElement("div");
+    rc.className = "rc"; rc.hidden = true;
+    sug.after(rc);
     const recent = () => { try { const a = JSON.parse(localStorage.getItem(RK) || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string").slice(0, 5) : []; } catch (x) { return []; } };
     const keepR = a => { try { if (a.length) localStorage.setItem(RK, JSON.stringify(a.slice(0, 5))); else localStorage.removeItem(RK); } catch (x) { /* 저장소가 막힌 창 */ } };
     const remember = q => { q = q.trim().slice(0, 80); if (q) keepR([q, ...recent().filter(x => x !== q)]); };
-    const RC_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></svg>';  // 최근 검색어 앞 시계(11/16 동원 구글 캡처 "최근 검색어는 돋보기 말고 이렇게 시계 표시") — 결과 돋보기와 같은 선 굵기
+    const DEL_IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M3 3 17 17M17 3 3 17"/></svg>';
     const drawR = () => {
       const a = recent().filter(x => find(x).length);  // 12/13 화면에서 빠진 글의 옛 기록은 보이지 않음(눌러도 결과 없음)
-      rc.innerHTML = `<div class="rc-h"><p class="sr-lab">${esc(uiText("recent_title", "최근 검색어"))}</p>` + (a.length ? `<button type="button" class="rc-x">${esc(uiText("recent_clear", "모두 지우기"))}</button>` : "") + "</div>" +
-        (a.length ? '<ul class="rc-l">' + a.map(q => `<li><button type="button" class="rc-q" data-q="${esc(q)}">${RC_IC}<span>${esc(q)}</span></button><button type="button" class="rc-d" data-rm="${esc(q)}" aria-label="${esc(uiText("recent_del", "{q} 지우기", { q }))}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8"/></svg></button></li>`).join("") + "</ul>"
-          : `<p class="rc-n">${esc(uiText("recent_none", "최근 검색어가 없습니다"))}</p>`);
+      rc.hidden = !a.length;
+      rc.innerHTML = !a.length ? "" : `<div class="rc-h"><p class="sr-lab">${esc(uiText("recent_title", "최근 검색어"))}</p><button type="button" class="rc-x">${esc(uiText("recent_clear", "모두 지우기"))}</button></div>` +
+        '<ul class="rc-l">' + a.map(q => `<li><button type="button" class="rc-q" data-q="${esc(q)}"><span>${esc(q)}</span></button><button type="button" class="rc-d" data-rm="${esc(q)}" aria-label="${esc(uiText("recent_del", "{q} 지우기", { q }))}">${DEL_IC}</button></li>`).join("") + "</ul>";
     };
     rc.addEventListener("click", ev => {
       const d = ev.target.closest(".rc-d, .rc-x");
@@ -1429,7 +1428,6 @@
       drawR();
       inp.focus();
     });
-    drawR();
     let gaT = 0;
     const gaSent = new Set();
     const gaSearch = (q, n) => {
@@ -1450,13 +1448,6 @@
       clearTimeout(gaT); gaSearch(t, res.querySelectorAll("a").length);  // 1.5초 전에 눌러도 search가 먼저 남게(같은 말은 한 번)
       document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search_click", q: t, u: u.slice(0, 200) } }));
     };
-    const SR_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5" stroke-linecap="round"/></svg>';  // 찾기 칸 돋보기와 같은 선
-    // 페이지 줄(맨 위 메뉴의 칸)은 돋보기 대신 32px 사각 그림 + 설명 한 줄(11/16 시안 찾기결과그림시안_v1 A) — 그림 · 설명은 build.py가 여섯째 값으로
-    const PG_IC = {
-      mail: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false"><rect x="3" y="5" width="14" height="10" rx="1"/><path d="M3.5 5.5L10 11l6.5-5.5"/></svg>',
-      pen: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/></svg>'
-    };
-    const pgTh = th => th[1] === "i" ? `<span class="th i">${PG_IC[th[0]] || ""}</span>` : `<img class="th${th[1] === "ct" ? " th-ct" : ""}" src="${esc(th[0])}" alt="" width="32" height="32" decoding="async">`;
     // 11/18 한/영 자판 실수(동원 버튼 "A 바꿔서 찾고 한 줄 (권장)" — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑤ · 네이버 · 구글 한국어 검색 꼴): 영문 자판으로 친 말(xkrqhs)이
     // 결과가 없고 0.45초 멈추면 두벌식으로 짜 보아(탁본) 결과가 있으면 칸을 그 말로 바꾸고 위에 한 줄 '“탁본”으로 찾았어요 · xkrqhs 그대로 찾기'. 본래 말에 결과가 있으면 바꾸지 않음
     const KM = { q: "ㅂ", w: "ㅈ", e: "ㄷ", r: "ㄱ", t: "ㅅ", y: "ㅛ", u: "ㅕ", i: "ㅑ", o: "ㅐ", p: "ㅔ", a: "ㅁ", s: "ㄴ", d: "ㅇ", f: "ㄹ", g: "ㅎ", h: "ㅗ", j: "ㅓ", k: "ㅏ", l: "ㅣ", z: "ㅋ", x: "ㅌ", c: "ㅊ", v: "ㅍ", b: "ㅠ", n: "ㅜ", m: "ㅡ", Q: "ㅃ", W: "ㅉ", E: "ㄸ", R: "ㄲ", T: "ㅆ", O: "ㅒ", P: "ㅖ" };
@@ -1480,7 +1471,7 @@
       return o;
     };
     const roJ = w => { const x = w.charCodeAt(w.length - 1) - 0xAC00; if (!(x >= 0 && x < 11172)) return /[aeiouyl]$/i.test(w) ? "로" : "으로"; const jo = x % 28; return jo && jo !== 8 ? "으로" : "로"; };  // 로마자 낱말은 끝 글자 소리로(lily → 로 · rubbing → 으로)  // 받침 있으면 '으로'(ㄹ 받침은 '로')
-    const kbN = document.createElement("p"); kbN.className = "sr-kb"; kbN.hidden = true; cnt.before(kbN);
+    const kbN = document.createElement("p"); kbN.className = "sr-kb"; kbN.hidden = true; head.before(kbN);
     let kbT = 0, kbTo = "", kbFrom = "", kbSkip = "";
     const kbTry = q => {
       clearTimeout(kbT);
@@ -1498,8 +1489,8 @@
       const q = inp.value;
       if (q === lastQ) return;  // 글자가 그대로면(한글 한 글자 마침 등) 다시 그리지 않음 — 고른 줄을 지킴
       lastQ = q;
-      const empty = !q.trim(), showSug = empty;
-      // 최근에 눌러 간 결과는 맨 위에 시계로(11/16 동원 "ㅁㅇ 를 검색하고 마지막 아침에를 눌러도 최근 검색어는 ㅁㅇ로 나오고 시계 표시도 안나온다" — 구글 예상 검색어 꼴) · 같은 제목이 둘이면 첫 줄만 · 그다음 최대 10개
+      const empty = !q.trim();
+      // 최근에 눌러 간 결과는 맨 위로(11/16 · 12/28 시안 6번부터 시계 그림 없음) · 같은 제목이 둘이면 첫 줄만 · 그다음 최대 10개
       const rcs = empty ? [] : recent(), seen = new Set();
       if (q.trim() !== kbTo) kbTo = kbFrom = "";
       kbN.hidden = !kbTo;
@@ -1511,32 +1502,34 @@
       }
       const hits = (empty ? [] : find(q)).map((h, k) => { const r = rcs.indexOf(h.it[1]); const on = r >= 0 && !seen.has(h.it[1]); if (on) seen.add(h.it[1]); return { ...h, rc: on ? r : 99, k }; })
         .sort((x, y) => x.rc - y.rc || x.k - y.k).slice(0, 10);
-      // 같은 글이 두 곳(시집 카드 제목 = 「탁본」 첫 행 등)이면 둘 다 두고 제목 아래 작은 둘째 줄로 자리를 가름(11/16 동원 "문을 열고 나오면 두개 나오는 거 이상하잖아" → 시안 찾기결과겹침시안_v1 '③ 아래 둘째 줄') — 견줌은 부호 · 대소문자를 뺀 글(영어판 제목 꼴 · 행 꼴도 같게)
-      const dupN = new Map(), dk = h => norm(h.it[1])[0];
-      hits.forEach(h => dupN.set(dk(h), (dupN.get(dk(h)) || 0) + 1));
-      const where = it => it[2] && it[2].length <= 14 ? `${it[0]} · ${it[2]}` : it[0];  // 갈래 + 짧은 자리(61–62쪽) — 책 설명처럼 긴 자리는 갈래만  // 추천은 빈 칸일 때만 — 찾는 글이 없으면 '결과 없음' 한 줄(11/4 동원 '추천으로 나오거든? 차라리 … 결과 없음' — 노션 꼴 · 전엔 10/28 점검 4로 추천을 함께)
+      // 오른쪽 자리 글(12/28 시안 6번 '책 · 차례' · '1부 · 13쪽' · '연표') — 짧으면 자리, 길거나(책 사양) 없으면 갈래.
+      // 28자: 'Part III · p. 61' · 'Email · Instagram message'까지는 자리로
+      const where = it => it[2] && it[2].length <= 28 ? it[2] : it[0];
+      // 추천은 빈 칸일 때만 — 찾는 글이 없으면 '결과 없음' 한 줄(11/4 동원)
       if (clr) clr.hidden = !q;
-      lab.hidden = sug.hidden = srh.hidden = !showSug;
-      if (showSug) drawR();
-      cnt.hidden = true;  // '찾은 것 n'은 화면에 보이지 않게(11/16 동원 "찾은 것 12 이런 건 넣지 않아도 돼") — 화면 읽기 프로그램에는 아래 say로 그대로 읽어 줌
-      cnt.textContent = uiText("search_count", "찾은 것 {n}", { n: hits.length });
+      lab.hidden = sug.hidden = !empty;
+      res.hidden = empty;
+      if (empty) drawR(); else rc.hidden = true;
+      head.hidden = empty || !hits.length;
+      const count = uiText("search_count", "찾은 것 {n}", { n: hits.length });  // 화면에는 보이지 않고(11/16) 화면 읽기 프로그램에만
       res.innerHTML = hits.map((h, i) => {
-        const ext = /^https?:/.test(h.it[3]), th = Array.isArray(h.it[5]) ? h.it[5] : null, pd = th && (th[2] || h.it[2]);
-        return `<li role="none"><a role="option" id="sr${i}" aria-selected="false"${th ? ' class="pg"' : ""} href="${esc(h.it[3])}" data-t="${esc(h.it[1])}"${ext ? ' target="_blank" rel="noopener"' : ""}>${h.rc < 99 ? RC_IC : th ? pgTh(th) : SR_IC}` +
-          `<span class="tx">${ko(h.html)}${ext ? ` <span aria-hidden="true">↗</span><span class="sr">${esc(uiText("new_tab", " (새 창)"))}</span>` : ""}${h.al ? `<small class="sr-sub sr-al">${ko(esc(h.al))}</small>` : pd ? `<small class="sr-sub">${ko(esc(pd))}</small>` : dupN.get(dk(h)) > 1 ? `<small class="sr-sub">${ko(esc(where(h.it)))}</small>` : ""}</span></a></li>`;  // 11/16 동원: 앞에 돋보기(구글 예상 검색어 꼴) · 오른쪽 자리(61~62쪽 · 자주 묻는 질문 등)는 뺌 · 왼쪽 갈래(「탁본」 · 차례 · 이달)도 뺌(시안 찾기결과갈래시안_v1 'A 갈래 뺌 (권장)')  // 새 창은 끝에 ↗(10/28 점검 7 — 사이트 링크 규칙)
+        const ext = /^https?:/.test(h.it[3]);
+        return `<li role="none"><a role="option" id="sr${i}" aria-selected="false" href="${esc(h.it[3])}" data-t="${esc(h.it[1])}"${ext ? ' target="_blank" rel="noopener"' : ""}>` +
+          `<span class="sr-t">${ko(h.html)}${ext ? ` <span aria-hidden="true">↗</span><span class="sr">${esc(uiText("new_tab", " (새 창)"))}</span>` : ""}${h.al ? `<small class="sr-sub sr-al">${ko(esc(h.al))}</small>` : ""}</span>` +  // 새 창은 끝에 ↗(10/28 점검 7)
+          `<span class="sr-w">${ko(esc(where(h.it)))}</span></a></li>`;
       }).join("");
       none.hidden = empty || hits.length > 0;
       if (!empty && !hits.length) kbTry(q); else clearTimeout(kbT);
       // 결과 없음(11/6 섬세한 배려 2차 ① — 동원 'A 친 말 + 길 한 줄' · 알라딘 · Toteme · 예스24): 친 말을 그 판의 따옴표로 되돌려 보이고 아래에 해 볼 길 한 줄 — 친 말은 글자로만(textContent)
       if (!none.hidden) none.firstElementChild.textContent = uiText("search_none_q", "“{q}”에 맞는 것이 없습니다.", { q: q.trim() });
-      inp.setAttribute("aria-controls", showSug ? sug.id : res.id);
+      inp.setAttribute("aria-controls", empty ? sug.id : res.id);
       inp.setAttribute("aria-expanded", opts().length ? "true" : "false");
       pick(-1);
       clearTimeout(sayT);
       // 입력 확정 시 결과 수만 보냄. 같은 창에서 같은 검색어의 중복은 기기 안에서만 거름.
       clearTimeout(gaT);
       if (!empty) gaT = setTimeout(() => gaSearch(q, hits.length), 1500);
-      const msg = empty ? "" : (kbTo ? kbN.firstChild.textContent : "") + (hits.length ? cnt.textContent : none.firstElementChild.textContent);
+      const msg = empty ? "" : (kbTo ? kbN.firstChild.textContent : "") + (hits.length ? count : none.firstElementChild.textContent);
       sayT = setTimeout(() => { if (say) say.textContent = msg; }, 400);  // 치는 동안 글자마다 읽지 않게 잠깐 멈춘 뒤
     };
     let from = null;
@@ -1617,11 +1610,9 @@
     const msq = document.querySelector(".mnu .msq");  // 휴대폰 메뉴 안의 '검색'(12/28) — 메뉴를 닫고 엶 · 닫으면 '메뉴' 단추로
     if (msq) msq.addEventListener("click", () => open(closeMobileMenuForSearch() || sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
-    const sclose = srch.querySelector(".sr-close");  // 넓은 창 아래 '검색 닫기'(11/15 시안 A) — 위 닫기와 같게
-    if (sclose) sclose.addEventListener("click", () => srch.querySelector(".x").click());
     if (clr) clr.addEventListener("click", () => { inp.value = ""; run(); inp.focus(); });
     // 빈 곳을 누르면 닫힘(11/4 동원 '검색에서 빈화면 클릭하면 나가지는 거로') — 누른 곳 · 뗀 곳이 모두 빈 곳일 때만(입력 칸에서 끌어 고르다 밖에서 떼면 그대로)
-    const blank = el => el === srch || (el instanceof Element && el.matches(".srch .in, .sr-none, .sr-lab, .sr-n, .sug, .sr-res, .srch [role=status], .srh, .rc, .sr-rec, .rc-h, .rc-n, .rc-l"));
+    const blank = el => el === srch || (el instanceof Element && el.matches(".srch .in, .sr-col, .sr-none, .sr-lab, .sug, .sr-res, .srch [role=status], .rc, .rc-h, .rc-l"));
     let downBlank = false;
     srch.addEventListener("pointerdown", ev => { downBlank = blank(ev.target); });
     srch.addEventListener("click", ev => { if (downBlank && blank(ev.target)) shut(true); downBlank = false; });
@@ -1637,20 +1628,12 @@
       pick(k);
     });
     inp.addEventListener("input", run);
-    // 돋보기를 누르는 단추로(11/6 동원 "돋보기도 마우스 오버시 뭐 엔터기능이라던가 그런 게 없어") — 친 글이 있으면 Enter와 같게(고른 줄 · 없으면 첫 결과로) · 비어 있으면 입력 칸으로
-    const glass = srch.querySelector(".bar > svg");
-    if (glass) {
-      const gb = document.createElement("button");
-      gb.type = "button";
-      gb.className = "sgo";
-      gb.setAttribute("aria-label", uiText("search_go", "찾기"));
-      glass.replaceWith(gb);
-      gb.append(glass);
-      gb.addEventListener("click", () => {
-        const to = inp.value.trim() && (opts()[act] || res.querySelector("a"));
-        if (to) to.click(); else inp.focus();
-      });
-    }
+    // 돋보기 단추(11/6 동원 "돋보기도 마우스 오버시 뭐 엔터기능이라던가") — 친 글이 있으면 Enter와 같게(고른 줄 · 없으면 첫 결과로) · 비어 있으면 입력 칸으로
+    const gb = srch.querySelector(".sgo");
+    if (gb) gb.addEventListener("click", () => {
+      const to = inp.value.trim() && (opts()[act] || res.querySelector("a"));
+      if (to) to.click(); else inp.focus();
+    });
     inp.addEventListener("keydown", ev => {  // Enter(휴대폰 자판 '검색')면 고른 줄로, 고른 줄이 없으면 첫 결과로 — 한글을 짜는 중의 Enter는 글자 마침이라 건너뜀
       if (ev.key !== "Enter" || ev.isComposing || ev.keyCode === 229) return;
       if (inp.value.trim()) { clearTimeout(gaT); gaSearch(inp.value, res.querySelectorAll("a").length); }  // 엔터면 기다리지 않고 바로

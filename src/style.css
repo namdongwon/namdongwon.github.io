@@ -682,90 +682,73 @@ html[data-motion="reduce"] .pv.hop :is(.pvw,.pvi,.pvf){animation:none}
 .top .sq .sqt{display:none;font:400 12.5px/1 var(--sans);letter-spacing:.04em}
 .js .top .sq{position:relative}
 html.sr-on{overflow:hidden}
-.srch{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}  /* 창 안 스크롤이 끝나도 쪽으로 넘기지 않음 · 쪽은 main.js가 묶음(11/16 아이폰) */
-.srch .in{box-sizing:border-box;min-height:calc(100% + 1px);max-width:760px;margin:0 auto;padding:16px 20px calc(48px + env(safe-area-inset-bottom) + var(--kb,0px))}  /* 늘 1px 더 길게 — 글이 짧아도 창 안에서 굴러 쪽으로 새지 않게 · 자판 높이(--kb)만큼 아래 여백 */
-.srch .bar{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink)}
-.srch .bar svg{width:20px;height:20px;flex:none}
-.srch .sgo{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0 -6px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}  /* 돋보기 단추(11/6) — Enter와 같음 */
-@media (hover:hover){.srch .sgo:hover{background:var(--hv)}.srch .x:hover,.pvx:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}  /* 찾기 · 사진 보기 '닫기'도 올리면 먹 + 밑줄(11/6 동원 "닫기 마우스 오버시 아무런 변화가 없어") */
-.srch input{flex:1;min-width:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;-webkit-appearance:none;appearance:none;font:400 21px/1.3 var(--serif);color:var(--ink)}
-.srch input::placeholder{color:var(--faint)}
+/* 12/28 동원 '그냥 기존 6번대로 … x 빼서 닫기만' — 흰 한 장 · 맨 위 검은 선 · 오른쪽 위 '닫기' 글자 · 좁은 단(620)에 아주 큰 '검색'과 굵은 밑줄 · '제안' 네 줄 · 최근 검색어 가로 줄. 값은 시안 그대로(휴대폰 값은 아래 767 블록) */
+.srch{position:fixed;inset:0;z-index:50;border-top:var(--tb) solid #000;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--sr-ink:#000;--sr-x:#535353;--sr-sub:#707070;--sr-hint:#858585;--sr-item:#494949;--sr-del:#777;--sr-rule:#e6e6e6;--sr-bold:"PTDB",var(--sans);color:var(--sr-ink);font:400 16px/1.5 var(--sans);letter-spacing:normal;word-break:keep-all;-webkit-font-smoothing:antialiased}  /* 창 안 스크롤이 끝나도 쪽으로 넘기지 않음 · 쪽은 main.js가 묶음(11/16 아이폰) */
+:root[data-theme="dark"] .srch{--sr-ink:#ecebe6;--sr-x:#a9a8a3;--sr-sub:#8c8b87;--sr-hint:#8c8b87;--sr-item:#c4c3be;--sr-del:#8c8b87;--sr-rule:#2a2a2a}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .srch{--sr-ink:#ecebe6;--sr-x:#a9a8a3;--sr-sub:#8c8b87;--sr-hint:#8c8b87;--sr-item:#c4c3be;--sr-del:#8c8b87;--sr-rule:#2a2a2a}}
+html:lang(ja) .srch,html:lang(ru) .srch{--sr-bold:var(--sans)}  /* 굵은 판(PTDB)에는 가나 · 키릴이 없음 — 그 판의 고딕 */
+.srch .in{position:relative;box-sizing:border-box;min-height:calc(100% + 1px);padding:calc(172px - var(--tb)) 28px calc(48px + env(safe-area-inset-bottom) + var(--kb,0px))}  /* 늘 1px 더 길게 — 글이 짧아도 창 안에서 굴러 쪽으로 새지 않게 · 자판 높이(--kb)만큼 아래 여백 */
+@media (hover:hover) and (pointer:fine){.srch .in{min-height:100%}}  /* 마우스 창은 몸이 묶여 새지 않음 — 늘 보이는 막대 없이 단이 창 한가운데(시안) */
+.srch .sr-col{max-width:620px;margin:0 auto}
+.srch .x{position:absolute;top:calc(32px - var(--tb));right:52px;display:flex;align-items:center;justify-content:flex-end;min-width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;font:500 15px/1.5 var(--sans);color:var(--sr-x)}
+@media (hover:hover){.srch .x:hover,.pvx:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}  /* 찾기 · 사진 보기 '닫기'도 올리면 먹 + 밑줄(11/6 동원 "닫기 마우스 오버시 아무런 변화가 없어") */
+.srch .bar{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:5px solid currentColor;font:700 50px/1.2 var(--sr-bold);letter-spacing:-.045em}
+.srch input{display:block;flex:1;width:100%;min-width:0;height:1.48em;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;-webkit-appearance:none;appearance:none;font:inherit;line-height:1.48;letter-spacing:inherit;color:inherit;caret-color:currentColor;text-overflow:ellipsis}
+.srch input:placeholder-shown{padding-left:.13em}
+.srch input::placeholder{color:var(--sr-hint);opacity:1}
 .srch input::-webkit-search-cancel-button{display:none}
-.srch .clr{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0 -6px 0 0;padding:0;border:0;background:none;color:var(--faint)}.srch .clr svg{width:18px;height:18px}.srch .clr circle{fill:currentColor}.srch .clr path{stroke:var(--bg);stroke-width:1.6;stroke-linecap:round}.srch .clr[hidden]{display:none}@media (hover:hover){.srch .clr:hover{color:var(--muted)}}  /* 친 글 지우기 — 입력 칸 오른쪽 끝 옅은 동그라미 ×(11/4 동원 · iOS · 노션 꼴) · 누르는 자리 32px */
-.srch .x{flex:none;padding:6px 0 6px 8px;border:0;background:none;cursor:pointer;font:600 12.5px/1 var(--sans);color:var(--muted)}
-.sr-lab{margin-top:30px;font:600 11px/1 var(--sans);letter-spacing:.3em;color:var(--muted)}
-/* 최근 찾은 말(11/6 — 무인양품 검색 창 원리 · 색은 우리 무채색): 휴대폰은 추천 위 칩 한 줄, 넓은 창(768+)은 왼쪽 최근 · 오른쪽 추천 두 단 */
-.rc-h{display:flex;justify-content:space-between;align-items:baseline}.rc .sr-lab{margin-top:30px}
-.rc-x{padding:0;border:0;background:none;font:300 11px/1 var(--sans);color:var(--faint);cursor:pointer}
-.rc-n{margin:16px 0 0;font:300 14px/1.3 var(--sans);color:var(--faint)}
-.rc-l{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.rc-l li{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
-.rc-q{padding:8px 0 8px 12px;border:0;background:none;font:400 14px/1 var(--sans);color:var(--ink);cursor:pointer}
-.rc-l li{max-width:100%}.rc-q{display:inline-flex;align-items:center;gap:8px;min-width:0}.rc-q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}  /* 눌러 간 결과 제목이 최근 검색어가 되며(11/16) 긴 제목은 한 줄 … 로 */.rc-q .ic{flex:none;width:14px;height:14px;color:var(--faint)}  /* 최근 검색어 앞 시계(11/16) — 휴대폰 알약은 14px · 넓은 창 줄은 결과 돋보기와 같은 15px · 12px 띄움 */
-.rc-d{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:none;color:var(--faint);cursor:pointer}
-.rc-d svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}
-@media (hover:hover){.rc-x:hover,.rc-d:hover{color:var(--ink)}.rc-q:hover{text-decoration:underline;text-underline-offset:4px}}
-@media (min-width:768px){
-  .srch .in{max-width:960px}
-  .srh{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;margin-top:30px}.srh .sr-lab{margin-top:0}
-  .srch .srh .sug a,.srch .srh .sug button{padding:16px 0;font-size:18px}  /* 두 단일 때 두 목록을 같은 폭 · 같은 줄 크기로(11/6 동원 "비율이 좀 이상하지 않니" — 1 : 1.4 · 21px/18px라 오른쪽으로 쏠렸음 · 무인양품 두 단 꼴) */  /* 두 단의 머리 줄(최근 찾은 말 · 추천)을 한 높이로 */
-  .rc-l{display:block}.rc-l li{display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--rule);border-radius:0}
-  .rc-q{flex:1;padding:16px 0;text-align:left;font:400 18px/1.3 var(--serif)}
-  .rc-q{gap:12px}.rc-q .ic{width:15px;height:15px}
-  .rc-n{padding:16px 0;border-bottom:1px solid var(--rule)}
-}
-.srh[hidden]{display:none}
-.srch .sug{list-style:none;margin-top:8px}
-.srch .sug a,.srch .sug button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;font:400 18px/1.3 var(--serif);color:var(--ink)}
-.srch .sug i{flex:none;font:300 11px/1 var(--sans);font-style:normal;color:var(--faint);text-indent:0}
-.srch .sug .hang{text-indent:-.6em}  /* 「탁본」 읽기 — 여는 부호 앞 빈만큼 내어 걸어 다른 줄과 첫머리를 맞춤 */
-.sr-n{margin-top:22px;font:300 11px/1 var(--sans);color:var(--faint)}
+.srch .clr,.srch .sgo{flex:none;display:flex;align-items:center;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.srch .clr{justify-content:center;width:36px;height:44px;color:var(--sr-del)}
+.srch .clr svg{width:21px;height:21px;stroke-width:1.4}
+.srch .clr[hidden]{display:none}
+.srch .sgo{justify-content:flex-end;width:44px;height:48px;color:var(--sr-ink)}
+.srch .sgo svg{width:32px;height:32px;stroke-width:2.35}
+.srch :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.srch .sr-lab{margin:0;font:500 14px/22px var(--sans);letter-spacing:-.012em;color:var(--sr-sub)}
+.srch #sr-lab{margin-top:39px}
+.srch .sug{list-style:none;margin:12px 0 0;padding:0}
+.srch .sug :is(a,button){display:flex;align-items:center;box-sizing:border-box;width:calc(100% + 32px);min-height:48px;margin:0 -16px;padding:0 16px;border:0;background:none;cursor:pointer;text-align:left;text-decoration:none;font:700 20px/1.5 var(--sr-bold);letter-spacing:.015em;color:var(--sr-ink)}
+.srch :is(.sr-n,.sr-none){margin-top:38px}
+.srch .sr-res{list-style:none;margin:12px 0 0;padding:0}
+.srch .sr-res li{position:relative}
+.srch .sr-res li:not(:last-child)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sr-rule);pointer-events:none}
+.srch .sr-res a{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:calc(100% + 32px);min-height:59px;margin:0 -16px;padding:4px 16px;text-decoration:none;color:var(--sr-ink)}
+.srch .sr-t{min-width:0;overflow-wrap:anywhere;font:700 20px/1.5 var(--sr-bold);letter-spacing:-.025em}
+.srch .sr-t b{font:inherit}
+.srch .sr-sub{display:block;font:400 14px/22px var(--sans);letter-spacing:0;color:var(--sr-sub)}  /* 다른 판 이름으로 맞았을 때 그 이름 — 이름 sr-sub(.sub는 영어판 꼬리표와 겹침) */
+.srch .sr-w{flex:none;max-width:50%;text-align:right;overflow-wrap:anywhere;font:400 14px/22px var(--sans);color:var(--sr-sub)}  /* 긴 자리 글(좁은 폰의 프랑스어 · 러시아어)은 자르지 않고 두 줄 */
+/* 고른 줄(방향키) · 올린 줄 · 누른 줄 — 글 줄은 단 그대로 두고 바탕만 양옆 16px · 그 줄 위아래 가는 선은 숨겨 바탕이 선을 넘어 보이지 않게(11/15 '회색박스가 선을 넘어') · 고른 줄 왼쪽 2px 먹 줄(10/28 'B') */
+@media (hover:hover){.srch [role="option"]:hover{background:var(--hv)}.srch .sr-res li:has(>a:hover)::after,.srch .sr-res li:has(+li>a:hover)::after{opacity:0}}
+.srch [role="option"]:active{background:var(--ph)}
+.srch [role="option"].on{background:var(--ph);box-shadow:inset 2px 0 0 var(--sr-ink)}
+.srch .sr-res li:has(>.on)::after,.srch .sr-res li:has(+li>.on)::after{opacity:0}
+.srch .on :is(.sr-w,.sr-sub){color:var(--sr-x)}  /* 옅은 바탕 위 작은 글자는 한 단 진하게(대비 4.5 넘게) */
 .sr-kb{margin-top:22px;font:400 12.5px/1.5 var(--sans);color:var(--muted)}.sr-kb button{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.sr-kb button:hover{color:var(--ink)}.sr-kb button:active{opacity:.6}  /* 11/18 한/영 자판 실수로 바꿔 찾았을 때 한 줄 */
-.sr-res{list-style:none;margin-top:16px}
-.sr-res a{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:baseline;padding:8px 0}  /* 12/17 동원 — 돋보기 줄과 그림 줄의 글이 17px 어긋남 → 앞 칸을 모두 32px로 */  /* 줄 사이 선 뺌 · 위아래 8px — 인기 검색어 목록과 같은 간격(11/16 동원 '밑줄 빼는 게 낫나' → 시안 찾기결과선시안_v1 'B 선 빼고 촘촘히 (권장)') */
-.sr-res .tx{font:400 16px/1.5 var(--serif);color:var(--muted);word-break:keep-all}
-.sr-res .tx b{font-weight:400;color:var(--ink);box-shadow:inset 0 -.38em 0 var(--mark)}  /* 찾은 낱말 — 먹 + 옅은 밑바탕(색 없이) */
-.sr-res a.pg{grid-template-columns:32px 1fr;align-items:center}
-.sr-res .th{width:32px;height:32px;border-radius:4px;object-fit:cover;background:var(--ph);display:grid;place-items:center;color:var(--muted)}.sr-res .th-ct{object-fit:contain;padding:4px;box-sizing:border-box}.sr-res .th svg{width:16px;height:16px}  /* 페이지 줄 32px 사각 그림(11/16 시안 A) */
-.sr-res .sr-sub{display:block;margin-top:2px;font:300 12.5px/1.3 var(--sans);color:var(--faint)}  /* 이름 sr-sub — .sub는 영어판 꼬리표(대문자)와 겹쳤음  /* 같은 글이 두 곳일 때만 제목 아래 자리(11/16 시안 ③) */
-.sr-res .ic{width:15px;height:15px;justify-self:center;align-self:start;margin-top:4px;color:var(--faint)}  /* 결과 앞 돋보기(11/16 동원 '구글에 나와있는 것처럼') — 첫 줄 가운데(16px × 1.5 = 24px 줄) */
-
-.srch [role="option"].on{background:var(--ph);box-shadow:inset 2px 0 0 var(--ink)}  /* 11/15 동원 '이런 부분 되어있는 거 전부 찾아내서 맞춰' — 호버 · 고른 줄 바탕은 선 폭 안에서(옆으로 넓히던 그림자 · 음수 여백을 모두 뺌 · 글자는 줄 안쪽 12px 그대로) · 고른 줄 먹 선은 선 밖 -16px → 줄 안 왼쪽 2px */  /* 방향키로 고른 줄(10/27) — 찾기로 간 줄(.hit)과 같은 옅은 바탕을 양옆으로 조금 넓혀 · 왼쪽 2px 먹 줄(10/28 동원 'B 왼쪽 먹 줄 더하기' — 옅은 바탕만으로는 어둡게 1.09:1이라 거의 안 보였음) */
-/* 찾기 창 줄 호버(11/9 밤 동원 "마우스 오버시 아무런 일도 없잖아 그 칸이 색이 변해야지 회색으로") — 방향키로 고른 줄(.on)과 같은 옅은 회색을 양옆 14px까지(먹 막대는 방향키에만) · 인기 검색어 · 검색 결과 · 넓은 창 최근 검색어 */
-.srch :is(.sug a,.sug button,.sr-res a),.srh .rc-l li{transition:background-color .2s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
-@media (hover:hover){.srch :is(.sug a,.sug button,.sr-res a),.srch .srh :is(.sug a,.sug button){padding-left:12px;padding-right:12px}.srch :is(.sug a,.sug button,.sr-res a):hover{background:var(--hv)}.srch :is(.sug a,.sug button,.sr-res a):hover :is(i,.tg,.ic){color:var(--muted)}}  /* 11/15 동원 '회색박스가 기존에 있던 선을 넘어버려' — 옆으로 14px 넓히던 그림자를 빼고 상자 = 선 폭 · 줄 안쪽 12px은 늘(올려도 글자가 움직이지 않게) · 마우스 기기만 */
-@media (hover:hover) and (min-width:768px){.srh .rc-l li{padding:0 12px}.srh .rc-l li:hover{background:var(--hv)}.srh .rc-q:hover{text-decoration:none}}  /* 넓은 창 최근 검색어는 밑줄 대신 칸 회색(동원 "밑줄이 아니라 칸에서 회색이 나와야해") · 휴대폰 칩은 그대로 */
-/* 찾기 창 두 칸 · 인기 검색어 순위(11/15 동원 무인양품 캡처 → 찾기창순위시안_v1 'B 진짜 순위 (권장)'): 칸 이름은 먹 굵게 + 아래 선 · 두 칸 사이 세로 가는 선 ·
-   순위 줄은 번호 · 말 · 변화(지난주와 견줌) — 1~3위는 먹, 4위부터 옅게(무인양품 빨강 대신 진하기로 — 공개 사이트 무채색) · 순위가 없으면 같은 칸에 '바로 가기' */
-/* 찾기 칸(11/15 동원 '찾기칸시안_v1 A 닫기 아래 오른쪽 (권장)' — 무인양품 꼴 → 같은 날 '찾기칸시안_v2 L1 돋보기 왼쪽 (권장)'로 돋보기는 다시 왼쪽 · 문구 'namdongwon.com 검색하기'): 넓은 창은 위 닫기 대신 목록 아래 가는 선 위 오른쪽 '검색 닫기' · 휴대폰은 위 닫기 그대로(엄지 · Esc 없음) */
-.sr-foot{display:none}
-@media (min-width:768px){
-  .srch .bar .x{display:none}
-  .sr-foot{display:flex;justify-content:flex-end;margin-top:36px;padding-top:16px;border-top:1px solid var(--rule)}
-  .sr-close{padding:8px 0;border:0;background:none;cursor:pointer;font:400 12.5px/1 var(--sans);color:var(--muted)}
+.srch .sr-kb:not([hidden])+.sr-n{margin-top:16px}
+.sr-none{font:14px/1.7 var(--body);color:var(--muted)}.sr-none span{display:block;color:var(--ink);overflow-wrap:anywhere}.sr-none small{display:block;margin-top:6px;font-size:12.5px}  /* 결과 없음 — 친 말 되돌림은 먹 · 길 한 줄은 옅게(11/6 2차 ①) */
+/* 최근 검색어 — 제안 아래 작은 가로 줄 · 머리 옆 아주 작은 '모두 지우기'(누르는 자리는 ::before로 44) */
+.srch .rc{margin-top:45px}
+.srch .rc-h{display:flex;align-items:center;gap:12px}
+.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 11px/22px var(--sans);color:var(--sr-del)}
+.srch .rc-x::before{content:"";position:absolute;inset:-12px -8px}
+.srch .rc-l{list-style:none;display:flex;flex-wrap:wrap;column-gap:18px;margin:6px 0 0;padding:0}
+.srch .rc-l li{display:flex;align-items:center;min-width:0;max-width:100%}
+.srch .rc-q{display:flex;align-items:center;min-width:0;height:44px;padding:0;border:0;background:none;cursor:pointer;font:450 16px/1.5 var(--sans);color:var(--sr-item)}
+.srch .rc-q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px}
+.srch .rc-d{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:var(--sr-del)}
+.srch .rc-d svg{width:13px;height:13px;stroke-width:1.55}
+@media (hover:hover){.srch .sgo:hover{opacity:.55}.srch :is(.clr,.rc-d,.rc-x):hover{color:var(--sr-ink)}.srch .rc-q:hover{color:var(--sr-ink)}.srch .rc-q:hover span{text-decoration-color:currentColor}}
+.srch :is(.x,.sgo,.clr,.rc-q,.rc-d,.rc-x):active{opacity:.4}
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-motion="reduce"]) .srch :is([role="option"],.x,.sgo,.rc-q,.rc-d,.rc-x){transition:color .2s ease,background-color .2s ease,box-shadow .2s ease,text-decoration-color .2s ease,opacity .12s cubic-bezier(.2,0,0,1),transform .12s cubic-bezier(.2,0,0,1)}
+  :root:not([data-motion="reduce"]) .srch :is(.rc-q span,.sr-res li)::after,:root:not([data-motion="reduce"]) .srch .rc-q span{transition:opacity .2s ease,text-decoration-color .2s ease}
+  /* 제안 ↔ 검색 결과 · 최근 검색어 — 서로 갈아드는 칸은 나타남만(사라짐까지 두면 둘이 함께 서서 줄이 밀림) */
+  :root:not([data-motion="reduce"]) .srch :is(#sr-lab,.sug,.sr-n,.sr-res,.rc){transition:opacity .3s ease-in-out,translate .3s ease-in-out}
+  @starting-style{:root:not([data-motion="reduce"]) .srch :is(#sr-lab,.sug,.sr-n,.sr-res,.rc):not([hidden]){opacity:0;translate:0 6px}}
 }
-@media (min-width:768px){.srh .rc-x{padding:8px 0;margin:-8px 0;font:400 12.5px/1 var(--sans);color:var(--muted)}}
-@media (hover:hover){.sr-close:hover,.srh .rc-x:hover{color:var(--ink)}}  /* '모두 지우기'도 '검색 닫기'와 같게 — 글자만 먹으로(11/15 동원 "모두 지우기를 검색닫기처럼 반응하게 … 마우스 오버시 뭐 이상하게 올려져 있더라": 여백 0인 단추에 회색 바탕이 글자에 딱 붙어 떴었음) */
-.sr-lab small{margin-left:auto;font:300 11px/1 var(--sans);letter-spacing:0;color:var(--faint)}
-.srch .sr-lab:has(small){display:flex;align-items:baseline}  /* 휴대폰도 기준 날짜는 칸 이름 오른쪽 끝 */
-@media (min-width:768px){
-  .srh{gap:0}.srh>.rc{padding-right:44px}.srh>.sr-rec{padding-left:44px;border-left:1px solid var(--rule)}
-  .srh .rc-h,.srh .sr-rec>.sr-lab{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
-  .srh .sr-lab{font:600 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--ink)}.srh .rc-h .sr-lab{padding:0;border:0}
-  .srh .sug,.srh .rc-l{margin-top:0}
-  .srh:has(.rks) .rc-l{margin-top:8px}.srh:has(.rks) .rc-l li{border-bottom:0}.srh:has(.rks) .rc-q{padding:8px 0;font:400 15px/1.3 var(--sans)}  /* 순위가 있을 때 최근 검색어 줄도 순위 줄과 같은 작은 고딕(시안 B) */
-}
-.srch .sug.rks{margin-top:8px}
-.srch .sug button.rk,.srch .srh .sug button.rk{display:grid;grid-template-columns:28px 1fr auto;align-items:baseline;gap:8px;padding:8px 12px;border-bottom:0;font:400 15px/1.3 var(--sans);color:var(--muted)}
-.srch .sug .rk b{font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--faint)}
-.srch .sug .rk i{font:300 11px/1 var(--sans);font-style:normal;color:var(--faint);white-space:nowrap}
-.srch .sug.rks li:nth-child(-n+3) .rk,.srch .sug.rks li:nth-child(-n+3) .rk b{color:var(--ink)}
-.srch .on i,.srch .on .tg,.srch .on .ic,.srch .on .sr-sub{color:var(--muted)}  /* 옅은 바탕 위 작은 글자는 한 단 진하게(대비 4.5 넘게) */
-.sr-none{margin-top:72px;text-align:center;font:14px/1.7 var(--body);color:var(--muted)}.sr-none span{display:block;color:var(--ink);overflow-wrap:anywhere}.sr-none small{display:block;margin-top:6px;font-size:12.5px}  /* 친 말 되돌림은 먹 · 길 한 줄은 옅게(11/6 2차 ①) */  /* 결과 없음 — 추천 대신 가운데 한 줄(11/4 동원 · 노션 꼴) */
 .hit{background:var(--ph);transition:background 1.4s ease}  /* 찾기 결과로 간 줄을 잠깐 */
 .hit[tabindex="-1"]:focus,.btoc[tabindex="-1"]:focus,section[tabindex="-1"]:focus{outline:none}  /* 찾기로 옮긴 포커스는 옅은 바탕이 대신 보여 줌 — 검은 테두리 없이 */
 .btoc{scroll-margin-top:4px}  /* 찾기 · 추천 '시집 차례'로 오면 차례 머리가 맨 위 띠 아래에 */
-@media (min-width:768px){.srch .in{padding-top:72px}.srch input{font-size:24px}.srch .sug a,.srch .sug button{font-size:21px}}  /* 11/15 찾기 칸 글자 30 → 24px(동원 '글자 크기 너무 큰 거 아니냐' → 시안 찾기칸글자시안_v1 '24px (권장)' — 애플 찾기 창 실측 24px · 결과 줄보다 한 단계만 큼) */
 @media (min-width:768px){.pvh,.pvf{padding-left:64px;padding-right:64px}.pvs figure{padding:22px 64px}.pvf p{max-width:720px}}
 @media (prefers-reduced-motion:reduce){.pv{transition:none}}
 
@@ -774,27 +757,20 @@ html.sr-on{overflow:hidden}
 
         /* HTML도 같은 차례(10/25 마지막 점검 ⑤ — Tab이 거꾸로 올라가지 않게) */
 
-/* 12/16 모바일 반응형 통합 시안 — 검색 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+/* 검색 창 휴대폰 — 12/28 시안 6번 phone 화면(402 × 874): 선 6 · 닫기 위 18 오른쪽 25 · 단 좌우 28 · 위 118 · 글자 39 · 밑줄 4 */
 @media (max-width:767px){
-  /* ── 3. 검색 창 — 자리 글 잘림 · 11px 머리 · 닫기 30×25 · 줄 36px → 크기 맞춤 · 14px · 44×44 · 48px 줄 ── */
-  .srch .in{padding:8px var(--mpad-r) calc(40px + var(--sab) + var(--kb,0px)) var(--mpad-l)}
-  .srch .bar{gap:8px;padding:6px 0}
-  .srch .sgo{width:44px;height:44px;margin:0 -8px 0 -12px}
-  .srch input{height:44px;font-size:clamp(18px,4.9vw,21px)}
-  .srch .clr{width:44px;height:44px;margin:0 -8px 0 0}
-  .srch .x{display:grid;place-items:center;min-width:44px;height:44px;margin-right:-10px;padding:0 10px;font-size:var(--m-15);color:var(--ink)}
-  .sr-lab,.rc .sr-lab{margin-top:30px;font-size:var(--m-14);letter-spacing:.04em;line-height:1.3}
-  .sr-lab small{font-size:var(--m-14)}
-  .rc-n{margin-top:8px;font:400 var(--m-15)/1.5 var(--sans);color:var(--muted)}
-  .srch .sug a,.srch .sug button{min-height:48px;padding:12px 0;font-size:var(--m-18)}
-  .srch .sug i,.srch .sug .rk i{font-size:var(--m-14)}
-  .srch .sug button.rk,.srch .srh .sug button.rk{align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--rule);font-size:var(--m-16)}
-  .srch .sug .rk b{font-size:var(--m-15)}
-  .srch .sug.rks li:nth-child(n+4) .rk{color:var(--ink)}
-  .srch .sug.rks li:nth-child(n+4) .rk b{color:var(--muted)}
-  /* 맨 아래 ‘검색 닫기’ — 엄지가 닿는 자리에 하나 더(원래 마크업에 있던 단추를 모바일에서 보이게) */
-  .sr-foot{display:block;margin-top:30px}
-  .sr-close{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--btn-r,0);background:var(--bg);font:500 var(--m-15)/1 var(--sans);color:var(--ink);cursor:pointer}
+  .srch .in{padding:calc(118px - var(--tb)) max(28px,var(--sar)) calc(40px + var(--sab) + var(--kb,0px)) max(28px,var(--sal))}
+  .srch .x{top:calc(18px - var(--tb));right:max(25px,var(--sar));font-size:var(--m-14)}
+  .srch .bar{padding-bottom:9px;border-bottom-width:4px;font-size:min(39px,10vw)}  /* 402에서 39px · 더 좁으면 'Rechercher'가 잘리지 않게 폭 따라 */
+  .srch .sgo svg{width:27px;height:27px}
+  .srch #sr-lab{margin-top:32px}
+  .srch .sug :is(a,button){min-height:46px;font-size:var(--m-18)}
+  .srch :is(.sr-n,.sr-none){margin-top:32px}
+  .srch .sr-res a{min-height:56px}
+  .srch .sr-t{font-size:var(--m-18)}
+  .srch .rc{margin-top:36px}
+  .srch .rc-l{column-gap:10px}
+  .srch .rc-q{font-size:var(--m-15)}
 }
 
 /* ⑤ 영상 — 한 편 크게 + 차례 */
