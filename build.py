@@ -459,16 +459,21 @@ def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝�
     def head(n, title, back=""):
         return f'<div class="cz-h">{back}<h2 id="cz-t{n}">{title}</h2><button type="button" class="cz-c" aria-label="{g("cz_close")}">×</button></div>'
     site = e(site_label)
-    partner = f'<button type="button" class="cz-pt">{g("cz_partner" + {1: "", 2: "2", 3: "3"}[1 + bool(cid) + bool(fid)])}</button>'  # 고야드처럼 파트너 선택 창을 바로 엶 · 파트너 수(Google + Clarity + Cloudflare 중 켜진 것)
     privacy = f'<a href="~R~privacy/">{g("cz_privacy")}</a>'
     policy = f'<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">{g("cz_v_policy_l")}</a>'
     vendor = "Google Analytics Products"
+    # 첫 창(12/28 동원이 고른 시안 '5. 로고 머리 · 가운데 · 480px' — 기준/브랜드 시안/동의창_글자크기_시안.html): 로고 · 글 · 검은 단추 '모두 수락' · 글 단추 '쿠키 설정'
+    # 거절 글 단추는 없음 — 창 바깥 누르기 · Esc가 거절(consent.js) · 단추에는 영어를 곁들임(영어판은 영어만 · 긴 말은 영어 덩어리가 통째로 다음 줄)
+    en = load("ui.json")
+
+    def both(k):
+        e_ = e(en[k]["en"])
+        return f'<span class="cz-en">{e_}</span>' if L[k] == en[k]["en"] else f'{g(k)} <span class="cz-en">- {e_}</span>'
     l1 = (f'<div class="cz-box cz-1" role="dialog" aria-modal="true" aria-label="{g("cz_label")}" hidden>'  # 셋 다 처음엔 숨김 — 숨긴 상자의 aria-modal을 main.js가 '다른 창 열림'으로 읽어 ⌘K 찾기가 막혔음(11/1 arrow 시험)
-          f'<button type="button" class="cz-x">{g("cz_skip")}</button>'
-          f'<p class="cz-m">{g("cz_text").replace("{partner}", partner)}</p>'
-          f'<p class="cz-s">{g("cz_list_h")}<span>{g("cz_list")}</span></p>'
-          f'<div class="cz-b"><button type="button" class="cz-more" aria-label="{g("cz_more_aria")}">{g("cz_more")}</button>'
-          f'<button type="button" class="cz-yes" aria-label="{g("cz_yes_aria")}">{g("cz_yes")}</button></div></div>')
+          f'<p class="cz-lg">{site.upper()}</p>'
+          f'<p class="cz-m"><span class="cz-hi">{g("cz_hello").replace("{site}", site)}</span> {g("cz_text")}<span class="cz-how">{g("cz_how")}</span></p>'
+          f'<div class="cz-b"><button type="button" class="cz-yes">{both("cz_yes")}</button>'
+          f'<button type="button" class="cz-more">{both("cz_more")}</button></div></div>')
     l2 = (f'<div class="cz-box cz-2" role="dialog" aria-modal="true" aria-labelledby="cz-t2" hidden>{head(2, g("cz_p_title").replace("{site}", site))}'
           f'<p class="cz-t">{g("cz_p_text").replace("{privacy}", privacy)}</p><p class="cz-al">{g("cz_allow")}</p>{purpose("p1")}{purpose("p2")}'
           f'<p class="cz-f"><button type="button" class="cz-vb">{g("cz_partners")}</button></p>'
@@ -3351,8 +3356,8 @@ SCALE_ALLOW = {
     (".gx-go", "right"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데", (".gx-go", "top"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데",
     # 표장(11/3 동원 '이름 표기 여덟' → "2 자간 넓게 가늘게" · 실측 겹침으로 좁은 폭 한 단계 작게)
     (".top .logo", "font"): "표장 Didot 13px — 고른 꼴(11/18 밤)", (".ppl", "letter-spacing"): "처리방침 위 띠 표장 — 헤더 표장과 같은 Didot 자간 0.2em · 휴대폰 0.16em(11/20 동원 버튼 'B 얇은 위 띠')", (".top .logo", "letter-spacing"): "표장 Didot 자간 0.2em — 11/18 밤 동원 버튼 'T2 .2em'(시안 표장자간13 v3)", (".js .top .logo", "letter-spacing"): "휴대폰 표장 자간 0.16 · 0.12em(11/18 밤 Didot) — 폭 따라 줄임", (".js:lang(ja) .top .logo", "letter-spacing"): "일본어판 표장 자간 0.1em — 430 아래", (".js .top .logo", "font-size"): "휴대폰 표장 10px — 390 아래 찾기 단추와 겹침", (".js:lang(ja) .top .logo", "font-size"): "일본어판 표장 9px — 430 아래 겹침",
-    # 동의 창(.cz…) — 고야드 창에서 잰 값 그대로(11/1 동원 '좀 정확히 따라해봐' · 단 검사 29곳에 버튼 '고야드 값 그대로 (권장)')
-    **{(".cz", p): "동의 창 — 고야드에서 잰 값" for p in ("padding", "margin", "margin-top", "gap", "top", "right", "left", "inset", "font", "letter-spacing")},
+    # 동의 창(.cz…) — 안쪽 두 창은 고야드 창에서 잰 값 그대로(11/1 동원 '좀 정확히 따라해봐' · 단 검사 29곳에 버튼 '고야드 값 그대로 (권장)') · 첫 창은 12/28 동원이 고른 시안 5번 값
+    **{(".cz", p): "동의 창 — 고야드에서 잰 값 · 첫 창은 12/28 시안 5번" for p in ("padding", "margin", "margin-top", "gap", "top", "right", "left", "inset", "font", "letter-spacing")},
 }
 
 # 선택자 · 속성 · 값이 모두 똑같을 때만 허용(12/27 단 정리) — 위 SCALE_ALLOW는 선택자 '머리'라 넓게 걸려, 새로 두는 값은 여기에 정확히 적음.

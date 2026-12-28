@@ -1451,16 +1451,19 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 /* 창 — 테두리 1px 먹 + 1px 띄운 바깥 테두리 30%(고야드 두 겹) */
 .cz-box{position:relative;box-sizing:border-box;width:min(652px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--ink);box-shadow:0 0 0 1px var(--bg),0 0 0 2px var(--cz-b3);color:var(--ink);word-break:keep-all}
 .cz-box:focus{outline:none}
-/* 1 첫 창 — 652 · 안쪽 45/25 · 본문 명조 15/20 #333 · 회색 두 줄 12/19.2 300 · 단추 9px 자간 1.35px · 높이 42 · 사이 80 */
-.cz-1{padding:45px 25px;text-align:center;color:var(--cz-t)}
-.cz .cz-x{position:absolute;top:36px;right:26px;font:400 12px/20px var(--serif);text-decoration:underline}
-.cz-m{margin:50px 0 0;font:400 15px/20px var(--serif)}
-.cz .cz-pt{font:inherit;text-decoration:underline}
-.cz-s{margin:15px 0 0;font:300 12px/19.2px var(--serif)}.cz-s span{display:block;color:var(--faint)}
-.cz-b{display:flex;justify-content:center;gap:80px;margin-top:27px}
-.cz .cz-b button{position:relative;padding:8px 0;border-bottom:1px solid var(--faint);font:400 9px/22.4px var(--sans);letter-spacing:1.35px;color:var(--muted)}  /* 넓은 자간은 고야드 그대로(10/29 한글 자간 규칙의 예외 — 이 단추 둘만) */
-.cz .cz-b .cz-yes{border-bottom-color:var(--ink);color:var(--ink)}
-.cz .cz-b button::before,.cz .cz-x::before{content:"";position:absolute;inset:-6px -8px}  /* 누르는 자리 44px 안팎(맨 위 띠와 같은 방법) */
+/* 1 첫 창 — 12/28 동원이 고른 시안 '5. 로고 머리 · 가운데 · 480px'(기준/브랜드 시안/동의창_글자크기_시안.html): 로고 18/24 자간 .08em · 글 명조 14/25 · 검은 단추 52 · 글 단추 44 · 영어 덧말 고딕 300 11px 자간 .06em
+   일본어판 줄 바꿈은 html:lang(ja) 규칙이 이김(.cz-box의 keep-all을 쓰지 않음) · 긴 말은 영어 덩어리(.cz-en)가 통째로 다음 줄로 */
+.cz-1{width:min(480px,calc(100vw - 40px));padding:40px 40px 20px;text-align:center;color:var(--ink)}
+.cz-lg{margin:0 0 24px;font:400 18px/24px "NDD",var(--serif);letter-spacing:.08em}
+.cz-m{margin:0;font:400 14px/25px var(--serif)}
+.cz-hi{display:block}.cz-how{display:block;margin-top:1.2em}
+.cz-b{display:flex;flex-direction:column;gap:4px;margin-top:28px}
+.cz .cz-b button{width:100%;min-height:44px;padding:0 4px;border:1px solid transparent;font:600 13px/20px var(--sans);text-align:center;transition:opacity var(--fast) var(--e2),background-color var(--fast) var(--e2)}
+.cz .cz-b .cz-yes{min-height:52px;background:var(--ink);color:var(--bg)}
+.cz-en{display:inline-block;font-weight:300;font-size:11px;letter-spacing:.06em;white-space:nowrap}
+@media (hover:hover){.cz .cz-b .cz-yes:hover{opacity:.86}.cz .cz-b .cz-more:hover{background:var(--cz-f5)}}
+.cz .cz-b button:active{opacity:.7}
+@media (max-width:500px){.cz-1{padding:28px 24px 14px}}
 /* 2 동의 관리 · 3 파트너 선택 — 650 · 안쪽 20 · 제목 굵은 고딕 15/24 · 본문 명조 15/24 · 단추 짝 63×25 굵은 고딕 12 #757575 · 테두리 #eee · 그림자 1px */
 .cz-2,.cz-3{width:min(650px,100%);padding:20px 20px 0;text-align:left}
 .cz-h{display:flex;align-items:center;gap:4px;margin:12px 0 0;min-height:30px}
@@ -1506,6 +1509,8 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 .cz-vc .cz-e{font-size:14px;text-decoration:underline}  /* '동의에 따른 데이터 처리' 굵은 글 + 밑줄(고야드) */
 .cz-vc ul{grid-column:1/-1;margin:4px 0 8px;padding-left:1.4em;font:300 14px/24px var(--serif);color:var(--cz-t)}
 .cz-vr .cz-d>p{margin:4px 0 0;font:300 14px/24px var(--serif);color:var(--cz-t)}
+/* 12/28 한 · 일 명조 300 판에는 첫 화면 큰 제목 글자만 있어(build.py LIGHT_ONLY) 안쪽 창 긴 글이 기기 글꼴로 빠졌음 — 두 말은 400으로 */
+html:is(:lang(ko),:lang(ja)) .cz :is(.cz-dd,.cz-ex,.cz-d>p,.cz-vc ul,.cz-ui,.cz-sr em){font-weight:400}
 .cz .cz-u{display:block;margin-top:6px;font:700 12px/24px var(--serif);color:var(--muted)}
 .cz-ui{margin:6px 0 0;padding:10px 12px;border:1px solid var(--cz-ex);font:300 14px/24px var(--serif);word-break:break-all;color:var(--cz-t)}.cz-ui b{font-weight:700;color:var(--ink)}  /* 테두리 상자 · 굵은 이름표(고야드 사용자 ID · 토큰 자리) */
 /* 바닥글 · 처리방침의 '쿠키 설정'(동의 관리 다시 열기) — consent.js가 돌 때만 · 처리방침 링크와 같은 꼴 */
@@ -1514,7 +1519,6 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 .cz-open::before{content:"";position:absolute;inset:-16px -4px}
 @media (hover:hover){.cz .cz-rd button:hover,.cz .cz-vb:hover{border-color:var(--cz-b3)}.cz-open:hover{color:var(--ink)}}
 @media (max-width:767px){
-  .cz-1{padding:40px 20px}.cz .cz-x{top:28px;right:20px}.cz-m{margin-top:44px}.cz-b{gap:48px}
   .cz-2,.cz-3{padding:16px 16px 0}.cz-t{margin-top:22px}.cz-r{grid-template-columns:1fr}.cz-r>.cz-rd{justify-self:end;margin:2px 0 6px}.cz-vc{grid-template-columns:1fr}.cz-vc>.cz-rd{justify-self:end;margin:2px 0 6px}  /* 파트너 안 목적 줄도 단추를 아래 줄로(11/6 — 일본어 · 영어 320에서 5 · 30px 넘쳤음) · '모든 파트너' 줄과 동의 줄은 모자랄 때만 단추를 다음 줄로(러시아어 320에서 36 · 15px 넘쳤음) */
   .cz-va,.cz-rr{flex-wrap:wrap;row-gap:6px}.cz-va>.cz-rd{margin-left:auto}
   .cz-dd,.cz-ex{text-align:left}  /* 좁은 폭의 양쪽 맞춤은 한글 낱말 사이가 크게 벌어져 휴대폰만 왼쪽 맞춤(실측 11/1) */
@@ -2158,6 +2162,7 @@ main>#me.hub{display:block;padding:0 0 64px}
   @starting-style{:root:not([data-motion="reduce"]) .ma-dock:not([hidden]){opacity:0;translate:0 100%;filter:none}}
   /* 창(찾기 · 휴대폰 메뉴 · 동의 창) 닫힘 — 열림은 전부터 있던 장면 그대로, 닫을 때 0.3초 옅어짐(토스 GNB 닫힘 실측) · 닫는 순간부터 누름은 안 받음 */
   :root:not([data-motion="reduce"]) :is(.srch,.mnu,.cz)[hidden]{display:none;opacity:0;pointer-events:none;transition:opacity .3s ease-in-out,display .3s allow-discrete}
+  :root:not([data-motion="reduce"]) .cz[hidden]>.cz-box{transition:display .3s allow-discrete}  /* 12/28 동의 창 상자도 바탕과 함께 옅어짐(전에는 상자만 툭 사라지고 바탕만 옅어졌음) */
 }
 /* 처리방침 시행일 고르개(<details>): 목록이 6px 위에서 내려오며 나타나고(옅어짐 .22 · 움직임 .3초) 닫을 땐 0.3초 옅어짐(::details-content — 크롬 131+ · 못 하면 전처럼 바로) */
 @media (prefers-reduced-motion:no-preference){

@@ -106,8 +106,13 @@ function page(storage = new Map(), cf = "") {
     if (replacePanel) consent = consentPanel(cf);
     document.emit("turbo:render");
   };
+  const press = (key, repeat = false) => consent.panel.emit("keydown", { key, repeat, preventDefault() {}, stopPropagation() {} });
+  const outside = (detail = 1) => {
+    consent.panel.emit("pointerdown", { target: consent.panel });
+    consent.panel.emit("click", { target: consent.panel, detail });
+  };
   return {
-    commands, events, updates, scripts, chooseGoogle, sendEvents, renderPage,
+    commands, events, updates, scripts, chooseGoogle, sendEvents, renderPage, press, outside,
     grant: () => consent.button(".cz-yes").emit("click"),
     isTagDisabled: () => window[disableFlag] === true,
     cfScripts: () => scripts.filter(s => /cloudflareinsights/.test(s.src || "")),
@@ -209,4 +214,32 @@ test("cloudflare beacon is skipped when refused, when f is missing, or when no t
   assert.equal(page(new Map([[key, cfOld]]), cfToken).cfScripts().length, 0, "old stored value is not Cloudflare consent");
   assert.equal(page(new Map([[key, cfAllow]])).cfScripts().length, 0, "no token, no beacon");
   assert.equal(page(new Map([[key, cfAllow]]), cfToken).cfScripts().length, 1, "stored consent loads it on return");
+});
+
+// 12/28 첫 창(시안 5) — 거절 글 단추 없음: 바깥 누르기 · Esc가 거절, 저장한 선택이 있으면 닫기만
+for (const [how, act] of [["outside click", site => site.outside()], ["Escape", site => site.press("Escape")]]) {
+  test(`first window ${how} refuses when nothing is stored`, () => {
+    const storage = new Map();
+    const site = page(storage);
+    act(site);
+    const v = JSON.parse(storage.get(key));
+    assert.deepEqual([v.p1, v.p2, v.g], [false, false, false]);
+    assert.equal(site.scripts.length, 0, "no tag after refusing");
+  });
+
+  test(`first window ${how} only closes when a choice is stored`, () => {
+    const old = JSON.stringify({ p1: true, p2: true, g: true });
+    const storage = new Map([[key, old]]);  // Cloudflare(f)를 더한 뒤라 첫 창이 다시 뜸
+    const site = page(storage, cfToken);
+    act(site);
+    assert.equal(storage.get(key), old);
+  });
+}
+
+test("a held key or a second click does not refuse", () => {
+  const storage = new Map();
+  const site = page(storage);
+  site.press("Escape", true);
+  site.outside(2);
+  assert.equal(storage.has(key), false);
 });
