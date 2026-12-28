@@ -722,7 +722,7 @@
   const H = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || H.getAttribute("data-motion") === "reduce";  // 판권면 '움직임 줄이기' 스위치(11/1 밤)도 같은 값
   const motion = !reduce && "IntersectionObserver" in window;
-  const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 문 장면을 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
+  const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 시집 페이지를 열어 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
   const home = document.querySelector("#home");
   // 영어판(10/24): 안내 문구는 쪽에 실린 ui 글(content/ui.json → 빌드)에서 — 없으면 한국어 그대로.
   // 그림 자리는 이 스크립트가 있는 assets 폴더 기준(영어판은 한 칸 아래 폴더라 "assets/…"로는 못 찾음)
@@ -834,15 +834,14 @@
     }
     return { turnIn: () => { if (!drag) { take(); tween(REST, 1000); } }, back: () => { if (!drag) { seq++; go(2, 1400); } } };
   };
-  // 첫 화면 책만 처음에 책등이 보이게 비스듬히(78°) 서 있다가 26°로 돌아섬. 돌아서는 때는 문 장면이 정함
-  // (첫 방문: 문이 열리고 0.9초 뒤 — 표지가 0.6초부터 0.8초 동안 떠오르니 거의 다 보인 뒤 / 다시 온 사람: 책이 화면에 들어오면)
+  // 첫 화면 책만 처음에 책등이 보이게 비스듬히(78°) 서 있다가 26°로 돌아섬. 처음 온 사람은 책이 화면에 들어올 때 돌아섬
   const bk = home && home.querySelector(".bk");
   let bookIn = () => {};
   if (bk) {
     const t = turnable(bk, true);
     if (motion) bookIn = t.turnIn;
     // 메뉴 '시집 뒷면' 카드(book/#back — 11/17 동원 시안 'A 바로 뒷면'): 앞표지로 서는 대신 곧장 뒤표지로 돌아 섬
-    // 처음 온 사람(문 장면 · 화면에 들어올 때)은 bookIn 자리에서, 다시 온 사람(책이 처음부터 서 있음)은 0.25초 뒤 · 움직임 줄이기면 바로 그 면으로
+    // 처음 온 사람(화면에 들어올 때)은 bookIn 자리에서, 다시 온 사람(책이 처음부터 서 있음)은 0.25초 뒤 · 움직임 줄이기면 바로 그 면으로
     // 주소의 #back은 그대로 둠 — 열리는 도중에 지우면 쪽 겹쳐 바뀜(뷰 트랜지션)이 끊김(11/17 실측 InvalidStateError) · 새로 고쳐도 뒷면으로(그 주소가 곧 뒷면)
     if (location.hash === "#back") {
       if (motion) bookIn = t.back;
@@ -862,71 +861,16 @@
   const cardBook = document.querySelector(".pbook .bk");  // 시집 칸 책 카드 — 들어올 때 돌아서지 않고 만질 때만(10/25 A) · 누르기 · 키보드도 첫 화면 책과 같게(10/27 동원 "시집 칸에 있는 책도 똑같이")
   if (cardBook) turnable(cardBook, true);
 
-  // ① 문 — 첫 방문 한 번만(head의 스크립트가 html.intro를 붙였을 때). 문이 열리는 순간 이름이 나타남
-  // 글꼴은 문 글자 · 큰 제목에 쓰는 것만, 0.8초까지만 기다림 — 글꼴이 늦으면 검은 문 앞에서 오래 서 있게 되므로(늦게 온 글꼴은 그 뒤에 바뀌어 들어옴).
-  // 모든 글꼴(document.fonts.ready)을 기다리면 아래 칸의 통째 판까지 기다리게 됨 — 한국어판은 둘 다 첫 화면 작은 판이라 곧 옴(10/27 B)
-  const door = document.querySelector(".door");
-  if (H.classList.contains("intro") && door && motion) {
-    // 문 글자는 첫 화면 제목과 같은 자리 · 크기 · 두 줄 · 글꼴로(10/29 동원 '한 컷으로' — 새 눈 비평 그 밖 5): 문이 갈라지며 흰 글자가 같은 자리의 먹 글자로 남는 한 컷.
-    // 전엔 가운데 21px 한 줄이라 문이 열리면 글자가 바뀌어 보였음. 아래 글꼴 기다리기(want)도 이 모양으로 잼
-    const ht = home && home.querySelector(".ht");
-    const alignDoor = () => {
-      if (!ht || !door.isConnected) return;
-      const r = ht.getBoundingClientRect(), s = getComputedStyle(ht);
-      door.querySelectorAll(".t").forEach(t => {
-        t.innerHTML = ht.innerHTML;
-        Object.assign(t.style, { top: r.top + "px", paddingLeft: r.left + "px", fontFamily: s.fontFamily, fontWeight: s.fontWeight, fontSize: s.fontSize, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing });
-      });
-      door.classList.add("hd");
-    };
-    alignDoor();
-    addEventListener("resize", alignDoor, { passive: true });
-    // 글꼴 목록의 맨 앞 하나만 — fonts.load는 목록에 든 가족을 모두 받으므로, 통째로 넘기면 뒤의 통째 판(BMJ 보통 90KB)까지 기다림[실측 10/27 — 문 열림 3.9초]
-    const face = el => { const s = getComputedStyle(el); return document.fonts.load(`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily.split(",")[0]}`, el.textContent); };
-    const want = document.fonts ? Promise.all([door.querySelector(".t"), home && home.querySelector(".ht")].filter(Boolean).map(face)).catch(() => {}) : Promise.resolve();
-    let opened = false;
-    const openDoor = () => {  // 문 열림 — 이름은 0.15초 · 책은 0.9초 뒤로 겹쳐 두고, 1.4초 뒤 문을 걷어 냄
-      if (opened) return;
-      opened = true;
-      ["wheel", "touchmove", "keydown", "pointerdown"].forEach(k => removeEventListener(k, early, true));
-      door.classList.add("open");
-      H.classList.add("opened");
-      home.classList.add("go");
-      setTimeout(typeName, 150);
-      setTimeout(bookIn, 900);
-      setTimeout(() => { door.remove(); H.classList.remove("intro"); }, 1400);
-    };
-    // 기다리지 않는 사람(10/27 숨 재기 2) — 문이 덮은 동안 누르기 · 스크롤 · 키는 문을 바로 엶. 그 손짓은 문 뒤 쪽에 닿지 않게:
-    // 스크롤은 막고, 누름은 뒤따르는 click까지 삼킴(문이 열리며 손가락 밑에 링크가 드러나도 눌리지 않게 — 0.6초 안에 오지 않으면 풀어 둠)
-    const SCROLL_KEYS = [" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"];
-    const eat = ev => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
-    const early = ev => {
-      if (opened || (ev.type === "keydown" && (ev.metaKey || ev.ctrlKey || ev.altKey))) return;  // 브라우저 단축키는 그대로
-      if (ev.type === "wheel" || ev.type === "touchmove" || SCROLL_KEYS.includes(ev.key)) ev.preventDefault();
-      if (ev.type === "pointerdown") {
-        addEventListener("click", eat, true);
-        setTimeout(() => removeEventListener("click", eat, true), 600);
-      }
-      openDoor();
-    };
-    ["wheel", "touchmove", "keydown", "pointerdown"].forEach(k => addEventListener(k, early, { capture: true, passive: false }));
-    Promise.race([want, new Promise(r => setTimeout(r, 800))]).then(() => {
-      if (opened) return;
-      // 첫 화면이 3초 안에 다 서게(10/24 B) — 문 열림 1.55 → 1.1초, 나머지는 그 뒤로 겹쳐 둠
-      setTimeout(() => { if (!opened) door.classList.add("on"); }, 200);
-      setTimeout(() => { if (!opened) door.classList.add("lit"); }, 800);
-      setTimeout(openDoor, 1100);
-    });
-  } else {
-    H.classList.remove("intro");
-    // 한 문장이 숨은 채로 한 번 그려진 뒤에 'go'를 붙여야 흐림 → 또렷이 보임(같은 순간에 붙이면 그냥 나타남 — 10/24 실측)
-    if (home) requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add("go")));
-    // 다시 온 사람: 글꼴을 0.8초까지만 기다렸다가 바로 침
-    Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => setTimeout(typeName, 150));
-    if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
-  }
+  // 첫 화면 — 한 문장이 숨은 채로 한 번 그려진 뒤에 'go'를 붙여야 흐림 → 또렷이 보임(같은 순간에 붙이면 그냥 나타남 — 10/24 실측)
+  if (home) requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add("go")));
+  // 글꼴을 0.8초까지만 기다렸다가 바로 침
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => setTimeout(typeName, 150));
+  if (bk && motion && !revisit) once([bk], () => setTimeout(bookIn, 250));
 
   let isStepScrolling = () => false;
+  const JUMP_SEC = "main > section, main > article, main .bx-stage > :is(section, article)";  // 착지 자리를 맞추는 칸 — 시집 칸은 한 겹 안(.bx-stage)
+  let aimSec = () => {};  // 칸으로 가기 전에 착지 자리를 맞춤(맨 위 띠 블록이 채움)
+  const tbH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tb")) || 0;  // 화면 맨 위에 늘 있는 검은 선 두께(12/28) — 띠가 숨어도 이만큼 아래가 보이는 화면
   // 결 — 칸 요소들이 화면에 들어오면 차례로 떠오름(시·기록은 장면이 맡음)
   if (motion) {
     const aboutIntro = [...document.querySelectorAll("#me.hub .hi > :is(.label, .h2, .bio, .hi-yrs)")];
@@ -1185,15 +1129,12 @@
   // 지금 보는 쪽(10/31 쪽 나누기 — 전엔 한 장에서 칸을 따라 밑줄이 미끄러졌음, 10/24 B) — 빌드가 그 쪽 메뉴에 on · aria-current="page"를 붙여 둠 → 그 이름 아래 밑줄만
   const nav = document.querySelector(".top nav");
   if (nav) {
-    const ul = nav.querySelector(":scope > .ul") || document.createElement("i");  // 11/23 갈아 끼울 때 turbo:before-render가 미리 넣어 둔 점 · 밑줄이 있으면 그대로 이어 씀(아래)
+    const ul = nav.querySelector(":scope > .ul") || document.createElement("i");  // 11/23 갈아 끼울 때 turbo:before-render가 미리 넣어 둔 밑줄이 있으면 그대로 이어 씀(아래)
     ul.className = "ul" + (ul.isConnected ? " on" : "");
     ul.setAttribute("aria-hidden", "true");
-    const dt = nav.querySelector(":scope > .dt") || document.createElement("i");  // 지금 쪽 이름 위 작은 먹 점(11/4 동원 '위에 점도 있으면 좋다' — recent.design 사이드바 점 실측 8px · 우리 메뉴 글자 12.5px라 4px)
-    dt.className = "dt" + (dt.isConnected ? " on" : "");
-    dt.setAttribute("aria-hidden", "true");
-    nav.append(ul, dt);
+    nav.append(ul);  // 지금 쪽 표시는 밑줄 하나(이름 위 점은 12/28 동원 '점 빼버리자'로 뺌)
     const on = nav.querySelector('a[aria-current="page"]');
-    const place = to => {  // to: 누른 메뉴(아래 — 점이 튀어 감) — 없으면 지금 쪽
+    const place = to => {  // to: 누른 메뉴(아래 — 밑줄이 미끄러져 감) — 없으면 지금 쪽
       const was = ul.classList.contains("on");
       const at0 = to || on, at = at0 && !at0.classList.contains("cta") ? at0 : null;  // 연락하기는 먹 상자라 밑줄을 그리지 않음(10/28 A — 상자가 곧 표시)
       if (at) {
@@ -1201,30 +1142,21 @@
         ul.style.width = at.offsetWidth - (parseFloat(getComputedStyle(at).letterSpacing) || 0) + "px";  // 글자 뒤 자간(.12em)만큼 빼서 글자 폭에 맞춤
         const dy = at.offsetTop + at.offsetHeight - nav.clientHeight;  // 메뉴가 두 줄이면(글 간격을 넓힌 읽기 도구 등 — 돋보기 · 언어 단추가 아랫줄로) 밑줄도 그 칸 이름의 줄 바닥으로
         ul.style.transform = `translate(${at.offsetLeft}px, ${Math.abs(dy) > 2 ? dy : 0}px)`;  // 한 줄일 때는 반올림 차이로 1px 흔들리지 않게 0
-        dt.style.transform = `translate(${at.offsetLeft + (at.offsetWidth - (parseFloat(getComputedStyle(at).letterSpacing) || 0)) / 2 - 2}px, ${at.offsetTop}px)`;  // 글자 폭 가운데 · 글자 위(CSS top)
         if (!was) { void ul.offsetWidth; ul.style.transition = ""; }
       }
       ul.classList.toggle("on", !!at);
-      dt.classList.toggle("on", !!at);
     };
     place();
-    // 메뉴를 누르면 점이 통 튀어 그 이름 위로 넘어가고 밑줄이 따라 미끄러짐 — 그동안 ⑩ 원이 그 자리로 닫히고(0.55초) 다음 쪽이 거기서 열림
-    // (11/4 동원 '공이 튀면서 옆으로 넘어가 … 우리도' · '밑줄은 클릭할 때만 딸려오면' — 손을 대기만 하면 그대로 · 11/4 ⑨ 손 대면 미끄러짐은 뺌)
-    // recent.design 실측: 0.4초 · 처음 빠르고 끝에 천천히 앉음 · 가는 길과 직각으로 휨(짧은 거리 18px · 긴 거리 58px) → 우리는 가로 메뉴라 위로 휘는 포물선(6~16px)
+    // 메뉴를 누르면 밑줄이 그 이름 아래로 미끄러지고(11/4 동원 '밑줄은 클릭할 때만 딸려오면') 다음 쪽이 열림
     if (!reduce) nav.closest(".top").addEventListener("click", ev => {
       const a = ev.target.closest("a[href]");
       if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === "_blank" || !nav.offsetWidth) return;
       const to = new URL(a.href, location.href);
       if (to.origin !== location.origin || to.pathname === location.pathname) return;
       const at = [...nav.querySelectorAll("a[data-pg]")].find(x => new URL(x.href, location.href).pathname === to.pathname);  // 이름(로고)을 눌러도 '소개'로
-      const x0 = dt.classList.contains("on") ? (/translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(dt.style.transform) || []).slice(1).map(Number) : [];
-      if (!at) { ul.classList.remove("on"); dt.classList.remove("on"); return; }  // 연락하기(먹 상자가 곧 표시)면 점 · 밑줄이 옅어져 사라짐
-      if ("onpagereveal" in window) return;  // 11/19 저녁 쪽 사이 View Transition이 되는 브라우저는 점 · 밑줄을 그대로 두고 쪽 사이로 이어 옮김(style.css ndw-dot · ndw-ul) — 여기서 먼저 옮기면 옛 쪽 사진에 이미 옮겨 간 자리가 찍혀 안 움직임
+      if (!at) { ul.classList.remove("on"); return; }  // 연락하기면 밑줄이 옅어져 사라짐
+      if ("onpagereveal" in window) return;  // 11/19 쪽 사이 View Transition이 되는 브라우저는 밑줄을 그대로 두고 쪽 사이로 이어 옮김(style.css ndw-ul) — 여기서 먼저 옮기면 옛 쪽 사진에 옮긴 자리가 찍혀 안 움직임
       place(at);  // 밑줄은 0.28초 미끄러짐(CSS)
-      if (x0.length < 2) return;
-      const [x1, y1] = (/translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(dt.style.transform) || []).slice(1).map(Number), h = Math.min(16, 6 + Math.abs(x1 - x0[0]) * 0.04), ease = t => 1 - Math.pow(1 - t, 3), kf = [];
-      for (let k = 0; k <= 24; k++) { const p = ease(k / 24); kf.push({ transform: `translate(${x0[0] + (x1 - x0[0]) * p}px, ${x0[1] + (y1 - x0[1]) * p - h * 4 * p * (1 - p)}px)` }); }
-      dt.animate(kf, { duration: 450, easing: "linear" });
     });
     // 글꼴이 늦게 오거나 화면 폭이 바뀌면 글자 폭이 달라지므로 밑줄 자리를 다시 잼
     if (document.fonts) document.fonts.ready.then(() => place());  // 인자 없이 — then이 넘기는 FontFaceSet을 손 댄 메뉴로 읽던 결함(11/4 점심 QA)
@@ -2360,6 +2292,7 @@
       const fold = el.closest("details");  // '지난 소식'처럼 접힌 묶음 안이면 펼친 뒤에
       if (fold && !fold.open) fold.open = true;
       const sec = el.matches("section, article"), big = el.offsetHeight > innerHeight * 0.6;  // 칸 · 큰 덩어리(차례 전체)는 머리를 위에, 한 줄은 화면 가운데에
+      aimSec(el);
       el.scrollIntoView({ block: sec || big ? "start" : "center", behavior: reduce ? "auto" : "smooth" });
       if (p) {  // 흐르는 벽(11/3) — 그 게시물을 창으로 엶(첫 사진 단추에 포커스를 두고 누름 — 창을 닫으면 그 자리로)
         const b = document.querySelector(`#photo .wt[data-i="${+p[1]}"][data-k="0"]`);
@@ -2372,6 +2305,8 @@
     };
     if (/^#p\d+$/.test(location.hash)) goTo(location.hash);  // 다른 쪽 찾기 결과로 사진 쪽에 온 사람(10/31 쪽 나누기 — photo/#p3) — 그 장으로 넘김
     sq.addEventListener("click", () => open(sq));
+    const msq = document.querySelector(".mnu .msq");  // 휴대폰 메뉴 안의 '검색'(12/28) — 메뉴를 닫고 엶 · 닫으면 '메뉴' 단추로
+    if (msq) msq.addEventListener("click", () => open(closeMobileMenuForSearch() || sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
     const sclose = srch.querySelector(".sr-close");  // 넓은 창 아래 '검색 닫기'(11/15 시안 A) — 위 닫기와 같게
     if (sclose) sclose.addEventListener("click", () => srch.querySelector(".x").click());
@@ -2555,7 +2490,7 @@
   if (top) {
     let ly = scrollY;
     let near = false;
-    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".tk")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
+    const homeStep = () => ((!!document.querySelector("#me.hub") && !!document.querySelector(".cvh")) || !!document.querySelector(".bx-stage, #photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct")) && matchMedia("(hover: hover) and (pointer: fine)").matches;  // 12/13 "미세하게 달라지는 것들 잡아" — 한 칸씩 넘기는 시집 · 사진도
     // 12/14 동원 "아래 대고 있으면 위에 gnb는 계속 나와야지 왜 사라지니": 메뉴 판이 열려 있는 동안(마우스가 판 위 — 띠 높이 + 40보다 아래)에는 띠를 숨기지 않음
     const mmOn = () => { const p = document.getElementById("mm"); return !!p && p.classList.contains("vis") && !p.hasAttribute("inert"); };
     docOn("pointermove", ev => {
@@ -2564,9 +2499,13 @@
       if (want === near) return;
       near = want; top.classList.toggle("hide", !near);
     }, { passive: true });
+    // 12/28 소개 첫 화면 위에서는 지금 페이지 점 · 밑줄을 숨김 — 띠가 첫 화면을 다 지나면 .past(style.css body.lp)
+    const cvh0 = document.querySelector(".cvh");
+    const past = () => { if (cvh0) top.classList.toggle("past", cvh0.getBoundingClientRect().bottom <= top.offsetHeight + 1); };
     const sc = () => {
       if (H.classList.contains("sr-on")) return;  // 찾기 창이 쪽을 묶은 동안(scrollY 0)은 띠를 건드리지 않음(11/16)
       const y = scrollY;
+      past();
       if (H.dataset.srBack) { delete H.dataset.srBack; ly = y; top.classList.toggle("sc", y > 8); return; }  // 찾기 창을 닫고 제자리로 돌아온 한 번 — 숨기지 않음
       top.classList.toggle("sc", y > 8);
       if (homeStep()) {  // 12/13 동원 "스크롤 내려서 나올때랑 올려서 나올때 달라" — 소개(첫 화면)는 올릴 때도 띠를 숨긴 채(내려올 때와 같은 화면) · 맨 위 120px 안 · 마우스가 화면 위 끝에 오면 나타남
@@ -2579,6 +2518,36 @@
       ly = y;
     };
     top.addEventListener("focusin", () => top.classList.remove("hide"));
+    // 칸으로 가는 링크의 착지 자리(12/28 동원 "이상한 데서 떨어진다") — 내려가면 띠가 숨는데 브라우저는 띠 높이를 비우고 멈춰 앞 칸이 그만큼 남았음.
+    // 누르는 순간 '멈춘 뒤 띠가 보일지'를 따져 그 칸의 scroll-margin-top을 맞춤 — 이동 · 기록 · 초점 · 부드러움은 브라우저 것 그대로
+    aimSec = el => {
+      if (!el || !el.matches(JUMP_SEC)) return;
+      const pad = parseFloat(getComputedStyle(H).scrollPaddingTop) || 0;
+      const y = el.getBoundingClientRect().top + scrollY;
+      const shown = y <= 120 || (!homeStep() && y < scrollY);
+      // 시집 차례부터는 위 탭 줄(.bt)이 떠 있으므로 그 높이도 비움 · 소개 칸은 위 여백이 넓어 휠 넘김과 같이 늘 칸 머리에
+      const bt = document.querySelector("nav.bt"), tc = document.getElementById("toc");
+      const tab = bt && tc && el.getBoundingClientRect().top >= tc.getBoundingClientRect().top - 1 ? bt.offsetHeight : 0;
+      el.style.scrollMarginTop = (el.id === "me" ? 0 : shown ? top.offsetHeight : tbH()) + tab - pad + "px";
+    };
+    // 다른 페이지에서 '…#칸' 주소로 온 때 — 브라우저가 멈춘 자리에서 띠가 숨었으면 칸 머리를 맞춤(뒤로 가기로 다른 자리에 돌아온 때는 그대로)
+    const arrive = () => {
+      if (dead || location.hash.length < 2) return;
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!el || !el.matches(JUMP_SEC)) return;
+      const r = el.getBoundingClientRect().top;
+      if (r < 0 || r > top.offsetHeight + 90 || !(top.classList.contains("hide") || (homeStep() && r + scrollY > 120))) return;
+      aimSec(el);
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(arrive, 120));
+    if (document.readyState !== "complete") addEventListener("load", () => setTimeout(arrive, 120), { once: true });
+    docOn("click", ev => {
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin === location.origin && u.pathname === location.pathname && u.hash.length > 1) aimSec(document.getElementById(decodeURIComponent(u.hash.slice(1))));
+    });
     // 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — dmcg.co): 위 안개는 띠 바로 밑(띠가 숨으면 화면 맨 위) · 맨 위에선 없음 · 아래 안개는 맨 아래에 닿으면 없음
     const fogT = document.createElement("i"), fogB = document.createElement("i");
     fogT.className = "fog t"; fogB.className = "fog b";
@@ -2586,19 +2555,17 @@
     document.body.append(fogT, fogB);
     const fog = () => {
       const y = scrollY;
-      // 12/26 동원 "첫 화면에 아래에 약간 그라데이션은 좋은데 아래는 위아래 그라데이션 하면 안 좋은 거 같아" — 소개 페이지는 첫 화면(.tk) 아래 안개만 두고, 반 넘게 내려오면 위아래 모두 걷음
-      const tk = document.querySelector(".tk"), below = !!tk && tk.getBoundingClientRect().bottom < innerHeight / 2;
-      fogT.classList.toggle("on", y > 8 && !tk);
+      // 12/28 첫 화면 '한 권'은 아래 경계를 또렷하게(동원) — 소개 페이지는 위 · 아래 안개 모두 없음(12/26~27의 첫 화면 아래 안개를 걷음)
+      const hm = !!document.querySelector(".cvh");
+      fogT.classList.toggle("on", y > 8 && !hm);
       fogT.classList.toggle("up", top.classList.contains("hide"));
-      const cta = matchMedia("(max-width:767px)").matches && document.querySelector(".tk-s .ab");  // 12/17 휴대폰 첫 화면 끝 줄이 안개 자리에 있는 동안은 아래 안개를 걷음(12/27 C4: 끝 줄 = 소개 글 — 마지막 줄이 흐려졌음)
-      fogB.classList.toggle("on", !below && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
-        && !(cta && cta.getBoundingClientRect().bottom > innerHeight - fogB.offsetHeight));
+      fogB.classList.toggle("on", !hm && innerHeight + y < document.documentElement.scrollHeight - fogB.offsetHeight);  // 맨 아래 줄(언어 · 저작권)이 보이기 시작하면 끔 — 덮인 채면 글자가 옅고 커서 원 안도 회색(11/10 동원 "이것도 흰색이 아니잖아")
     };
     const toph = () => H.style.setProperty("--toph", top.offsetHeight + "px");
     toph(); fog();
     if (document.fonts) document.fonts.ready.then(fog);  // 글꼴이 바뀌며 단추 자리가 달라진 뒤 한 번 더
     addEventListener("scroll", () => requestAnimationFrame(fog), { passive: true });  // 띠 숨김(sc)이 먼저 정해진 뒤에
-    addEventListener("resize", () => { toph(); fog(); }, { passive: true });
+    addEventListener("resize", () => { toph(); fog(); past(); }, { passive: true });
     sc();  // 쪽 가운데에서 다시 열어도(새로 고침 · #주소) 처음부터 맞게 — 연락하기 상자의 테두리 · 먹 채움이 이 표시를 따름(10/29 고침 2)
     addEventListener("scroll", sc, { passive: true });
   }
@@ -3099,7 +3066,7 @@
     const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc");
     if (hi && toc) {  // 12/13 동원 'A안 네 단' — 차례는 네 단 한 화면(옆 넘김 · 고정 구간 없음) · 첫 화면은 차례가 올라오며 물러남
       const tocTop = () => toc.getBoundingClientRect().top + scrollY;
-      const barH = () => { const bt = document.querySelector("nav.bt"); return bt ? bt.offsetHeight : 0; };
+      const barH = () => { const bt = document.querySelector("nav.bt"); return (bt ? bt.offsetHeight : 0) + tbH(); };  // 탭 줄 + 검은 선
       const frame = () => {
         const tr = toc.getBoundingClientRect().top, pc = clamp(1 - tr / Math.max(1, innerHeight), 0, 1);
         if (!calm()) {
@@ -3165,7 +3132,7 @@
     const hd = document.querySelector("header.top");
     const q = s => vx.querySelector(s), qa = s => [...vx.querySelectorAll(s)];
     const roll = (el, i) => { if (el) el.firstElementChild.style.transform = `translateY(${-i * el.offsetHeight}px)`; };
-    const hdH = () => (hd && !hd.classList.contains("hide") ? hd.offsetHeight : 0);
+    const hdH = () => (hd && !hd.classList.contains("hide") ? hd.offsetHeight : tbH());
     // ① 나타남 — 첫 그림이 오면(늦으면 0.8초에) · 아래 장은 화면에 들어올 때
     const ph = q(".vx-hero .ph img"), go = () => vx.classList.add("ld");
     if (calm() || (ph && ph.complete && ph.naturalWidth)) go();
@@ -3221,7 +3188,21 @@
       const s0 = chap.getBoundingClientRect().top + scrollY, max = document.documentElement.scrollHeight - innerHeight - s0;
       if (cPg) cPg.style.transform = `scaleX(${clamp((scrollY - s0 + top) / Math.max(1, max), 0, 1).toFixed(4)})`;
     };
-    const secY = i => secs[i].getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - chap.offsetHeight - (i === secs.length - 1 ? 0 : 22);
+    // 장 머리로 갈 때의 자리 = 장 줄 바로 아래(12/28 '이상한 데서 떨어진다' — 띠 높이를 비우고 짧은 장은 가운데에 놓아 앞 칸이 남았음). 띠가 다시 보이는 때(손가락 기기에서 올라갈 때)만 띠 높이를 더 비움
+    const secY = i => {
+      const c = secs[i], t = c.getBoundingClientRect().top + scrollY, bar = chap.offsetHeight;
+      const y = t - bar;
+      const shown = y <= 120 || (y < scrollY && !matchMedia("(hover: hover) and (pointer: fine)").matches);
+      return y - (shown && hd ? hd.offsetHeight : tbH());
+    };
+    const toHash = () => {  // '…video/#v-film' 주소로 온 때 — 브라우저 자리(띠 높이를 두 번 비움)를 장 자리로
+      const i = secs.findIndex(x => x && "#" + x.id === location.hash);
+      if (dead || i < 0) return;
+      const r = secs[i].getBoundingClientRect().top;
+      if (r >= 0 && r < 320) scrollTo({ top: secY(i), behavior: "instant" });
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(toHash, 160));
+    if (document.readyState !== "complete") addEventListener("load", () => setTimeout(toHash, 160), { once: true });
     links.forEach((a, k) => a.addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); smooth(secY(k)); }));
     qa("[data-go]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); smooth(secY(+a.dataset.go)); }));
     // ③ 재생 → 공개 전 패널
@@ -3446,11 +3427,11 @@
     }
     // 한 칸씩 멈출 자리 — 칸마다 장 줄(sticky) 아래 화면 가운데 · 화면보다 긴 칸은 끝자락 한 번 더 · 다음 편 띠는 reelStops
     vx.stops = () => {
-      const top = chap ? chap.offsetHeight : 0, av = innerHeight - top, out = [];
+      const top = (chap ? chap.offsetHeight : 0) + tbH(), av = innerHeight - top, out = [];
       qa(".vx-cp").forEach(c => {
         if (c.querySelector(".vx-reel") && vx.reelStops) return;
         const t = c.getBoundingClientRect().top + scrollY, h = c.offsetHeight;
-        out.push(t - top - Math.max(0, (av - h) / 2));
+        out.push(t - top - (matchMedia("(hover: hover) and (pointer: fine)").matches ? Math.max(0, (av - h) / 2) : 0));  // 손가락 기기(칸 맞춤)는 장 머리를 장 줄 바로 아래에 — 가운데에 놓으면 장 이름을 눌러도 앞 칸이 남음(12/28)
         if (h > av + 40) out.push(t - top + h - av);
       });
       return out.concat(vx.reelStops ? vx.reelStops() : []);
@@ -3677,7 +3658,7 @@
     // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
     const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
     const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
-    const canWave = () => !mobile.matches && !reducedWave() && !H.classList.contains("intro");
+    const canWave = () => !mobile.matches && !reducedWave();
     const waveImages = strips.map(s => s.querySelector(".xs-wave"));
     const detailImages = strips.map(s => s.querySelector(".xs-detail"));
     detailImages.forEach(im => im?.addEventListener("load", () => im.classList.add("is-loaded"), { once: true }));
@@ -4043,39 +4024,25 @@
 
   // ⑩ 쪽 사이 원형 전환(11/1)은 11/19 뺌 — 동원 "시집 누르고 페이지 넘길때마다 이렇게 검은색으로 되는 거 … 없애거나 아니면 다른 거로 치환하자" → 시안 기준/브랜드 시안/쪽전환시안_v1(느린 망: 먹 화면을 거쳐 5초 · 뺀 뒤 3.5초) → 버튼 "A 원 빼기"
   //   쪽 사이는 이미 있는 0.25초 겹쳐 바뀜(@view-transition) + 늦을 때만 프리로더(머리 PL_JS)
-  // 소개 첫 화면(11/1 첫 화면 TOKA식 A): 큰 이름의 글꼴이 오면 들어오는 차례를 켬(.go — 글자 → 사람 → 시각 → 한 문장 → 첫 시집 · 단추, style.css).
-  // 글꼴은 0.8초까지만 기다림(문 장면과 같은 원칙 — 늦으면 대신 글꼴로 시작하고 온 뒤 바뀜). 구석 시각은 서울 시각을 30초마다 — 세 판 모두 영어(9:58 PM)
-  const tk = document.querySelector(".tk");
-  if (tk) {
-    const w = tk.querySelector(".tk-w"), go = () => tk.classList.add("go");
-    // 사람 사진은 글꼴을 기다리지 않고 사진이 오는 대로(11/14 'A 사람 먼저' — 느린 휴대폰 망에서 사진을 1.4초에 받고도 글꼴 0.8초 + 0.35초를 더 기다려 LCP 2.9초)
-    const ph = tk.querySelector(".tk-p"), pgo = () => tk.classList.add("pgo");
-    if (ph && !(ph.complete && ph.naturalWidth)) { ph.addEventListener("load", pgo, { once: true }); ph.addEventListener("error", pgo, { once: true }); } else pgo();
-    if (w && document.fonts && document.fonts.load) Promise.race([document.fonts.load(`${getComputedStyle(w).fontWeight} 1em ${getComputedStyle(w).fontFamily}`, w.textContent), new Promise(r => setTimeout(r, 800))]).then(go, go);
-    else go();
-    const tm = tk.querySelector(".tk-c .tm");
-    if (tm && window.Intl) {
-      const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Seoul" });  // 세 판 모두 영어 9:58 PM(11/1 밤 동원 "시계는 그냥 차라리 영어로 … AM PM")
-      // 2차 ⑦ 분이 바뀌면 바뀐 숫자만 아래에서 굴러 올라옴 0.45초(11/4 동원 'A 바뀐 숫자만 굴러감' — 갤러리UX열_v1 17 · NumberFlow) · 화면 읽기는 시각 통째(aria-label)
-      // 분 경계에 맞춰 바뀜(전엔 30초마다 확인이라 최대 30초 늦었음) · 움직임 줄이기면 바로 바뀜
-      const cell = ch => { const d = document.createElement("span"), i = document.createElement("span"); d.className = "d"; d.dataset.ch = ch; i.textContent = ch; d.append(i); return d; };
-      const tick = () => {
-        const s = fmt.format(new Date()), still = H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-        tm.setAttribute("aria-label", s);
-        if (still || tm.children.length !== s.length) { tm.textContent = ""; [...s].forEach(ch => tm.append(cell(ch))); return; }
-        [...s].forEach((ch, k) => {
-          const d = tm.children[k];
-          if (d.dataset.ch === ch) return;
-          d.dataset.ch = ch;
-          const o = d.firstChild, n = document.createElement("span");
-          n.textContent = ch; n.className = "in";
-          d.append(n);
-          requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add("out"); n.classList.add("go"); }));
-          setTimeout(() => { o.remove(); n.className = ""; }, 500);
-        });
-      };
-      tick();
-      setTimeout(() => { if (dead) return; tick(); setInterval(tick, 60000); }, 60050 - Date.now() % 60000);  // 12/21 — 첫 1분 안에 페이지를 떠났어도 이 타이머가 새로 걸려 떠난 화면의 시계를 돌리던 것(디버깅 13)
+  // 소개 첫 화면 '한 권'(12/28 시안 3번): 책 그림은 오는 대로 스며들고(.on), 마우스가 책 둘레(좌우 60px)에 오면 29 ± 8도 돌아 책등이 보임 — 마우스 있는 기기만 · 움직임 줄이기면 그대로
+  const cvh = document.querySelector(".cvh");
+  if (cvh) {
+    cvh.querySelectorAll(".cvh-bk img").forEach(im => {
+      const got = () => im.classList.add("on");
+      if (im.complete) got(); else { im.addEventListener("load", got, { once: true }); im.addEventListener("error", got, { once: true }); }
+    });
+    const box = cvh.querySelector(".cvh-box"), bk = box && box.querySelector(".cvh-bk");
+    if (bk) {
+      const fine = matchMedia("(hover: hover) and (pointer: fine)");
+      const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const rest = () => bk.style.removeProperty("--ry");
+      cvh.addEventListener("mousemove", ev => {
+        if (!fine.matches || still()) { rest(); return; }
+        const b = box.getBoundingClientRect();
+        if (ev.clientX < b.left - 60 || ev.clientX > b.right + 60 || ev.clientY < b.top || ev.clientY > b.bottom) { rest(); return; }
+        bk.style.setProperty("--ry", (29 - ((ev.clientX - b.left) / b.width - .5) * 16) + "deg");
+      }, { passive: true });
+      cvh.addEventListener("mouseleave", rest);
     }
   }
 
@@ -4221,7 +4188,7 @@
     };
     const set = (v, g) => { p = v; spokes.forEach((l, i) => l.classList.toggle("in", v >= (i + 1) / 8)); place(g); };
     addEventListener("touchstart", e => {
-      y0 = scrollY <= 0 && e.touches.length === 1 && !/(^| )(mnu|pv|sr|cz)-on( |$)/.test(H.className) && !e.target.closest(".sheet, .door") ? e.touches[0].clientY : null;
+      y0 = scrollY <= 0 && e.touches.length === 1 && !/(^| )(mnu|pv|sr|cz)-on( |$)/.test(H.className) && !e.target.closest(".sheet") ? e.touches[0].clientY : null;
     }, { passive: true });
     addEventListener("touchmove", e => {
       if (y0 === null) return;
@@ -4253,7 +4220,7 @@
   // 휠 한 번(또는 ↓ · PageDown · Space)이면 다음 칸 머리로 0.8초(ease-in-out — hasy fullPage scrollingSpeed 800 실측) · 칸이 한 화면보다 길면 한 화면씩 ·
   // 트랙패드 관성으로 두 칸 넘지 않게(넘긴 뒤 휠이 0.2초 멈출 때까지 버림) · 손가락 스크롤 · 움직임 줄이기 · 창 · 글 칸 입력 중엔 그대로 · 바탕 반전은 하지 않음
   (() => {
-    const me = document.getElementById("me"), home = me && document.querySelector(".tk"), book = document.querySelector(".bx-stage");
+    const me = document.getElementById("me"), home = me && document.querySelector(".cvh"), book = document.querySelector(".bx-stage");
     const page = document.querySelector("#photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이") · '준비 중' 세 페이지도(12/17)
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
@@ -4546,7 +4513,7 @@
     const go = el => {
       if (el === pm && bxs && bxs.openReader) { bxs.openReader(as[els.indexOf(pm)]); return; }  // 「탁본」은 읽기 판으로
       const t0 = topOf(el), up = t0 < scrollY && !(document.querySelector(".bx-stage") && matchMedia("(hover: hover) and (pointer: fine)").matches);  // 위로 가면 GNB가 다시 나오므로 그 높이도 비움 — 마우스 기기 시집은 올릴 때도 띠를 숨김(12/13)
-      const y = el === hm ? 0 : Math.max(0, t0 - bar.offsetHeight - (el === tc ? 0 : 16) - (up ? hd.offsetHeight : 0));  // 차례는 판이 붙는 자리 그대로(첫 부)
+      const y = el === hm ? 0 : Math.max(0, t0 - bar.offsetHeight - (el === tc || el.id === "bookcard" ? 0 : 16) - (up ? hd.offsetHeight : tbH()));  // 차례는 판이 붙는 자리 그대로(첫 부) · 책 칸(뒤표지 · 사기)도 휠 넘김과 같이 탭 줄 바로 아래(12/28 — 앞 칸 16px이 남았음)
       scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
     };
     let lastK = -1;
@@ -4561,11 +4528,11 @@
       bar.style.setProperty("--bt-y", hd.offsetHeight + "px");
       bar.classList.toggle("up", hd.classList.contains("hide"));
       const ft = document.querySelector("footer.foot, .colo");  // 12/13 동원 "푸터로 내리면 저 위에 바는 사라져야지" — 바닥글이 화면 절반을 넘으면 감춤
-      const vis = tc.getBoundingClientRect().top <= (hd.classList.contains("hide") ? 0 : hd.offsetHeight) + 49 && (!ft || ft.getBoundingClientRect().top > innerHeight * .5);
+      const vis = tc.getBoundingClientRect().top <= (hd.classList.contains("hide") ? tbH() : hd.offsetHeight) + 49 && (!ft || ft.getBoundingClientRect().top > innerHeight * .5);
       bar.classList.toggle("on", vis);
       if (vis) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
       // 「탁본」 읽기 진행 줄(.rbar — 맨 위 띠 바로 아래)을 탭 줄이 보이는 동안은 탭 줄 아래 선으로(가려지거나 탭 줄과 띠 사이에 끼지 않게)
-      H.style.setProperty("--rbar-y", vis ? ((hd.classList.contains("hide") ? 0 : hd.offsetHeight) + bar.offsetHeight) + "px" : "");
+      H.style.setProperty("--rbar-y", vis ? ((hd.classList.contains("hide") ? tbH() : hd.offsetHeight) + bar.offsetHeight) + "px" : "");
       const y = scrollY + innerHeight * 0.4, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       let k = 0;
       els.forEach((el, i) => { if (el !== pm && topOf(el) <= y) k = i; });
@@ -4707,7 +4674,7 @@
   // 넓은 창(1024~)에서만 · 첫 화면 사람 사진 위에서도 보이게 색 뒤집기(mix-blend difference) · 누르면 그 칸으로 · 키보드 초점도 올린 것과 같게
   (() => {
     const me = document.getElementById("me");
-    if (!me || !document.querySelector(".tk")) return;
+    if (!me || !document.querySelector(".cvh")) return;
     const names = uiText("si_items", "처음|소개|지금|기록|다음 페이지").split("|");
     const hub = me.classList.contains("hub");
     // 11/24 동원 "예전에 우리 왼쪽에 선으로 되는 것들 … 왜 사라졌어 지금 있어야지" — 소개 허브의 칸으로 되살림: 처음 · 소개 · 연표 · 마지막 장
@@ -4821,7 +4788,7 @@
         const el = items[i][1], up = topOf(el) < scrollY;
         // 12/13 동원 "연표 누르면 이상하게 뜨잖아" — 소개 허브의 칸 표시는 휠 한 번과 같은 자리로(연표 한 장은 화면 가운데 · 전엔 연표 윗선을 화면 맨 위에 붙여 머리 줄이 안개에 가렸음)
         const fine = hub && matchMedia("(hover: hover) and (pointer: fine)").matches, yt = fine && el && el.matches(".chron") && el.querySelector(".yt");
-        const to = !el ? 0 : Math.max(0, yt ? topOf(yt) - Math.max(0, (innerHeight - yt.offsetHeight) / 2) : topOf(el) - (up && !fine ? ((document.querySelector("header.top") || {}).offsetHeight || 0) : 0));
+        const to = !el ? 0 : Math.max(0, yt ? topOf(yt) - Math.max(0, (innerHeight - yt.offsetHeight) / 2) : topOf(el) - (up && !fine ? ((document.querySelector("header.top") || {}).offsetHeight || 0) : tbH()));
         scrollTo({ top: to, behavior: reduce ? "auto" : "smooth" });
       });
     });
@@ -4998,7 +4965,7 @@
   return () => {  // 떼기 — Turbo가 다음 페이지 body를 넣기 바로 앞(turbo:before-render)
     dead = true; AC.abort(); IV.forEach(i => clearInterval(i)); OB.forEach(o => o.disconnect());
     OFF.forEach(f => { try { f(); } catch (x) { /* 하나가 못 떼도 나머지는 뗌 */ } });
-    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "intro", "opened", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
+    H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
     H.style.overflow = ""; H.style.removeProperty("--rbar-y"); delete H.dataset.srBack;
   };
   };
@@ -5015,7 +4982,7 @@
     // (전에는 새로 받아 마우스를 움직이기 전까지 점 대신 기본 화살표가 남았음)
     if (to.pathname === location.pathname && (to.search || to.href.includes("#"))) return false;
     if (history.state && history.state.layer) return false;  // 찾기 · 사진 창이 쌓은 기록 위에서는 새로 받음
-    if (/\/book\/$/.test(to.pathname) && !H.classList.contains("seen")) { try { if (!localStorage.getItem("door")) return false; } catch (x) { return false; } }  // 시집 첫 방문의 문 장면은 새로 받아야 나옴
+    if (/\/book\/$/.test(to.pathname) && !H.classList.contains("seen")) { try { if (!localStorage.getItem("door")) return false; } catch (x) { return false; } }  // 시집 첫 방문은 새로 받음(머리 시작 줄이 '다녀간 표시'를 남김)
     return true;
   };
   T.config.forms.mode = "off";  // 폼(방명록 · 찾기)은 지금처럼 — Turbo가 가로채지 않음
@@ -5056,16 +5023,15 @@
     // 동의 창은 같은 판끼리만 그대로 남김 — 다른 판(언어 바꾸기)이면 그 판의 새 창을 받음(consent.js가 새 창에 다시 붙음)
     const cz0 = document.getElementById("cz"), cz1 = e.detail.newBody && e.detail.newBody.querySelector("#cz");
     if (cz0 && cz1 && cz0.dataset.lang !== cz1.dataset.lang) cz1.removeAttribute("data-turbo-permanent");
-    // 11/23 동원 "gnb 옮길 때 공 안 튀기는데?" — 기능(점 · 밑줄 만들기)은 넘김 효과가 끝난 뒤에 붙여(11/21 c25fcfe9 — 끊김 고침) 효과가 새 페이지를 찍는 순간 점이 없었음
-    // → 점이 옆으로 건너가지 못하고 옛 자리에서 튀고 새 자리에 그냥 나타남(웨일 실측 — group(ndw-dot) 움직임 없음 · new(ndw-ul) 없음) → 새 body의 메뉴에 점 · 밑줄을 미리 그 자리에(메뉴 자리는 페이지마다 같아 지금 화면에서 잼)
+    // 11/23 — 기능(밑줄 만들기)은 넘김 효과가 끝난 뒤에 붙여(11/21 c25fcfe9 — 끊김 고침) 효과가 새 페이지를 찍는 순간 밑줄이 없었음
+    // → 밑줄이 옆으로 건너가지 못하고 새 자리에 그냥 나타남 → 새 body의 메뉴에 밑줄을 미리 그 자리에(메뉴 자리는 페이지마다 같아 지금 화면에서 잼)
     const nv0 = document.querySelector(".top nav"), nv1 = e.detail.newBody && e.detail.newBody.querySelector(".top nav");
-    const a1 = nv1 && !nv1.querySelector(":scope > .dt") && nv1.querySelector('a[aria-current="page"]:not(.cta)'), a0 = a1 && nv0 && nv0.querySelector(`a[data-pg="${a1.dataset.pg || ""}"]`);
+    const a1 = nv1 && !nv1.querySelector(":scope > .ul") && nv1.querySelector('a[aria-current="page"]:not(.cta)'), a0 = a1 && nv0 && nv0.querySelector(`a[data-pg="${a1.dataset.pg || ""}"]`);
     if (a0 && a0.offsetWidth) {
-      const w = a0.offsetWidth - (parseFloat(getComputedStyle(a0).letterSpacing) || 0), ul = document.createElement("i"), dt = document.createElement("i");
-      ul.className = "ul on"; dt.className = "dt on"; ul.setAttribute("aria-hidden", "true"); dt.setAttribute("aria-hidden", "true");
+      const w = a0.offsetWidth - (parseFloat(getComputedStyle(a0).letterSpacing) || 0), ul = document.createElement("i");
+      ul.className = "ul on"; ul.setAttribute("aria-hidden", "true");
       ul.style.width = w + "px"; ul.style.transform = `translate(${a0.offsetLeft}px, 0px)`;
-      dt.style.transform = `translate(${a0.offsetLeft + w / 2 - 2}px, ${a0.offsetTop}px)`;
-      nv1.append(ul, dt);
+      nv1.append(ul);
     }
     H.classList.add("js");  // 처리방침 · 404(머리 시작 줄이 짧아 js · 글자 크기 표시가 없음)에서 메뉴 페이지로 올 때도 메뉴 페이지 머리 시작 줄과 같게
     try {
@@ -5091,7 +5057,7 @@
   });
   // 페이지 열림 토스식(11/19 동원 버튼 "C 토스식 차례로 또렷") — 새로 받을 때는 머리 스크립트(pagereveal)가 하던 것을 갈아 끼울 때도 같은 값으로
   const reveal = () => {
-    if (H.classList.contains("intro") || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return;
+    if (H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return;
     const vh = innerHeight, seen = [], L = [];
     document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(el => {
       if (el.closest(".xs-st")) return;  // 12/8 인스타그램 색 띠 사진은 띠 쪽 열림(왼쪽 끝 → 오른쪽 끝 물결)이 따로 함

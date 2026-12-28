@@ -31,6 +31,9 @@
   // (옛) 단추(연락하기 · 시집 보기 · 보내기 …)와 아이콘은 반전 그대로 — 칠한 바탕 · 그라데이션 · 테두리 그림자(연락하기는 올리면 테두리만) 중 하나라도 있으면 단추 · 링크마다 처음 닿을 때 한 번만 가름
   // 11/22 동원 "이거는 왜 고리이고 이거는 왜 큰 동그라미야 통일성이 없잖아" — 고른 글자 크기 '가'의 밑줄(16 × 1.5px 그라데이션)을 칠한 바탕으로 보아 그것만 반전이었음
   // → 링크 반 넘게 칠한 그라데이션 · 사방 테두리(0 0 0 Npx)만 단추로 · 밑줄 · 한쪽 선은 글자 링크 그대로(고름 · 올림 상태와 상관없이 같은 모양)
+  // 네 변에 테두리가 있거나 고른 상태를 갖는 단추 — 눌리거나 올리면 바탕이 찰 수 있어 글자색을 덮지 않음(제 색 · 제 올림 모양을 씀)
+  const boxed = (L) => { if (L.matches("[aria-checked],[aria-pressed],[aria-selected]")) return true; const s = getComputedStyle(L);
+    return parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0 && !/transparent|, 0\)$/.test(s.borderLeftColor); };
   const solid = (s, r) => {
     if (s.backgroundImage !== "none") { const [w, h = w] = s.backgroundSize.split(" "), px = (v, all) => (/px$/.test(v) ? parseFloat(v) : all);
       if (px(w, r.width) >= r.width / 2 && px(h, r.height) >= r.height / 2) return true; }
@@ -83,7 +86,7 @@
     if (L !== plL) { plL = L; plV = !!L && (ft || plain(L)); }
     dot.classList.toggle("pl", plV && !held);  // 반전 없는 테두리 원(먹고리) — 언어 목록 줄(국기 본래 색 · 11/10 동원 "국가의 국기들 … 본연의 색깔 그대로") · 11/22부터 한 줄 글자 링크도(위 plain)
     dot.classList.toggle("pd", ft && !held);  // 12/9 푸터(먹 바탕)에선 고리를 아이보리로
-    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li,.colo,.totop") && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
+    if (L !== ink) { if (ink) ink.classList.remove("cur-ink"); ink = L && !L.closest(".lsw li,.ppv-l li,.colo,.totop") && !boxed(L) && L.getBoundingClientRect().height <= 44 && (faded(L) || faded(t)) ? L : null; if (ink) ink.classList.add("cur-ink"); }  // 원이 덮은 회색 글자는 먹색으로 — 반전되면 순흰(어둡게는 순검정)(11/10 동원 "푸터 글자들 마우스 오버시 회색이지? 흰색으로 해야지 … 전부 흰색으로") · 한 줄짜리 링크만(높이 44px 이하) — 카드 · 큰 링크는 글 색 그대로(11/10 동원 "마우스 오버시 글이 왜 더 진해져?" → 버튼 "카드 · 큰 링크는 빼기 (권장)")  // 링크 · 단추 위 — 점이 32px로 커져 글자를 반전(11/10 동원 "닿았을때 원이 좀 더 커졌으면" → 버튼 "32px (권장)")
     dot.classList.remove("off");
     if (!run) { run = true; requestAnimationFrame(tick); }
   }, { passive: true });
@@ -103,6 +106,8 @@
   document.addEventListener("close", (e) => { if (dot && e.target instanceof Element && e.target.contains(dot)) document.body.appendChild(dot); }, true);
   const unink = () => { if (ink) { ink.classList.remove("cur-ink"); ink = null; } };
   addEventListener("pointerup", () => { drag = false; if (dot) dot.classList.remove("dn", "sl"); }, { passive: true });
+  // 12/28 동원 '이거 버그 있다' — 회색 단추에 올려 글자를 먹으로 바꾼 뒤 누르면 단추가 먹으로 차서 글자가 안 보였음(동의 관리 '동의'). 누르면(키보드 포함) 바로 풀고, 마우스가 다른 것으로 갈 때까지 그대로 둠(ink는 남겨 다시 입히지 않음)
+  addEventListener("click", () => { if (ink) ink.classList.remove("cur-ink"); }, { capture: true, passive: true });
   // 11/22 동원 "페이지 넘길 때 … 운영은 튀는데 스테이징은 안 튀어" — 메뉴 위 작은 점(main.js .dt)이 누른 메뉴 위로 튀어 앉는 자리가 바로 마우스 밑이라
   // 먹고리(테두리 선)에 묻혀 안 보였음(운영의 반전 원은 점을 흰색으로 뒤집어 보였음) → 맨 위 메뉴를 누르면 0.6초 동안 고리 대신 작은 점(조금 움직여도) · 그 뒤 움직이면 다시 고리
   addEventListener("click", (e) => {
