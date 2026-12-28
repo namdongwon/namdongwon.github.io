@@ -1839,13 +1839,24 @@
   const ppt = document.querySelector(".ppt");
   if (ppt) {
     let py = scrollY;
+    const at = () => ppt.classList.toggle("at", scrollY > 8);  // 12/28 '서한' — 내려간 뒤에만 아래 선
+    at();
     addEventListener("scroll", () => {
       const y = scrollY;
+      at();
       if (y > py + 4 && y > 120 && !ppt.contains(document.activeElement)) ppt.classList.add("hide");
       else if (y < py - 4 || y <= 120) ppt.classList.remove("hide");
       py = y;
     }, { passive: true });
     ppt.addEventListener("focusin", () => ppt.classList.remove("hide"));
+    // 목차 — 그 절로 부드럽게 옮기고 제목에 초점(움직임 줄이기면 바로 · 스크립트 없이는 보통 # 이동)
+    document.querySelectorAll(".pp .ltc a").forEach(a => a.addEventListener("click", ev => {
+      const h = document.getElementById(a.getAttribute("href").slice(1));
+      if (!h || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      h.scrollIntoView({ behavior: H.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      h.focus({ preventScroll: true });
+    }));
   }
 
   // 맨 위 띠: 넘기면 아래 선이 생기고 뒤가 흐리게 비침
@@ -4288,7 +4299,7 @@
       docOn("click", ev => D.forEach(d => { if (d.open && !d.contains(ev.target)) d.open = false; }));
       docOn("keydown", ev => { if (ev.key === "Escape") D.forEach(d => { if (d.open) { d.open = false; d.querySelector("summary").focus(); } }); });
     }
-    document.querySelectorAll(".ppt .ppb,.pp .back .buy").forEach(a => a.addEventListener("click", ev => {
+    document.querySelectorAll(".ppt .ppb,.pp .back a").forEach(a => a.addEventListener("click", ev => {
       if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || history.length < 2) return;
       ev.preventDefault(); history.back();
     }));

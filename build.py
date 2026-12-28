@@ -3078,7 +3078,7 @@ PPV_JS = ('<script data-turbo-eval="false">(function(){var D=[].slice.call(docum
 
 # 처리방침 '← 돌아가기'(11/20 동원 "남동원으로 이상한 거 같아 돌아가기나 나가기 아니면 뭐 닫기 이런 거로") — 우리 사이트에서 왔으면 보던 쪽으로(뒤로 가기) · 밖에서 바로 왔으면 링크 그대로 첫 화면으로
 PPB_JS = ('<script data-turbo-eval="false">(function(){try{var r=document.referrer&&new URL(document.referrer);if(!r||r.origin!==location.origin||history.length<2)return;'
-          '[].forEach.call(document.querySelectorAll(".ppt .ppb,.pp .back .buy"),function(a){a.addEventListener("click",function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.back()})})}catch(x){}})();</script>')
+          '[].forEach.call(document.querySelectorAll(".ppt .ppb,.pp .back a"),function(a){a.addEventListener("click",function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.back()})})}catch(x){}})();</script>')
 
 
 def privacy_versions():
@@ -3097,6 +3097,7 @@ def privacy_versions():
 
 def page_privacy(site, lang, ver=None):
     # 개인정보 처리방침 한 쪽(10/27 — 방명록 · 문의 폼을 켜기 전에, 초안 `기준/개인정보 처리방침 초안_v1.md`). content/privacy.json이 없으면 만들지 않음.
+    # 12/28 꼴 '서한'(동원 "이대로 넣어주고" — 시안 `기준/브랜드 시안/처리방침서한시안_v3.html`): 가운데 흐름 · 명조 · 절 번호는 따로 한 줄 · 언어는 바닥글 단추로만
     # 한국어 docs/privacy/ · 영어 docs/en/privacy/ · 일본어 docs/ja/privacy/(11/1) — 검색에는 내지 않음(noindex) · 고른 화면(어두운 모드)은 첫 그림 전에 · 글자는 사이트 글꼴(쓰인 글자 모으기에 함께 넣음)
     if not (CONTENT / "privacy.json").exists():
         return None
@@ -3146,14 +3147,20 @@ def page_privacy(site, lang, ver=None):
     if preview:
         lead = preview["lead"]
     # 하9 — 목록 안 가운뎃점(이름 · 메일 · 내용)이 줄 머리로 가지 않게 앞 낱말에 붙임
-    dotb = lambda h: re.sub(r"(?<![\w/.])(policies\.google\.com/privacy)", r'<a href="https://\1" target="_blank" rel="noopener">\1</a>', h.replace(" · ", NB + "· "))  # Google 처리방침은 눌러 가게(YouTube API 서비스 정책 III.A.2 '링크')
+    dotb = lambda h: re.sub(r"(?<![\w/.])(policies\.google\.com/privacy)", r'<a href="https://\1" target="_blank" rel="noopener">\1</a>', h.replace(" · ", NB + "· ")).replace("1833-6972", '<span class="nw">1833-6972</span>')  # 신고센터 번호는 줄에서 나뉘지 않게(12/28 — 글자는 그대로) · Google 처리방침은 눌러 가게(YouTube API 서비스 정책 III.A.2 '링크')
     # 8절 보호책임자 메일(11/18 동원 버튼 '메일 주소 (권장)') — 원문엔 {mail}만, 주소는 site.json contact.email에서 글자 참조(&#nn;)로 넣어 긁는 봇을 덜 탐(연락 쪽 .ml과 같은 뜻 · 이 쪽은 main.js가 없어 글자 참조로)
     em = site["contact"].get("email") or {}
     mref = "".join(f"&#{ord(ch)};" for ch in f'{em.get("user", "")}@{em.get("domain", "")}') if em.get("user") else ""
     mail = f'<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;{mref}">{mref}</a>' if mref else ""
     dotb_m = lambda h: dotb(h).replace("{mail}", mail)  # noqa: E731
-    secs = "".join(f'<h2 id="s{n}">{g(x["h"])}</h2><ul>{"".join(f"<li>{dotb_m(g(i))}</li>" for i in (shown(n, x["items"]) or [x["empty"]] * ("empty" in x)))}</ul>' for n, x in enumerate(p["sections"], 1))
-    # 11/20 토스식(시안 처리방침정리시안_v1 'A'): 목차(누르면 그 절) · 마지막 절 '시행일 및 변경 이력' · 위에 언어 · 시행일 고르개(지난 판 보기) — 고르개는 <details>(이 쪽은 main.js가 없어 스크립트 없이도 열림)
+    def hx(h):  # 절 제목 '① 받는 …' · '1. 받는 …' → 번호 줄 · 이름 줄
+        no, sp, nm = h.partition(" ")
+        return f'<span class="no">{no}</span> <span class="nm">{nm}</span>' if sp else h
+    def sec(n, h, body):
+        return f'<div class="sec"><h2 id="s{n}" tabindex="-1">{hx(h)}</h2>{body}</div>'
+    heads = [(n, g(x["h"])) for n, x in enumerate(p["sections"], 1)]
+    secs = "".join(sec(n, g(x["h"]), f'<ul>{"".join(f"<li>{dotb_m(g(i))}</li>" for i in (shown(n, x["items"]) or [x["empty"]] * ("empty" in x)))}</ul>') for n, x in enumerate(p["sections"], 1))
+    # 11/20 목차(누르면 그 절) · 마지막 절 '시행일 및 변경 이력' · 제목 아래 시행일 고르개(지난 판 보기) — 고르개는 <details>(키보드 · 스크립트 없이도 열림)
     def fday(iso):
         x = date.fromisoformat(iso)
         return f"{MONTHS[x.month - 1]} {x.day}, {x.year}" if en else esday(x) if lang == "es" else frday(x) if lang == "fr" else rday(x) if lang == "ru" else jday(x) if tr_ else f"{x.year}. {x.month:02d}. {x.day:02d}"
@@ -3165,25 +3172,20 @@ def page_privacy(site, lang, ver=None):
     h9 = (f"{chr(0x245F + n9)} " if g(p["sections"][0]["h"]).startswith("①") else f"{n9}. ") + g(VU["h9"]) if VU.get("h9") else ""  # 11/28 토스 말투 — 그 판 그 말의 첫 절이 ①~⑧ 꼴이면 ⑨(지금 한국어판), 1. 꼴이면 9.(다른 말 · 지난 판)
     hist = [x for x in P.get("history", []) if x["date"] <= me]
     log_li = "".join('<li><time datetime="' + x["date"] + '">' + fday(x["date"]) + "</time><span>" + g(x["note"]) + "</span></li>" for x in hist)
-    sec9 = ('<h2 id="s' + str(len(p["sections"]) + 1) + '">' + h9 + '</h2><p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 and not preview else ""
+    sec9 = sec(n9, h9, '<p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 and not preview else ""
     if sec9:
         secs += sec9
-    heads = re.findall(r'<h2 id="(s\d+)">(.*?)</h2>', secs)
-    toc_li = "".join('<li><a href="#' + i + '">' + t_ + "</a></li>" for i, t_ in heads)
-    toc = ('<nav class="ppv-toc" aria-labelledby="ppv-toc-t"><p id="ppv-toc-t">' + g(VU["toc"]) + "</p><ol>" + toc_li + "</ol></nav>") if VU.get("toc") else ""
+        heads.append((n9, h9))
+    toc_li = "".join(f'<li><a href="#s{n}">{hx(t_)}</a></li>' for n, t_ in heads)
+    toc = (f'<nav class="ltc" aria-label="{g(VU["toc"])}"><ol>{toc_li}</ol></nav>\n') if VU.get("toc") else ""
     def vhref(x):  # 이 말의 그 판 주소(이 쪽에서 본 상대 주소)
         return f'{up}privacy/' + ("" if x == cur else f"{x}/")
-    lng = [lang] + [x for x in LANGS if x != lang]
     eff = lambda x: g(VU["eff"]).replace("{d}", fday(x)) + (g(VU["cur"]) if x == cur else "")  # noqa: E731
-    lang_d = (f'<details class="ppv-d ppv-l"><summary><span class="sr">{g(VU["lang"])}: </span><span lang="{lang}">{LANG_NAME[lang]}</span></summary><ul>'
-              + "".join(f'<li><a class="ppv-o" href="{lhref(x)}" lang="{x}" hreflang="{x}"' + (' aria-current="page"' if x == lang else "") + f'><span class="ln">{FLAG_ICON[x]}{language_label(x)}</span></a></li>' for x in lng) + '</ul></details>')
-    ver_d = (f'<details class="ppv-d ppv-v"><summary><span class="sr">{g(VU["ver"])}: </span>{eff(me)}</summary><ul>'
+    ver_d = (f'<details class="ppv-d ppv-v"><summary><span class="sr">{g(VU["ver"])}: </span><span>{eff(me)}</span><i aria-hidden="true"></i></summary><ul>'
              + "".join(f'<li><a class="ppv-o" href="{vhref(x)}"' + (' aria-current="page"' if x == me else "") + f'>{eff(x)}</a></li>' for x in dates) + '</ul></details>')
     date_display = f'<p class="ppv-now">{g(preview["effective"])}</p>' if preview else ver_d
-    sels = f'<div class="ppv-sel">{date_display}{lang_d}</div>' if VU.get("eff") else ""  # 11/20 동원 "토스처럼 … 업데이트 날짜 왼쪽 언어 선택은 오른쪽" — 시행일 넓게 왼쪽 · 언어 좁게 오른쪽(좁은 화면은 언어 위)
-    oldbar = f'<p class="ppv-old"><a href="{vhref(cur)}">{g(VU["old"])}</a></p>' if ver else ""
-    # 다른 판 처리방침 — 11/1 일본어판부터 둘(한국어 · English · 日本語 가운데 지금 판 빼고 같은 차례) · 낱말은 그 말 제 이름(판권면 언어 줄과 같음)
-    oth = "".join(f'<a class="oth" href="{lhref(x)}" lang="{x}" hreflang="{x}">{language_label(x)}</a>' for x in LANGS if x != lang)
+    sels = date_display + "\n" if VU.get("eff") else ""
+    oldbar = f'<p class="ppv-old"><a href="{vhref(cur)}">{g(VU["old"])}</a></p>\n' if ver else ""  # 지난 판 알림 · 지금 판 링크
     cz = ckp = ""
     if ga:
         Lp = ui_lang(load("ui.json"), lang)
@@ -3198,11 +3200,13 @@ def page_privacy(site, lang, ver=None):
 <link rel="icon" href="{R}favicon.svg?v={ICON_V}" type="image/svg+xml"><link rel="stylesheet" href="{R}assets/style.css">
 <script data-turbo-eval="false">try{{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("motion")==="reduce")document.documentElement.setAttribute("data-motion","reduce");var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")document.documentElement.setAttribute("data-fs",fs)}}catch(x){{}}{CUR_EARLY}</script></head>
 <body><div class="ppt"><a class="ppl" href="{up}">{e(site.get("logo") or site["name"])}</a><a class="ppb" href="{up}">{g(P["back"])}</a></div><main class="pp">
-<h1 class="h2">{g(P["title"])}</h1>
-{oldbar}{sels}<p class="lead">{g(lead)}</p>
-{ckp}{toc}{secs}
-{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}
-<p class="back"><a class="buy" href="{up}">{g(P["back"])}</a>{"" if sels else oth}</p>
+<header><h1>{g(P["title"])}</h1>
+{oldbar}{sels}</header>
+<p class="ld">{g(lead)}</p>
+{ckp}{toc}<div class="rl"></div>
+{secs}
+<div class="end">{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}<div class="rl"></div><a class="ppl sg" href="{up}">{e(site.get("logo") or site["name"])}</a>
+<p class="back"><a href="{up}">{g(P["back"])}</a></p></div>
 </main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script></body></html>
 """
 
@@ -3365,7 +3369,6 @@ SCALE_EXACT = (
     )),
     ("바깥 여백에서 뺀 만큼을 안에서 되돌려 글 왼쪽 · 오른쪽 줄을 맞춤(한쪽만 바꾸면 어긋남)", (
         (".js .top .mb", "padding", "0 10px"),  # .js .top padding calc(mpad - 10px)
-        (".ppt .ppb", "padding", "0 10px"),  # .ppt padding calc(mpad - 10px)
         ("nav.bt a", "padding", "0 10px"),  # nav.bt padding calc(mpad - 10px)
         (".srch .x", "margin-right", "-10px"), (".srch .x", "padding", "0 10px"),
         (".nf .nfp", "margin", "8px 0 0 -10px"), (".nf .nfp a", "padding", "0 10px"),
@@ -3388,6 +3391,10 @@ SCALE_EXACT = (
         (".bk3-tt", "top", "24px"), (".bk3-tt", "top", "40px"),  # 책 팝업 제목을 닫기 단추 높이에
         (".colo .fsz button+button span", "top", "-1.2px"), (".colo .fsz button+button+button span", "top", "-2.4px"),  # 크기 다른 '가' 셋의 밑선(12/17 실측)
         (".gx-pw.op .gx-fine", "padding-bottom", "24px"), (".gx-pw.op .gx-fine", "margin-bottom", "-24px"),  # 남기기 단추 그림자가 잘리지 않게(12/16)
+    )),
+    ("동원이 고른 시안 값 — 처리방침 '서한'의 넓은 숨(12/28 시안 처리방침서한시안_v3 '이대로 넣어주고' · 가장 가까운 단 72로 줄이면 꼴이 달라짐)", (
+        (".pp", "padding", "88px 0 150px"), (".pp", "padding", "52px 0 96px"), (".pp .ltc", "margin", "64px -90px 0"),
+        (".pp .sec+.sec", "margin-top", "128px"), (".pp .sec+.sec", "margin-top", "84px"), (".pp .end .rl", "margin", "104px auto 44px"),
     )),
     ("동원이 고른 시안 값 — 벌린 자간이 그 꼴(12/26 속표지 · 연표 제목)", (
         (".hub .hi .label", "letter-spacing", ".5em"), (".hub .hi .h2", "letter-spacing", ".24em"), (".hub .hi .h2", "line-height", "1.34"),
@@ -3608,7 +3615,7 @@ def main():
             raise SystemExit(f"첫 화면 작은 판을 만들 원본을 찾지 못함: {name}")
     print(f"글꼴에 남긴 글자 {len(set(text))}자")
     # 영어판 글꼴(10/24 ⑤ B) — Newsreader 바로 · 기울임을 영어판의 글자만 남겨 줄임(가변 축 그대로, 예약된 이름 없어 이름 그대로)
-    text_en = used_text([*(no_ja(h) for lg in ("en", "es", "fr") for h in pages[lg].values()), page404_koen])  # 스페인어 · 프랑스어판(11/10)도 Newsreader  # 404의 영어 두 줄도 Newsreader로(10/28)
+    text_en = used_text([*(no_ja(h) for lg in ("en", "es", "fr") for h in pages[lg].values()), page404_koen, *(no_ja(priv[lg]) for lg in ("en", "es", "fr") if priv.get(lg)), *(no_ja(h) for lg in ("en", "es", "fr") for h in priv_old.get(lg, {}).values())])  # 스페인어 · 프랑스어판(11/10)도 Newsreader  # 404의 영어 두 줄도 Newsreader로(10/28) · 처리방침 본문이 명조가 되어(12/28) 그 글자도
     fte = first_text(pages["en"]["book"])
     fte["serif"] += first_text(pages["es"]["book"])["serif"] + first_text(pages["fr"]["book"])["serif"]  # 스페인어판 첫 화면 글자(á · ñ …)도 같은 작은 판에(11/10)  # 영어판 첫 화면 작은 판에 담을 글자(문 글자 · 첫 화면 — 시집 쪽)
     for name, out in EN_FONTS:

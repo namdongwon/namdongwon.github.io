@@ -979,46 +979,85 @@ html.sr-on{overflow:hidden}
 .colo dd{color:var(--muted)}
 .colo .c{margin-top:16px;font:300 11px/1.6 var(--sans);color:var(--faint)}
   /* 개인정보 처리방침 쪽(10/27) */
-/* 개인정보 처리방침 쪽(10/27) — 한 단 640px · 칸 제목은 작은 고딕 · 항목은 명조 본문에 가는 줄(시집 소식 · 방명록과 같은 결) */
-.ppt{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 max(20px,min(5vw,64px));background:var(--bg);border-bottom:1px solid var(--rule)}  /* 11/20 처리방침 위 띠(동원 "다른 곳으로 나가는 게 맨 아래에있어서 불편하잖아 위에도 있어야지" → 시안 처리방침위쪽시안_v1 → 버튼 "B 얇은 위 띠"): 왼쪽 표장(처음으로) · 오른쪽 아래 줄과 같은 '← 남동원으로' · 내려도 위에 붙어 있음 */
-.ppt a{color:var(--ink);text-decoration:none}  /* 11/20 동원 "표장은 마우스 오버시 색이라던가 아무런 변화가 없어야 … 버튼 눌러도 또 반응하나? 그렇게 하지 말라고 했었잖아" — 표장은 올림 · 누름 모두 변화 없음(헤더 표장 11/16 규칙과 같음) · 전엔 옅어짐 .55 · 누름 .4를 붙였음 */
+/* 처리방침 '서한'(12/28 동원 "이대로 넣어주고" — 시안 기준/브랜드 시안/처리방침서한시안_v3): 가운데 흐름 580px · 명조 · 절 번호는 따로 한 줄 · 넓은 숨 · 끝맺음(세로줄 · 표장 · 돌아가기).
+   11/20 토스식(1040px · 고딕 · 회색 목차 상자 · 본문 언어 고르개)을 바꿈 — 언어는 바닥글 단추. 표장(위 띠 · 끝맺음)은 올림 · 누름에 변화 없음(11/20 동원) */
+.ppt{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:80px;padding:0 64px;background:var(--bg);border-bottom:1px solid transparent}
+.ppt.at{border-bottom-color:var(--rule)}  /* 내려간 뒤에만 아래 선(main.js) */
+.ppt a{color:var(--ink);text-decoration:none}
 .ppl{font:400 13px/1 "NDD",Didot,"Bodoni 72",serif;letter-spacing:.2em;white-space:nowrap}
-.ppt .ppb{font:500 13px/1 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}@media (hover:hover){.ppt .ppb:hover{color:var(--ink)}}  /* '돌아가기'는 헤더 글자 링크처럼 회색 → 먹(커서 원 아래 순흰으로 반전 · 옅어짐 없음) */
-@media (max-width:767px){.ppl{font-size:11px;letter-spacing:.16em}.ppt .ppb{font-size:12.5px}}
-.pp{max-width:1040px;margin:0 auto;padding:56px 20px calc(72px + env(safe-area-inset-bottom))}
-/* 11/20 처리방침 토스식(동원 "toss.im/privacy-policy?id=… 이런식으로 우리도 좀 깔끔하게 관리" → 시안 처리방침정리시안_v1 → 버튼 "A 토스식"): 언어 · 시행일 고르개(지난 판) · 목차 · 9절 시행일 및 변경 이력 */
-.pp h2{scroll-margin-top:80px}
-.ppv-sel{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px;margin:22px 0 30px}
-.ppv-d{position:relative}
-.ppv-d>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:var(--btn-r);font:400 15px/1 var(--sans);color:var(--ink);cursor:pointer;transition:border-color .2s,opacity .12s cubic-bezier(.2,0,0,1)}
-.ppv-d>summary::-webkit-details-marker{display:none}
-.ppv-d>summary::after{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-.ppv-d[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-.ppv-d>summary:hover,.ppv-d[open]>summary{border-color:var(--ink)}.ppv-d>summary:active{opacity:.7}
-.ppv-d ul{position:absolute;left:0;right:auto;top:calc(100% + 4px);z-index:6;width:max-content;min-width:0;max-width:100%;max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:4px;background:var(--bg);border:1px solid var(--rule);border-radius:var(--btn-r);box-shadow:0 8px 24px rgba(0,0,0,.08)}
-.pp .ppv-d li{padding:0;font:400 15px/1 var(--sans)}.pp .ppv-d li::before,.pp .ppv-toc li::before,.pp .ppv-log li::before{content:none}
-.ppv-d a,.ppv-d a:hover{text-decoration:none}.ppv-l a{display:flex!important;align-items:center;justify-content:space-between;gap:12px}.ppv-l .ln{display:inline-flex;align-items:center;gap:12px}.ppv-l .flg{flex:none;width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 14%,transparent)}.ppv-l a[aria-current]::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.4 6.5 12 13 4.5"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.4 6.5 12 13 4.5"/></svg>') center/contain no-repeat}  /* 11/20 언어 고르개 국기 · 지금 말 ✓ — 사이트 언어 목록(.lsw)과 같은 꼴 */
-.ppv-d a{display:block;padding:12px 16px 12px 12px;color:var(--muted);text-decoration:none;transition:color .2s ease,background-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}.ppv-d a:hover{color:var(--ink);background:var(--hv)}.ppv-d a[aria-current]{font-weight:600;color:var(--ink)}.ppv-l a[aria-current]::after{content:none!important}  /* 11/28 동원 "토스 개인정보처리 드롭박스 … 딱 보이는 것만" · "체크표시없이 그냥 진한 글씨체 또는 선택받지 못한 것은 미세한 글씨체" — 토스 실측(목록 판 147px = 글자 폭 · 안쪽 8 6 · 줄 12 16 · 판 높이 화면 따라 넘치면 스크롤) → 판 폭 = 글자 폭(시행일 칸 897 통째 → 글자만 · 칸보다 길면 칸 폭에서 줄바꿈 — 320 · 402 스페인어 · 프랑스어판 시행일이 화면 밖으로 나가던 것) · 고른 것 먹 600 · 나머지는 대비가 확보되는 보조 글자색(올리면 먹) · ✓ 뺌 — 맨 위 · 바닥글 언어 목록(.lsw 11/23)과 같은 꼴 */
-.ppv-toc{margin:30px 0 8px;padding:20px;background:var(--ph)}
-.ppv-toc p{margin:0 0 8px;font:600 13px/1.5 var(--sans);letter-spacing:.04em;color:var(--muted)}
-.ppv-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:30px}
-.pp .ppv-toc li{padding:4px 0;font:400 17px/1.5 var(--sans);break-inside:avoid}
-.ppv-toc a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;transition:text-decoration-color .2s}.ppv-toc a:hover{text-decoration-color:var(--ink)}
-.ppv-now{margin:12px 0 0;font:400 13px/1.5 var(--sans);color:var(--muted)}
-.pp .ppv-log li{display:grid;grid-template-columns:max-content 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--rule)}.pp .ppv-log li:last-child{border-bottom:1px solid var(--rule)}
-.ppv-log time{color:var(--muted);font-variant-numeric:tabular-nums}
-.ppv-old{margin:16px 0 0;padding:12px 16px;background:var(--ph);font:400 14px/1.5 var(--sans)}.ppv-old a{color:var(--ink)}
-@media (max-width:767px){.ppv-sel{grid-template-columns:1fr}.ppv-l{order:-1}.ppv-toc ol{columns:1}.pp .ppv-log li{grid-template-columns:1fr;gap:4px}}
-.pp h1{margin-top:0}
-.pp h1.h2{font:700 32px/1.3 var(--sans);letter-spacing:0}
-.pp h2{margin-top:56px;font:700 30px/1.5 var(--sans);letter-spacing:0;color:var(--ink);text-wrap:balance}  /* 11/20 토스 그대로(동원 "그룹이라던지 소제목이라던지 … 창 넓이 같은 것들 … 토스에 본 받아야" → 시안 처리방침글자시안_v1 → 버튼 "A 토스 그대로" — 토스 실측 폭 1049 · 큰 제목 32/700 · 절 제목 30/700 · 본문 17/27.2) · 전엔 폭 640 · 절 제목 11px 회색(본문보다 작았음) */  /* 하4 — «…Республики / Корея» */
-@media (max-width:767px){.pp h1.h2{font-size:clamp(19px,6vw,24px);hyphens:auto}.pp h2{margin-top:48px;font-size:22px}.pp li,.pp .lead,.pp .ppv-toc li{font-size:16px}}  /* 휴대폰 — 긴 러시아어 · 프랑스어 제목도 낱말이 끊기지 않게 폭 따라 */
-.pp ul{list-style:none;margin:16px 0 0;padding:0}
-.pp li{position:relative;padding:4px 0 4px 16px;font:400 17px/1.6 var(--sans);color:var(--ink);word-break:keep-all;text-wrap:pretty}.pp li::before{content:"•";position:absolute;left:2px;color:var(--muted)}
-
-.pp .up{margin-top:30px;font:300 11px/1 var(--sans);color:var(--faint)}
-.pp .back{margin-top:30px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
-.pp .oth{font:300 12.5px/1 var(--sans);color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor}
+.ppt .ppl{grid-column:2;grid-row:1;display:flex;align-items:center;min-height:44px;font-size:calc(14px * var(--fs,1))}
+.ppt .ppb{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;min-height:44px;min-width:44px;font:400 calc(15px * var(--fs,1))/1 var(--serif);color:var(--muted);white-space:nowrap;transition:color .25s}@media (hover:hover){.ppt .ppb:hover{color:var(--ink)}}
+.pp{--lt:calc(17px * var(--fs,1));width:min(580px,100% - 48px);margin:0 auto;padding:88px 0 150px;font:400 var(--lt)/1.9 var(--serif);color:var(--ink)}
+.pp :is(h1,h2,p,ul,ol){margin:0;padding:0;list-style:none}
+.pp :is(a,button,summary){transition:color .25s,opacity .25s,text-decoration-color .25s,border-color .25s}
+.pp :is(a,button,summary):active{opacity:.5}.pp :is(a,button,summary):focus-visible,.ppt a:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.pp header{text-align:center}
+.pp h1{font:400 calc(34px * var(--fs,1))/1.5 var(--serif);letter-spacing:.04em;text-wrap:balance}
+.pp .ppv-old{margin-top:16px;font:400 calc(15px * var(--fs,1))/1.6 var(--serif);color:var(--muted)}
+.pp .ppv-old a{display:inline-block;padding:12px 4px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:7px}
+.pp .ppv-v{position:relative;display:inline-block;max-width:100%;margin-top:16px}
+.pp .ppv-v>summary{display:block;align-content:center;min-height:44px;padding:8px;list-style:none;text-align:center;text-wrap:balance;font:400 calc(15px * var(--fs,1))/1.3 var(--serif);color:var(--muted);cursor:pointer}
+.pp .ppv-v>summary::-webkit-details-marker{display:none}
+.pp .ppv-v>summary i{display:inline-block;vertical-align:2px;margin-left:8px;width:6px;height:6px;border-right:1px solid;border-bottom:1px solid;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--e2)}
+.pp .ppv-v[open]>summary{color:var(--ink)}.pp .ppv-v[open]>summary i{transform:translateY(2px) rotate(225deg)}
+.pp .ppv-v>ul{position:absolute;z-index:4;left:50%;top:100%;transform:translateX(-50%);width:max-content;min-width:240px;max-width:calc(100vw - 40px);max-height:min(60vh,420px);overflow:auto;overscroll-behavior:contain;padding:8px 0;background:var(--bg);border:1px solid var(--ink)}
+.pp .ppv-v a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;font-size:calc(15px * var(--fs,1));line-height:1.3;text-align:center;text-decoration:none;color:var(--muted)}
+.pp .ppv-v a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+.pp .ld{margin-top:60px;text-wrap:pretty}
+.pp .ckp{margin-top:20px;text-align:center}
+.pp .ckp .cz-open{align-items:center;min-height:44px;padding:0 4px;border:0;background:none;font:400 calc(15px * var(--fs,1))/1.3 var(--serif);color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:7px;cursor:pointer}
+.cz-js .pp .ckp .cz-open{display:inline-flex}
+.pp .ltc{margin:64px -90px 0}.pp .ltc ol{display:flex;flex-wrap:wrap;justify-content:center;gap:0 36px}
+.pp .ltc a{display:inline-flex;align-items:center;gap:8px;min-height:48px;line-height:1.5}
+.pp .rl{width:1px;height:72px;margin:72px auto;background:var(--ink)}
+.pp .sec+.sec{margin-top:128px}
+.pp h2{font:400 calc(25px * var(--fs,1))/1.5 var(--serif);letter-spacing:.04em;text-align:center;text-wrap:balance;color:var(--ink);scroll-margin-top:36px;outline:0}
+.pp h2 .no{display:block;margin-bottom:12px;font-size:.88em;letter-spacing:0}
+.pp .sec>ul{margin-top:44px}
+.pp .sec>ul:not(.ppv-log)>li{text-indent:1em;text-wrap:pretty;overflow-wrap:break-word}
+.pp .sec>ul:not(.ppv-log)>li+li{margin-top:.85em}
+.pp .sec li a{position:relative;display:inline-block;max-width:100%;text-indent:0;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:5px}
+.pp .sec li a::before{content:"";position:absolute;inset:min(-8px,calc((100% - 44px) / 2)) 0}  /* 누를 곳 44px — 줄 간격이 낮은 말(휴대폰 러시아어 16 × 1.7)에서도 */
+.pp .ppv-now{margin-top:20px;text-align:center;font:400 calc(15px * var(--fs,1))/1.6 var(--serif);color:var(--muted)}
+.pp .ppv-log{margin-top:44px;border-top:1px solid var(--rule)}
+.pp .ppv-log li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 22px;padding:20px 0;border-bottom:1px solid var(--rule);font-size:calc(16px * var(--fs,1));line-height:1.7}
+.pp .ppv-log time{color:var(--muted);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}.pp .ppv-log span{text-wrap:pretty;min-width:0}
+@media (min-width:768px){.pp .ppv-log{display:grid;grid-template-columns:minmax(112px,max-content) minmax(0,1fr);column-gap:22px}.pp .ppv-log li{grid-column:1/-1;grid-template-columns:subgrid}}  /* 긴 날짜(es '28 de diciembre de 2026')가 112px을 넘어 글과 겹치지 않게 — 날짜 칸은 가장 긴 날짜에 맞추고 줄끼리 같은 폭(ko는 112 그대로) */
+.pp .end{text-align:center}.pp .end .rl{margin:104px auto 44px}
+.pp .up{font-size:calc(14px * var(--fs,1));color:var(--muted)}
+.pp .sg{display:inline-flex;align-items:center;min-height:44px;margin-right:-.2em;font-size:calc(17px * var(--fs,1));color:var(--ink);text-decoration:none}
+.pp .sg:active{opacity:1;transform:none}  /* 표장 — 누름 변화 없음 */
+.pp .back{margin-top:30px}.pp .back a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:calc(15px * var(--fs,1));color:var(--muted)}
+@media (hover:hover){.pp :is(.ppv-v>summary,.ppv-v a,.ckp .cz-open,.back a,.ppv-old a):hover{color:var(--ink)}.pp .ppv-v a:hover{background:var(--hv)}.pp :is(.ckp .cz-open,.sec li a,.ppv-old a):hover{text-decoration-color:var(--ink)}.pp .ltc a:hover{color:var(--faint)}}
+/* 처리방침 — 말마다 */
+:is(html:lang(en),html:lang(es),html:lang(fr)) .pp{--lt:calc(19px * var(--fs,1));line-height:1.7}
+:is(html:lang(en),html:lang(es),html:lang(fr)) .pp h1{letter-spacing:0;font-size:calc(38px * var(--fs,1))}
+:is(html:lang(en),html:lang(es),html:lang(fr)) .pp h2{letter-spacing:0;font-size:calc(28px * var(--fs,1))}
+:is(html:lang(en),html:lang(es),html:lang(fr)) .pp :is(.ppv-v>summary,.ppv-v a,.ckp .cz-open,.ppv-now,.back a){font-size:calc(16.5px * var(--fs,1))}
+:is(html:lang(en),html:lang(es),html:lang(fr)) .pp .ppv-log li{font-size:calc(17.5px * var(--fs,1));line-height:1.6}
+:is(html:lang(en),html:lang(es),html:lang(fr)) .ppt .ppb{font-size:calc(16px * var(--fs,1))}
+html:lang(ru) .pp{--lt:calc(16.5px * var(--fs,1));line-height:1.7}html:lang(ru) .pp :is(h1,h2){letter-spacing:0}
+html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .pp .sec li{word-break:normal;line-break:strict;text-align:justify}html:lang(ja) .pp h1{letter-spacing:.04em}html:lang(ja) .pp h2{word-break:auto-phrase}
+@media (max-width:767px){
+  .ppt{height:60px;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+  .ppt .ppl{font-size:calc(11px * var(--fs,1));letter-spacing:.12em}.ppt .ppb{font-size:calc(14px * var(--fs,1))}
+  .pp,html:lang(ru) .pp,html:lang(ja) .pp{--lt:calc(16px * var(--fs,1))}
+  .pp{padding:52px 0 96px}
+  .pp h1{font-size:calc(27px * var(--fs,1))}.pp .ppv-v{margin-top:8px}.pp .ld{margin-top:36px}.pp .ckp{margin-top:12px}
+  .pp .ltc{margin:30px 0 0}.pp .ltc ol{flex-direction:column;align-items:center}.pp .ltc a{display:block;align-content:center;min-height:46px;padding:8px 0;text-align:center;text-wrap:balance}.pp .ltc a .no{margin-right:2px}
+  .pp .rl{height:48px;margin:44px auto 48px}.pp .sec+.sec{margin-top:84px}
+  .pp h2{font-size:calc(21px * var(--fs,1));scroll-margin-top:12px}.pp h2 .no{margin-bottom:8px}.pp .sec>ul{margin-top:30px}
+  .pp .ppv-log{margin-top:30px}.pp .ppv-log li{display:block;padding:16px 0}.pp .ppv-log time{display:block;margin-bottom:4px;font-size:.94em}
+  .pp .end .rl{margin:64px auto 30px}.pp .sg{font-size:calc(15px * var(--fs,1))}.pp .back{margin-top:16px}
+  :is(html:lang(en),html:lang(es),html:lang(fr)) .pp{--lt:calc(18px * var(--fs,1));line-height:1.6}
+  :is(html:lang(en),html:lang(es),html:lang(fr)) .pp h1{font-size:calc(31px * var(--fs,1))}:is(html:lang(en),html:lang(es),html:lang(fr)) .pp h2{font-size:calc(24px * var(--fs,1))}
+  :is(html:lang(en),html:lang(es),html:lang(fr)) .pp .ppv-log li{font-size:calc(17px * var(--fs,1))}
+  :is(html:lang(es),html:lang(fr),html:lang(ru)) .pp .sec>ul{hyphens:auto}
+  html:lang(ru) .pp h1{font-size:calc(25px * var(--fs,1))}:is(html:lang(en),html:lang(es),html:lang(fr)) .pp header .ppv-d.ppv-v>summary{font-size:calc(15px * var(--fs,1))}
+}
+@media (max-width:350px){.ppt{padding:0 16px}.pp{width:calc(100% - 40px)}.pp h1{letter-spacing:0}html:lang(ru) .pp h1{font-size:calc(22px * var(--fs,1))}}
+:root[data-motion="reduce"] :is(.pp,.pp *){transition:none!important}
+@media (prefers-reduced-motion:reduce){.pp,.pp *{transition:none!important}}
 .colo .thm{display:none}.js .colo .thm{display:block}.colo .mot{display:none}.js .colo .mot{display:block}  /* 움직임 줄이기 줄도 자바스크립트가 있을 때만(11/1 밤) */  /* 화면 고르기 — 자바스크립트가 있어야 바뀌므로 그때만 */
 .colo .thm button{display:inline-grid;place-items:center;width:28px;height:28px;margin:-8px 0;padding:0;border:0;background:none;font:inherit;color:var(--muted);vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}.colo .thm button+button{margin-left:12px}.colo .thm button svg{width:16px;height:16px}  /* 그림 단추(10/28 B 선 그림) — 누르는 칸 28px, 줄 높이는 글자 줄 그대로(-8px) · 그림은 돋보기와 같은 16px */
 .colo .thm button[aria-pressed="true"]{color:var(--ink);background:linear-gradient(currentColor,currentColor) no-repeat 50% calc(50% + 12px)/16px 1.5px}  /* 고른 것은 먹 + 그림 너비만큼 밑줄 1.5px */
@@ -1473,7 +1512,6 @@ html.cz-on{overflow:hidden}  /* 11/20 동원 "이거를 누르면 … 하단 푸
 .cz-open{display:none;position:relative;padding:0;border:0;background:none;color:var(--muted);font:inherit;border-bottom:1px solid currentColor;cursor:pointer}
 .cz-js .cz-open{display:inline}
 .cz-open::before{content:"";position:absolute;inset:-16px -4px}
-.ckp{margin:12px 0 0}
 @media (hover:hover){.cz .cz-rd button:hover,.cz .cz-vb:hover{border-color:var(--cz-b3)}.cz-open:hover{color:var(--ink)}}
 @media (max-width:767px){
   .cz-1{padding:40px 20px}.cz .cz-x{top:28px;right:20px}.cz-m{margin-top:44px}.cz-b{gap:48px}
@@ -1725,51 +1763,12 @@ header.top{view-transition-name:ndw-top}.top nav .dt.on{view-transition-name:ndw
 /* 404 다섯 쪽 길(11/3 — 목업 404길시안_v1 'B 다섯 쪽만'): 말마다 '첫 화면으로' 아래 한 줄 · 밑줄 글 링크(바닥글 호버와 같은 밑줄) */
 .nf .nfp{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;margin-bottom:12px;font:400 15px/1.3 var(--sans)}
 .nf .nfp a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-/* 12/16 모바일 반응형 통합 시안 — 개인정보 · 404 (기준/모바일 반응형 시안 (2026-12-16)/통합) */
+/* 12/16 모바일 반응형 통합 시안 — 404 (기준/모바일 반응형 시안 (2026-12-16)/통합) · 처리방침은 12/28부터 위 '서한' 묶음 */
 main.nf{min-height:60svh;display:grid;place-content:center;gap:16px;padding:30px;text-align:center}
 main.nf .label{justify-content:center}
 main.nf h1.h2{margin-top:0}
 .nf-lang,.nf-one,.nf-more{display:none}
 @media (max-width:767px){
-
-  /* ── 1. 개인정보 머리 막대(.ppt) ─────────────────────────────────────────────── */
-  .ppt{height:56px;padding:0 max(calc(var(--mpad) - 10px),var(--sar)) 0 var(--mpad-l)}
-  .ppl{display:flex;align-items:center;min-height:44px;font-size:13px;letter-spacing:.16em}
-  .ppt .ppb{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:var(--m-15)}
-
-  /* ── 2. 제목 · 판 고르기 · 머리 글 ──────────────────────────────────────────── */
-  .pp{padding:36px var(--mpad-r) calc(64px + var(--sab)) var(--mpad-l)}
-  .pp h1.h2{font-size:clamp(26px,7.4vw,30px);line-height:1.3}
-  .ppv-sel{margin:20px 0 22px}
-  .ppv-d>summary{font-size:var(--m-16)}
-  .pp .ppv-d li{font-size:var(--m-16)}
-  .ppv-d a{min-height:48px;display:flex;align-items:center}
-  .pp .lead{max-width:26em;margin-top:0;font-size:var(--m-16);line-height:1.7;color:var(--muted);word-break:keep-all}
-  .pp .ckp{margin:8px 0 0}
-  .pp .ckp .cz-open{min-height:44px}
-
-  /* ── 3. 목차 — 회색 상자 안 밑줄 링크(줄 24px) → 번호 · 이름 줄 목록(48px 줄) ─────────── */
-  .ppv-toc{margin:30px 0 0;padding:4px 0 0;background:none;border-top:1px solid var(--ink)}
-  .ppv-toc p{margin:16px 0 4px;font-size:var(--m-14);letter-spacing:.04em}
-  .pp .ppv-toc li{padding:0;border-bottom:1px solid var(--rule);font-size:var(--m-16);line-height:1.5}
-  .pp .ppv-toc li::before{content:none}
-  .ppv-toc a{display:flex;align-items:center;min-height:48px;padding:12px 30px 12px 0;position:relative;text-decoration:none;word-break:keep-all}
-  .ppv-toc a::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
-
-  /* ── 4. 본문 장 — 장마다 위 선 · 넓은 숨 · 항목 간격 ───────────────────────────── */
-  .pp h2{margin-top:56px;padding-top:22px;border-top:1px solid var(--ink);font-size:clamp(21px,5.9vw,23px);line-height:1.3;scroll-margin-top:72px}
-  .pp ul{margin-top:12px}
-  .pp li{padding:6px 0 6px 16px;font-size:var(--m-16);line-height:1.7}
-  .pp li+li{margin-top:6px}
-  .pp li::before{left:2px;top:6px}
-  .ppv-now{margin-top:12px;font-size:var(--m-15)}
-  .pp .ppv-log li{padding:12px 0;font-size:var(--m-16);line-height:1.7}
-  .pp .ppv-log time{font-size:var(--m-14)}
-  .ppv-old{font-size:var(--m-15);line-height:1.6}
-  .pp .up{font-size:var(--m-14);color:var(--muted)}
-  .pp .oth{display:inline-flex;align-items:center;min-height:44px;font-size:var(--m-15);border-bottom:0;text-decoration:underline;text-underline-offset:4px}
-  .pp .back{margin-top:44px}
-  .pp .back .buy{display:inline-flex;align-items:center;min-height:var(--tap)}  /* 12/16 개인정보 하단 돌아가기 링크 누름 */
 
   /* ── 5. 404 — 말마다 묶음 · 왼쪽 정렬 · 링크 44px 줄 ─────────────────────────────── */
   main.nf{display:block;min-height:0;padding:36px var(--mpad-r) 56px var(--mpad-l);text-align:left}
@@ -1847,9 +1846,8 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
   /* 중8 — '개인정보 / 처리방침' 두 줄로 갈림 */
 @media (hover:hover) and (pointer:fine){
   #home .n6 a.go:hover,#home .lab a.go:hover{color:var(--muted);border-bottom-color:var(--muted)}  /* 중6 — 첫 화면 정보표 '한 줄 읽기 ↓' 올림 반응 */
-  .pp .oth:hover{color:var(--ink)}  /* 중7 — 처리방침 다른 언어 링크 */
     /* 중8 — 방명록 안내 속 처리방침 링크 */
-  :is(#home .n6 a.go,#home .lab a.go,.pp .oth,.gbn a){transition:color .2s ease,border-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
+  :is(#home .n6 a.go,#home .lab a.go,.gbn a){transition:color .2s ease,border-color .2s ease,transform .12s cubic-bezier(.2,0,0,1)}
 }
 /* 커서 점 · 누르면 파동(11/9 동원 "A 점만 (권장)" — 시안 기준/브랜드 시안/커서시안_v1 · 움직임은 cursor.js) — 마우스 기기에서만 기본 화살표를 숨김(.cur-on은 cursor.js가 붙임 · 스크립트가 없으면 기본 그대로) · 글 칸은 기본 글 커서
    11/9 밤 동원 "마우스 오버시 원이 커지지 않았으면" · "기본 마우스포인터 크기가 좀 작지 않아?" → 수상작 실측(Architecture.Film — Awwwards HM: 22.4px 꽉 찬 원 · 링크 위 변화 없음 · mix-blend-mode difference) → 버튼 "14px · 뒤집기 (권장)"
@@ -2161,12 +2159,12 @@ main>#me.hub{display:block;padding:0 0 64px}
   /* 창(찾기 · 휴대폰 메뉴 · 동의 창) 닫힘 — 열림은 전부터 있던 장면 그대로, 닫을 때 0.3초 옅어짐(토스 GNB 닫힘 실측) · 닫는 순간부터 누름은 안 받음 */
   :root:not([data-motion="reduce"]) :is(.srch,.mnu,.cz)[hidden]{display:none;opacity:0;pointer-events:none;transition:opacity .3s ease-in-out,display .3s allow-discrete}
 }
-/* 처리방침 고르개(판 · 언어 — <details>, 이 쪽은 main.js가 없음): 목록이 0.28초에 4px 위에서 내려오며 나타나고 닫을 땐 0.3초 옅어짐(::details-content — 크롬 131+ · 못 하면 전처럼 바로) */
+/* 처리방침 시행일 고르개(<details>): 목록이 6px 위에서 내려오며 나타나고(옅어짐 .22 · 움직임 .3초) 닫을 땐 0.3초 옅어짐(::details-content — 크롬 131+ · 못 하면 전처럼 바로) */
 @media (prefers-reduced-motion:no-preference){
   :root:not([data-motion="reduce"]) .ppv-d::details-content{transition:content-visibility .3s allow-discrete}
-  :root:not([data-motion="reduce"]) .ppv-d ul{transition:opacity .28s cubic-bezier(.2,0,0,1),translate .28s cubic-bezier(.2,0,0,1)}
-  :root:not([data-motion="reduce"]) .ppv-d:not([open]) ul{opacity:0;translate:0 -4px;transition:opacity .3s ease-in-out,translate .3s ease-in-out}
-  @starting-style{:root:not([data-motion="reduce"]) .ppv-d[open] ul{opacity:0;translate:0 -4px}}
+  :root:not([data-motion="reduce"]) .ppv-d ul{transition:opacity .22s,translate .3s var(--e2)}
+  :root:not([data-motion="reduce"]) .ppv-d:not([open]) ul{opacity:0;translate:0 -6px;transition:opacity .3s ease-in-out,translate .3s ease-in-out}
+  @starting-style{:root:not([data-motion="reduce"]) .ppv-d[open] ul{opacity:0;translate:0 -6px}}
 }
 .foot .colo .ctl dd>div{display:flex;align-items:center}  /* 11/28 줄 맞춤 전수 — 단추 줄(화면 · 글자)을 줄글 가운데(vertical-align:middle) 대신 상자 가운데로: '글자' 이름과 가 · 가 · 가가 1.2px 어긋났음 */
 
@@ -3819,7 +3817,7 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   .wait-l::before{content:"";position:absolute;inset:-12px -8px}
 }
 /* 12/28 동원 "푸터는 저게 안 보여야지 올릴때 보여야지" — 처리방침 위 띠도 본문 페이지 띠(⑥)처럼: 내리면 올라가 숨고, 조금이라도 올리면 나타남 */
-.ppt{transition:transform .25s var(--e2)}
+.ppt{transition:transform .25s var(--e2),border-color .3s,background-color .3s}
 .ppt.hide{transform:translateY(-100%)}
 :root[data-motion="reduce"] .ppt{transition:none}
 @media (prefers-reduced-motion:reduce){.ppt{transition:none}}
