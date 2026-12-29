@@ -1659,13 +1659,15 @@
     // ⌘K · Ctrl+K로 열기(10/27 동원 "A 조합 키" — 전엔 '/' 한 글자라 음성 입력 · 한 키 탐색에서 뜻하지 않게 열렸음, WCAG 2.1.4). 한글 자판이어도 K 자리(code)로
     docOn("keydown", ev => {
       if (ev.key === "Escape" && !srch.hidden) { shut(true); return; }  // Esc는 문서에서 — 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 닫힘(10/28 점검 3)
-      const other = [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && !d.hidden);  // 다른 창(게시물 · 「탁본」 한 장)이 열려 있으면 무시
+      // 네이티브 dialog는 닫아도 hidden이 바뀌지 않는다. 단축키 안내도 open으로 확인한다.
+      const other = document.querySelector("dialog[open]") ||
+        [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && d.tagName !== "DIALOG" && !d.hidden);
       if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) {
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
       }
       // 12/17 동원 '1·2 넣어' — '/' 키로도 검색(글 칸에 쓰는 중 · 다른 창이 열린 때는 그냥 '/')
-      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other && !document.querySelector("dialog[open]")
+      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other
         && !(ev.target instanceof Element && (ev.target.isContentEditable || ev.target.closest("input, textarea, select")))) {
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
