@@ -3778,7 +3778,7 @@
       if (ev.key !== "?" || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing) return;
       const el = document.activeElement;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
-      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || (dlg && dlg.open)) return;
+      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || H.classList.contains("vx-lock") || document.querySelector("dialog[open]")) return;
       ev.preventDefault(); open();
     });
   })();

@@ -37,3 +37,33 @@ test("사진 선택 띠에서 위아래 키를 쓰면 사진만 바뀌고 뒤 �
   for (const key of ["ArrowUp", "ArrowDown"]) pageKey({ key, target: new Element(), preventDefault() {} });
   assert.deepEqual(moves, [-1, 1]);
 });
+
+test("방명록 확인 창과 영상 안내 패널 위에는 물음표로 단축키 안내가 겹쳐 열리지 않는다", () => {
+  let keydown, opened = 0, prevented = 0;
+  const dialog = { tagName: "DIALOG", open: true };
+  const panel = { tagName: "DIV", hidden: true };
+  const H = { className: "", classList: { contains: name => H.className.split(" ").includes(name) } };
+  const document = {
+    activeElement: { tagName: "BUTTON" },
+    querySelector: sel => sel === "dialog[open]" && dialog.open ? dialog : null,
+    querySelectorAll: sel => sel === '[aria-modal="true"]' ? [panel] : [],
+  };
+  register('const row = document.querySelector(".colo .ksh-b")', "\n  })();", {
+    H, document, dlg: null, open: () => opened++,
+    addEventListener: (_, fn) => { keydown = fn; },
+  });
+  const press = () => {
+    opened = prevented = 0;
+    keydown({ key: "?", preventDefault: () => prevented++ });
+    return [opened, prevented];
+  };
+  const confirming = press();
+  dialog.open = false;
+  const afterConfirm = press();
+  H.className = "vx-lock";
+  panel.hidden = false;
+  const watching = press();
+  H.className = "";
+  panel.hidden = true;
+  assert.deepEqual([confirming, afterConfirm, watching, press()], [[0, 0], [1, 1], [0, 0], [1, 1]]);
+});
