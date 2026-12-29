@@ -3768,14 +3768,10 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
 /* 12/17 동원 '컴퓨터와 휴대폰 차이 고쳐' — 404는 동의 스크립트가 없어 '쿠키 설정'을 눌러도 아무 일이 없음 → 컴퓨터처럼 휴대폰에서도 안 보임 */
 #nf-foot li:has(.cz-open),#nf-foot .cz-open{display:none!important}
 
-/* 12/27 동원 "휴대폰도 웹처럼 한 번에(한 칸씩) 내려가게" · "다른 페이지들도 … 랜딩페이지처럼 한 번에" — 컴퓨터의 휠 넘김(main.js stops)과 같은 자리에 main.js가 표식(.snapm)을 놓고, 브라우저의 칸 맞춤(scroll-snap)이 거기서 멈춤.
-   손가락 스크롤은 가로채지 않아 사파리 주소창 · 관성이 그대로 · 10/25에 끈 칸 맞춤을 손가락 화면에서만 다시 켬. html.ndw-snap = 휴대폰 · 움직임 줄이기 아님 · 눕힌 화면 아님, .snap-off = 글을 쓰는 중 · 두 손가락으로 키운 중.
-   긴 글(개인정보 · 404)은 표식을 놓지 않음 */
-.snapm,.snapp{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
-.snapp{width:0;height:100vh;height:100svh;visibility:hidden}
+/* 12/27 동원 "휴대폰도 웹처럼 한 번에(한 칸씩) 내려가게" · 12/29 동원 "3번으로" — 넘김은 main.js가 직접(브라우저의 scroll-snap은 손을 떼는 순간 확 건너뛰어 끊겨 보였음).
+   html.ndw-snap = 휴대폰 · 움직임 줄이기 아님 · 눕힌 화면 아님. 긴 글(개인정보 · 404)은 넘김을 붙이지 않음 */
+.snapp{position:absolute;left:0;top:0;width:0;height:100vh;height:100svh;pointer-events:none;visibility:hidden}
 @media (max-width:767px) and (min-height:501px) and (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
-  html.ndw-snap:not([data-motion="reduce"]):not(.snap-off){scroll-snap-type:y mandatory;scroll-padding-top:0}
-  .snapm{scroll-snap-align:start;scroll-snap-stop:always}
   /* 12/27 동원 승인 — 한 칸 넘김 페이지의 바닥글은 화면 한 장: 맨 아래에 앞 화면 조각이 안 남게. 이름은 남는 자리의 가운데(컴퓨터 바닥글과 같은 짜임) · 줄 · 링크는 아래 ·
      화면보다 길면 그대로 늘어남. lvh = 사파리 아래 막대가 접힌 높이(내려온 상태) — svh면 막대가 접혔을 때 앞 화면이 80px쯤 남음 */
   html.ndw-snap .foot .colo.ff{min-height:100vh;min-height:100lvh}
