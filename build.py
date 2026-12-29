@@ -1594,13 +1594,23 @@ def render(site, poem, videos, photos, lang="ko"):
     links = [l for l in S["links"] if l["url"]]
     # 구조화 데이터(10/27 점검 남은 것 가5): 사람 + 사이트 이름(검색 결과 윗줄) + 책. 값 · ISBN은 넣지 않음(10/24 동원 "값과 ISBN은 지금은 넣지 말자")
     me, kb = f"{base}/#me", site["book"]
+    # 사양은 자유 글이다. 읽을 수 없는 쪽수 때문에 다른 페이지까지 생성을 중단하지 않는다.
+    book_meta = {}
+    count = re.search(r"(?<!\d)(\d+)쪽", kb["spec"])
+    if count:
+        try:
+            book_meta["numberOfPages"] = int(count[1])
+        except ValueError:  # 정수 변환 자릿수 제한을 넘긴 경우
+            pass
+    publisher = kb["spec"].split(" · ")[-1]
+    if publisher.strip():
+        book_meta["publisher"] = {"@type": "Organization", "name": publisher}
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Person", "@id": me, "name": S["name"], "alternateName": site["name"] if tr_ else site["en"]["name"],
          "url": here, "description": S["tagline"], "sameAs": [l["url"] for l in links]},
         {"@type": "WebSite", "name": S["name"], "url": base + "/", "inLanguage": lang, "publisher": {"@id": me}},
         {"@type": "Book", "name": kb["title"], "alternateName": [book["title"], site["en"]["book"]["title"]] if lang == "ja" and book["title"] != kb["title"] else site["en"]["book"]["title"], "author": {"@id": me}, "inLanguage": "ko",
-         "datePublished": kb["published"], "numberOfPages": int(re.search(r"(\d+)쪽", kb["spec"]).group(1)),
-         "publisher": {"@type": "Organization", "name": kb["spec"].split(" · ")[-1]}, "url": kb["buy_url"], "image": f"{base}/assets/img/cover.jpg"}]}
+         "datePublished": kb["published"], **book_meta, "url": kb["buy_url"], "image": f"{base}/assets/img/cover.jpg"}]}
     poem_t = e(S["poem"]["title"])
     # 로코코(11/15 동원 'D 큰 한 줄 · 좌우 번갈아' — 원고 content/rococo.json · 기획 기준/로코코 소개 페이지 기획_v1.md): 판 말이 비면 영어 → 한국어
     RC = load("rococo.json") if (CONTENT / "rococo.json").exists() else {}

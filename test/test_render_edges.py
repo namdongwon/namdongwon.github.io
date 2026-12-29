@@ -2,6 +2,7 @@
 import ast
 import json
 import re
+import sys
 import unittest
 from collections import defaultdict
 from datetime import date
@@ -103,3 +104,23 @@ class RenderTest(unittest.TestCase):
                 self.book["toc"]["parts"] = [dict(name="first", items=rows)] if count else []
                 menu = re.search(r'class="mm-ph mm-tc">(.*?)</span>', self.render()[""])[1]
                 self.assertEqual(menu, "".join(f"<i>{r['title']}</i>" for r in rows[:6]))
+
+    def test_book_metadata_without_a_page_count(self):
+        cases = [("", None), ("publisher", None), ("120쪽 · publisher", 120)]
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        if limit:
+            cases.append(("9" * (limit + 1) + "쪽 · publisher", None))
+        for spec, count in cases:
+            with self.subTest(spec=spec[:24]):
+                self.book["spec"] = spec
+                doc = self.render()["book"]
+                data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', doc)[1])
+                book = next(x for x in data["@graph"] if x["@type"] == "Book")
+                if count is None:
+                    self.assertNotIn("numberOfPages", book)
+                else:
+                    self.assertEqual(book["numberOfPages"], count)
+                if spec:
+                    self.assertEqual(book["publisher"]["name"], "publisher")
+                else:
+                    self.assertNotIn("publisher", book)
