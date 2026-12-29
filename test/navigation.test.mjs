@@ -104,3 +104,27 @@ test("메뉴 안에서 Tab과 Shift+Tab은 탐색에서 제외한 사진을 건�
   mm.keydown(tab);
   assert.equal(tab.prevented, false);
 });
+
+test("연락하기의 복사 명령이 실패해도 숨은 입력칸을 남기지 않는다", () => {
+  const fields = new Set(), outcomes = [];
+  const document = {
+    createElement: () => ({
+      style: {}, setAttribute() {}, select() {}, remove() { fields.delete(this); },
+    }),
+    body: { append: node => fields.add(node) },
+    execCommand() { throw new Error("unavailable"); },
+  };
+  const from = main.indexOf("const old = () => {", main.indexOf('const ct = document.querySelector("#contact.ct")'));
+  const to = main.indexOf('li.querySelectorAll(".ct-copy")', from);
+  assert.ok(from >= 0 && to > from);
+  const copy = runInNewContext(main.slice(from, to) + "old", {
+    document, m: "mock", say: ok => outcomes.push(ok),
+  });
+  copy();
+  copy();
+  assert.equal(fields.size, 0);
+  document.execCommand = () => true;
+  copy();
+  assert.deepEqual(outcomes, [false, false, true]);
+  assert.equal(fields.size, 0);
+});

@@ -2333,12 +2333,13 @@
         tm = setTimeout(() => { if (dead) return; li.classList.remove("said", "fail"); hint.textContent = was; said.textContent = ""; window.ndwFade(hint); }, ok ? 1600 : 4000);
       };
       const old = () => {
-        let ok = false;
+        let ok = false, ta;
         try {
-          const ta = Object.assign(document.createElement("textarea"), { value: m });
+          ta = Object.assign(document.createElement("textarea"), { value: m });
           ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
-          document.body.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+          document.body.append(ta); ta.select(); ok = document.execCommand("copy");
         } catch (x) { ok = false; }
+        finally { ta?.remove(); }
         say(ok);
       };
       li.querySelectorAll(".ct-copy").forEach(b => b.addEventListener("click", () => {
