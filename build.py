@@ -2943,6 +2943,8 @@ def render(site, poem, videos, photos, lang="ko"):
         ix["video"] = [x for x in ix["video"] if not x[3].startswith("#v-")]
     if page_soon(site, "rococo"):
         ix["rococo"] = []
+    if page_soon(site, "music"):
+        ix["music"] = []
     items = [list(x) for k in ix for x in ix[k]]
     top_of = {"": "me", "book": "poem", "photo": "photo", "video": "video", "music": "music", "rococo": "rococo", "guestbook": "guestbook", "contact": "contact"}  # 메뉴 이름 · 쪽 제목에 쓰는 칸
 

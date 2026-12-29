@@ -162,3 +162,18 @@ class RenderTest(unittest.TestCase):
                 self.assertEqual(re.search(r'data-mp-name="([^"]*)"', page)[1], expected)
                 self.assertEqual(re.search(r'class="pop wt [^>]*aria-label="([^"]*)"', page)[1],
                                  expected + " — 1 / 1")
+
+    def test_music_waiting_page_has_no_unreachable_track_results(self):
+        (self.content / "music").mkdir()
+        (self.content / "music" / "dummy").touch()
+        (self.content / "music.json").touch()
+        self.data["music.json"] = {"items": [dict(id="one", file="dummy", title="sample", dur=42)]}
+        for waiting in (False, True):
+            with self.subTest(waiting=waiting):
+                self.site["soon"] = {"music": waiting}
+                pages = self.render()
+                self.assertEqual('id="mu1"' in pages["music"], not waiting)
+                for page in pages.values():
+                    links = search_links(page)
+                    self.assertTrue(any(link.endswith(("music/", "#music")) for link in links))
+                    self.assertEqual(any(link.endswith("#mu1") for link in links), not waiting)
