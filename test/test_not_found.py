@@ -19,6 +19,11 @@ def mobile_script():
 
 
 class NotFoundTest(unittest.TestCase):
+    def test_language_button_moves_focus_to_translated_heading(self):
+        result = subprocess.run(["node", "--test-concurrency=2"], text=True, capture_output=True,
+                                input=DOM + mobile_script() + "\n" + FOCUS)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_breakpoint_syncs_heading_language_title_and_footer(self):
         dom = DOM.replace('languages: ["ko"]', 'languages: ["fr"]').replace(
             'const matchMedia = s => ({ matches: true });', BREAKPOINT)
@@ -38,12 +43,16 @@ class El {
   constructor(tag, ...nodes) { this.tagName = tag.toUpperCase(); this.nodeType = 1; this.childNodes = nodes; this.attrs = {}; }
   cloneNode() { const el = new El(this.tagName, ...this.childNodes.map(x => x.cloneNode(true))); el.attrs = {...this.attrs}; return el; }
   append(...nodes) { this.childNodes.push(...nodes); }
-  replaceChildren(...nodes) { this.childNodes = nodes.flatMap(n => n.tagName === "FRAGMENT" ? n.childNodes : [n]); }
+  replaceChildren(...nodes) {
+    if (this.childNodes.includes(document.activeElement)) document.activeElement = null;
+    this.childNodes = nodes.flatMap(n => n.tagName === "FRAGMENT" ? n.childNodes : [n]);
+  }
   getAttribute(k) { return this.attrs[k] ?? null; }
   setAttribute(k, v) { this.attrs[k] = v; }
   hasAttribute(k) { return k in this.attrs; }
   querySelector() { return new El("a"); }
   matches() { return false; }
+  focus() { if (this.tagName === "BUTTON" || this.tabIndex === -1) document.activeElement = this; }
 }
 function footer(lang) {
   const text = { nodeType: 3, nodeValue: lang, cloneNode() { return {...this}; } };
@@ -61,6 +70,19 @@ const document = {
   documentElement: {}, title: "test", querySelector: () => main, createElement: t => new El(t),
   getElementById: s => s === "nf-foot" ? foot : {content: footer(s.slice(-2))},
 };
+"""
+
+FOCUS = """
+assert.equal(document.activeElement, undefined);
+for (const lang of ["en", "fr", "ko"]) {
+  const button = main.childNodes[1].childNodes.find(b => b.lang === lang);
+  button.focus();
+  button.onclick();
+  const heading = main.childNodes[0].childNodes[0];
+  assert.equal(heading.lang, lang);
+  assert.equal(heading.tagName, "H1");
+  assert.equal(document.activeElement, heading);
+}
 """
 
 SWITCH = """
