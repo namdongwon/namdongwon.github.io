@@ -3068,8 +3068,8 @@
     // → 띠 전용 쪽 열림: 막대가 처음 보일 때 띠 사진이 왼쪽 끝부터 오른쪽 끝까지 물결처럼 비쳤다 사라짐(띠마다 0.7초 · 0.02초 차례 — 끝까지 약 2초) ·
     // 움직임 줄이기 · 문 장면이면 안 함 · 그 사이 마우스로 펼친 띠는 물결에서 빼서 바로 펼친 모습
     // 12/13 밤 동원 "마우스 오버 하지 않으면 한 5초 뒤에 똑같이" — 쉬는 동안 되풀이. 띠를 펼쳤거나(마우스 · 손가락 · 초점) 사진 창이 열렸거나
-    // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 5초를 다시 셈
-    const sweep = [], REST = 5000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
+    // 막대가 화면 밖 · 탭이 가려졌으면 건너뛰고, 띠를 건드리면 10초를 다시 셈 (12/30 동원 '10초로 가자' — 5초에서)
+    const sweep = [], REST = 10000, step = Math.min(20, 1440 / Math.max(1, strips.length - 1)), WAVE = 760 + step * (strips.length - 1);
     const reducedWave = () => mobileReduce.matches || H.dataset.motion === "reduce";
     const canWave = () => !mobile.matches && !reducedWave();
     const waveImages = strips.map(s => s.querySelector(".xs-wave"));
