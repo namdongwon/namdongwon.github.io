@@ -281,3 +281,15 @@ class RenderTest(unittest.TestCase):
                 page = self.render(lang)["music"]
                 alt = re.search(r'<img src="[^"]*/music/sample\.jpg" alt="([^"]*)"', page)[1]
                 self.assertEqual(html.unescape(alt), name)
+
+    def test_empty_upcoming_kind_in_video_menu_matches_missing_kind(self):
+        self.menu["panes"]["video"] = dict(hero={"href": "#video"}, cards=[])
+        upcoming = self.videos["upcoming"]
+        del upcoming["kind"]
+        expected = self.render()
+        self.assertIn('class="mm-vh">〈Title〉', expected[""])
+        upcoming["kind"] = "unknown"
+        with self.assertRaises(ValueError):
+            self.render()
+        upcoming["kind"] = ""
+        self.assertEqual(self.render(), expected)

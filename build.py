@@ -2341,7 +2341,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{e(ch["name"])}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
                 f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt">{thumb}'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
-                f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
+                f'<span class="mm-vh">{marked(u_.get("kind") or "영화", u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
                 '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
 
     def mm_me(k_, pane, vis):
