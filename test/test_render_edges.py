@@ -93,3 +93,13 @@ class RenderTest(unittest.TestCase):
         with self.subTest(place="image"):
             exec(compile(ast.Module(body=[writer], type_ignores=[]), str(SOURCE), "exec"), self.code)
             self.assertTrue((self.root / "docs/assets/img/next.jpg").is_file())
+
+    def test_empty_contents_menu_and_first_six_titles(self):
+        card = {"n": "contents", "fit": "tc", "lines": "@toc6", "href": "#toc"}
+        self.menu["panes"]["book"] = {"cards": [card]}
+        for count in (0, 8):
+            with self.subTest(count=count):
+                rows = [dict(title=f"entry{i}", page=str(i + 1)) for i in range(count)]
+                self.book["toc"]["parts"] = [dict(name="first", items=rows)] if count else []
+                menu = re.search(r'class="mm-ph mm-tc">(.*?)</span>', self.render()[""])[1]
+                self.assertEqual(menu, "".join(f"<i>{r['title']}</i>" for r in rows[:6]))

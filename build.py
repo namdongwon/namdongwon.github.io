@@ -2194,7 +2194,8 @@ def render(site, poem, videos, photos, lang="ko"):
         if v == "@faq":
             return [plain(x["q"]) for x in (S["contact"].get("faq") or [])][:4]
         if v == "@toc6":
-            return [x["title"] for x in book["toc"]["parts"][0]["items"][:6]]
+            parts = book["toc"]["parts"]
+            return [x["title"] for x in parts[0]["items"][:6]] if parts else []
         return list(v or [])
 
     def mimg(v):
