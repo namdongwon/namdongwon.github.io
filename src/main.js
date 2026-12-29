@@ -3207,6 +3207,14 @@
     const LK = "ndw-layer", ls = { get: () => { try { return sessionStorage.getItem(LK); } catch (e) { return null; } }, set: v => { try { v ? sessionStorage.setItem(LK, v) : sessionStorage.removeItem(LK); } catch (e) { /* 저장소 막힘 */ } } };
     const nav0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
     if (ls.get() === w && !isOpen()) { ls.set(null); if (nav0 && nav0.type === "reload") history.back(); }
+    // 공유 주소(#v-…)와 검색 주소(#p…)는 관찰을 붙이기 전에 이미 사진을 열 수 있음.
+    if (w === ".pv" && isOpen()) {
+      mine = true;
+      history.scrollRestoration = "manual";
+      if (ls.get() === w && nav0 && nav0.type === "reload") history.replaceState({ layer: w }, "");
+      else history.pushState({ layer: w }, "");
+      ls.set(w);
+    }
     new MutationObserver(() => {
       if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); ls.set(w); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
       else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }

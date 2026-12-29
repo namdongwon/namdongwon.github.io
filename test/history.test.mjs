@@ -47,3 +47,73 @@ test("검색 결과로 다른 페이지에 갔다 돌아와도 다시 연 검색
   assert.equal(style.position, "");
   assert.deepEqual(moves, [720, 300]);
 });
+
+test("공유 주소에서 바로 열린 사진도 뒤로 가기 한 번으로 닫힌다", () => {
+  const entries = [], location = new URL("https://example.invalid/photo/#v-sample-1");
+  const node = () => ({
+    classList: { add() {}, remove() {} }, style: {},
+    append() {}, setAttribute() {}, addEventListener() {}, focus() {},
+    querySelectorAll: () => [], querySelector: () => null, matches: () => false,
+  });
+  const pv = { ...node(), hidden: true };
+  let changed, back;
+  const history = {
+    replaceState(_state, _title, path) { location.href = new URL(path, location.href).href; },
+    pushState(state) { entries.push(state.layer); },
+  };
+  const x = { ...node(), click() { pv.hidden = true; } };
+  const context = {
+    history, location, posts: [["sample"]], pid: () => "sample",
+    document: { createElement: node, querySelector(s) {
+      if (s === ".pv") return pv;
+      if (s === ".pvx") return x;
+      if (s.startsWith("#photo .pop")) return node();
+      return null;
+    } },
+    x, pv, H: node(), view: node(), foot: node(), dots: node(), side: null,
+    info: [], pcaps: [], reduce: true, wide: () => false, uiText: (_, s) => s,
+    upd() {}, pin() {}, others() {}, setTimeout(fn) { fn(); }, requestAnimationFrame(fn) { fn(); },
+    performance: {}, leaving: false,
+    addEventListener(type, fn) { if (type === "popstate") back = fn; },
+    MutationObserver: class {
+      constructor(fn) { changed = fn; }
+      observe(el) { assert.equal(el, pv); }
+    },
+  };
+  runInNewContext([
+    "let from, n, cur, shutT = 0;",
+    part("const open = (i, btn, start = 0)", "const shut = () =>"),
+    part("const vh = /^#v-", "\n  }"),
+    part('[[".srch", ".srch .x"]', "// ── 마우스 반응 열"),
+  ].join("\n"), context);
+  assert.equal(location.hash, "");
+  assert.equal(pv.hidden, false);
+  assert.deepEqual(entries, [".pv"]);
+  back();
+  changed();
+  assert.equal(pv.hidden, true);
+  assert.deepEqual(entries, [".pv"]);
+});
+
+test("검색 사진 주소에서 열린 창을 새로 고쳐도 같은 기록 칸을 한 번만 쓴다", () => {
+  const pv = { hidden: false }, pushes = [], replacements = [];
+  let back;
+  const context = {
+    location: { hash: "#p3" },
+    document: { querySelector: s => s === ".pv" ? pv : s === ".pvx" ? { click: () => { pv.hidden = true; } } : null },
+    performance: { getEntriesByType: () => [{ type: "reload" }] },
+    sessionStorage: { getItem: () => ".pv", setItem() {} },
+    history: {
+      pushState: s => pushes.push(s.layer),
+      replaceState: s => replacements.push(s.layer),
+    },
+    setTimeout(fn) { fn(); },
+    MutationObserver: class { observe() {} },
+    addEventListener(type, fn) { if (type === "popstate") back = fn; },
+  };
+  runInNewContext(part('[[".srch", ".srch .x"]', "// ── 마우스 반응 열"), context);
+  assert.deepEqual(pushes, []);
+  assert.deepEqual(replacements, [".pv"]);
+  back();
+  assert.equal(pv.hidden, true);
+});
