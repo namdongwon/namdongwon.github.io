@@ -124,3 +124,17 @@ class RenderTest(unittest.TestCase):
                     self.assertEqual(book["publisher"]["name"], "publisher")
                 else:
                     self.assertNotIn("publisher", book)
+
+    def test_about_menu_works_with_fewer_than_three_visible_cards(self):
+        cards = [dict(n=f"card{i}", href=f"#y{i}", show=False) for i in range(1, 4)]
+        self.menu["panes"][""] = {"about": {"photo": "img/me.webp"}, "cards": cards}
+        for count in range(4):
+            with self.subTest(count=count):
+                for i, card in enumerate(cards):
+                    card["show"] = i < count
+                page = self.render()[""]
+                if count == 3:
+                    self.assertIn('class="mm-ab"', page)
+                else:
+                    menu = re.search(r'class="mm-in" data-pg="" hidden>(.*?)</div>', page)[1]
+                    self.assertEqual(re.findall(r"card\d", menu), [c["n"] for c in cards[:count]])

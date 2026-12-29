@@ -2325,12 +2325,11 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
                 '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
 
-    def mm_me(k_, pane):
+    def mm_me(k_, pane, vis):
         # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
         # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 셋(About Me → · 걸어온 길 첫 해 — 끝 해 · 연락하기 →) · 자주 묻는 질문은 12/13 뺌 · 위 멘트는 옛 앞 세 칸 멘트를 이음
         # (이름 아래 '크리에이티브 스튜디오'는 넣지 않음 — 아래 한 줄 끝과 같은 말이라)
         cs = pane["cards"]
-        vis = [c_ for c_ in cs if c_.get("show", True)]
         sep = ", " if lang == "ko" else "、" if lang == "ja" else " "
         kick = mtext(pane["kick"], "소개 멘트") if pane.get("kick") else sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
         yrs = sorted(mlines("@years"))  # 첫 해 — 끝 해
@@ -2353,11 +2352,11 @@ def render(site, poem, videos, photos, lang="ko"):
             return mm_rc(k_, pane)
         if pane.get("player"):
             return mm_mu(k_, pane)
-        if pane.get("about"):
-            return mm_me(k_, pane)
         if pane.get("hero") and not V["items"] and V["upcoming"].get("title"):
             return mm_vid(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
+        if pane.get("about") and len(cards) >= 3:  # 소개 전용 목록에 필요한 칸이 모자라면 일반 카드로
+            return mm_me(k_, pane, cards)
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])
         out = []
