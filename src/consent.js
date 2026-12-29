@@ -28,7 +28,7 @@
     catch (x) { unsaved = v; }
   };
   const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
-  const okC = v => !!(cid && v && v.p1 && v.p2 && v.c);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
+  const okC = v => !!(cid && v && v.p1 === true && v.p2 === true && v.c === true);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
   const okF = v => !!(fid && v && v.p1 === true && v.p2 === true && v.f === true);  // Cloudflare도 같음 — 옛 저장 값(f 없음)은 동의로 치지 않음
   let saved = read(), draft = {}, back = null;
   // 꼬리표 지우기(11/1 관리 화면 세션이 찾음 — GA4로 바뀌며 main.js의 GoatCounter 조건에 묶여 꺼져 있었음): 꼬리표 링크(utm_source · utm_medium · utm_campaign)를 받은 사람이

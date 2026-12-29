@@ -30,9 +30,10 @@ class Target {
   focus() {}
 }
 
-function consentPanel(cf = "") {
+function consentPanel(cf = "", clarity = "") {
   const panel = new Target();
   panel.dataset.ga = id;
+  if (clarity) panel.dataset.clarity = clarity;
   if (cf) panel.dataset.cf = cf;
   const buttons = new Map();
   const button = selector => {
@@ -60,7 +61,7 @@ function consentPanel(cf = "") {
   return { panel, button, enableGoogle, disableGoogle };
 }
 
-function page(storage = new Map(), cf = "") {
+function page(storage = new Map(), cf = "", clarity = "") {
   const document = new Target();
   const window = new Target();
   const scripts = [];
@@ -77,7 +78,7 @@ function page(storage = new Map(), cf = "") {
     getItem: name => storage.get(name) ?? null,
     setItem: (name, value) => storage.set(name, value),
   };
-  let consent = consentPanel(cf);
+  let consent = consentPanel(cf, clarity);
   document.getElementById = () => consent.panel;
   window.dataLayer = [];
   runInNewContext(source, {
@@ -103,7 +104,7 @@ function page(storage = new Map(), cf = "") {
   };
   const renderPage = replacePanel => {
     document.emit("turbo:before-render");
-    if (replacePanel) consent = consentPanel(cf);
+    if (replacePanel) consent = consentPanel(cf, clarity);
     document.emit("turbo:render");
   };
   const press = (key, repeat = false) => consent.panel.emit("keydown", { key, repeat, preventDefault() {}, stopPropagation() {} });
@@ -239,6 +240,17 @@ const cfToken = "0123456789abcdef0123456789abcdef";
 const cfAllow = JSON.stringify({ p1: true, p2: true, g: true, f: true });
 const cfNo = JSON.stringify({ p1: true, p2: true, g: true, f: false });
 const cfOld = JSON.stringify({ p1: true, p2: true, g: true });  // Cloudflare를 더하기 전에 고른 기기 — f 없음
+
+test("Clarity도 목적 두 개와 파트너가 모두 참인 경우에만 불러온다", () => {
+  const choice = { p1: true, p2: true, c: true, g: false };
+  const loads = v => page(new Map([[key, JSON.stringify(v)]]), "", "mockonly").scripts.length;
+  assert.equal(loads(choice), 1);
+  for (const field of ["p1", "p2", "c"]) {
+    for (const value of [false, "false", 1, undefined]) {
+      assert.equal(loads({ ...choice, [field]: value }), 0, field + " " + String(value));
+    }
+  }
+});
 
 test("cloudflare beacon is added only after consent and only once", () => {
   const none = page(new Map(), cfToken);
