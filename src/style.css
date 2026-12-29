@@ -3800,8 +3800,21 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   html .hub .yt{box-sizing:border-box;min-height:var(--full);margin:0;padding:20px 0 60px;display:flex;flex-direction:column;justify-content:center}  /* 아래 여백 60 = 늘린 칸보다 보이는 화면이 조금 작은 브라우저에서도 가운데 */
   html .hub .endp{min-height:var(--full);padding-bottom:44px}
   html.ndw-snap .foot .colo.ff{min-height:var(--full)}
+  /* 12/29 동원 '이런 비슷한 것들 전수 검사' — 소개 첫 장 · 404 · 화면을 덮는 창(메뉴 · 검색 · 사진 크게 보기 · 동의 창 · 책 돌려 보기)도 같은 까닭으로 아래가 비침.
+     창은 크기를 그대로 두고(가운데 자리가 안 움직이게) 같은 바탕의 그림자를 아래로 내려 덮음 */
+  html .hub .hi{min-height:var(--full);padding-bottom:64px}
+  html main.nf[data-one]{min-height:max(calc(100lvh + 80px),var(--full))}
+  html :is(.mnu,.srch,.pv){box-shadow:0 var(--under) 0 var(--bg)}
+  html .cz{box-shadow:0 var(--under) 0 color-mix(in srgb,var(--bg) 80%,transparent)}
+  html .bk3.on{box-shadow:0 var(--under) 0 #0d0d0d}
 }
-@media (max-width:767px) and (min-height:501px) and (max-height:620px) and (hover:none) and (pointer:coarse){html main>#contact.ct{padding-bottom:22px}}  /* 키 낮은 폰 — 글이 이미 화면을 채워, 아래 여백을 더하면 칸이 넘쳐 걸음이 하나 더 생김 */
+@media (max-width:767px) and (min-height:501px) and (max-height:620px) and (hover:none) and (pointer:coarse){  /* 키 낮은 폰 — 글이 이미 화면을 채워, 여백을 더하면 칸이 넘쳐 걸음이 하나 더 생김 · 연표(러시아어 320)는 줄 사이를 좁혀 한 화면에 */
+  html main>#contact.ct{padding-bottom:22px}
+  html .hub .yt{padding:8px 0}
+  html .hub .yt ul+.yt-h{padding-top:16px}
+  html .hub .yt-r{padding:4px 0}
+  html .hub .yt ul.yt-born{padding-top:8px}
+}
 
 /* 12/28 휴대폰 비교 시안 2 · 5번(동원 "2번 5번 넣자" — 기준/브랜드 시안/휴대폰비교시안_v1.html)
    2 열린 메뉴(휴대폰 · 태블릿)에서 지금 페이지 이름에 가는 밑줄 — 컴퓨터 메뉴의 밑줄과 같은 뜻 */
