@@ -101,3 +101,16 @@ class ShareCardTest(unittest.TestCase):
                     (x, y), text = call.args
                     self.assertLessEqual(x + draw.textlength(text, face), 1200 - 110 - 360 - 48)
                     self.assertLessEqual(y + 40, 540)
+
+    def test_explicit_line_breaks_are_measured_separately(self):
+        import unicodedata
+        from PIL import Image, ImageDraw, ImageFont
+
+        funcs = [n for n in TREE.body if isinstance(n, ast.FunctionDef)
+                 and n.name in {"_wrap", "_wrap_ja"}]
+        ns = run_nodes(funcs, unicodedata=unicodedata, NO_HEAD="、。")
+        d, face = ImageDraw.Draw(Image.new("L", (1, 1))), ImageFont.load_default()
+        for name in ("_wrap", "_wrap_ja"):
+            with self.subTest(name=name):
+                lines = ns[name](d, "first\r\nsecond\nthird", face, 462)
+                self.assertEqual(lines, ["first", "second", "third"])

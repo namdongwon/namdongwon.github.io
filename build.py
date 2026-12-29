@@ -1449,6 +1449,8 @@ NO_HEAD = "、。，．・：；？！ー」』）〉》ぁぃぅぇぉっゃゅ
 
 
 def _wrap_ja(d, text, f, maxw):
+    if "\n" in text or "\r" in text:
+        return [line for part in text.splitlines() for line in _wrap_ja(d, part, f, maxw)]
     # 일본어 한 줄(11/1 일본어판 공유 카드)은 빈칸이 없어 글자 사이에서 넘김 — 줄 머리 금칙 글자는 앞 줄 끝에 붙이고,
     # 줄 뒤쪽 절반 안에 '、' · '。'가 있으면 거기서 넘김('詩を書く会 / 社員'처럼 낱말 가운데서 갈리지 않게)
     lines, cur = [], ""
@@ -1468,6 +1470,8 @@ def _wrap_ja(d, text, f, maxw):
 
 
 def _wrap(d, text, f, maxw):
+    if "\n" in text or "\r" in text:
+        return [line for part in text.splitlines() for line in _wrap(d, part, f, maxw)]
     # 행이 넓이를 넘으면 낱말 사이에서 넘김(넘어간 부분은 그리는 쪽에서 한 글자 들여씀 — 사이트와 같음)
     if d.textlength(text, font=f) <= maxw:
         return [text]
