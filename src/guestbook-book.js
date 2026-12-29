@@ -172,6 +172,7 @@
     on(originalForm, "input", () => {
       originalMsg.textContent = "";
       originalInput.removeAttribute("aria-invalid");
+      if (originalConsent.checked) originalConsent.removeAttribute("aria-invalid");
     });
     on(originalForm, "submit", event => {
       event.preventDefault();
@@ -535,14 +536,19 @@
       const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
       const text = input.value.trim();
       delete form.dataset.gb3Toasted;  // 다음 안내(동의 · 빈 글)는 칸 곁에 보이게
-      const failure = validate(text, checkbox);
-      if (failure) {
+      const ready = () => {
+        const failure = validate(text, checkbox);
+        if (!failure) {
+          checkbox.removeAttribute("aria-invalid");
+          return true;
+        }
         message.textContent = strings[failure];
         const control = failure === "needConsent" ? checkbox : input;
         control.setAttribute("aria-invalid", "true");
         control.focus({ preventScroll: true });
-        return;
-      }
+        return false;
+      };
+      if (!ready()) return;
       settle();
       submitting = true;
       send.disabled = true;
@@ -551,6 +557,8 @@
       showProgress("checking");
       try {
         const token = await challenge(form.querySelector(".gb3-challenge"), zone.dataset.sitekey, signal);
+        // 확인을 기다리는 중에도 체크를 풀 수 있어 전송 직전에 다시 확인한다.
+        if (signal.aborted || !ready()) { hideToast(); return; }
         showProgress("publishing");
         const result = await request("/posts", "POST", {
           text, lang: document.documentElement.lang, consent: true, turnstile: token, hp: form.elements._gotcha?.value || "",
