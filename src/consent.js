@@ -9,7 +9,8 @@
   // 다른 판으로 가거나(언어 바꾸기) 창이 없던 페이지(404)에서 오면 새 창이 들어오므로 그때 그 창에 다시 붙임(setup) — GA4를 받았는지(st)는 한 번만 셈
   const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, loadedF: false, analyticsGranted: false, first: location.href });
   const KEY = "consent-ga";
-  let unsaved = null;  // 저장에 실패한 이번 문서의 선택은 창 교체 · 뒤로 가기 뒤에도 옛 저장값보다 우선
+  let unsaved = null;  // 저장 실패 당시의 값이 그대로인 동안만 이번 문서의 선택을 유지
+  const stored = () => { try { return localStorage.getItem(KEY); } catch { return undefined; } };
   const canSendAnalytics = () => st.analyticsGranted && st.loaded && typeof window.gtag === "function";
   let api = null;
   const setup = w => {
@@ -20,12 +21,14 @@
   const live = /^(www\.)?namdongwon\.com$/.test(location.hostname) && !navigator.webdriver;
   H.classList.add("cz-js");  // 바닥글 · 처리방침의 '쿠키 설정'은 이 파일이 돌 때만 보임
   const read = () => {
-    if (unsaved) return unsaved;
-    try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : null; } catch (x) { return null; }
+    const raw = stored();
+    if (unsaved && (raw === undefined || raw === unsaved.previous)) return unsaved.choice;
+    unsaved = null;  // 복원 전에 다른 탭이 바꾼 값은 storage 이벤트를 놓쳐도 다시 읽는다.
+    try { const v = JSON.parse(raw); return v && typeof v === "object" ? v : null; } catch (x) { return null; }
   };
   const write = v => {
     try { localStorage.setItem(KEY, JSON.stringify(v)); unsaved = null; }
-    catch (x) { unsaved = v; }
+    catch (x) { unsaved = { choice: v, previous: stored() }; }
   };
   const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
   const okC = v => !!(cid && v && v.p1 === true && v.p2 === true && v.c === true);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만

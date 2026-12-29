@@ -213,6 +213,20 @@ test("a failed save cannot undo withdrawal on restore or panel replacement", () 
   assert.equal(site.isTagDisabled(), true);
 });
 
+test("복원 전에 다른 탭에서 철회하면 저장에 실패한 허용보다 새 선택을 따른다", () => {
+  const storage = new Map();
+  const site = page(storage);
+  storage.set = () => { throw new Error("storage unavailable"); };
+  site.grant();
+  assert.equal(site.isTagDisabled(), false);
+  delete storage.set;
+  storage.set(key, deny);
+  site.restorePage();  // 중단된 동안 storage 이벤트를 받지 못함
+  site.sendEvents();
+  assert.equal(site.isTagDisabled(), true);
+  assert.deepEqual(site.events(), []);
+});
+
 test("a storage change or restored page refreshes the active tag's consent", () => {
   const storage = new Map([[key, allow]]);
   const site = page(storage);
