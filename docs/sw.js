@@ -4,7 +4,8 @@
 // 끄려면: 이 파일을 self.registration.unregister()만 하는 판으로 배포
 const TEXT = {"ko": {"title": "연결 없음 — 남동원", "kicker": "연결 없음", "head": "지금은 연결이<br>닿지 않아요", "sub": "연결이 돌아오면 이 페이지가 저절로 다시 열려요.", "retry": "다시 시도"}, "en": {"title": "Offline — Dongwon Nam", "kicker": "Offline", "head": "No connection<br>right now", "sub": "This page will reopen on its own once you are back online.", "retry": "Try again"}, "ja": {"title": "オフライン — ナム・ドンウォン", "kicker": "オフライン", "head": "ただいま接続が<br>ありません", "sub": "接続が戻ると、このページは自動で開き直します。", "retry": "再読み込み"}, "ru": {"title": "Нет связи — Нам Донвон", "kicker": "Нет связи", "head": "Сейчас нет<br>подключения", "sub": "Страница откроется сама, как только связь восстановится.", "retry": "Повторить"}, "es": {"title": "Sin conexión — Dongwon Nam", "kicker": "Sin conexión", "head": "Ahora mismo<br>no hay conexión", "sub": "Esta página volverá a abrirse sola cuando recuperes la conexión.", "retry": "Volver a intentarlo"}, "fr": {"title": "Hors ligne — Dongwon Nam", "kicker": "Hors ligne", "head": "Pas de connexion<br>pour l’instant", "sub": "Cette page se rouvrira d’elle-même dès que vous serez de nouveau en ligne.", "retry": "Réessayer"}};
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+// 12/30 다시 온 방문: 워커가 깨어나는 동안 브라우저가 페이지를 먼저 받아 둠(navigationPreload) — 받아 두는 것(Cache)은 여전히 없음
+self.addEventListener("activate", e => e.waitUntil(Promise.all([self.clients.claim(), self.registration.navigationPreload && self.registration.navigationPreload.enable()])));
 const page = path => {
   const lang = /^\/(en|ja|ru|es|fr)\//.test(path) ? path.slice(1, 3) : "ko", t = TEXT[lang] || TEXT.ko;  // 11/18 스페인어 · 프랑스어판도 그 말로(전엔 en · ja · ru만 알아 한국어로 떴음)
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${t.title}</title>
@@ -25,5 +26,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 };
 self.addEventListener("fetch", e => {
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(() => new Response(page(new URL(e.request.url).pathname), { headers: { "Content-Type": "text/html; charset=utf-8" } })));
+  e.respondWith((async () => {
+    try { return (await e.preloadResponse) || (await fetch(e.request)); }
+    catch (_) { return new Response(page(new URL(e.request.url).pathname), { headers: { "Content-Type": "text/html; charset=utf-8" } }); }
+  })());
 });
