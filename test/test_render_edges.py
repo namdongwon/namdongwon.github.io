@@ -1,0 +1,81 @@
+"""실제 원고·글꼴 없이 임시 폴더에서 공개 페이지 생성 함수를 시험한다."""
+import ast
+import json
+import re
+import unittest
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+
+
+SOURCE = Path(__file__).resolve().parents[1] / "build.py"
+TREE = ast.parse(SOURCE.read_text(encoding="utf-8"))
+# 모듈을 가져올 때의 시집 폴더 탐색과 외부 파일 읽기, 글꼴 도구만 건너뛴다.
+CODE = compile(ast.Module(body=[
+    n for n in TREE.body
+    if not (isinstance(n, ast.ImportFrom) and n.module == "fontTools")
+    and not (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "")
+             in {"POEM_DIR", "KYOBO_SVG", "PAGE_SHARE_JS"})
+], type_ignores=[]), str(SOURCE), "exec")
+
+
+def labels(ui, lang):
+    words = defaultdict(lambda: "label", nav=list("ABCDEFGH"), kinds={}, photo_alt="photo {n}",
+                        js=defaultdict(lambda: "control"), pgno="{book}", cover_alt="cover {book}",
+                        photo_scene_view="{n} {scene}")
+    words.update({key: "|".join(map(str, range(10))) for key in
+                  ("theme_opts", "pointer_opts", "ficon_names", "search_tags", "search_sec_where", "search_sec_keys")})
+    return words
+
+
+def search_links(page):
+    index = re.search(r'<script id="sidx" type="application/json">(.*?)</script>', page, re.S)
+    return [row[3] for row in json.loads(index[1])]
+
+
+class RenderTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.content = self.root / "content"
+        self.content.mkdir()
+        self.code = dict(__file__=str(self.root / "build.py"), __name__="fixture",
+                         POEM_DIR=self.root, KYOBO_SVG="<svg></svg>", PAGE_SHARE_JS="")
+        exec(CODE, self.code)
+        self.menu = {"panes": {}}
+        self.data = {"ui.json": {"og_locale": {lg: lg for lg in self.code["LANGS"]}},
+                     "palette.json": {"glyphs": [], "total": 0}, "menu.json": self.menu}
+        self.code.update(load=self.data.__getitem__, ui_lang=labels, build_day=lambda: date(2026, 1, 1))
+        Image.new("RGB", (24, 32)).save(self.content / "sample.jpg")
+        self.book = dict(title="title", title_lines=["title"], display={"big": ["a"], "small": ["b"]},
+                         spec="100쪽 · publisher", published="2025-01-01", intro={"text": "intro"},
+                         cover="sample.jpg", spine="sample.jpg", buy_url="https://store.invalid/",
+                         buy_label="buy", store="store", colophon=[], toc=dict(label="toc", parts=[], tail=[]))
+        self.site = dict(name="sample", logo="test", base_url="https://sample.invalid", copyright="test",
+                         bio="bio", tagline="short", description="desc", book=self.book,
+                         en={"name": "name", "book": {"title": "book"}},
+                         poem=dict(title="example", file="sample.txt", pages="3"),
+                         contact={"formspree_id": ""}, channel=dict(name="channel", link="video", desc="sample"),
+                         links=[dict(name=k, id=k, url="https://sample.invalid/" + k) for k in ("video", "instagram")],
+                         **{k: {"items": []} for k in self.code["TABLES"]})
+        self.photos = {"items": [], "account": {}}
+        self.videos = {"items": [], "upcoming": {"title": "Title", "kind": "영화", "creator": "test"}}
+
+    def render(self, lang="ko"):
+        return self.code["render"](self.site, "", self.videos, self.photos, lang)
+
+    def test_empty_upcoming_uses_waiting_panel(self):
+        for row in (None, {}, {"thumb": "sample.jpg"}, {"title": "Title & news"}):
+            with self.subTest(row=row):
+                self.videos["upcoming"] = row
+                page = self.render()["video"]
+                if row and row.get("title"):
+                    self.assertIn('<cite>Title &amp; news</cite>', page)
+                else:
+                    self.assertIn('class="big soon"', page)
+                    self.assertNotIn('class="vt"', page)
+                self.assertNotIn('src="../assets/img/next.jpg"', page)

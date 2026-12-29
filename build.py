@@ -609,7 +609,7 @@ def sentence(w, lang="ko", kinds=None):
     # 대표 편 정보 한 문장(10/24 ⑩ A — Le Cinéma Club식): '영화 〈제목〉 만든 이. 2001. 일본.' / 'Film *Title* Maker. 2001. Japan.'
     # 제목 · 만든 이만 먹, 갈래 낱말과 나머지는 옅게(Kunsthalle Basel식 진하기 위계). 사람 이름은 한 덩어리로.
     # data-title은 부호 없는 제목 — 재생 단추 · 플레이어 이름(main.js). 영어판 제목은 <cite>가 기울임(style.css)
-    who = e(w["creator"]).replace(" ", NB)
+    who = e(w.get("creator") or "").replace(" ", NB)
     # 원제(11/6 동원 'B 사실 줄 끝' — 시안 영상원제시안_v1 · Letterboxd · MUBI · Filmarks): videos.json의 orig · orig_lang(판마다 같음) —
     # 그 판의 제목과 다를 때만 사실 줄 끝에 '원제 リリイ・シュシュのすべて.' · 원제 글은 그 말의 lang으로
     orig, olang = (w.get("orig") or "").strip(), (w.get("orig_lang") or "").strip()
@@ -619,8 +619,9 @@ def sentence(w, lang="ko", kinds=None):
              if orig and orig != w["title"] else "")  # 원제 + 마침표는 한 덩어리(.on) — 들어가면 통째로, 줄보다 길면 그 안에서 갈림
     facts = w.get("facts", [])
     tail = (" " + NB.join(f"{keep(x)}." for x in facts) if facts else "") + (f" {ospan}" if ospan else "")  # 연도 · 나라는 한 덩어리(11/6 — 원제가 붙은 뒤 '2001. / 일본.'으로 갈렸음 · 시안 B처럼 '만든 이.' 뒤에서 갈리게)
-    kind = e((kinds or {}).get(w["kind"], w["kind"]))
-    name = e(w["title"]) if lang in ("en", "es", "fr") else marked(w["kind"], w["title"], lang)  # 일본어판은 『 』 「 」(11/1)
+    key = w.get("kind") or ""
+    kind = e((kinds or {}).get(key, key))
+    name = e(w["title"]) if not key or lang in ("en", "es", "fr") else marked(key, w["title"], lang)  # 일본어판은 『 』 「 」(11/1)
     if lang == "ja":  # 일본어판(11/1): 부호 앞뒤 빈칸 없이 · 마침은 '。' — '映画『제목』만든 이。2001。日本。'(일본어 관행 — 『 』 안팎에 빈칸을 두지 않음)
         return (f'<p class="vt" data-title="{e(w["title"])}">{kind}<b><cite>{name}</cite>{who}</b>。'
                 + "".join(f"{keep(x)}。" for x in w.get("facts", [])) + ospan + "</p>")
@@ -1855,9 +1856,9 @@ def render(site, poem, videos, photos, lang="ko"):
         if u.get("title"):  # 찾기: 다음 편(준비 중) → 영상 칸
             ix["video"].append((tg["video"], " ".join(y for y in (kinds.get(u.get("kind", ""), u.get("kind", "")), u["title"], u.get("creator", "")) if y),
                                 L["search_soon"], "#video"))
-        if u.get("thumb"):
+        if u.get("thumb") and u.get("title"):
             # 첫 편 준비 중(10/24 B): 고른 썸네일 시안을 흑백으로 + '준비 중' + 스틸 출처. 올리면 이 자리에 유튜브 썸네일(색)과 재생 단추
-            first = e(u["title"]) if lat else marked(u["kind"], u["title"], lang)
+            first = e(u["title"]) if lat or not u.get("kind") else marked(u["kind"], u["title"], lang)
             # 썸네일에 올리면 보도 자료 스틸이 넘어감(11/1 ⑦ '올리면 재생되는 썸네일' — 영상 · 예고편 대신 스틸만, 마우스 기기만 · main.js) — 스틸은 올릴 때 처음 받음
             ds = f' data-stills="{"|".join(f"{P}assets/img/stills/{i}.jpg" for i in range(1, len(u["stills"]) + 1))}"' if u.get("stills") else ""
             # 대체 글(11/19 어드민 칸 보강 thumb_alt · stills_alt — 말판마다, 비면 한국어 · 칸 정의 v1 7절 6): 썸네일은 thumb_alt가 먼저 · 스틸은 i번째 줄 = stills[i](main.js가 넘길 때 alt도)
@@ -1870,7 +1871,7 @@ def render(site, poem, videos, photos, lang="ko"):
             info = sentence(u, lang, kinds) + (f'<p class="cr">{keep(u["credit"])}</p>' if u.get("credit") else "")
         else:
             latest = f'<div class="big soon" role="img" aria-label="{t("first_soon")}"><span>{t("first_soon")}</span></div>'
-            info = sentence(u, lang, kinds)
+            info = sentence(u, lang, kinds) if u.get("title") else ""
         past = ""
         go, sub_ = t("go_channel"), "?sub_confirmation=1"  # 11/18 첫 편 전에는 구독 확인 창으로(동원 버튼 "B '유튜브에서 구독하기' (권장)" — 유튜브 고객센터 안내 기능 · 문구가 누른 뒤 일을 그대로 말함)
     # 지난 편이 없을 때(첫 편 전 · 첫 편만 있을 때, 10/29 동원 'B 접고 첫 편을 크게' — 새 눈 비평 그 밖 8): '지난 편' 칸 대신 한 줄 + 컴퓨터는 첫 편을 두 단에 걸쳐 크게(#video.solo)
