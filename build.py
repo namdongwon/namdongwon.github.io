@@ -1065,10 +1065,15 @@ def fp(b):  # 파일 지문 — 내용 sha256 앞 10자(11/2 캐시 버스팅: �
     return hashlib.sha256(b).hexdigest()[:10]
 
 
+def scaled_size(w, h, maxw):
+    # 긴 가로 사진도 최소 한 줄은 남긴다. 저장할 파일과 HTML에 같은 반올림을 쓴다.
+    return (maxw, max(1, round(h * maxw / w))) if w > maxw else (w, h)
+
+
 def save_jpg(src, dst, maxw, quality=80):
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
     if im.width > maxw:
-        im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
+        im = im.resize(scaled_size(*im.size, maxw), Image.LANCZOS)
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst, "JPEG", quality=quality, optimize=True, progressive=True)
     return im.size
@@ -1142,7 +1147,7 @@ def photo_pick(src):
             return _PHOTO[k]
         im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
         if im.width > 1080:
-            im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+            im = im.resize(scaled_size(*im.size, 1080), Image.LANCZOS)
         b = io.BytesIO()
         im.save(b, "JPEG", quality=80, optimize=True, progressive=True)
         jb = b.getvalue()
@@ -1161,7 +1166,7 @@ def out_size(src, maxw):
         w, h = im.size
         if im.getexif().get(274) in (5, 6, 7, 8):
             w, h = h, w
-    return (maxw, round(h * maxw / w)) if w > maxw else (w, h)
+    return scaled_size(w, h, maxw)
 
 
 def font(path, size):
@@ -3874,7 +3879,7 @@ def main():
         with Image.open(CONTENT / "img/end.jpg") as original:
             pic = original.convert("RGB")
         for w_ in (800, 1536):
-            (pic if w_ >= pic.width else pic.resize((w_, round(pic.height * w_ / pic.width)), Image.LANCZOS)).save(ASSETS / f"img/end-{w_}.webp", "WEBP", quality=82, method=6)
+            (pic if w_ >= pic.width else pic.resize(scaled_size(*pic.size, w_), Image.LANCZOS)).save(ASSETS / f"img/end-{w_}.webp", "WEBP", quality=82, method=6)
     for p in photos["items"]:
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)
@@ -3891,7 +3896,7 @@ def main():
                     continue
                 if im is None:
                     im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")  # 사진 속 정보(위치 등)는 남기지 않음
-                im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
+                im2 = im.resize(scaled_size(*im.size, w), Image.LANCZOS) if im.width > w else im
                 b = io.BytesIO()
                 im2.save(b, "WEBP", quality=72, method=6)
                 wc.mkdir(parents=True, exist_ok=True)

@@ -186,3 +186,31 @@ class RenderTest(unittest.TestCase):
             links = search_links(page)
             self.assertTrue(any(link.endswith(("contact/", "#contact")) for link in links))
             self.assertFalse(any(link.endswith("#fq1") for link in links))
+
+    def write_images(self):
+        main = next(n for n in TREE.body if getattr(n, "name", "") == "main")
+        writers = [n for n in main.body if isinstance(n, (ast.For, ast.If))
+                   and any(path in ast.unparse(n) for path in ("img/photos/thumb", "img/end.jpg"))]
+        self.assertEqual(len(writers), 2)
+        self.code.update(photos=self.photos)
+        (self.code["ASSETS"] / "img/photos").mkdir(parents=True, exist_ok=True)
+        exec(compile(ast.Module(body=writers, type_ignores=[]), str(SOURCE), "exec"), self.code)
+
+    def test_panorama_never_shrinks_to_zero_height(self):
+        self.set_photo()
+        pic = self.content / "photos/pic.jpg"
+        (self.content / "img").mkdir()
+        panorama = Image.new("RGB", (4096, 1))
+        panorama.save(pic)
+        panorama.save(self.content / "img/end.jpg")
+        with self.subTest(place="dimensions"):
+            self.assertEqual(self.code["out_size"](pic, 480), (480, 1))
+        with self.subTest(place="jpeg"):
+            self.assertEqual(self.code["save_jpg"](pic, self.root / "thumb.jpg", 240), (240, 1))
+        with self.subTest(place="photo"):
+            self.render()
+        with self.subTest(place="files"):
+            self.write_images()
+            for file in (self.code["ASSETS"] / "img").rglob("*.*"):
+                with Image.open(file) as image:
+                    self.assertEqual(image.height, 1)
