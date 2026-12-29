@@ -1329,7 +1329,7 @@ def make_og(site, cover, src, lang="ko", words=None):
             size -= 2
         d.text((96, 196), site["name"], font=font(src["SourceHanSerifJP-Bold.otf"], size), fill="#111111")
         tf, yy = font(src["SourceHanSerifJP-Regular.otf"], 34), 196 + round(size * 1.2) + 44
-        for line in _wrap_ja(d, site["tagline"], tf, room):
+        for line in _wrap_ja(d, site["tagline"], tf, room)[:3]:
             d.text((100, yy), line, font=tf, fill="#555555")
             yy += 52
         d.text((100, 540), site["base_url"].replace("https://", "") + "/ja", font=font(src["PretendardJP-Light.otf"], 24), fill="#717171")
@@ -1341,14 +1341,16 @@ def make_og(site, cover, src, lang="ko", words=None):
             size -= 2
         d.text((96, 196), site["name"], font=font(src["SourceHanSerifJP-Bold.otf"], size), fill="#111111")
         tf, yy = font(src["SourceHanSerifJP-Regular.otf"], 34), 196 + round(size * 1.2) + 44
-        for line in _wrap(d, site["tagline"], tf, room):
+        for line in _wrap(d, site["tagline"], tf, room)[:3]:
             d.text((100, yy), line, font=tf, fill="#555555")
             yy += 50
         d.text((100, 540), site["base_url"].replace("https://", "") + "/ru", font=font(src["Pretendard-Light.otf"], 24), fill="#717171")
         out = "og-ru.jpg"
     elif lang == "ko":
         d.text((96, 232), site["name"], font=font(src["BonMyeongjoKR-Bold.ttf"], 118), fill="#111111")
-        d.text((100, 392), site["tagline"], font=font(src["BonMyeongjoKR-Regular.ttf"], 34), fill="#555555")  # 회색은 사이트 토큰과 같이(10/24 ⑨ --muted)
+        tf = font(src["BonMyeongjoKR-Regular.ttf"], 34)
+        for i, line in enumerate(_wrap(d, site["tagline"], tf, x - 100 - 48)[:3]):
+            d.text((100, 392 + i * 50), line, font=tf, fill="#555555")
         d.text((100, 540), site["base_url"].replace("https://", ""), font=font(src["Pretendard-Light.otf"], 24), fill="#717171")  # --faint
         out = "og.jpg"
     else:
@@ -1358,7 +1360,7 @@ def make_og(site, cover, src, lang="ko", words=None):
             size -= 2
         d.text((96, 196), site["name"], font=vfont(src["NR"], size, (650, 72)), fill="#111111")
         tf, yy = vfont(src["NR"], 34, (400, 34)), 196 + size + 44
-        for line in _wrap(d, site["tagline"], tf, room):
+        for line in _wrap(d, site["tagline"], tf, room)[:3]:
             d.text((100, yy), line, font=tf, fill="#555555")
             yy += 48
         d.text((100, 540), site["base_url"].replace("https://", "") + f"/{lang}", font=font(src["Pretendard-Light.otf"], 24), fill="#717171")
@@ -1467,14 +1469,23 @@ def _wrap_ja(d, text, f, maxw):
 
 def _wrap(d, text, f, maxw):
     # 행이 넓이를 넘으면 낱말 사이에서 넘김(넘어간 부분은 그리는 쪽에서 한 글자 들여씀 — 사이트와 같음)
+    if d.textlength(text, font=f) <= maxw:
+        return [text]
     lines, cur = [], ""
     for wd in text.split(" "):
         t = (cur + " " + wd).strip()
-        if d.textlength(t, font=f) <= maxw or not cur:
+        if d.textlength(t, font=f) <= maxw:
             cur = t
-        else:
+            continue
+        if cur:
             lines.append(cur)
-            cur = wd
+        # 낱말 하나가 그림을 침범할 때만 글자 사이에서 나눈다.
+        cur = ""
+        for ch in wd:
+            if cur and not unicodedata.combining(ch) and d.textlength(cur + ch, font=f) > maxw:
+                lines.append(cur)
+                cur = ""
+            cur += ch
     lines.append(cur)
     return lines
 
