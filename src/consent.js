@@ -129,10 +129,13 @@
   const partners = () => ["g", ...(cid ? ["c"] : []), ...(fid ? ["f"] : [])];
   const paint = () => {
     const all = partners().every(k => draft[k] === draft.g) ? draft.g : undefined;
-    [...KEYS, "all"].forEach(k => groups(k).forEach(gr => gr.querySelectorAll("[role=radio]").forEach(b => {
-      const v = k === "all" ? all : draft[k];
-      b.setAttribute("aria-checked", String(v !== undefined && String(+v) === b.dataset.v));
-    })));
+    [...KEYS, "all"].forEach(k => groups(k).forEach(gr => {
+      const rs = [...gr.querySelectorAll("[role=radio]")], v = k === "all" ? all : draft[k];
+      rs.forEach(b => b.setAttribute("aria-checked", String(v !== undefined && String(+v) === b.dataset.v)));
+      // 12/29 전체 점검 — 라디오 묶음 관례: Tab은 묶음에 한 번(고른 것 · 없으면 첫째) · 묶음 안은 화살표
+      const stop = rs.find(b => v !== undefined && String(+v) === b.dataset.v) || rs[0];
+      rs.forEach(b => { b.tabIndex = b === stop ? 0 : -1; });
+    }));
     box[1].querySelector(".cz-sv").disabled = draft.p1 === undefined || draft.p2 === undefined;  // 고야드: 저장할 모든 환경설정을 설정해야 저장
   };
   w.querySelectorAll(".cz-rd [role=radio]").forEach(b => b.addEventListener("click", () => {
@@ -141,6 +144,17 @@
     else partners().forEach(k => { draft[k] = b.dataset.v === "1"; });  // 모든 파트너
     paint();
   }));
+  // 12/29 전체 점검 — 화살표 키: 옆 것으로 옮기며 고름(고르기만 — 저장 · 보내기는 '저장' 단추에서)
+  w.addEventListener("keydown", ev => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+    const b = step && !ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.target.closest?.(".cz-rd [role=radio]");
+    if (!b) return;
+    ev.preventDefault();
+    ev.stopPropagation();  // 뒤 페이지의 화살표 넘김이 함께 돌지 않게
+    const rs = [...b.parentElement.querySelectorAll("[role=radio]")], next = rs[(rs.indexOf(b) + step + rs.length) % rs.length];
+    next.focus();
+    next.click();
+  });
 
   const info = p => {  // 사용자 정보 보기 — 이 기기에 저장한 선택을 굵은 이름표 줄로(고야드의 사용자 ID · 토큰 자리 · 이름 · 단추 글은 쪽에서 읽음)
     p.textContent = "";

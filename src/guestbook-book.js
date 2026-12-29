@@ -284,7 +284,8 @@
       render();
     }
     function render() {
-      if (readState !== "ready" && !posts.length) {
+      // 12/29 전체 점검 — 목록을 못 읽은 동안엔 방금 남긴 내 글만 펼쳐 '이게 전부'처럼 보이지 않게(불러오는 중 · 실패 + 다시 시도)
+      if (readState !== "ready") {
         const pane = create("div", "gb3-initial");
         pane.append(create("p", "", readState === "loading" ? strings.loading : strings.loadFailed));
         if (readState === "failed") pane.append(button(strings.retry, () => load()));
@@ -383,7 +384,7 @@
         if (older) move(all ? 0 : index - step());
       } catch {
         if (!signal.aborted) {
-          if (!older && !posts.length) {
+          if (!older) {
             readState = "failed";
             render();
           } else {
@@ -582,6 +583,7 @@
         originalMsg.textContent = "";
         prompt.textContent = strings.promptHero;
         rebuild({ latestPage: true });
+        if (readState === "failed") load();  // 12/29 전체 점검 — 앞서 목록을 못 읽었으면 다시 읽어 봄(또 실패하면 '다시 시도'가 남음)
         status.textContent = saved ? "" : strings.storage;  // 읽어 주기용(화면엔 토스트) · 성공 말은 토스트 한 곳만
         scrollToBook();
         if (saved) hideToast(500);  // 책에 닿기 전에 사라져 넘김 단추를 가리지 않게

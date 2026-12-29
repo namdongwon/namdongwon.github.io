@@ -1467,8 +1467,11 @@ def make_og_pages(site, photos, src, keep):
             while tf_(size, True).getlength(title) > room and size > 56:
                 size -= 2
             d.text((96, 196 if lang != "ko" else 232), title, font=tf_(size, True), fill="#111111")
-            lf, yy = tf_(34, False), (196 if lang != "ko" else 232) + round(size * 1.25) + 30
-            for ln in (_wrap_ja(d, line, lf, room) if lang == "ja" else _wrap(d, line, lf, room))[:3]:
+            yy, wrap, fs = (196 if lang != "ko" else 232) + round(size * 1.25) + 30, _wrap_ja if lang == "ja" else _wrap, 34
+            while len(wrap(d, line, tf_(fs, False), room)) > 3 and fs > 26:  # 12/29 전체 점검 — 세 줄을 넘는 설명만 글자를 줄여 다 담음(러시아어 유튜브 카드가 문장 중간에서 끊겼음)
+                fs -= 2
+            lf = tf_(fs, False)
+            for ln in wrap(d, line, lf, room)[:3]:
                 d.text((100, yy), ln, font=lf, fill="#555555")
                 yy += 50
             d.text((100, 540), f'{host}{"/" + lang if lang in TR else ""}/{k}/', font=addr_f, fill="#717171")

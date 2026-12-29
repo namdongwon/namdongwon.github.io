@@ -6,6 +6,9 @@
         return true;
       }
     } catch (error) { /* 아래에서 선택한 글로 복사 */ }
+    const was = document.activeElement;  // 12/29 전체 점검 — 복사 뒤 누르던 곳으로 초점을 돌림
+    let ring;
+    try { ring = was.matches(":focus-visible"); } catch (error) { /* 모르는 브라우저 */ }
     const input = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
     input.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
     document.body.append(input);
@@ -17,6 +20,7 @@
       return false;
     } finally {
       input.remove();
+      was?.focus?.({ preventScroll: true, focusVisible: ring });
     }
   };
   const gaShare = (method, type, id) => document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "share", m: method, t: type, id: String(id || "").slice(0, 100) } }));

@@ -1021,7 +1021,17 @@
     };
     const upd = () => {
       const k = Math.min(n, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) + 1);
-      cnt.textContent = `${k} / ${n}`;
+      // 12/29 전체 점검 — 화면 읽기 알림(.pvc — 눈에는 안 보임): 사진 설명을 함께 알림 · 한 장짜리의 '1 / 1'은 읽지 않음(글자는 남김) · 둘째 장부터는 alt가 차례뿐이라 숫자만
+      const pic = k === 1 && view.children[0] && view.children[0].querySelector("img");
+      const desc = pic ? pic.alt.replace(` (1 / ${n})`, "") : "", said = `${k} / ${n}${desc ? (n > 1 ? " — " : " ") + desc : ""}`;
+      if (cnt.textContent !== said) {  // 넘기는 동안 같은 말을 거듭 알리지 않게
+        const num = document.createElement("span");
+        num.textContent = `${k} / ${n}`;
+        if (n === 1 && desc) num.setAttribute("aria-hidden", "true");
+        if (pic && pic.lang) cnt.setAttribute("lang", pic.lang); else cnt.removeAttribute("lang");
+        cnt.textContent = "";
+        cnt.append(num, desc ? (n > 1 ? " — " : " ") + desc : "");
+      }
       if (prev) { prev.setAttribute("aria-disabled", k <= 1 && cur <= 0); next.setAttribute("aria-disabled", k >= n && cur >= posts.length - 1); }  // 12/21 디버깅 20 — 게시물 끝 장에서도 이웃 게시물이 있으면 켜 둠(첫 · 마지막 게시물에서만 꺼짐)
       [...dots.children].forEach((d, j) => d.classList.toggle("on", j === k - 1));
       place();
@@ -1480,9 +1490,16 @@
     });
     let gaT = 0;
     const gaSent = new Set();
+    // 메일 주소 · 전화번호 꼴은 보내지 않음(GA4 정책 — 개인 식별 정보 금지)
+    // 12/29 전체 점검 — 점 · 괄호 · 가운뎃점 · 빗금 · 긴 줄표 · 전각 숫자로 쓴 번호도(숫자 8자 이상) · 날짜(2026.11.01)는 빼고 셈
+    const DAY_Q = /(^|\D)(?:19|20)\d\d\s*[./-]\s*(?:1[0-2]|0?[1-9])\s*[./-]\s*(?:3[01]|[12]\d|0?[1-9])(?!\d)/g;
+    const privateQ = t => {
+      const s = t.normalize("NFKC").replace(DAY_Q, "$1|");
+      return s.includes("@") || /\d[\d\s-]{6,}\d/.test(s) || /\d(?:[\s().·_/\u30fb\u2022\u2027\u2219\u119e\u2010-\u2015\u2212-]*\d){7,}/.test(s);
+    };
     const gaSearch = (q, n) => {
       const t = q.trim().slice(0, 100);
-      if (!t || gaSent.has(t) || /@|\d[\d\s-]{6,}\d/.test(t)) return;  // 메일 주소 · 전화번호 꼴은 보내지 않음(GA4 정책 — 개인 식별 정보 금지)
+      if (!t || gaSent.has(t) || privateQ(t)) return;
       gaSent.add(t);
       document.dispatchEvent(new CustomEvent("ndw-ga", { detail: { n: "search", q: t, r: n } }));
       // 11/29 사이트 검색어 데이터 설계(관리 화면 — 동원 "권장대로 1~4"): 결과가 0이면 search_empty도 — GA4 맞춤 측정기준 없이 이벤트 이름만으로 '결과 없음'을 셈
@@ -1492,7 +1509,7 @@
     // 12/17 동원 '운영처럼 보내기' — NW-59 · 60의 검색어 뺌을 되돌림(어드민 '사이트 검색어'가 끊기지 않게)
     const gaClick = a => {
       const t = inp.value.trim().slice(0, 100);
-      if (!t || /@|\d[\d\s-]{6,}\d/.test(t)) return;
+      if (!t || privateQ(t)) return;
       let u = a.getAttribute("href") || "";
       try { const l = new URL(a.href); if (l.origin === location.origin) u = l.pathname + l.hash; } catch (x) { /* 그대로 */ }
       clearTimeout(gaT); gaSearch(t, res.querySelectorAll("a").length);  // 1.5초 전에 눌러도 search가 먼저 남게(같은 말은 한 번)
@@ -2358,12 +2375,16 @@
     a.after(b);
     const say = k => { b.textContent = uiText(k, k); b.classList.add("cpd"); window.ndwFade(b); setTimeout(() => { b.textContent = uiText("copy", "복사"); b.classList.remove("cpd"); window.ndwFade(b); }, 1200); };
     const old = () => {  // 클립보드 API가 없거나 막힌 곳(오래된 브라우저 · http) — 잠깐 고른 글을 복사
+      const was = document.activeElement;  // 12/29 전체 점검 — 임시 글 칸을 지운 뒤 누르던 곳으로 초점을 돌림(초점 테두리는 누르기 전 그대로)
+      let ring;
+      try { ring = was.matches(":focus-visible"); } catch (x) { /* 모르는 브라우저 */ }
       const ta = Object.assign(document.createElement("textarea"), { value: m });
       ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0";
       document.body.append(ta); ta.select();
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (x) { /* 못 함 */ }
       ta.remove();
+      was?.focus?.({ preventScroll: true, focusVisible: ring });
       say(ok ? "copied" : "copy_fail");
     };
     b.addEventListener("click", () => {
@@ -2391,13 +2412,15 @@
         tm = setTimeout(() => { if (dead) return; li.classList.remove("said", "fail"); hint.textContent = was; said.textContent = ""; window.ndwFade(hint); }, ok ? 1600 : 4000);
       };
       const old = () => {
-        let ok = false, ta;
+        let ok = false, ta, ring;
+        const was = document.activeElement;  // 12/29 전체 점검 — 임시 글 칸을 지운 뒤 누르던 곳으로 초점을 돌림
+        try { ring = was.matches(":focus-visible"); } catch (x) { /* 모르는 브라우저 */ }
         try {
           ta = Object.assign(document.createElement("textarea"), { value: m });
           ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
           document.body.append(ta); ta.select(); ok = document.execCommand("copy");
         } catch (x) { ok = false; }
-        finally { ta?.remove(); }
+        finally { ta?.remove(); was?.focus?.({ preventScroll: true, focusVisible: ring }); }
         say(ok);
       };
       li.querySelectorAll(".ct-copy").forEach(b => b.addEventListener("click", () => {
@@ -2898,6 +2921,15 @@
         fold.addEventListener("click", () => { hov = false; clearTimeout(tm); });
       }
       docOn("keydown", ev => { if (ev.key === "Escape" && st.getAttribute("aria-expanded") === "true" && ffc.contains(document.activeElement)) { setSt(false); st.focus(); } });
+      // 12/29 전체 점검 — 펼친 칸은 문서 차례로 '설정'보다 앞이라 Tab이 그냥 지나쳤음 → 열려 있는 동안 Tab 차례만 '설정' 바로 다음으로(앞뒤 모두 · 마우스 모습은 그대로)
+      ffc.addEventListener("keydown", ev => {
+        if (ev.key !== "Tab" || ev.altKey || ev.ctrlKey || ev.metaKey || st.getAttribute("aria-expanded") !== "true") return;
+        const all = [...ffc.querySelectorAll("a[href], button:not([disabled]), input, summary")].filter(el => el.tabIndex >= 0 && el.getClientRects().length && (el.tagName === "SUMMARY" || !el.closest("details:not([open])")));
+        const order = all.filter(el => !fold.contains(el));
+        order.splice(order.indexOf(st) + 1, 0, ...all.filter(el => fold.contains(el)));
+        const i = order.indexOf(ev.target), to = i < 0 ? null : order[i + (ev.shiftKey ? -1 : 1)];
+        if (to) { ev.preventDefault(); to.focus(); }
+      });
     }
     if (nm) nm.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calmF() ? "auto" : "smooth" }); });
     // 화면 가장자리 흰 안개(.fog)는 먹 푸터 위에선 걷음 — 위 안개는 푸터가 화면 위까지 오면 · 아래 안개는 푸터가 보이면
@@ -4099,7 +4131,7 @@
       if (!dlg || !dlg.open || (anim && anim.back)) return;
       dlg.classList.remove("on");
       const to = base + 360 * Math.round((ry - base) / 360);
-      fly(0, to, true, () => { dlg.close(); finish(); }, Math.abs(to - ry) > 30 ? 800 : 0);  // 누른 면 쪽으로 가깝게 돌며 제자리로 — 돌 것이 있으면 천천히
+      fly(0, to, true, () => { finish(); dlg.close(); }, Math.abs(to - ry) > 30 ? 800 : 0);  // 누른 면 쪽으로 가깝게 돌며 제자리로 — 돌 것이 있으면 천천히 · 12/29 전체 점검: 책을 먼저 다시 보이게 하고 닫음(숨은 단추로는 초점이 못 돌아감)
     };
     const build = () => {
       dlg = document.createElement("dialog");

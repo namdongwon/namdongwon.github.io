@@ -57,6 +57,30 @@ test("방명록 확인 대기 중 동의를 취소하면 글을 유지하고 요
   assert.equal(checkbox["aria-invalid"], undefined);
 });
 
+// 12/29 전체 점검 — 목록을 못 읽은 상태에서 글을 남겨도 내 글만 펼치지 않고 실패 표시 · 다시 시도가 남는다
+test("방명록 목록을 못 불러온 동안에는 내 글이 있어도 다시 시도를 남긴다", async () => {
+  const shown = [];
+  const node = (tag, className, text) => ({ tag, text, kids: [], append(...k) { this.kids.push(...k); } });
+  const context = {
+    sheets: { replaceChildren: (...kids) => shown.push(kids), setAttribute() {} },
+    nav: {}, create: node, button: text => node("button", "", text),
+    strings: { loading: "읽는 중", loadFailed: "못 읽음", retry: "다시 시도" },
+    signal: { aborted: false }, anchor: () => null,
+    request: async () => { throw new Error("mock"); },
+  };
+  const api = runInNewContext([
+    'let reading = false, readState = "loading", cursor = null;',
+    'const posts = [{ id: "mine", text: "내 글" }], added = new Map(), removed = new Set();',
+    section(book, "function render() {", "function settle("),
+    section(book, "async function load(", "function navigate("),
+    "({ render, load })",
+  ].join("\n"), context);
+  await api.load();
+  const [pane] = shown.at(-1);
+  assert.deepEqual(pane.kids.map(k => k.text), ["못 읽음", "다시 시도"]);
+  assert.equal(context.nav.hidden, true);
+});
+
 test("한도에서 가운데 입력을 잘라낸 뒤 초안이 화면의 글과 같다", () => {
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
   const storage = new Map(), ta = new EventTarget(), form = new EventTarget();

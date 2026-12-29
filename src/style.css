@@ -1240,6 +1240,11 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
   .top,.skip,.srch,.mini,.sheet,.pv,.js .hint,#home .tip,#home .buyrow,.pva,.gbf,.ask,.colo .thm,.js .dot-n,.rec canvas.grid{display:none!important}
   .js .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
   .js .label::after{transform:none!important}
+  /* 12/29 전체 점검 — .rv 말고도 내려 보기 · 올리기 전에는 투명한 칸: 연표 제목 · 줄 · 끝 그림 · 시집 사기 칸(책 · 소개 · 판 정보 · 단추) · 바닥글 이름 · 연락 값 · 영상 · 로코코 · 스크롤에 물러난 시집 첫 화면 */
+  .js .hub.mo .yt-h,.js .hub.mo .yt-r,.js .hub.mo .endp figure,.js .bx-buy .rv2,.js .bx-buy .plab>div,.js .bx-buy .obj .bk,.js .bx-buy .obj .sp,.js .colo.ff .ff-nm,.js .ct .ct-v,.bx-hi,.js .vx .r,.js .vx .fade,.js .vx .mask>span,.js .vx-hero .ph img,.js .rca .hero-phone,.js .rca-feat,.js .rca-tags li,.rca-copy{opacity:1!important;transform:none!important;translate:none!important;clip-path:none!important;animation:none!important;transition:none!important}
+  .js .rca .hero-phone,.js .rca-feat{filter:none!important}
+  .js img.fi{opacity:1!important;transition:none!important}
+  #home.bx-hero.bx-gone{visibility:visible!important}
   .rec .rl .n{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important}
   #home{min-height:0!important}
 
