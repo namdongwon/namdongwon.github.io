@@ -1607,8 +1607,6 @@
     };
     if (/^#p\d+$/.test(location.hash)) goTo(location.hash);  // 다른 쪽 찾기 결과로 사진 쪽에 온 사람(10/31 쪽 나누기 — photo/#p3) — 그 장으로 넘김
     sq.addEventListener("click", () => open(sq));
-    const msq = document.querySelector(".mnu .msq");  // 휴대폰 메뉴 안의 '검색'(12/28) — 메뉴를 닫고 엶 · 닫으면 '메뉴' 단추로
-    if (msq) msq.addEventListener("click", () => open(closeMobileMenuForSearch() || sq));
     srch.querySelector(".x").addEventListener("click", () => shut(true));
     if (clr) clr.addEventListener("click", () => { inp.value = ""; run(); inp.focus(); });
     // 빈 곳을 누르면 닫힘(11/4 동원 '검색에서 빈화면 클릭하면 나가지는 거로') — 누른 곳 · 뗀 곳이 모두 빈 곳일 때만(입력 칸에서 끌어 고르다 밖에서 떼면 그대로)
@@ -3614,6 +3612,9 @@
       const marks = [], probe = document.createElement("i");
       probe.className = "snapp"; probe.setAttribute("aria-hidden", "true");  // 100svh — 사파리 막대가 오르내려도 안 바뀌는 화면 높이
       document.body.append(probe);
+      const probeBig = probe.cloneNode();  // 12/29 '한 화면' 칸의 실제 높이(--full — 아래 막대 뒤까지). svh로만 재면 늘린 칸이 두 걸음으로 쪼개짐
+      probeBig.classList.add("big");
+      document.body.append(probeBig);
       const lay = () => {
         if (dead) return;
         const act = phone.matches && !still();
@@ -3626,10 +3627,12 @@
         const long = !!colo && colo.offsetHeight > parseFloat(getComputedStyle(colo).minHeight) + 48;  // 바닥글이 한 화면보다 김 → 머리 · 끝 두 자리(안 그러면 윗부분을 못 읽음) · 48px까지는 이름 위 빈 여백뿐이라 끝 한 자리
         const base = stops(1).filter(v => v < ft - 100);
         base.push(ft);
-        base.forEach(v => {
+        const big = probeBig.offsetHeight || vh;
+        base.forEach((v, k) => {
           const a = out[out.length - 1], gap = v - a;
           if (gap < 100) return;  // 너무 가까운 자리는 하나로
-          const n = gap > vh + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫 · 칸이 넓을수록 손가락이 긴 밀기에도 두 칸을 안 넘음
+          // 바닥글 앞 마지막 걸음은 끝(end)이 svh로 잰 값이라 (--full − svh)만큼 더 길게 나옴 → 그만큼은 나누지 않음
+          const n = gap > (k === base.length - 1 ? 2 * big - vh : big) + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫 · 칸이 넓을수록 손가락이 긴 밀기에도 두 칸을 안 넘음
           for (let i = 1; i <= n; i++) out.push(Math.round(a + gap * i / n));
         });
         if (end - out[out.length - 1] > 0) { if (long || out.length < 2) out.push(end); else out[out.length - 1] = end; }
@@ -3651,7 +3654,7 @@
       if (document.fonts) document.fonts.ready.then(later);
       if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.body);
       new MutationObserver(later).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
-      OFF.push(() => { clearTimeout(wait); marks.splice(0).forEach(m => m.remove()); probe.remove(); H.classList.remove("ndw-snap", "snap-off"); });
+      OFF.push(() => { clearTimeout(wait); marks.splice(0).forEach(m => m.remove()); probe.remove(); probeBig.remove(); H.classList.remove("ndw-snap", "snap-off"); });
       lay();
     })();
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
