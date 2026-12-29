@@ -2855,7 +2855,7 @@ def render(site, poem, videos, photos, lang="ko"):
             pre = ab.get("status") == "preparing" or ab.get("date", "") > day.isoformat()  # 발매 전(발매일이 빌드한 날보다 뒤 · status preparing) — 표지에 '준비 중'(유튜브 첫 편 썸네일과 같은 배지 · 11/17 동원 "준비중 띄워야지")
             vst = f' style="background-image:url({c0})"' if c0 else ""
             vy = f'<div class="ma-vy" aria-hidden="true"><i><b{vst}></b></i></div>'  # 11/23 표지 뒤 레코드판(Erased Tapes 꼴) — 재생하면 오른쪽으로 나와 33회전(1.8초에 한 바퀴) · main.js
-            blocks.append(f'''    <div class="ma"><div class="ma-l"><div class="ma-st">{vy}<div class="ma-cv{" soon" if pre else ""}">{f'<img src="{c0}" alt="{e(loc(ab["cover_alt"]) if isinstance(ab.get("cover_alt"), dict) else ab.get("cover_alt") or "")}" loading="lazy" decoding="async"{focus_style(ab.get("cover_focus"))}>' if c0 else ""}{SOON if pre else ""}</div></div></div>
+            blocks.append(f'''    <div class="ma"><div class="ma-l"><div class="ma-st">{vy}<div class="ma-cv{" soon" if pre else ""}">{f'<img src="{c0}" alt="{loc(ab.get("cover_alt"))}" loading="lazy" decoding="async"{focus_style(ab.get("cover_focus"))}>' if c0 else ""}{SOON if pre else ""}</div></div></div>
       <div class="ma-r"><p class="mu-k">{kind}</p><h2 class="mu-t"{hid}>{loc(ab["title"])}</h2><p class="mu-one">{e(S["name"])}</p>
       <ol class="ma-ol" aria-label="{t("mu_list")}">{"".join(rows)}</ol><p class="ma-meta">{meta}</p>{"".join(lys)}</div></div>''')
         if not blocks:

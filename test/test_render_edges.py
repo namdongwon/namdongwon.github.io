@@ -1,5 +1,6 @@
 """실제 원고·글꼴 없이 임시 폴더에서 공개 페이지 생성 함수를 시험한다."""
 import ast
+import html
 import json
 import re
 import sys
@@ -264,3 +265,19 @@ class RenderTest(unittest.TestCase):
                 self.assertEqual(re.search(r'id="mp-name"[^>]*>([^<]*)', page)[1], expected)
                 self.assertEqual(re.search(r'data-mp-name="([^"]*)"', page)[1], expected)
                 self.assertNotIn(" data-scene-alt=", page)
+
+    def test_album_cover_description_is_escaped_once_in_each_language(self):
+        (self.content / "poem_en.txt").touch()
+        (self.content / "music").mkdir()
+        (self.content / "music" / "dummy").touch()
+        (self.content / "music.json").touch()
+        album = dict(id="ab", title="title", cover="sample.jpg")
+        self.data["music.json"] = {"items": [dict(id="one", file="dummy", title="track", dur=42, album="ab")],
+                                   "albums": [album]}
+        name = 'A & B "art" <example>'
+        for lang, desc in [("ko", name), ("ko", {"ko": name}), ("en", {"en": name}), ("fr", {"en": name})]:
+            with self.subTest(lang=lang, desc=desc):
+                album["cover_alt"] = desc
+                page = self.render(lang)["music"]
+                alt = re.search(r'<img src="[^"]*/music/sample\.jpg" alt="([^"]*)"', page)[1]
+                self.assertEqual(html.unescape(alt), name)
