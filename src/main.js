@@ -1932,6 +1932,7 @@
     const DK = "gb-draft", WEEK = 7 * 864e5;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
     let restoreGuestbookDraft = () => {};
+    let saveDraft;
     if (gbTa) {
       let snap = "";
       try {
@@ -1957,7 +1958,7 @@
       if (snap && !gbTa.value) say("back");
       const size = s => s.normalize("NFD").length;
       let prev = gbTa.value, cut = false;  // cut — 지우는 중(snap = 지우기 직전 글)
-      gbTa.addEventListener("input", () => {
+      saveDraft = () => {
         const v = gbTa.value, d = size(v) - size(prev);
         if (d < 0 && !cut) { cut = true; snap = prev; }
         else if (d > 0) cut = false;
@@ -1965,7 +1966,7 @@
         if (cut && snap && v !== snap) say("undo"); else back.hidden = true;
         if (!cut) snap = v || snap;
         dSet(v.trim() ? v : snap);  // 다시 열었을 때: 남겨 둔 글, 다 지웠으면 지우기 직전 글
-      });
+      };
       const restore = () => {
         cut = false;
         gbTa.value = snap;
@@ -2025,6 +2026,7 @@
       count();
       gbCnt.hidden = false;
     }
+    if (saveDraft) gbTa.addEventListener("input", saveDraft);  // 조합 중 넘친 글자를 count에서 자른 뒤의 값만 저장
     // 키보드가 '남기기'를 가리지 않게(11/14 — 402 실측: 글 칸을 누르면 남기기가 키보드 밑 130~150px): 키보드가 올라와 보이는 칸(visualViewport)이 줄면
     // 남기기 아래끝이 키보드 위 12px에 오도록 쪽을 내림 — 글 칸 위끝이 보이는 칸 위 16px 아래에 남는 만큼만(그래서 커서는 늘 보임) · 쓰는 동안 칸이 길어져도 같은 셈 · 위로는 올리지 않음
     let waitingToOpenComposer = false, fitGuestbookInput = () => {};

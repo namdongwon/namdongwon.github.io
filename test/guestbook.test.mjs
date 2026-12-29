@@ -56,3 +56,32 @@ test("방명록 확인 대기 중 동의를 취소하면 글을 유지하고 요
   assert.equal(calls[0][2].consent, true);
   assert.equal(checkbox["aria-invalid"], undefined);
 });
+
+test("한도에서 가운데 입력을 잘라낸 뒤 초안이 화면의 글과 같다", () => {
+  const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+  const storage = new Map(), ta = new EventTarget(), form = new EventTarget();
+  const count = {};
+  const el = () => Object.assign(new EventTarget(), { before() {}, appendChild() {}, lastChild: {} });
+  Object.assign(ta, {
+    value: "", getAttribute: () => "150", focus() {}, blur() {},
+    setSelectionRange(start) { this.selectionStart = start; },
+  });
+  runInNewContext(section(main, 'const DK = "gb-draft"', "let waitingToOpenComposer"), {
+    gbTa: ta, gbf: form, gbCnt: { ...el(), querySelector: () => count },
+    gbMsg: { classList: { contains: () => false } }, gxPill: null, gbWorker: false,
+    document: { activeElement: ta, createElement: el }, H: { lang: "ko" }, setTimeout: fn => fn(),
+    localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+  });
+  const full = "가".repeat(149) + "끝";
+  ta.value = full;
+  ta.dispatchEvent(new Event("input"));
+  ta.value = full.slice(0, 4) + "ㄴ" + full.slice(4);
+  ta.selectionStart = 5;
+  ta.dispatchEvent(new Event("input"));
+  assert.equal(ta.value, full);
+  assert.equal(count.textContent, "150");
+  assert.equal(JSON.parse(storage.get("gb-draft")).t, ta.value);
+  ta.value = "";
+  form.dispatchEvent(new Event("reset"));
+  assert.equal(storage.has("gb-draft"), false);
+});
