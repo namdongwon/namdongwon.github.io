@@ -251,3 +251,16 @@ class RenderTest(unittest.TestCase):
                 with Image.open(self.code["ASSETS"] / "img/end-1536.webp") as im:
                     self.assertIn(f'width="{im.width}" height="{im.height}"', tag)
                 self.assertIn('loading="lazy"', tag)
+
+    def test_blank_photo_description_uses_the_next_available_name(self):
+        for art, where, expected in [({}, "  ", "photo 1"), ({"title": "piece"}, "place", "〈piece〉"),
+                                     ({"title": "  ", "year": "  ", "artist": "artist"}, "place", "artist")]:
+            with self.subTest(art=art):
+                self.set_photo(alt=" \t ", art=art, where=where, when="", credit="")
+                pages = self.render()
+                self.assertEqual(re.search(r'<meta property="og:title" content="([^"]*)"', pages[""])[1],
+                                 "sample — short")
+                page = pages["photo"]
+                self.assertEqual(re.search(r'id="mp-name"[^>]*>([^<]*)', page)[1], expected)
+                self.assertEqual(re.search(r'data-mp-name="([^"]*)"', page)[1], expected)
+                self.assertNotIn(" data-scene-alt=", page)

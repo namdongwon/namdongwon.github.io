@@ -1750,10 +1750,16 @@ def render(site, poem, videos, photos, lang="ko"):
         # 전시 작품 사진("art")은 자르지 않음(10/24 ⑫ A 흰 벽 — style.css의 .art) · 캡션은 작품 틀
         # 대체 글은 사진 설명(photos.json의 alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
         a = p["art"] if is_art(p) else None
-        alt = p.get("alt") or (", ".join(x for x in (a.get("artist"), (a["title"] if lat else f'«{a["title"]}»' if ru else f'「{a["title"]}」' if tr_ else f'〈{a["title"]}〉') if a.get("title") else "", a.get("year")) if x)
-                               if a else "")
+        alt = p.get("alt") or ""
+        if not alt.strip() and a:
+            art_title = a.get("title") or ""
+            if art_title.strip():
+                art_title = art_title if lat else f'«{art_title}»' if ru else f'「{art_title}」' if tr_ else f'〈{art_title}〉'
+            alt = ", ".join(x for x in (a.get("artist"), art_title, a.get("year")) if x and x.strip())
         if not alt.strip():
-            alt = p.get("where") or L["photo_alt"].format(n=i + 1)
+            alt = p.get("where") or ""
+        if not alt.strip():
+            alt = L["photo_alt"].format(n=i + 1)
         art = ' class="art"' if a else ""
         w, h = out_size(psrc(p), 1080)
         # 띠의 둘째 장부터는 data-src — main.js가 보는 장 + 다음 한 장만 받음(10/27 점검: 가까이 오면 큰 사진 3–5장을 한꺼번에 받아 첫 장이 늦었음)
@@ -1821,7 +1827,7 @@ def render(site, poem, videos, photos, lang="ko"):
             c = item_color(p, k, f)
             name = alts[i] if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
             lab = f'{name} — {k + 1} / {len(files)}' if k == 0 else name
-            scene = k == 0 and p.get("alt") and not (tr_ and HANGUL.search(name))
+            scene = k == 0 and (p.get("alt") or "").strip() and not (tr_ and HANGUL.search(name))
             scene_attr = f' data-scene-alt="{e(name)}"' if scene else ""
             if scene:
                 lab = L["photo_scene_view"].format(n="{photo-order}", scene=name)
