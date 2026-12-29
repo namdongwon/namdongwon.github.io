@@ -9,6 +9,8 @@
   // 다른 판으로 가거나(언어 바꾸기) 창이 없던 페이지(404)에서 오면 새 창이 들어오므로 그때 그 창에 다시 붙임(setup) — GA4를 받았는지(st)는 한 번만 셈
   const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, loadedF: false, analyticsGranted: false, first: location.href });
   const KEY = "consent-ga";
+  let unsaved = null;  // 저장 실패 당시의 값이 그대로인 동안만 이번 문서의 선택을 유지
+  const stored = () => { try { return localStorage.getItem(KEY); } catch { return undefined; } };
   const canSendAnalytics = () => st.analyticsGranted && st.loaded && typeof window.gtag === "function";
   let api = null;
   const setup = w => {
@@ -18,10 +20,18 @@
   const box = [w.querySelector(".cz-1"), w.querySelector(".cz-2"), w.querySelector(".cz-3")];
   const live = /^(www\.)?namdongwon\.com$/.test(location.hostname) && !navigator.webdriver;
   H.classList.add("cz-js");  // 바닥글 · 처리방침의 '쿠키 설정'은 이 파일이 돌 때만 보임
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : null; } catch (x) { return null; } };
-  const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (x) { /* 저장소를 막은 브라우저 — 이번 방문에만 */ } };
+  const read = () => {
+    const raw = stored();
+    if (unsaved && (raw === undefined || raw === unsaved.previous)) return unsaved.choice;
+    unsaved = null;  // 복원 전에 다른 탭이 바꾼 값은 storage 이벤트를 놓쳐도 다시 읽는다.
+    try { const v = JSON.parse(raw); return v && typeof v === "object" ? v : null; } catch (x) { return null; }
+  };
+  const write = v => {
+    try { localStorage.setItem(KEY, JSON.stringify(v)); unsaved = null; }
+    catch (x) { unsaved = { choice: v, previous: stored() }; }
+  };
   const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
-  const okC = v => !!(cid && v && v.p1 && v.p2 && v.c);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
+  const okC = v => !!(cid && v && v.p1 === true && v.p2 === true && v.c === true);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
   const okF = v => !!(fid && v && v.p1 === true && v.p2 === true && v.f === true);  // Cloudflare도 같음 — 옛 저장 값(f 없음)은 동의로 치지 않음
   let saved = read(), draft = {}, back = null;
   // 꼬리표 지우기(11/1 관리 화면 세션이 찾음 — GA4로 바뀌며 main.js의 GoatCounter 조건에 묶여 꺼져 있었음): 꼬리표 링크(utm_source · utm_medium · utm_campaign)를 받은 사람이
@@ -78,17 +88,23 @@
   const wipeF = () => {  // 동의를 거두면 새로 받지 않음 — 이미 받은 비콘은 쪽을 다시 열 때(문서 새로 읽기)부터 끊김(Cloudflare가 거두기 신호를 주지 않음)
     delete w.dataset.cfBeacon;
   };
+  const expireCookies = pattern => {
+    const host = location.hostname.replace(/^www\./, "");
+    let cookies;
+    try { cookies = document.cookie; } catch { return; }  // 접근이 막혀도 거절과 창 닫기는 계속한다.
+    for (const cookie of cookies.split(";")) {
+      const name = cookie.split("=")[0].trim();
+      if (!pattern.test(name)) continue;
+      for (const domain of ["", ";domain=" + host, ";domain=." + host]) {
+        try { document.cookie = name + "=;max-age=0;path=/" + domain; } catch { /* 다음 범위도 시도 */ }
+      }
+    }
+  };
   const wipeC = () => {  // 동의를 거두면 Clarity 쿠키(_clck · _clsk)를 지우고 이번 쪽의 Clarity도 거절로[출처 learn.microsoft.com/clarity/setup-and-installation/consent-mode — clarity('consent', false)]
     if (st.loadedC && window.clarity) window.clarity("consent", false);
-    const host = location.hostname.replace(/^www\./, "");
-    document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_cl(ck|sk)$/.test(n)).forEach(n =>
-      ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
+    expireCookies(/^_cl(ck|sk)$/);
   };
-  const wipe = () => {  // 동의를 거두면 GA 쿠키(_ga · _ga_…)를 지움
-    const host = location.hostname.replace(/^www\./, "");
-    document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_ga/.test(n)).forEach(n =>
-      ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
-  };
+  const wipe = () => expireCookies(/^_ga/);
   const applyAnalytics = v => {
     if (!id) return;
     const granted = ok(v);
@@ -223,7 +239,10 @@
   init();
   document.addEventListener("turbo:render", init);
   window.addEventListener("storage", ev => {
-    if (ev.storageArea === localStorage && (ev.key === KEY || ev.key === null)) api?.refreshAnalytics();
+    if (ev.storageArea === localStorage && (ev.key === KEY || ev.key === null)) {
+      unsaved = null;
+      api?.refreshAnalytics();
+    }
   });
   window.addEventListener("pageshow", ev => { if (ev.persisted) api?.refreshAnalytics(); });
   // 창을 연 채 페이지가 바뀌면(뒤로 가기 등) 먼저 닫음 — 열림 표시(html.cz-on)와 바깥 inert가 새 페이지에 남지 않게

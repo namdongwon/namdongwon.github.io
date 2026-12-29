@@ -172,6 +172,7 @@
     on(originalForm, "input", () => {
       originalMsg.textContent = "";
       originalInput.removeAttribute("aria-invalid");
+      if (originalConsent.checked) originalConsent.removeAttribute("aria-invalid");
     });
     on(originalForm, "submit", event => {
       event.preventDefault();
@@ -535,14 +536,19 @@
       const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
       const text = input.value.trim();
       delete form.dataset.gb3Toasted;  // 다음 안내(동의 · 빈 글)는 칸 곁에 보이게
-      const failure = validate(text, checkbox);
-      if (failure) {
+      const ready = () => {
+        const failure = validate(text, checkbox);
+        if (!failure) {
+          checkbox.removeAttribute("aria-invalid");
+          return true;
+        }
         message.textContent = strings[failure];
         const control = failure === "needConsent" ? checkbox : input;
         control.setAttribute("aria-invalid", "true");
         control.focus({ preventScroll: true });
-        return;
-      }
+        return false;
+      };
+      if (!ready()) return;
       settle();
       submitting = true;
       send.disabled = true;
@@ -551,6 +557,8 @@
       showProgress("checking");
       try {
         const token = await challenge(form.querySelector(".gb3-challenge"), zone.dataset.sitekey, signal);
+        // 확인을 기다리는 중에도 체크를 풀 수 있어 전송 직전에 다시 확인한다.
+        if (signal.aborted || !ready()) { hideToast(); return; }
         showProgress("publishing");
         const result = await request("/posts", "POST", {
           text, lang: document.documentElement.lang, consent: true, turnstile: token, hp: form.elements._gotcha?.value || "",
@@ -720,6 +728,10 @@
   const track = C => C && class extends C { constructor(...a) { super(...a); OB.push(this); } };
   const MutationObserver = track(window.MutationObserver), IntersectionObserver = track(window.IntersectionObserver), ResizeObserver = track(window.ResizeObserver);  // eslint-disable-line no-shadow
   const H = document.documentElement;
+  const hashId = id => {
+    try { return decodeURIComponent(id); }
+    catch { return id; }  // 주소가 % 중간에서 잘려도 나머지 초기화를 계속함
+  };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || H.getAttribute("data-motion") === "reduce";  // 판권면 '움직임 줄이기' 스위치(11/1 밤)도 같은 값
   const motion = !reduce && "IntersectionObserver" in window;
   const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 시집 페이지를 열어 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
@@ -1238,7 +1250,7 @@
     addEventListener("resize", close);
     // 키보드(11/15 동원 "① 메뉴 펼침 키보드" — 애플 실측 꼴): 메뉴 링크 다음 Tab이면 ⌄ 단추(초점일 때만 보임) → Enter · Space로 그 쪽 칸 열고 닫음 ·
     // 연 채 Tab이면 칸 안 첫 카드로 · 칸 마지막에서 Tab이면 닫고 다음 메뉴로 · 칸 첫머리에서 Shift+Tab이면 단추로 · Esc면 닫고 단추로 · 띠의 다른 곳에 초점이 가면 닫힘
-    const links = () => { const p = panes.find(x => !x.hidden); return p ? [...p.querySelectorAll("a")] : []; };
+    const links = () => { const p = panes.find(x => !x.hidden); return p ? [...p.querySelectorAll("a[href]")].filter(a => a.tabIndex >= 0) : []; };
     kBtn.forEach(b => {
       b.addEventListener("focus", () => { const a = navA.find(x => x.dataset.pg === b.dataset.mk); if (a) { b.style.left = a.offsetLeft + a.offsetWidth / 2 - 6 + "px"; b.style.top = a.offsetTop + a.offsetHeight + 2 + "px"; } });
       b.addEventListener("click", () => { if (cur === b.dataset.mk) { byKey = null; close(); return; } clearTimeout(tClose); byKey = b; open(b.dataset.mk); });
@@ -1251,6 +1263,7 @@
     mm.addEventListener("keydown", ev => {
       if (ev.key !== "Tab") return;
       const L = links(), i = L.indexOf(document.activeElement);
+      if (i < 0) return;
       if (ev.shiftKey && i === 0) { ev.preventDefault(); const b = kBtn.find(x => x.dataset.mk === cur); if (b) b.focus(); }
       else if (!ev.shiftKey && i === L.length - 1) {
         ev.preventDefault();
@@ -2008,7 +2021,17 @@
     const cho = s => [...s].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? K[Math.floor(k / 588)] : c; }).join("");
     const skip = /[\s·「」『』〈〉《》,.!?'"“”‘’\-—–()・、。（）：]/;  // 일본어판(11/1) 부호 ・、。（）： 도
     // 견줄 글(빈칸 · 부호를 뺀 소문자) + 원래 글의 자리 — 찾은 낱말을 원래 글에서 굵게 감쌀 때 씀
-    const norm = s => { const o = [], m = []; [...s.normalize("NFC")].forEach((c, i) => { if (!skip.test(c)) { o.push(c.toLowerCase()); m.push(i); } }); return [o.join(""), m]; };
+    const norm = s => {
+      const o = [], m = [];
+      [...s.normalize("NFC")].forEach((c, i) => {
+        if (skip.test(c)) return;
+        const lower = c.toLowerCase();
+        o.push(lower);
+        // indexOf는 UTF-16 단위로 찾으므로 한 글자가 여러 칸이면 모두 같은 원문 위치를 가리킨다.
+        for (let j = 0; j < lower.length; j++) m.push(i);
+      });
+      return [o.join(""), m];
+    };
     const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     // 영어판 · 일본어판 결과의 한국어(시 행 · 원제 '탁본')는 한국어로 읽히게 감쌈 — 태그 사이 글만(10/27 점검 a11y 9)
     const ko = s => H.lang !== "ko" ? s.replace(/[가-힣ㄱ-ㅎ](?:[가-힣ㄱ-ㅎ\s·「」『』〈〉《》,.!?“”‘’()—–-]*[가-힣ㄱ-ㅎ」』〉》])?/g, w => `<span lang="ko">${w}</span>`) : s;
@@ -2245,7 +2268,11 @@
       H.dataset.srBack = "1";  // 되돌리는 스크롤 한 번은 '아래로 내림'이 아님 — 맨 위 띠를 숨기지 않게(sc가 읽고 지움)
       scrollTo({ top: lockY, behavior: "instant" });
     };
-    addEventListener("pageshow", ev => { if (ev.persisted && bs.position === "fixed" && srch.hidden) unlock(); });
+    addEventListener("pageshow", ev => {
+      if (!ev.persisted) return;
+      leaving = false;
+      if (bs.position === "fixed" && srch.hidden) unlock();
+    });
     const open = (returnTo = document.activeElement) => {
       if (!srch.hidden) return;
       gaSent.clear();
@@ -2350,13 +2377,15 @@
     // ⌘K · Ctrl+K로 열기(10/27 동원 "A 조합 키" — 전엔 '/' 한 글자라 음성 입력 · 한 키 탐색에서 뜻하지 않게 열렸음, WCAG 2.1.4). 한글 자판이어도 K 자리(code)로
     docOn("keydown", ev => {
       if (ev.key === "Escape" && !srch.hidden) { shut(true); return; }  // Esc는 문서에서 — 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 닫힘(10/28 점검 3)
-      const other = [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && !d.hidden);  // 다른 창(게시물 · 「탁본」 한 장)이 열려 있으면 무시
+      // 네이티브 dialog는 닫아도 hidden이 바뀌지 않는다. 단축키 안내도 open으로 확인한다.
+      const other = document.querySelector("dialog[open]") ||
+        [...document.querySelectorAll('[aria-modal="true"]')].some(d => d !== srch && d.tagName !== "DIALOG" && !d.hidden);
       if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && (ev.code === "KeyK" || (ev.key || "").toLowerCase() === "k") && srch.hidden && !other) {
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
       }
       // 12/17 동원 '1·2 넣어' — '/' 키로도 검색(글 칸에 쓰는 중 · 다른 창이 열린 때는 그냥 '/')
-      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other && !document.querySelector("dialog[open]")
+      if (ev.key === "/" && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.isComposing && srch.hidden && !other
         && !(ev.target instanceof Element && (ev.target.isContentEditable || ev.target.closest("input, textarea, select")))) {
         ev.preventDefault();
         open(closeMobileMenuForSearch() || document.activeElement);
@@ -2514,7 +2543,7 @@
     // 다른 페이지에서 '…#칸' 주소로 온 때 — 브라우저가 멈춘 자리에서 띠가 숨었으면 칸 머리를 맞춤(뒤로 가기로 다른 자리에 돌아온 때는 그대로)
     const arrive = () => {
       if (dead || location.hash.length < 2) return;
-      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const el = document.getElementById(hashId(location.hash.slice(1)));
       if (!el || !el.matches(JUMP_SEC)) return;
       const r = el.getBoundingClientRect().top;
       if (r < 0 || r > top.offsetHeight + 90 || !(top.classList.contains("hide") || (homeStep() && r + scrollY > 120))) return;
@@ -2527,7 +2556,7 @@
       const a = ev.target.closest && ev.target.closest("a[href]");
       if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       const u = new URL(a.href, location.href);
-      if (u.origin === location.origin && u.pathname === location.pathname && u.hash.length > 1) aimSec(document.getElementById(decodeURIComponent(u.hash.slice(1))));
+      if (u.origin === location.origin && u.pathname === location.pathname && u.hash.length > 1) aimSec(document.getElementById(hashId(u.hash.slice(1))));
     });
     // 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — dmcg.co): 위 안개는 띠 바로 밑(띠가 숨으면 화면 맨 위) · 맨 위에선 없음 · 아래 안개는 맨 아래에 닿으면 없음
     const fogT = document.createElement("i"), fogB = document.createElement("i");
@@ -2623,6 +2652,7 @@
     const DK = "gb-draft", WEEK = 7 * 864e5;
     const dSet = v => { try { if (v) localStorage.setItem(DK, JSON.stringify({ t: v, at: Date.now() })); else localStorage.removeItem(DK); } catch {} };
     let restoreGuestbookDraft = () => {};
+    let saveDraft;
     if (gbTa) {
       let snap = "";
       try {
@@ -2648,7 +2678,7 @@
       if (snap && !gbTa.value) say("back");
       const size = s => s.normalize("NFD").length;
       let prev = gbTa.value, cut = false;  // cut — 지우는 중(snap = 지우기 직전 글)
-      gbTa.addEventListener("input", () => {
+      saveDraft = () => {
         const v = gbTa.value, d = size(v) - size(prev);
         if (d < 0 && !cut) { cut = true; snap = prev; }
         else if (d > 0) cut = false;
@@ -2656,7 +2686,7 @@
         if (cut && snap && v !== snap) say("undo"); else back.hidden = true;
         if (!cut) snap = v || snap;
         dSet(v.trim() ? v : snap);  // 다시 열었을 때: 남겨 둔 글, 다 지웠으면 지우기 직전 글
-      });
+      };
       const restore = () => {
         cut = false;
         gbTa.value = snap;
@@ -2716,6 +2746,7 @@
       count();
       gbCnt.hidden = false;
     }
+    if (saveDraft) gbTa.addEventListener("input", saveDraft);  // 조합 중 넘친 글자를 count에서 자른 뒤의 값만 저장
     // 키보드가 '남기기'를 가리지 않게(11/14 — 402 실측: 글 칸을 누르면 남기기가 키보드 밑 130~150px): 키보드가 올라와 보이는 칸(visualViewport)이 줄면
     // 남기기 아래끝이 키보드 위 12px에 오도록 쪽을 내림 — 글 칸 위끝이 보이는 칸 위 16px 아래에 남는 만큼만(그래서 커서는 늘 보임) · 쓰는 동안 칸이 길어져도 같은 셈 · 위로는 올리지 않음
     let waitingToOpenComposer = false, fitGuestbookInput = () => {};
@@ -3019,12 +3050,13 @@
         tm = setTimeout(() => { if (dead) return; li.classList.remove("said", "fail"); hint.textContent = was; said.textContent = ""; window.ndwFade(hint); }, ok ? 1600 : 4000);
       };
       const old = () => {
-        let ok = false;
+        let ok = false, ta;
         try {
-          const ta = Object.assign(document.createElement("textarea"), { value: m });
+          ta = Object.assign(document.createElement("textarea"), { value: m });
           ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
-          document.body.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+          document.body.append(ta); ta.select(); ok = document.execCommand("copy");
         } catch (x) { ok = false; }
+        finally { ta?.remove(); }
         say(ok);
       };
       li.querySelectorAll(".ct-copy").forEach(b => b.addEventListener("click", () => {
@@ -3083,7 +3115,7 @@
         return out;
       };
       frame();
-      const h0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const h0 = location.hash && document.getElementById(hashId(location.hash.slice(1)));
       if (h0 && h0.closest(".bx-part")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더
         setTimeout(() => { if (!dead) goRow(h0, true); }, 0);
         const again = () => setTimeout(() => { if (!dead) goRow(h0, true); }, 120);
@@ -3377,7 +3409,8 @@
       strip.addEventListener("wheel", ev => { if (mobileReel.matches || calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
       docOn("keydown", ev => {  // ← → 는 띠가 화면에 붙어 있을 때만 · 입력 칸 · 패널 · 다른 창이면 그쪽 몫
         if (mobileReel.matches || (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
-        if ((pnl && pnl.classList.contains("open")) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv)-on( |$)/.test(H.className)) return;
+        if ((pnl && pnl.classList.contains("open")) || document.querySelector("dialog[open]") ||
+            /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className)) return;
         const r = reel.getBoundingClientRect();
         if (r.top > ptOf() + 2 || r.bottom < innerHeight * .5) return;
         ev.preventDefault();
@@ -3864,12 +3897,12 @@
   // 접힌 묶음(영어판 차례의 부 · 지난 소식) 안의 줄로 가는 쪽 안 링크는 먼저 펼침 — 첫 화면 '이달의 한 줄'(#tN) 등(10/29 영어판 차례 접기)
   docOn("click", ev => {
     const a = ev.target.closest && ev.target.closest('a[href^="#"]'), id = a && a.getAttribute("href").slice(1);
-    const el = id && document.getElementById(decodeURIComponent(id)), fold = el && el.closest("details");
+    const el = id && document.getElementById(hashId(id)), fold = el && el.closest("details");
     if (fold && !fold.open) fold.open = true;
   });
   // 깊은 링크(#t23 · #l9 · #n1 …)로 열면 그 줄에 찾기와 같은 옅은 바탕 1.6초(10/28 사용 편의 점검 ⑤ — 어느 줄로 왔는지 표시가 없었음)
   if (location.hash) {
-    const hit = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const hit = document.getElementById(hashId(location.hash.slice(1)));
     const fold = hit && hit.closest("details");
     if (fold && !fold.open) { fold.open = true; hit.scrollIntoView({ block: "center" }); }  // 접힌 부 안의 줄이면 펼친 뒤 그 줄로
     if (hit && !hit.matches("section, article")) flashHit(hit);
@@ -3888,6 +3921,14 @@
     const LK = "ndw-layer", ls = { get: () => { try { return sessionStorage.getItem(LK); } catch (e) { return null; } }, set: v => { try { v ? sessionStorage.setItem(LK, v) : sessionStorage.removeItem(LK); } catch (e) { /* 저장소 막힘 */ } } };
     const nav0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
     if (ls.get() === w && !isOpen()) { ls.set(null); if (nav0 && nav0.type === "reload") history.back(); }
+    // 공유 주소(#v-…)와 검색 주소(#p…)는 관찰을 붙이기 전에 이미 사진을 열 수 있음.
+    if (w === ".pv" && isOpen()) {
+      mine = true;
+      history.scrollRestoration = "manual";
+      if (ls.get() === w && nav0 && nav0.type === "reload") history.replaceState({ layer: w }, "");
+      else history.pushState({ layer: w }, "");
+      ls.set(w);
+    }
     new MutationObserver(() => {
       if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); ls.set(w); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
       else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
@@ -4379,10 +4420,11 @@
     };
     // 열린 창은 화면에 실제로 그려지는지로 봄 — 고정(fixed) 창은 offsetParent가 늘 null이라 뒤 페이지가 넘어갔음(12/14)
     const shown = d => !d.hidden && d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden";
+    const covered = () => H.classList.contains("mnu-on") || document.querySelector("dialog[open]");
     const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(shown)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || covered()) return;
       if (guestbookMoving) {
         e.preventDefault();
         lastWheel = movedAt = performance.now();
@@ -4408,7 +4450,7 @@
       movedAt = now; move(e.deltaY);  // 넘기는 중이면 move가 지금 자리에서 새 목표로 이어 감
     }, { passive: false });
     addEventListener("keydown", e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || covered() || blocked(e.target)) return;
       const dir = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) ? -1 : 0;
       if (!dir || (e.target instanceof Element && e.target.closest("button, a, summary") && e.key === " ")) return;
       e.preventDefault();
@@ -4458,7 +4500,7 @@
       if (ev.key !== "?" || ev.metaKey || ev.ctrlKey || ev.altKey || ev.isComposing) return;
       const el = document.activeElement;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
-      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || (dlg && dlg.open)) return;
+      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || H.classList.contains("vx-lock") || document.querySelector("dialog[open]")) return;
       ev.preventDefault(); open();
     });
   })();

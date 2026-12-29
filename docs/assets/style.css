@@ -1749,6 +1749,7 @@ html:lang(ja) .mail>span,html:lang(ja) .mail .cp{white-space:nowrap}html:lang(ja
 @keyframes rip{to{transform:translate(-50%,-50%) scale(5.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cur,.rip{display:none}}:where(:root[data-motion="reduce"]) .cur,:where(:root[data-motion="reduce"]).cur,:where(:root[data-motion="reduce"]) .rip,:where(:root[data-motion="reduce"]).rip{display:none}:root[data-motion="reduce"] :is(.cur,.rip){display:none}
 
+html:has(:is(.ksh,.gb3-dialog)[open]){overflow:hidden}  
 .ksh{width:min(420px,calc(100vw - 32px));margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .ksh::backdrop{background:rgba(0,0,0,.28)}
 .ksh:focus,.ksh:focus-visible{outline:0}  
