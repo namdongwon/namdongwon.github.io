@@ -44,3 +44,38 @@ test("사진을 넘기던 중 닫으면 예약한 이동이나 닫는 동안의 
     assert.deepEqual(run(["Escape", "ArrowRight"], reduce), [0, 1, true, false]);
   }
 });
+
+test("중간 사진을 바로 열 때 현재와 양옆만 요청하고 역방향 이동도 한 장 앞서 준비한다", () => {
+  const script = part("list.forEach((src, k) =>", "foot.innerHTML =", "let hopT =")
+    + part('view.addEventListener("scroll", () =>', "let shutT =", "let hopT =");
+  for (const start of [0, 4, 7]) {
+    const list = Array.from({ length: 8 }, (_, i) => "pic-" + i);
+    const requests = [];
+    const view = {
+      children: [], clientWidth: 100, scrollLeft: start * 100,
+      append(f) { this.children.push(f); },
+      addEventListener(type, fn) { this[type] = fn; },
+    };
+    const document = {
+      createElement: () => ({
+        dataset: {}, setAttribute() {}, addEventListener() {},
+        append(ph, im) { this.querySelector = () => im; },
+        set src(url) { requests.push(url); },
+        removeAttribute() { delete this.dataset.src; },
+      }),
+    };
+    runInNewContext(script, {
+      document, view, list, start, sim: {}, alt: "photo", sceneAlt: "", uiText: () => "sample",
+      i: 0, n: list.length, info: [],
+    });
+    assert.deepEqual(requests, list.filter((_, k) => Math.abs(k - start) <= 1));
+    for (const k of [start, start - 1, start - 2, start + 1].filter(k => k >= 0 && k < list.length)) {
+      view.scrollLeft = k * view.clientWidth;
+      view.scroll();
+      for (const j of [k - 1, k, k + 1]) {
+        if (list[j]) assert.ok(requests.includes(list[j]), "인접 사진 누락 " + j);
+      }
+    }
+    assert.equal(new Set(requests).size, requests.length);
+  }
+});
