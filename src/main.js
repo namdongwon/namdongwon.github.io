@@ -3898,17 +3898,19 @@
         dlg = document.createElement("dialog");
         dlg.className = "ksh";
         dlg.setAttribute("aria-labelledby", "ksh-t");
-        const names = uiText("kb_items", "검색 열기|열린 창 닫기|사진 넘기기(사진 창에서)|이 안내").split("|");
+        const t = (k, d) => ((UI.kb_l || {})[H.lang] || {})[k] || uiText(k, d);  // 12/29 점검 — 404는 한 장에 여러 말이라 지금 보이는 말의 표(kb_l)를 먼저
+        const names = t("kb_items", "검색 열기|열린 창 닫기|사진 넘기기(사진 창에서)|방명록 남기기(글 칸에서)|이 안내").split("|");
         const box = document.createElement("div");
-        const h = document.createElement("h2"); h.id = "ksh-t"; h.textContent = uiText("kb_title", "단축키");
+        const h = document.createElement("h2"); h.id = "ksh-t"; h.textContent = t("kb_title", "단축키");
         const ul = document.createElement("ul");
         keys.forEach((k, i) => {
+          if (!i && !document.querySelector(".srch")) return;  // 찾기 창이 없는 페이지(처리방침 · 404)는 '검색 열기' 줄을 뺌
           const li = document.createElement("li"), sp = document.createElement("span");
           li.append(names[i] || "");
           k.forEach(x => { if (x === "·") { sp.append(" · "); return; } const kb = document.createElement("kbd"); kb.textContent = x; sp.append(kb); });
           li.append(sp); ul.append(li);
         });
-        const p = document.createElement("p"); p.textContent = uiText("kb_close", "Esc로 닫기");
+        const p = document.createElement("p"); p.textContent = t("kb_close", "Esc로 닫기");
         box.append(h, ul, p); dlg.append(box); document.body.append(dlg);
         dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });  // 판 바깥(배경)을 누르면 닫힘
       }

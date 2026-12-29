@@ -181,6 +181,7 @@ JA_PHRASE = {
     "風が吹く": "風が|吹く",
     "いま歩き出す": "いま|歩き出す",
 }
+JA_TITLE_PHRASE = {"扉をあけて出ると、": "扉をあけて|出ると、", "生きているものたちで満ちている": "生きている|ものたちで|満ちている"}  # 일본어 시집 제목 두 줄의 문절(12/29 — 뒤표지 #bx-bt)
 SPLIT = {}  # 시집 제목 → (큰 제목, 작은 제목) — render()가 원고의 book.display에서 채움(이스케이프한 글, tt())
 NOSP = set()  # SPLIT 가운데 두 토막을 빈칸 없이 잇는 제목 — 일본어(11/1 번역 메모: 일본어 제목은 빈칸 없이)
 NAMES = []  # 채널 이름(한 · 영) — render()가 videos.json에서 채움(names())
@@ -2173,7 +2174,8 @@ def render(site, poem, videos, photos, lang="ko"):
     nav_li = "".join(fli(f"~R~{p}", e(x)) for p, x in (("", L["nav"][0]), ("book/", L["nav"][1]), ("photo/", L["nav"][2]), ("video/", L["nav"][3]), ("music/", L["nav"][7]), ("rococo/", L["nav"][6]), ("guestbook/", L["nav"][5]), ("contact/", L["nav_cta"])))
     # 11/21 링크 쪽지 — 메가 메뉴에 칸이 없는 바닥글 링크(연락하기 · 처리방침 · 쿠키 설정 · 교보문고)는 data-lp 한 줄(ui.json lp_…)을 main.js가 읽음 · data-lp-pg면 그 메뉴 칸 그림(교보 → 시집 표지)
     nav_li = nav_li.replace('<a href="~R~contact/">', f'<a href="~R~contact/" data-lp="{t("lp_contact")}">', 1)
-    info_li = ((fli("~R~privacy/", t("gb_privacy"), f' data-lp="{t("lp_privacy")}"') if (CONTENT / "privacy.json").exists() else "")
+    priv_name = t("gb_privacy").replace("プライバシー", "プライバシー&#8203;", 1)  # 12/29 점검 — 글자를 키운 좁은 폰에서 일본어 '처리방침'이 'ポリ / シー'로 끊김 → 여기서만 끊을 자리(<wbr>은 404 휴대폰 바닥글 옮겨 쓰기가 마디 수로 맞춰서 못 씀)
+    info_li = ((fli("~R~privacy/", priv_name, f' data-lp="{t("lp_privacy")}"') if (CONTENT / "privacy.json").exists() else "")
                + (f'<li><button type="button" data-lp="{t("lp_cookie")}" class="cz-open">{t("cz_open")}</button></li>' if ga else "")  # GA4를 켰을 때만 '쿠키 설정'(동의 관리 창 다시 열기 — consent.js)
                )  # 안내 단 작은 글 두 줄('글과 사진을 가져다 쓰려면…' · '광고 · 저절로 재생되는…')은 뺌(11/3 동원 '이거 지우자') — 처리방침 · 쿠키 설정 두 줄만
     # 설정 — 화면 밝게 · 어둡게 · 시스템(10/26 A · 10/28 선 그림) · 움직임 줄이기(11/1 밤 명품 제안 ⑥ 'A 스위치')
@@ -2526,12 +2528,17 @@ def render(site, poem, videos, photos, lang="ko"):
     # 12/13 동원 "이것도 빼자" — 시집 쪽 '시집 소식' 칸을 뺌(글 news.json과 RSS 피드는 그대로 · 화면 · 찾기 · 메뉴 '새' 점에는 안 씀)
     # 12/8 시집 A+D — 사기(D 맨 끝): 뒤표지는 아래에서 · 책등은 위에서 엇갈려 맞물림 → 제목 · 소개 · 판 정보(판권면 칸) · '책장에 꽂기' 단추 · 소식.
     # 같은 그림 두 번 금지 — 앞표지는 첫 화면에만, 여기는 뒤표지 + 책등. 메뉴 '시집 뒷면'(book/#back) · 찾기의 책 제목(#bookcard)이 여기로
+    # 12/29 점검 — 일본어 뒤표지 제목이 402 · 820에서 낱말 중간에서 꺾임 → 문절 뒤 <wbr> + style.css keep-all(JA_PHRASE와 같은 '|' 꼴)
+    bx_title = book_title
+    if lang == "ja":
+        for line in book["title_lines"]:
+            bx_title = bx_title.replace(e(line), e(JA_TITLE_PHRASE.get(line, line)).replace("|", "<wbr>"))
     bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
               f'<p class="bcap"><span>{t("bx_backcap")}</span></p>'  # 12/13 동원 "뒤표지 책등은 왼쪽 위에 … (시집)은 빼도 되지"
               
               f'<button type="button" class="obj" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
               f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></button>'
-              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{book_title}</h2>'
+              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{bx_title}</h2>'
               f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
               f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
               f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
@@ -3287,8 +3294,19 @@ def page_privacy(site, lang, ver=None):
 {secs}
 <div class="end">{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}<div class="rl"></div><a class="ppl sg" href="{up}">{e(site.get("logo") or site["name"])}</a>
 <p class="back"><a href="{up}">{g(P["back"])}</a></p></div>
-</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script><div class="tbar" aria-hidden="true"></div></body></html>
+</main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}{kb_ui_tag(kb_words(lang))}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script><div class="tbar" aria-hidden="true"></div></body></html>
 """
+
+
+def kb_words(lang):
+    # 12/29 점검 — 처리방침 · 404에는 화면 낱말 표(#ui)가 없어 '?' 단축키 창이 한국어로 떴음: 그 창이 쓰는 칸만 담음
+    js = load("ui.json")["js"]
+    return {k: (js.get(lang) or {}).get(k) or js["ko"][k] for k in ("kb_title", "kb_items", "kb_close")}
+
+
+def kb_ui_tag(words):
+    body = json.dumps(words, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script id="ui" type="application/json">{body}</script>'
 
 
 def page_404(site, ja=True):
@@ -3359,6 +3377,7 @@ def page_404(site, ja=True):
               'if(small.addEventListener){small.addEventListener("change",resize);'
               'document.addEventListener("turbo:before-render",function(){small.removeEventListener("change",resize)},{once:true})}'
               'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
+    nf_ui = kb_ui_tag({**kb_words("ko"), "kb_l": {lx: kb_words(lx) for lx in LANGS if lx != "ko" and (ja or lx not in ("ja", "ru"))}})  # ja=False(한 · 영 글꼴 글자 모으기)에는 일본어 · 러시아어를 넣지 않음
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {TURBO_HEAD}{PAGE_SHARE_JS}<title>{e(site["logo"])} — {k("nf_title")}</title><meta name="robots" content="noindex">
@@ -3371,7 +3390,7 @@ def page_404(site, ja=True):
 {five("ko", "/")}
 <p class="lead" lang="en">{lang_heading("en")}{en("nf_title")}. {en("nf_lead")}</p>
 <p lang="en"><a class="buy" href="/en/">{en("nf_back")}</a></p>
-{five("en", "/en/")}{jp}</main>{nf_foot}{nf_one}{nf_js}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}<div class="tbar" aria-hidden="true"></div></body></html>
+{five("en", "/en/")}{jp}</main>{nf_foot}{nf_one}{nf_js}{nf_ui}<script src="/assets/turbo.js" defer data-turbo-eval="false"></script><script src="/assets/main.js" defer data-turbo-eval="false"></script><script src="/assets/cursor.js" defer data-turbo-eval="false"></script>{'<script src="/assets/consent.js" defer data-turbo-eval="false"></script>' if ga4(site) else ""}<div class="tbar" aria-hidden="true"></div></body></html>
 """
 
 
