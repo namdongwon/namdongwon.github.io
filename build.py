@@ -817,8 +817,7 @@ def new_tab_mark(h, nt):
     # 화면 읽기는 건너뜀(aria-hidden — 크롬 접근성 트리에서 '교보문고에서 사기 ↗'처럼 기호가 이름에 들어가던 것) · 이미 붙은 링크는 그대로(두 번 돌아도 같음)
     # nt = {"html의 lang": " (새 창)" …} — content/ui.json js.<말>.new_tab(main.js 찾기 결과의 바깥 링크도 같은 말)
     lang = (re.search(r'<html[^>]*\blang="([\w-]+)"', h) or [None, "ko"])[1]
-    word = nt.get(lang) or nt.get(lang.split("-")[0]) or nt["ko"]
-    def one(m):
+    def one(m, word):
         attrs, body = m.group(1), m.group(2)
         if word in attrs or word in body:
             return m.group(0)
@@ -832,7 +831,14 @@ def new_tab_mark(h, nt):
             return f'<a{attrs} aria-label="{html_mod.escape(seen + word, quote=True)}">{body}</a>'
         return f'<a{attrs}>{body}<span class="sr">{html_mod.escape(word, quote=False)}</span></a>'  # 글 없는 링크(그림만)는 숨은 글로
     head, sep, rest = h.partition("<body")
-    return head + sep + re.sub(r'<a\b([^>]*\btarget="_blank"[^>]*)>(.*?)</a>', one, rest, flags=re.S)
+    # 12/29 점검 — 404의 말별 바닥글 틀(nf-foot-en 등)은 그 말로: 전에는 문서 말(한국어) ' (새 창)'이 붙어 영어 404의 아이콘을 한국어로 읽었음
+    out = []
+    for part in re.split(r'(<template id="nf-foot-[a-z]{2}">.*?</template>)', rest, flags=re.S):
+        m = re.match(r'<template id="nf-foot-([a-z]{2})">', part)
+        lg = m.group(1) if m else lang
+        word = nt.get(lg) or nt.get(lg.split("-")[0]) or nt["ko"]
+        out.append(re.sub(r'<a\b([^>]*\btarget="_blank"[^>]*)>(.*?)</a>', lambda a: one(a, word), part, flags=re.S))
+    return head + sep + "".join(out)
 
 
 def stanzas_of(text):
