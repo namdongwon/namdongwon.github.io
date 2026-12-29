@@ -2360,8 +2360,12 @@ def render(site, poem, videos, photos, lang="ko"):
     lang_items = "".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])
 
     def language_picker(label, classes, icon=""):
+        # 위·아래 목록의 국기 SVG가 같은 clipPath를 가리키지 않게 한다.
+        items = lang_items
+        if "lsw-top" in classes.split():
+            items = items.replace(' id="', ' id="top-').replace("url(#", "url(#top-")
         return (f'<details class="{classes}"><summary><span class="sr">{t("lng_pick")}: </span>'
-                f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{lang_items}</ul></details>')
+                f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{items}</ul></details>')
 
     # 12/17 바닥글 언어: 휴대폰은 말 이름(모바일 통합 시안), 768px 이상은 운영처럼 KOR 세 글자(시안 "768px 이상은 약자 그대로")
     langs = language_picker(f'<span class="ls-n">{LANG_NAME[lang]}</span><span class="ls-s">{LANG3[lang]}</span>', "lsw", GLOBE_ICON)
