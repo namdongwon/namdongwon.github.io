@@ -2503,7 +2503,7 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-app.png", "", rn_])
                     for f_ in (RC.get("features") or [])]
     up_ = videos.get("upcoming") or {}
-    if up_.get("stills"):
+    if vx_sec and up_.get("stills"):
         ft_ = (up_.get(lang) or {}).get("title") or up_.get("title", "")
         vch_ = t("vx_chaps").split("|")
         ix["video"] += [(tg["video"], html.unescape(t("vx_stills_h", n=len(up_["stills"]))), "", "#v-stills", ft_, [a_ + "next.jpg", "", ft_]),
