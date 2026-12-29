@@ -2289,8 +2289,9 @@ def render(site, poem, videos, photos, lang="ko"):
         kinds_ = L["kinds"]
         kind_ = e(kinds_.get(u_.get("kind", ""), u_.get("kind", "")))
         facts_ = " · ".join(e(x) for x in u_.get("facts", []))
+        thumb = f'<img data-src="{P}assets/img/next.jpg" alt="" width="366" height="206" decoding="async">' if up_raw.get("thumb") else ""
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{e(ch["name"])}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
-                f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt"><img data-src="{P}assets/img/next.jpg" alt="" width="366" height="206" decoding="async">'
+                f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt">{thumb}'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
                 f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
                 '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
@@ -2484,7 +2485,8 @@ def render(site, poem, videos, photos, lang="ko"):
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
     sr_d = lambda k_, d_: f'{t("coming")} · {t("sn_" + k_)}' if page_soon(site, k_) else t(d_)  # noqa: E731  12/22 점검 8 — '준비 중'인 동안 찾기 결과의 한 줄도 그 페이지 안내와 같은 말로(site.json soon을 끄면 원래 설명)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
-             "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")), "video": (f"{P}assets/img/next.jpg", "", sr_d("video", "mm_d_video")),
+             "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")),
+             "video": (f"{P}assets/img/next.jpg" if not V["items"] and up_raw.get("thumb") else "", "", sr_d("video", "mm_d_video")),
              "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", sr_d("music", "mm_d_music"))}
     ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
@@ -2506,8 +2508,8 @@ def render(site, poem, videos, photos, lang="ko"):
     if vx_sec and up_.get("stills"):
         ft_ = (up_.get(lang) or {}).get("title") or up_.get("title", "")
         vch_ = t("vx_chaps").split("|")
-        ix["video"] += [(tg["video"], html.unescape(t("vx_stills_h", n=len(up_["stills"]))), "", "#v-stills", ft_, [a_ + "next.jpg", "", ft_]),
-                        (tg["video"], html.unescape(vch_[3]), "", "#v-credits", f"{ft_} {up_.get('creator', '')}", [a_ + "next.jpg", "", ft_])]
+        ix["video"] += [(tg["video"], html.unescape(t("vx_stills_h", n=len(up_["stills"]))), "", "#v-stills", ft_, [sr_th["video"][0], "", ft_]),
+                        (tg["video"], html.unescape(vch_[3]), "", "#v-credits", f"{ft_} {up_.get('creator', '')}", [sr_th["video"][0], "", ft_])]
     ix["guestbook"] = [(L["nav"][5], L["mm_write"], "", "#write", f"{L['nav'][5]} {L['mm_write']}", ["pen", "i", L["nav"][5]])]
     ix["contact"] += [(tg["contact"], L["mail"], "", "#contact", f"{L['mail']} email gmail", ["mail", "i", L["nav_cta"]]),
                       (tg["contact"], L["gb_privacy"], "", "~R~privacy/", f"{L['gb_privacy']} privacy")]
@@ -2929,7 +2931,7 @@ def render(site, poem, videos, photos, lang="ko"):
                     pld.append(o_)
         if k == "video" and not page_soon(site, "video"):
             u_raw = videos.get("upcoming") or {}
-            if u_raw.get("thumb"):
+            if not V["items"] and u_raw.get("thumb"):
                 o_ = image_ld(f"{base}/assets/img/next.jpg", u_raw, u_raw.get("title", ""))
                 pld += [o_] if o_ else []
                 for i_ in range(1, len(u_raw.get("stills", [])) + 1):
