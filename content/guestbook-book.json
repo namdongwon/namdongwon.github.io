@@ -26,15 +26,15 @@
     "invalid": "Please check your entry.", "rate": "You can post once a minute and five times in 24 hours.", "rateMinute": "Only one entry per minute. Try again in {n}s.", "rateDay": "Five entries per 24 hours. You can post again from {when}.", "paused": "The guestbook is closed to new entries for now.", "failed": "This couldn’t be completed. Please try again later.", "storage": "This device couldn’t store the information needed to delete the entry."
   },
   "ja": {
-    "book": "開いた芳名帳", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",
+    "book": "開いた芳名録", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",
     "retry": "もう一度試す", "waiting": "最初の投稿をお待ちしています", "hidden": "申し出により非表示になった投稿があります。",
     "first": "最初", "previous": "前のページ", "next": "次のページ", "last": "最後", "page": "{number}ページ",
     "write": "ここに書く", "close": "閉じる", "continue": "続きを読む →", "backPart": "前の部分",
     "consent": "投稿内容を、米国企業Cloudflareが運営するデータベースに保存することに同意します。（{privacy}）",
     "report": "報告", "reported": "報告済み", "reportAsk": "この投稿を報告しますか？", "reportNote": "サイト管理者が報告を確認します。", "reportConfirm": "報告する", "reportOk": "報告を送信しました。",
     "own": "自分の投稿", "delete": "削除", "deleteAsk": "自分の投稿を削除しますか？", "deleteNote": "投稿はすぐに削除されます。", "deleteOk": "投稿を削除しました。", "cancel": "キャンセル",
-    "checking": "安全確認中", "publishing": "芳名帳に記帳中", "published": "記帳しました",
-    "posted": "投稿が掲載されました。", "empty": "メッセージを書いてください。", "length": "投稿は150文字までです。", "privacyMore": "詳しく", "needConsent": "メッセージを残すには同意が必要です。残された内容は、芳名帳に掲載するため米国企業Cloudflareが運営するデータベースに保存されます。",
+    "checking": "安全確認中", "publishing": "芳名録に記帳中", "published": "記帳しました",
+    "posted": "投稿が掲載されました。", "empty": "メッセージを書いてください。", "length": "投稿は150文字までです。", "privacyMore": "詳しく", "needConsent": "メッセージを残すには同意が必要です。残された内容は、芳名録に掲載するため米国企業Cloudflareが運営するデータベースに保存されます。",
     "link": "リンクや連絡先は投稿できません。", "word": "掲載できない表現があります。文面を修正してください。", "repeat": "同じ内容が繰り返されています。文面を修正してください。", "turnstile": "セキュリティ確認を完了できませんでした。もう一度お試しください。",
     "invalid": "投稿内容を確認してください。", "rate": "投稿は1分に1回、24時間に5回までです。", "rateMinute": "投稿は1分に1回です。{n}秒後にもう一度お試しください。", "rateDay": "投稿は24時間に5回までです。{when}から投稿できます。", "paused": "現在、新しい投稿の受付を停止しています。", "failed": "処理できませんでした。時間をおいてお試しください。", "storage": "この端末には削除に必要な情報を保存できませんでした。"
   },

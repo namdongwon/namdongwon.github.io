@@ -181,3 +181,102 @@ test("Turbo가 있는 페이지는 뒤로 가기 뒤에도 자리 되살리기�
     assert.equal(history.scrollRestoration, expected);
   }
 });
+
+// 12/29 '4건 다' 2 — 휴대폰 메뉴를 연 채 뒤로 가면 메뉴만 닫힘. 기록 · 뒤로 가기(늦게 옴)를 흉내 냄
+function menuWorld() {
+  const stack = [{ page: "/about/" }], watch = new Map(), pops = [], docClicks = [], timers = [];
+  let at = 0, pending = 0;
+  const history = {
+    scrollRestoration: "manual",
+    get state() { return stack[at]; },
+    pushState(s) { stack.splice(at + 1, stack.length, s); at++; },
+    replaceState(s) { stack[at] = s; },
+    back() { pending++; },
+  };
+  const win = node => new Proxy(node, { set(o, k, v) { o[k] = v; if (k === "hidden") watch.get(o.proxy)?.(); return true; } });
+  const make = () => { const o = { hidden: true }; o.proxy = win(o); return o.proxy; };
+  const mnu = make(), srch = make(), mb = { click() { mnu.hidden = !mnu.hidden; } };
+  const context = {
+    history, mnu, mb, srch, window: { Turbo: { session: {} } }, location: { hash: "" }, leaving: false, performance: {},
+    document: { querySelector: s => s === ".mnu" ? mnu : s === ".top .mb" ? mb : s === ".srch" ? srch : s === ".srch .x" ? { click() { srch.hidden = true; } } : null },
+    setTimeout(fn) { timers.push(fn); },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(el) { watch.set(el, this.fn); } },
+    addEventListener(type, fn) { if (type === "popstate") pops.push(fn); },
+    docOn(type, fn) { if (type === "click") docClicks.push(fn); },
+    menu(on) { mnu.hidden = !on; },
+  };
+  runInNewContext([
+    "let closeMobileMenuForSearch, mnuLayer = null;",
+    part("// ▼ 메뉴 기록 칸", "// ▲ 메뉴 기록 칸"),
+    part("const backClose = (", "// ── 마우스 반응 열"),
+    "this.toSearch = () => closeMobileMenuForSearch();",
+  ].join("\n"), context);
+  const run = () => { while (timers.length) timers.shift()(); };
+  return {
+    history, mnu, srch, mb, toSearch: context.toSearch, depth: () => at, pending: () => pending,
+    pop() { assert.ok(pending > 0, "뒤로 가기가 없음"); pending--; at--; pops.forEach(f => f()); run(); },
+    userBack() { pending++; this.pop(); },
+    tap(a) {
+      const ev = { button: 0, defaultPrevented: false, target: { closest: () => a }, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} };
+      docClicks.forEach(f => f(ev));
+      return ev.defaultPrevented;
+    },
+  };
+}
+const link = (more = {}) => ({ protocol: "https:", target: "", hasAttribute: () => false, clicks: 0, click() { this.clicks++; }, ...more });
+
+test("휴대폰 메뉴를 연 채 뒤로 가면 메뉴만 닫히고, 단추로 닫으면 쌓은 칸을 걷는다", () => {
+  const w = menuWorld();
+  w.mb.click();
+  assert.equal(w.depth(), 1);
+  w.userBack();
+  assert.equal(w.mnu.hidden, true);
+  assert.deepEqual([w.depth(), w.pending()], [0, 0]);
+  w.mb.click();
+  w.mb.click();
+  assert.equal(w.pending(), 1);
+  w.pop();
+  assert.deepEqual([w.depth(), w.pending()], [0, 0]);
+});
+
+test("메뉴를 닫자마자 다시 열면 걷는 뒤로 가기가 온 뒤에 칸을 새로 쌓는다", () => {
+  const w = menuWorld();
+  w.mb.click();
+  w.mb.click();
+  w.mb.click();
+  assert.deepEqual([w.depth(), w.pending()], [1, 1]);
+  w.pop();
+  assert.equal(w.mnu.hidden, false);
+  assert.deepEqual([w.depth(), w.history.state.layer], [1, ".mnu"]);
+});
+
+test("메뉴 링크는 칸을 먼저 걷고 같은 링크를 다시 누르며, 두 번 눌러도 한 번만 뒤로 간다", () => {
+  const w = menuWorld(), a = link();
+  w.mb.click();
+  assert.equal(w.tap(a), true);
+  assert.equal(w.tap(a), true);
+  assert.deepEqual([w.pending(), a.clicks], [1, 0]);
+  w.pop();
+  assert.deepEqual([w.depth(), a.clicks, w.mnu.hidden], [0, 1, false]);
+  assert.equal(w.tap(a), false);  // 다시 누른 것은 그대로 지나감
+});
+
+test("새 창 링크와 메일 링크는 메뉴의 기록 칸을 건드리지 않는다", () => {
+  const w = menuWorld();
+  w.mb.click();
+  assert.equal(w.tap(link({ target: "_blank" })), false);
+  assert.equal(w.tap(link({ protocol: "mailto:" })), false);
+  assert.equal(w.pending(), 0);
+});
+
+test("메뉴에서 검색을 열면 메뉴의 칸을 검색이 이어받아 뒤로 가기 한 번에 검색만 닫힌다", () => {
+  const w = menuWorld();
+  w.mb.click();
+  w.toSearch();
+  w.srch.hidden = false;
+  assert.equal(w.mnu.hidden, true);
+  assert.deepEqual([w.depth(), w.pending(), w.history.state.layer], [1, 0, ".srch"]);
+  w.userBack();
+  assert.equal(w.srch.hidden, true);
+  assert.deepEqual([w.depth(), w.pending()], [0, 0]);
+});

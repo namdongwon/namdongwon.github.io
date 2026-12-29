@@ -77,7 +77,7 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 .gb3-leaf-body.is-long { justify-content:flex-start; }
 .gb3-text {
-  margin:0; color:var(--ink-book); font:400 clamp(20px,1.72vw,27px)/1.64 var(--serif);
+  margin:0; color:var(--ink-book); font:400 calc(clamp(20px,1.72vw,27px) * var(--fs,1))/1.64 var(--serif);  /* 12/29 '4건 다' — 글자 설정을 따름(clamp · 20px 넘는 글자는 빌드 fs_css가 안 키워 직접) */
   letter-spacing:-.021em; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;
 }
 .gb3-leaf-body.is-long .gb3-text { letter-spacing:0; }
@@ -229,7 +229,7 @@ body.gb3-reading .fog { opacity:0!important; }
   .gb3-leaf[data-side=right] .gb3-folio { align-self:flex-start; }
   .gb3-leaf[data-side=right] .gb3-actions { inset:auto 17px 10px auto; }
   .gb3-actions { right:17px; bottom:10px; }
-  .gb3-text { font-size:22px; }
+  .gb3-text { font-size:calc(22px * var(--fs,1)); }  /* 12/29 '4건 다' — 글자 설정을 따름 */
   .gb3-gutter { display:none; }
   .gb3-writing-tool { width:75px; right:33px; }
   .gb3-nav { gap:3px; }

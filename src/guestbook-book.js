@@ -689,6 +689,12 @@
       resized.observe(object);
       signal.addEventListener("abort", () => resized.disconnect(), { once: true });
     }
+    // 12/29 '4건 다' 3 — 판권면 '글자'(data-fs)를 바꾸면 장을 다시 나눔(글씨만 키우면 긴 글이 장 밖으로 넘침)
+    if ("MutationObserver" in window) {
+      const sized = new MutationObserver(() => reflow(true));
+      sized.observe(document.documentElement, { attributes: true, attributeFilter: ["data-fs"] });
+      signal.addEventListener("abort", () => sized.disconnect(), { once: true });
+    }
     on(desktop, "change", () => reflow(true));
     on(motion, "change", () => { if (!effects()) settle(); });
     signal.addEventListener("abort", () => { clearTimeout(pending); }, { once: true });

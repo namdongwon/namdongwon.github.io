@@ -578,6 +578,7 @@
   // 여는 동안 띠와 목록 밖은 inert(Tab이 목록 뒤로 새지 않게 — 찾기 창과 같은 꼴) · 쪽 스크롤 멈춤 · 다시 누르거나 Esc면 닫고 단추로 · 찾기를 열거나(돋보기 · ⌘K) 768px 위로 넓어지면 닫음
   const mb = document.querySelector(".top .mb"), mnu = document.getElementById("mnu");
   let closeMobileMenuForSearch = () => null;
+  let mnuLayer = null;  // 12/29 '4건 다' 2 — 메뉴가 쌓은 기록 칸(아래 backClose가 채움)
   if (mb && mnu) {
     const head = mb.closest(".top");
     const menu = on => {
@@ -589,11 +590,23 @@
       H.classList.toggle("mnu-on", on);
       [...document.body.children].forEach(el => { if (el !== head && el !== mnu && el.tagName !== "SCRIPT") el.inert = on; });
     };
+    // ▼ 메뉴 기록 칸(12/29 '4건 다' 2 — 시험 history.test가 이 조각을 그대로 돌림)
     closeMobileMenuForSearch = () => {
       if (mnu.hidden) return null;
+      if (mnuLayer) mnuLayer.hand();  // 칸은 걷지 않고 검색에 넘김 — 뒤늦은 뒤로 가기가 검색 창을 닫지 않게
       menu(false);
       return mb;
     };
+    // 메뉴가 쌓은 칸 위에서 링크(메뉴 · 띠)를 누르면 칸을 먼저 걷고 그 링크를 다시 누름 — 그대로 가면 Turbo가 새로 받고(ok) 뒤로 가기에 빈 칸이 남음
+    docOn("click", ev => {
+      if (!mnuLayer || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download") || !/^https?:$/.test(a.protocol)) return;  // 새 창 · 메일 링크는 그대로
+      if (!mnuLayer.leave(() => a.click())) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    }, true);
+    // ▲ 메뉴 기록 칸
     mb.addEventListener("click", ev => {
       const on = mnu.hidden;
       menu(on);
@@ -601,9 +614,9 @@
     });
     addEventListener("keydown", ev => {
       if (mnu.hidden) return;
-      if (ev.key === "Escape") { menu(false); mb.focus(); }
+      if (ev.key === "Escape") { menu(false); mb.focus({ preventScroll: true }); }  // 12/29 — 그냥 focus()는 띠 단추를 따라 읽던 자리가 올라갔음
     }, true);
-    head.addEventListener("click", ev => { if (ev.target.closest(".sq")) menu(false); }, true);
+    head.addEventListener("click", ev => { if (ev.target.closest(".sq")) closeMobileMenuForSearch(); }, true);  // 12/29 — 검색이 메뉴의 기록 칸을 이어받게
     // 휴대폰 메뉴를 쓰는 조건(태블릿 포함 — 11/18 · style.css와 같은 조건): 넓은 창 메뉴 펼침 자리로 바뀌면 닫음
     on(matchMedia("(max-width:1023px), (hover:none) and (pointer:coarse)"), "change", m => { if (!m.matches) menu(false); });  // 11/21 떼기에 묶음
     addEventListener("pageshow", ev => { if (ev.persisted) menu(false); });  // 뒤로 가기로 돌아온 쪽(bfcache)이 열린 채 남지 않게
@@ -1181,7 +1194,10 @@
       others(false);
       H.classList.remove("pv-on");
       shutT = setTimeout(gone, reduce ? 0 : 300);
-      if (from) from.focus();
+      // 12/29 '4건 다' 1 — 넘겨 본 뒤 닫으면 미리보기 · 색 띠 · 번호가 보던 사진으로(닫기 · 뒤로 가기 · Esc · 빈 곳 모두 이 길). 띠에서 연 창은 초점도 그 띠로
+      const seen = pv.ndwSeen && pv.ndwSeen(cur, Math.round(view.scrollLeft / Math.max(1, view.clientWidth)));  // ndwSeen은 아래 띠 칸이 붙임
+      if (seen && from && from.classList.contains("xs-st")) { from = seen; from.focus({ preventScroll: true }); }
+      else if (from) from.focus();
     };
     document.querySelectorAll("#photo :is(.pop,.mp-stage)").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
     x.addEventListener("click", shut);
@@ -2958,6 +2974,15 @@
       }
       warmNeighbors();
     };
+    const viewer = document.querySelector(".pv");
+    if (viewer) viewer.ndwSeen = (i, k) => {  // 12/29 '4건 다' 1 — 크게 보기에서 보던 게시물 i의 k째 장 띠를 고름(휴대폰만 · 넓은 창은 그대로)
+      if (!mobile.matches) return null;
+      let at = strips.findIndex(s => +s.dataset.i === i && +s.dataset.k === k);
+      if (at < 0) at = strips.findIndex(s => +s.dataset.i === i);
+      if (at < 0) return null;
+      selectMobile(at);
+      return strips[at];
+    };
     mpPrev.addEventListener("click", () => selectMobile(mobileIndex - 1));
     mpNext.addEventListener("click", () => selectMobile(mobileIndex + 1));
     const pickScrub = e => {
@@ -3256,6 +3281,13 @@
   const backClose = (w, el, btn, by = "hidden") => {
     const isOpen = () => (by === "class" ? el.classList.contains("open") : by === "open" ? el.open : !el.hidden);
     let mine = false, popping = false;
+    // 12/29 '4건 다' 2 — backing: 우리가 부른 뒤로 가기가 아직 안 온 때(메뉴만) · after: 오면 할 일(눌렀던 링크)
+    let backing = false, after = null;
+    const push = () => {  // 메뉴가 검색에 넘긴 칸(.mnu)은 새로 쌓지 않고 이름만 바꿈
+      mine = true; popping = false; history.scrollRestoration = "manual";
+      history[w !== ".mnu" && history.state && history.state.layer === ".mnu" ? "replaceState" : "pushState"]({ layer: w }, ""); ls.set(w);
+    };
+    const back = () => { if (w === ".mnu") backing = true; history.back(); };
     // 12/20 디버깅 12 — 창을 연 채 새로 고치면 창은 닫히는데 기록 칸만 남아 뒤로 가기 한 번이 헛돎(Turbo가 로드 때 칸의 state를 바꿔 {layer}로는 못 알아봄)
     // → 창이 쌓은 칸은 탭 저장소에 적어 두고, 새로 고침으로 열렸는데 창이 닫혀 있으면 그 칸을 한 칸 걷음. 창이 닫히면 적은 것을 지움
     const LK = "ndw-layer", ls = { get: () => { try { return sessionStorage.getItem(LK); } catch (e) { return null; } }, set: v => { try { v ? sessionStorage.setItem(LK, v) : sessionStorage.removeItem(LK); } catch (e) { /* 저장소 막힘 */ } } };
@@ -3270,19 +3302,38 @@
       ls.set(w);
     }
     new MutationObserver(() => {
-      if (isOpen() && (!mine || popping)) { mine = true; popping = false; history.scrollRestoration = "manual"; history.pushState({ layer: w }, ""); ls.set(w); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음
-      else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
+      if (isOpen() && (!mine || popping)) { if (!backing) push(); }  // popping — 뒤로 가기로 닫는 중에 다시 연 창은 기록 칸을 새로 쌓음 · backing — 걷는 뒤로 가기가 온 뒤에 쌓음(빠르게 닫고 연 메뉴)
+      else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) back(); popping = false; }
     }).observe(el, { attributes: true, attributeFilter: [by] });
     addEventListener("popstate", () => {
       // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
       // 12/29 점검 — Turbo가 있으면 자리는 Turbo가 되살림: 'auto'로 두면 둘이 부딪혀 두 번째 뒤로 가기부터 읽던 자리를 잃었음
       setTimeout(() => { history.scrollRestoration = window.Turbo && window.Turbo.session ? "manual" : "auto"; }, 0);
+      if (backing) {  // 우리가 걷은 뒤로 가기가 도착 — 눌렀던 링크가 있으면 그 일, 없고 그새 다시 열었으면 칸을 새로 쌓음
+        backing = false;
+        const then = after; after = null;
+        if (then) setTimeout(then, 0); else if (isOpen() && !mine) push();
+        return;
+      }
       if (mine && isOpen()) { popping = true; btn.click(); }
     });
+    return {
+      hand() { if (mine) { mine = false; ls.set(null); } },  // 칸은 둔 채 손을 뗌(다음에 여는 창이 이어받음)
+      leave(then) {  // 내 칸을 걷고 then — 걷을 칸이 없으면 false
+        if (!backing) {
+          if (!history.state || history.state.layer !== w) return false;
+          mine = false; ls.set(null); back();
+        }
+        after = then;
+        return true;
+      },
+    };
   };
-  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"], [".vx-pnl", ".vx-pnl .x", "class"]].forEach(([w, x, by]) => {
+  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"], [".vx-pnl", ".vx-pnl .x", "class"], [".mnu", ".top .mb"]].forEach(([w, x, by]) => {
     const el = document.querySelector(w), btn = document.querySelector(x);
-    if (el && btn) backClose(w, el, btn, by);
+    if (!el || !btn) return;
+    const layer = backClose(w, el, btn, by);
+    if (w === ".mnu") mnuLayer = layer;  // 12/29 '4건 다' 2 — 휴대폰 메뉴를 연 채 뒤로 가면 메뉴만 닫힘
   });
   // ── 마우스 반응 열(11/1 동원 버튼 '권하는 묶음으로 (권장)' — 패스트캠퍼스 강의 쪽에서 고른 열, 시안 `기준/브랜드 시안/고른열시안_v1.mp4`)
   // 마우스로만 하는 것은 마우스 기기(hover:hover · pointer:fine)에서만 · 움직이는 것은 '동작 줄이기'면 빼고 · 라이브러리 없이

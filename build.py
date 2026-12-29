@@ -3874,7 +3874,7 @@ def main():
     slim_miss = []  # 주석 빼기 도구가 없으면 그대로 옮기고 끝에 알림
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
     if worker:
-        css += "\n" + (SRC / "guestbook-book.css").read_text(encoding="utf-8")
+        css += "\n" + fs_css((SRC / "guestbook-book.css").read_text(encoding="utf-8"))  # 12/29 '4건 다' — 방명록 책 칸 글자도 '더 크게'를 따름
         scripts = (SRC / "guestbook-book.js").read_text(encoding="utf-8") + "\n" + (SRC / "main.js").read_text(encoding="utf-8")
         (ASSETS / "main.js").write_text(slim_js(scripts, "main.js", slim_miss), encoding="utf-8")
     else:
