@@ -4408,7 +4408,7 @@
     const err = dock.querySelector(".ma-err");
     const load = i => {
       k = i; pick(i);
-      err.classList.remove("on");
+      err?.classList.remove("on");  // 예전 화면(캐시)에는 이 칸이 없을 수 있음
       au.src = rows[i].dataset.src; now.textContent = name(rows[i]); cur.textContent = "0:00"; dur.textContent = rows[i].querySelector(".mu-tm").textContent; seek.value = 0; seek.style.setProperty("--p", "0%");
       if ("mediaSession" in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: name(rows[i]), artist: document.querySelector(".top .logo") ? document.querySelector(".top .logo").textContent : "" }); } catch (e) { /* 없는 브라우저 */ }
     };
@@ -4429,7 +4429,7 @@
       au.pause();
       cur.textContent = "0:00"; seek.value = 0; seek.style.setProperty("--p", "0%");
       rows[k].closest(".ma").classList.remove("out");
-      err.textContent = sec.dataset.error; err.classList.add("on");
+      if (err) { err.textContent = sec.dataset.error; err.classList.add("on"); }
       paint(); spin();
     });
     au.addEventListener("timeupdate", follow);
