@@ -167,6 +167,29 @@ test("withdrawal survives Turbo navigation and suppresses tag loading on re-entr
   assert.deepEqual(reentry.events(), []);
 });
 
+test("a failed save cannot undo withdrawal on restore or panel replacement", () => {
+  const storage = new Map([[key, allow]]);
+  const site = page(storage);
+  storage.set = () => { throw new Error("storage unavailable"); };
+  site.chooseGoogle(false);
+  assert.equal(storage.get(key), allow);
+  site.restorePage();
+  site.sendEvents();
+  site.renderPage(true);
+  site.sendEvents();
+  assert.deepEqual(site.updates(), ["denied"]);
+  assert.deepEqual(site.events(), []);
+  assert.equal(site.isTagDisabled(), true);
+
+  delete storage.set;
+  site.chooseGoogle(true);
+  site.restorePage();
+  assert.deepEqual(site.updates(), ["denied", "granted"]);
+  storage.set(key, deny);
+  site.notifyStorage();
+  assert.equal(site.isTagDisabled(), true);
+});
+
 test("a storage change or restored page refreshes the active tag's consent", () => {
   const storage = new Map([[key, allow]]);
   const site = page(storage);

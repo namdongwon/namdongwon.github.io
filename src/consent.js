@@ -9,6 +9,7 @@
   // 다른 판으로 가거나(언어 바꾸기) 창이 없던 페이지(404)에서 오면 새 창이 들어오므로 그때 그 창에 다시 붙임(setup) — GA4를 받았는지(st)는 한 번만 셈
   const st = window.__ndwCz || (window.__ndwCz = { loaded: false, loadedC: false, loadedF: false, analyticsGranted: false, first: location.href });
   const KEY = "consent-ga";
+  let unsaved = null;  // 저장에 실패한 이번 문서의 선택은 창 교체 · 뒤로 가기 뒤에도 옛 저장값보다 우선
   const canSendAnalytics = () => st.analyticsGranted && st.loaded && typeof window.gtag === "function";
   let api = null;
   const setup = w => {
@@ -18,8 +19,14 @@
   const box = [w.querySelector(".cz-1"), w.querySelector(".cz-2"), w.querySelector(".cz-3")];
   const live = /^(www\.)?namdongwon\.com$/.test(location.hostname) && !navigator.webdriver;
   H.classList.add("cz-js");  // 바닥글 · 처리방침의 '쿠키 설정'은 이 파일이 돌 때만 보임
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : null; } catch (x) { return null; } };
-  const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (x) { /* 저장소를 막은 브라우저 — 이번 방문에만 */ } };
+  const read = () => {
+    if (unsaved) return unsaved;
+    try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : null; } catch (x) { return null; }
+  };
+  const write = v => {
+    try { localStorage.setItem(KEY, JSON.stringify(v)); unsaved = null; }
+    catch (x) { unsaved = v; }
+  };
   const ok = v => v?.p1 === true && v.p2 === true && v.g === true;
   const okC = v => !!(cid && v && v.p1 && v.p2 && v.c);  // Clarity도 두 목적 + 그 파트너를 인증했을 때만
   const okF = v => !!(fid && v && v.p1 === true && v.p2 === true && v.f === true);  // Cloudflare도 같음 — 옛 저장 값(f 없음)은 동의로 치지 않음
@@ -223,7 +230,10 @@
   init();
   document.addEventListener("turbo:render", init);
   window.addEventListener("storage", ev => {
-    if (ev.storageArea === localStorage && (ev.key === KEY || ev.key === null)) api?.refreshAnalytics();
+    if (ev.storageArea === localStorage && (ev.key === KEY || ev.key === null)) {
+      unsaved = null;
+      api?.refreshAnalytics();
+    }
   });
   window.addEventListener("pageshow", ev => { if (ev.persisted) api?.refreshAnalytics(); });
   // 창을 연 채 페이지가 바뀌면(뒤로 가기 등) 먼저 닫음 — 열림 표시(html.cz-on)와 바깥 inert가 새 페이지에 남지 않게
