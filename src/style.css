@@ -3612,6 +3612,7 @@ html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  /* 먹 푸터 위에
   .ff-nmw{overflow-x:clip}
 }
 @media (max-width:359px){html[data-fs]:lang(ru) .ff-l nav+.ff-vr+nav .ff-lks{grid-template-columns:1fr}}  /* 12/26 점검 3 — 러시아어 긴 낱말 'конфиденциальности'가 두 칸을 밀어 '쿠키 설정' 단추가 339px까지 나감 → 글자를 키운 좁은 폰만 한 줄에 하나 */
+@media (max-width:300px){:root:lang(ru) .ff-l nav+.ff-vr+nav .ff-lks{grid-template-columns:1fr}}  /* 12/29 접는 폰 겉 화면(280)은 글자를 키우지 않아도 같은 낱말 때문에 첫 화면이 2px 옆으로 넘침 */
 
 /* 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠 · Cooper Hewitt 색 보기 원리):
    벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩 — 마우스로 가로지르면 그 띠가 사진 한 장 너비로 넓어지며 사진이 드러남 · 아래는 날짜 · 캡션만 · 바탕은 무채색(사진 색만) */
