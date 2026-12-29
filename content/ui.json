@@ -674,12 +674,12 @@
     "fr": "Nous montons le premier épisode"
   },
   "sn_video_go": {
-    "ko": "미리 둘러보기",
-    "en": "Take a peek",
-    "ja": "ひと足先に見る",
-    "ru": "Заглянуть",
-    "es": "Echar un vistazo",
-    "fr": "Jeter un œil"
+    "ko": "유튜브 페이지",
+    "en": "YouTube page",
+    "ja": "YouTubeのページ",
+    "ru": "Страница YouTube",
+    "es": "Página de YouTube",
+    "fr": "Page YouTube"
   },
   "sn_music": {
     "ko": "첫 앨범을 만들고 있어요",
@@ -706,12 +706,12 @@
     "fr": "Nous créons l’application"
   },
   "sn_rococo_go": {
-    "ko": "소개 보기",
-    "en": "See the introduction",
-    "ja": "紹介を見る",
-    "ru": "О приложении",
-    "es": "Ver la presentación",
-    "fr": "Voir la présentation"
+    "ko": "로코코 페이지",
+    "en": "Rococo page",
+    "ja": "ロココのページ",
+    "ru": "Страница Rococo",
+    "es": "Página de Rococo",
+    "fr": "Page Rococo"
   },
   "pointer": {
     "ko": "마우스",
@@ -1085,7 +1085,7 @@
   "cz_p2_d": {
     "ko": "쿠키와 브라우저 종류 · 언어 · 화면 크기 같은 정보를 기기에 저장하거나 읽어, 다시 오셨는지 알아봅니다.",
     "en": "We store or read cookies and details such as browser type, language and screen size on your device, to recognise whether you have been here before.",
-    "ja": "クッキーや、ブラウザの種類 · 言語 · 画面の大きさといった情報を端末に保存したり読み取ったりして、再び訪れたかどうかを確かめます。",
+    "ja": "クッキーや、ブラウザの種類・言語・画面の大きさといった情報を端末に保存したり読み取ったりして、再び訪れたかどうかを確かめます。",
     "ru": "Мы сохраняем на устройстве или считываем с него файлы cookie и такие сведения, как тип браузера, язык и размер экрана, чтобы понять, бывали ли вы здесь раньше.",
     "es": "Guardamos o leemos en tu dispositivo cookies y datos como el tipo de navegador, el idioma y el tamaño de la pantalla, para saber si ya habías venido.",
     "fr": "Nous enregistrons ou lisons sur votre appareil des cookies et des informations comme le type de navigateur, la langue et la taille de l’écran, pour savoir si vous êtes déjà venu."
@@ -1267,7 +1267,7 @@
     "fr": "Si vous acceptez, des données sont transférées à Cloudflare, Inc. (États-Unis). Il s’agit des données de connexion (adresse IP, informations sur le navigateur), de l’adresse de la page consultée, du site de provenance et de la vitesse de chargement de la page. Elles sont transférées via Internet à l’ouverture d’une page et servent à compter les visites. La durée de conservation figure dans la section correspondante de la politique de confidentialité. Pour refuser, choisissez « Refuser » dans cette fenêtre : rien n’est transféré, et l’utilisation du site ne change pas."
   },
   "cz_v_policy_l": {
-    "ko": "개인정보 처리정책",
+    "ko": "개인정보 처리방침",
     "en": "privacy policy",
     "ja": "プライバシーポリシー",
     "ru": "политике конфиденциальности",
@@ -1703,7 +1703,7 @@
       "bk3_close": "閉じる",
       "bt_items": "表紙|目次|詩{poem}|今月の一行|パレット|裏表紙",
       "kb_title": "ショートカット",
-      "kb_items": "検索を開く|開いている画面を閉じる|写真を送る(写真画面で)|芳名録に送る(入力欄で)|この案内",
+      "kb_items": "検索を開く|開いている画面を閉じる|写真を送る（写真画面で）|芳名録に送る（入力欄で）|この案内",
       "gb_mine": "あなたのメッセージ",
       "gb_wait_k": "{d}に送信 · この端末にだけ表示されます",
       "gb_wait_s": "掲載されると、そのメッセージに「あなたのメッセージ」と表示されます。",
@@ -2426,6 +2426,14 @@
     "ru": "Позиция",
     "es": "Posición",
     "fr": "Position"
+  },
+  "mu_error": {
+    "ko": "곡을 불러오지 못했어요.",
+    "en": "This song couldn’t be loaded.",
+    "ja": "曲を読み込めませんでした。",
+    "ru": "Не удалось загрузить трек.",
+    "es": "No se pudo cargar la canción.",
+    "fr": "Impossible de charger le titre."
   },
   "mu_list": {
     "ko": "곡 목록",

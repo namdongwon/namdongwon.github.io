@@ -1382,11 +1382,13 @@
     const cho = s => [...s].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? K[Math.floor(k / 588)] : c; }).join("");
     const skip = /[\s·「」『』〈〉《》,.!?'"“”‘’\-—–()・、。（）：]/;  // 일본어판(11/1) 부호 ・、。（）： 도
     // 견줄 글(빈칸 · 부호를 뺀 소문자) + 원래 글의 자리 — 찾은 낱말을 원래 글에서 굵게 감쌀 때 씀
+    // 12/30 라틴 글자는 악센트를 떼고 견줌('a propos' → 'À propos') — 한글 · 가나 · 키릴(й)은 풀면 다른 글자가 되어 그대로
+    const fold = c => /^\p{Script=Latin}/u.test(c) ? c.normalize("NFD").replace(/\p{M}/gu, "") : c;
     const norm = s => {
       const o = [], m = [];
       [...s.normalize("NFC")].forEach((c, i) => {
         if (skip.test(c)) return;
-        const lower = c.toLowerCase();
+        const lower = fold(c.toLowerCase());
         o.push(lower);
         // indexOf는 UTF-16 단위로 찾으므로 한 글자가 여러 칸이면 모두 같은 원문 위치를 가리킨다.
         for (let j = 0; j < lower.length; j++) m.push(i);
@@ -4403,13 +4405,15 @@
       const ly = lyOf(i);
       if (ly) center(ly, 0, false);
     };
+    const err = dock.querySelector(".ma-err");
     const load = i => {
       k = i; pick(i);
-      au.src = rows[i].dataset.src; now.textContent = name(rows[i]); cur.textContent = "0:00"; dur.textContent = rows[i].querySelector(".mu-tm").textContent; seek.value = 0;
+      err.classList.remove("on");
+      au.src = rows[i].dataset.src; now.textContent = name(rows[i]); cur.textContent = "0:00"; dur.textContent = rows[i].querySelector(".mu-tm").textContent; seek.value = 0; seek.style.setProperty("--p", "0%");
       if ("mediaSession" in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: name(rows[i]), artist: document.querySelector(".top .logo") ? document.querySelector(".top .logo").textContent : "" }); } catch (e) { /* 없는 브라우저 */ }
     };
     const play = i => {
-      if (i !== k) load(i);
+      if (i !== k || au.error) load(i);  // 못 받은 곡을 다시 누르면 새로 받음
       else if (!au.paused) { au.pause(); return; }
       if (dock.hidden) { dock.hidden = false; document.documentElement.classList.add("mu-on"); syncDockHeight(); }
       const p = au.play(); if (p && p.catch) p.catch(() => paint());
@@ -4419,6 +4423,15 @@
     ["play", "pause", "ended"].forEach(v => au.addEventListener(v, paint));
     ["play", "pause", "ended"].forEach(v => au.addEventListener(v, spin));
     au.addEventListener("play", () => { if (k >= 0) rows[k].closest(".ma").classList.add("out"); });
+    // 12/30 곡 파일을 못 받으면 말없이 멈췄음 → 한 줄로 알리고 막대 · 시각은 처음으로 · 레코드판은 제자리로
+    au.addEventListener("error", () => {
+      if (k < 0) return;
+      au.pause();
+      cur.textContent = "0:00"; seek.value = 0; seek.style.setProperty("--p", "0%");
+      rows[k].closest(".ma").classList.remove("out");
+      err.textContent = sec.dataset.error; err.classList.add("on");
+      paint(); spin();
+    });
     au.addEventListener("timeupdate", follow);
     au.addEventListener("seeked", follow);
     sec.querySelectorAll(".ma-ly.fol").forEach(ly => {

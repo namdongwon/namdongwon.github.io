@@ -22,15 +22,17 @@ test("방명록 확인 대기 중 동의를 취소하면 글을 유지하고 요
   const form = { dataset: {}, elements: {}, querySelector() {} };
   const send = {}, message = {};
   const submit = runInNewContext([
-    "let submitting = false, refitAfterSubmit = false;",
+    "let submitting = false, refitAfterSubmit = false, attempt = null;",
+    section(book, "function newIdentity(", "function readPosts("),
     section(book, "function validate(", "function reason("),
-    section(book, "async function submit(", "function ask("),
+    section(book, "async function publish(", "function ask("),
     "submit",
   ].join("\n"), {
     originalConsent: checkbox, originalInput: input, originalForm: form, originalMsg: message,
     send, signal: { aborted: false }, zone: { dataset: {} }, strings: { needConsent: "동의 필요" },
     document: { documentElement: { lang: "ko" } },
     settle() {}, showProgress() {}, hideToast() {}, notify() {}, code429: () => false,
+    crypto, local: { write: () => true },
     failureText: () => "요청 실패",
     challenge: () => new Promise(resolve => { finish = resolve; }),
     request: async (...args) => { calls.push(args); throw new Error("mock"); },
@@ -108,4 +110,84 @@ test("한도에서 가운데 입력을 잘라낸 뒤 초안이 화면의 글과 
   ta.value = "";
   form.dispatchEvent(new Event("reset"));
   assert.equal(storage.has("gb-draft"), false);
+});
+
+// 12/30 — 보내는 중 떠나거나 답이 늦어도 지우기 열쇠가 남는다
+function publisher(request, storage = new Map()) {
+  const localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) };
+  const api = runInNewContext([
+    "let attempt = null;",
+    section(book, "function mine() {", "function readPosts("),
+    "const local = mine();",
+    section(book, "async function publish(", "async function submit("),
+    "({ publish, local })",
+  ].join("\n"), { crypto, localStorage, request, document: { documentElement: { lang: "ko" } } });
+  return { ...api, stored: () => JSON.parse(storage.get("gb-mine") || "{}") };
+}
+const lost = () => { throw new Error("aborted"); };
+const refuse = status => { throw Object.assign(new Error("request"), { status }); };
+
+test("방명록 열쇠를 보내기 전에 적어 두고, 답을 잃어도 남긴다", async () => {
+  let sent, before;
+  const p = publisher(async (path, method, data) => { sent = data; before = p.stored(); lost(); });
+  await assert.rejects(p.publish("가", "t", ""));
+  assert.match(sent.id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.match(sent.deleteToken, /^[0-9a-f]{64}$/);
+  assert.equal(before.tokens[sent.id], sent.deleteToken);
+  assert.equal(p.stored().tokens[sent.id], sent.deleteToken);
+  assert.equal(p.stored().pending, sent.id);
+});
+
+test("방명록 같은 글을 다시 보내면 같은 번호, 고친 글은 새 번호", async () => {
+  const sent = [];
+  let answer = lost;
+  const p = publisher(async (path, method, data) => { sent.push(data); return answer(data); });
+  await assert.rejects(p.publish("가", "t1", ""));
+  answer = () => refuse(429);
+  await assert.rejects(p.publish("가", "t2", ""));
+  assert.equal(p.local.get(sent[0].id), sent[0].deleteToken);  // 앞 요청이 실렸을 수 있어 거절돼도 남김
+  answer = lost;
+  await assert.rejects(p.publish("나", "t3", ""));
+  answer = ({ id, deleteToken }) => ({ id, deleteToken });
+  assert.equal((await p.publish("나", "t4", "")).id, sent[2].id);
+  assert.equal(sent[0].id, sent[1].id);
+  assert.notEqual(sent[1].id, sent[2].id);
+  assert.equal(sent[2].id, sent[3].id);
+  assert.equal(p.stored().pending, undefined);
+  assert.deepEqual(Object.keys(p.stored().tokens).sort(), [sent[0].id, sent[2].id].sort());
+});
+
+test("방명록 거절된 글의 열쇠는 지우고, 옛 서버가 준 번호 · 열쇠를 쓴다", async () => {
+  let answer = () => refuse(422);
+  const p = publisher(async () => answer());
+  await assert.rejects(p.publish("가", "t", ""));
+  assert.deepEqual(p.stored(), {});
+  answer = () => ({ id: "old-server", deleteToken: "old-token" });
+  assert.deepEqual({ ...await p.publish("가", "t", "") }, { id: "old-server", saved: true });
+  assert.deepEqual(p.stored(), { tokens: { "old-server": "old-token" } });
+});
+
+test("방명록 다시 왔을 때 실린 글을 내 글로 알아보고 같은 임시 글만 비운다", async () => {
+  for (const [typed, draft, cleared] of [["", "내 글", 1], ["내 글", "내 글", 1], ["다른 글", "다른 글", 0]]) {
+    const storage = new Map([["gb-mine", JSON.stringify({ tokens: { a: "key" }, pending: "a" })], ["gb-draft", JSON.stringify({ t: draft })]]);
+    let resets = 0;
+    const api = runInNewContext([
+      'let reading = false, readState = "loading", cursor = null, posts = [], submitting = false;',
+      "const added = new Map(), removed = new Set();",
+      section(book, "function mine() {", "window.mountGuestbookBook"),
+      "const local = mine();",
+      section(book, "function savedDraft(", "function navigate("),
+      "({ load, local })",
+    ].join("\n"), {
+      localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) },
+      sheets: { setAttribute() {} }, signal: { aborted: false, throwIfAborted() {} }, anchor: () => null,
+      render() {}, rebuild() {}, get: () => ({}), prompt: {}, strings: {}, send: {},
+      originalInput: { value: typed }, originalForm: { reset() { resets++; } },
+      request: async () => ({ posts: [{ id: "a", text: "내 글" }], nextCursor: null, hasHidden: false }),
+    });
+    await api.load();
+    assert.equal(api.local.get("a"), "key");
+    assert.equal(api.local.pending(), undefined);
+    assert.equal(resets, cleared);
+  }
 });

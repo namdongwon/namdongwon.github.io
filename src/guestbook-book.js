@@ -71,7 +71,7 @@
       const token = cache.get(id) || (tokens && Object.hasOwn(tokens, id) ? tokens[id] : null);
       return typeof token === "string" && token.length > 0 ? token : null;
     };
-    const write = (id, token) => {
+    const write = (id, token, waiting = false) => {  // waiting: 보냈지만 아직 답을 못 받은 글
       if (token) cache.set(id, token);
       else cache.delete(id);
       const value = loaded();
@@ -79,10 +79,21 @@
       if (token) value.tokens[id] = token;
       else delete value.tokens[id];
       if (!Object.keys(value.tokens).length) delete value.tokens;
+      if (waiting) value.pending = id;
+      else if (value.pending === id) delete value.pending;
       try { localStorage.setItem(key, JSON.stringify(value)); return true; }
       catch { return false; }
     };
-    return { get, write };
+    return { get, write, pending: () => loaded().pending };
+  }
+
+  // 12/30 글 번호와 지우기 열쇠를 보내기 전에 여기서 만들어요 — 답을 못 받아도(떠남 · 12초 넘김) 실린 글을 지울 수 있게
+  function newIdentity() {
+    const bytes = crypto.getRandomValues(new Uint8Array(48));
+    bytes[6] = bytes[6] & 15 | 64;
+    bytes[8] = bytes[8] & 63 | 128;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    return { id: hex.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-"), deleteToken: hex.slice(32) };
   }
 
   function readPosts(body) {
@@ -109,7 +120,7 @@
     const desktop = matchMedia("(min-width:720px)"), motion = matchMedia("(prefers-reduced-motion:reduce)");
     const local = mine(), added = new Map(), removed = new Set(), reported = new Set();
     let posts = [], slots = [], index = 0, cursor = null;
-    let submitting = false;
+    let submitting = false, attempt = null;  // attempt: 답을 못 받은 글 — 같은 글을 다시 보내면 같은 번호로 보내 한 편만 실림
     // 12/19 동원 '안내 칸(동의하고 글 보기) 굳이 있어야 하나' → 없앰: 책을 열면 글을 바로 불러옴(처리방침 ③ — 글을 볼 때 접속 정보가 Cloudflare Workers로 처리 · 동의는 글을 남길 때 체크칸 하나). 12/17 L1(열 때 연결 막기)을 되돌린 것
     let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
     let refitAfterSubmit = false;
@@ -350,6 +361,10 @@
       animate(leaf(slots[out], half, false), leaf(slots[back], forward ? "left" : "right", false), direction, half);
     }
 
+    function savedDraft() {
+      try { return String(JSON.parse(localStorage.getItem("gb-draft"))?.t || "").trim(); }
+      catch { return ""; }
+    }
     async function load(older = false, all = false) {
       if (reading || signal.aborted) return;
       reading = true;
@@ -377,6 +392,14 @@
         cursor = next;
         readState = "ready";
         posts = [...received.reverse(), ...(older ? posts : added.values())];
+        const landed = !submitting && posts.find(post => post.id === local.pending());
+        if (landed) {  // 답을 못 받았던 글이 실려 있음 — 남은 임시 글이 같은 글이면 비움(다시 보내지 않게)
+          local.write(landed.id, local.get(landed.id));
+          if ((originalInput.value.trim() || savedDraft()) === landed.text) {
+            originalForm.reset();
+            send.disabled = true;
+          }
+        }
         const marker = get("gb3-hidden");
         marker.hidden = older ? marker.hidden && !isHidden : !isHidden;
         prompt.textContent = strings.promptHero;
@@ -532,6 +555,31 @@
         signal.addEventListener("abort", finish, { once: true });
       });
     }
+    async function publish(text, turnstile, hp) {
+      if (attempt?.text !== text) attempt = { ...newIdentity(), text, unsure: false };
+      const { id, deleteToken } = attempt;
+      local.write(id, deleteToken, true);
+      let result;
+      try {
+        result = await request("/posts", "POST", {
+          text, lang: document.documentElement.lang, consent: true, turnstile, hp, id, deleteToken,
+        });
+        if (!/^[\w-]{1,72}$/.test(result?.id || "") || typeof result.deleteToken !== "string" || !result.deleteToken) {
+          throw new Error("response");
+        }
+      } catch (error) {
+        const refused = error.status >= 400 && error.status < 500;
+        if (!refused) attempt.unsure = true;  // 실렸을 수도 있음 → 열쇠를 남김
+        else if (!attempt.unsure) {
+          local.write(id, null);
+          attempt = null;
+        } else if (error.status === 409) attempt = null;
+        throw error;
+      }
+      if (result.id !== id) local.write(id, null);  // 옛 서버는 번호 · 열쇠를 스스로 만듦
+      attempt = null;
+      return { id: result.id, saved: local.write(result.id, result.deleteToken) };
+    }
     async function submit() {
       if (submitting) return;
       const form = originalForm, input = originalInput, checkbox = originalConsent, message = originalMsg;
@@ -561,15 +609,9 @@
         // 확인을 기다리는 중에도 체크를 풀 수 있어 전송 직전에 다시 확인한다.
         if (signal.aborted || !ready()) { hideToast(); return; }
         showProgress("publishing");
-        const result = await request("/posts", "POST", {
-          text, lang: document.documentElement.lang, consent: true, turnstile: token, hp: form.elements._gotcha?.value || "",
-        });
-        if (!/^[\w-]{1,72}$/.test(result?.id || "") || typeof result.deleteToken !== "string" || !result.deleteToken) {
-          throw new Error("response");
-        }
+        const { id, saved } = await publish(text, token, form.elements._gotcha?.value || "");
         if (signal.aborted) return;
-        const saved = local.write(result.id, result.deleteToken);
-        const post = { id: result.id, text };
+        const post = { id, text };
         added.set(post.id, post);
         if (!posts.some(existing => existing.id === post.id)) posts.push(post);
         showProgress("published");

@@ -2895,8 +2895,8 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<div class="ma-dock" role="region" aria-label="{t("mu_player")}" hidden><div>'
                 f'<button type="button" class="mu-pl" aria-label="{play}">{MU_PLAY}</button><b class="ma-now"></b>'
                 f'<span class="mu-tm ma-cur">0:00</span><input class="ma-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="{t("mu_seek")}">'
-                f'<span class="mu-tm ma-dur"></span></div><audio preload="none"></audio></div>')
-        return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
+                f'<span class="mu-tm ma-dur"></span></div><p class="ma-err" role="status"></p><audio preload="none"></audio></div>')
+        return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-error="{t("mu_error")}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
                 + "\n".join(blocks) + f"\n    {dock}\n  </section>\n")
 
     end_box = ""
@@ -3359,16 +3359,15 @@ def page_404(site, ja=True):
              'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n);'
              'var f=document.getElementById("nf-foot"),t=document.getElementById("nf-foot-"+L);'
              'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
-    # 12/27 동원 "페이지 찾을 수 없음 화면 만들면 되지" — 휴대폰(767 이하)은 한 화면 한 장: 보는 사람 말 하나만(① 주소 앞 칸 ② 브라우저 말 ③ 한국어) · 다른 말은 작은 글자 한 줄(눌러 바꿈).
-    # 원래 글은 건드리지 않고 휴대폰 칸(.nf-one · .nf-more)을 덧붙여 CSS가 그것만 보임 — 컴퓨터 · 스크립트 꺼짐은 지금처럼. 위 nf_js(순서 바꾸기)보다 먼저 돌아야 원래 마디를 잡음
+    # 12/27 동원 "페이지 찾을 수 없음 화면 만들면 되지"(12/30 컴퓨터 · 태블릿도) — 한 화면 한 장: 보는 사람 말 하나만(① 주소 앞 칸 ② 브라우저 말 ③ 한국어) · 다른 말은 작은 글자 한 줄(눌러 바꿈).
+    # 원래 글은 건드리지 않고 한 말 칸(.nf-one · .nf-more)을 덧붙여 CSS가 그것만 보임 — 스크립트가 꺼지면 여섯 말 모두. 위 nf_js(순서 바꾸기)보다 먼저 돌아야 원래 마디를 잡음
     nf_one = ('<script>(function(T,N){var M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),k=h&&h.nextElementSibling;if(!k)return;'
               'var q=function(s){return M.querySelector(s)},S={ko:{b:k.nextElementSibling.querySelector("a"),n:q(\'nav[lang="ko"]\')}};'
               'for(var x in T)if(x!=="ko")S[x]={b:q(\'p[lang="\'+x+\'"]:not(.lead) a\'),n:q(\'nav[lang="\'+x+\'"]\')};'
               'var has=function(x){return T.hasOwnProperty(x)&&S[x]&&S[x].b&&S[x].n},m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1];'
-              'var desktop=L&&has(L)?L:"ko";'
               'if(!L||!has(L)){L="ko";var a=navigator.languages||[navigator.language||""];for(var i=0;i<a.length;i++){var c=String(a[i]).slice(0,2).toLowerCase();if(has(c)){L=c;break}}}'
               'var el=function(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n},one=el("div","nf-one"),more=el("p","nf-more");'
-              'var f=document.getElementById("nf-foot"),ko=f&&f.cloneNode(true),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
+              'var f=document.getElementById("nf-foot"),ko=f&&f.cloneNode(true),title=document.title.split(" \\u2014 ")[0];'
               # 설정 단추와 펼침 상태는 그대로 두고, 같은 틀의 번역과 주소만 바꾼다. 언어 목록은 현재 언어가 맨 앞이라 순서도 달라진다.
               'function translate(dst,src){src.childNodes.forEach(function(b,i){var a=dst.childNodes[i];'
               'if(!a||a.nodeType!==b.nodeType)return;'
@@ -3379,12 +3378,9 @@ def page_404(site, ja=True):
               'function show(L,focus){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
               'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang,document.activeElement===this);'
               'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-motion")!=="reduce"&&one.animate)one.animate([{opacity:0},{opacity:1}],{duration:250,easing:"ease"})};more.append(u)}'
-              'if(small.matches)sync(L);if(focus){t.tabIndex=-1;t.focus({preventScroll:true})}}'
+              'sync(L);if(focus){t.tabIndex=-1;t.focus({preventScroll:true})}}'
               'function sync(L){document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
               'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){translate(f,L==="ko"?ko:s.content);f.lang=L}}'
-              'function resize(){if(M.isConnected)sync(small.matches?one.lang:desktop)}'
-              'if(small.addEventListener){small.addEventListener("change",resize);'
-              'document.addEventListener("turbo:before-render",function(){small.removeEventListener("change",resize)},{once:true})}'
               'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
     nf_ui = kb_ui_tag({**kb_words("ko"), "kb_l": {lx: kb_words(lx) for lx in LANGS if lx != "ko" and (ja or lx not in ("ja", "ru"))}})  # ja=False(한 · 영 글꼴 글자 모으기)에는 일본어 · 러시아어를 넣지 않음
     return f"""<!doctype html>
@@ -3508,6 +3504,9 @@ SCALE_EXACT = (
         (".bk3-tt", "top", "24px"), (".bk3-tt", "top", "40px"),  # 책 팝업 제목을 닫기 단추 높이에
         (".colo .fsz button+button span", "top", "-1.2px"), (".colo .fsz button+button+button span", "top", "-2.4px"),  # 크기 다른 '가' 셋의 밑선(12/17 실측)
         (".gx-pw.op .gx-fine", "padding-bottom", "24px"), (".gx-pw.op .gx-fine", "margin-bottom", "-24px"),  # 남기기 단추 그림자가 잘리지 않게(12/16)
+    )),
+    ("동원이 고른 개선점 시안 값 — 시집 첫 화면 단추 사이 28px(12/30 '전체 다 진행')", (
+        ("#home.bx-hero .buyrow", "gap", "12px 28px"),
     )),
     ("동원이 고른 시안 값 — 처리방침 '서한'의 넓은 숨(12/28 시안 처리방침서한시안_v3 '이대로 넣어주고' · 가장 가까운 단 72로 줄이면 꼴이 달라짐)", (
         (".pp", "padding", "88px 0 150px"), (".pp", "padding", "52px 0 96px"), (".pp .ltc", "margin", "64px -90px 0"),

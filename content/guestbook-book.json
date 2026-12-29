@@ -13,17 +13,17 @@
     "invalid": "글을 다시 확인해 주세요.", "rate": "글은 1분에 1번, 24시간에 5번까지 남길 수 있어요.", "rateMinute": "1분에 한 번만 남길 수 있어요. {n}초 뒤 다시 남겨 주세요.", "rateDay": "24시간에 5번까지 남길 수 있어요. {when}부터 다시 돼요.", "paused": "지금은 새 글을 받지 않아요.", "failed": "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "storage": "이 기기에 지우기 정보를 보관할 수 없어요."
   },
   "en": {
-    "book": "Open guestbook", "loading": "Loading entries…", "loadFailed": "The entries couldn’t be loaded.",
-    "retry": "Try again", "waiting": "Waiting for the first entry", "hidden": "An entry has been hidden by request.",
+    "book": "Open guestbook", "loading": "Loading notes…", "loadFailed": "The notes couldn’t be loaded.",
+    "retry": "Try again", "waiting": "Waiting for the first note", "hidden": "A note has been hidden by request.",
     "first": "First", "previous": "Previous page", "next": "Next page", "last": "Last", "page": "Page {number}",
     "write": "Leave a note here", "close": "Close", "continue": "Continue →", "backPart": "Earlier part",
-    "consent": "I agree to have my entry stored in a database run by Cloudflare, a U.S. company. ({privacy})",
-    "report": "Report", "reported": "Reported", "reportAsk": "Report this entry?", "reportNote": "The site administrator will review your report.", "reportConfirm": "Report", "reportOk": "Your report was sent.",
-    "own": "Your entry", "delete": "Delete", "deleteAsk": "Delete your entry?", "deleteNote": "Your entry will disappear immediately.", "deleteOk": "Your entry was deleted.", "cancel": "Cancel",
+    "consent": "I agree to have my note stored in a database run by Cloudflare, a U.S. company. ({privacy})",
+    "report": "Report", "reported": "Reported", "reportAsk": "Report this note?", "reportNote": "The site administrator will review your report.", "reportConfirm": "Report", "reportOk": "Your report was sent.",
+    "own": "Your note", "delete": "Delete", "deleteAsk": "Delete your note?", "deleteNote": "Your note will disappear immediately.", "deleteOk": "Your note was deleted.", "cancel": "Cancel",
     "checking": "Security check", "publishing": "Writing in the guestbook", "published": "Written in the guestbook",
-    "posted": "Your entry was posted.", "empty": "Write a note first.", "length": "Entries can be up to 150 characters.", "privacyMore": "Details", "needConsent": "Your consent is needed to leave a note. Notes are stored in a database run by Cloudflare, a U.S. company, so they can appear in the guestbook.",
-    "link": "Links and contact details can’t be posted.", "word": "Please revise the wording in your entry.", "repeat": "Your entry repeats earlier text. Please revise it.", "turnstile": "The security check didn’t complete. Please try again.",
-    "invalid": "Please check your entry.", "rate": "You can post once a minute and five times in 24 hours.", "rateMinute": "Only one entry per minute. Try again in {n}s.", "rateDay": "Five entries per 24 hours. You can post again from {when}.", "paused": "The guestbook is closed to new entries for now.", "failed": "This couldn’t be completed. Please try again later.", "storage": "This device couldn’t store the information needed to delete the entry."
+    "posted": "Your note was posted.", "empty": "Write a note first.", "length": "Notes can be up to 150 characters.", "privacyMore": "Details", "needConsent": "Your consent is needed to leave a note. Notes are stored in a database run by Cloudflare, a U.S. company, so they can appear in the guestbook.",
+    "link": "Links and contact details can’t be posted.", "word": "Please revise the wording in your note.", "repeat": "Your note repeats earlier text. Please revise it.", "turnstile": "The security check didn’t complete. Please try again.",
+    "invalid": "Please check your note.", "rate": "You can post once a minute and five times in 24 hours.", "rateMinute": "Only one note per minute. Try again in {n}s.", "rateDay": "Five notes per 24 hours. You can post again from {when}.", "paused": "The guestbook is closed to new notes for now.", "failed": "This couldn’t be completed. Please try again later.", "storage": "This device couldn’t store the information needed to delete the note."
   },
   "ja": {
     "book": "開いた芳名録", "loading": "投稿を読み込んでいます。", "loadFailed": "投稿を読み込めませんでした。",

@@ -190,7 +190,7 @@
         {
           "ko": "받는 자는 Cloudflare, Inc.(미국, 개인정보 문의 dpo@cloudflare.com)예요. 미국을 비롯해 Cloudflare가 데이터 센터를 운영하는 나라에서 처리될 수 있고, 저장소는 아시아·태평양 지역을 우선으로 지정했어요(Cloudflare 설정상 그 지역에서 운영된다는 보장은 아니에요). 옮기는 때와 방법은 방명록 페이지를 열어 글을 불러올 때와 글을 보낼 때의 HTTPS 전송이고, 목적은 방명록 글의 저장·공개와 자동 게시 방지예요. 보유 기간은 ②에 적은 것과 같아요. 글을 보낼 때의 옮김은 글 쓰기 칸에서 받는 동의가 근거예요(개인정보 보호법 제28조의8 제1항 제1호).",
           "en": "The recipient is Cloudflare, Inc. (United States; privacy contact dpo@cloudflare.com). Data may be processed in the United States and other countries where Cloudflare runs data centres; the database is set to prefer the Asia-Pacific region (under Cloudflare’s settings this is a preference, not a guarantee that it runs there). It is transferred over HTTPS when the guestbook page loads the entries and when you send an entry, to store and publish entries and to prevent automated posting. Retention periods are those described in section 2. For sending an entry, the legal basis is the consent you give in the writing box (Personal Information Protection Act of Korea, Article 28-8(1)(1)).",
-          "ja": "受領者はCloudflare, Inc.（米国、個人情報の問い合わせ先 dpo@cloudflare.com）です。米国をはじめCloudflareがデータセンターを運営する国で処理されることがあり、データベースはアジア太平洋地域を優先して指定しています（Cloudflareの設定上、その地域で運用されることの保証ではありません）。ゲストブックのページでメッセージを読み込むときやメッセージを送るときにHTTPSで移転され、目的はメッセージの保存・公開と自動投稿の防止です。保有期間は②に記載のとおりです。メッセージを送るときの移転の根拠は、書き込み欄でいただく同意です（韓国の個人情報保護法第28条の8第1項第1号）。",
+          "ja": "受領者はCloudflare, Inc.（米国、個人情報の問い合わせ先 dpo@cloudflare.com）です。米国をはじめCloudflareがデータセンターを運営する国で処理されることがあり、データベースはアジア太平洋地域を優先して指定しています（Cloudflareの設定上、その地域で運用されることの保証ではありません）。ゲストブックのページでメッセージを読み込むときやメッセージを送るときにHTTPSで移転され、目的はメッセージの保存・公開と自動投稿の防止です。保有期間は第2項に記載のとおりです。メッセージを送るときの移転の根拠は、書き込み欄でいただく同意です（韓国の個人情報保護法第28条の8第1項第1号）。",
           "ru": "Получатель — Cloudflare, Inc. (США; контакт по вопросам персональных данных: dpo@cloudflare.com). Данные могут обрабатываться в США и других странах, где Cloudflare содержит центры обработки данных; для базы данных приоритетным указан Азиатско-Тихоокеанский регион (по настройкам Cloudflare это предпочтение, а не гарантия, что она работает именно там). Передача происходит по HTTPS, когда страница гостевой книги загружает записи и когда вы отправляете запись, чтобы хранить и публиковать записи и не допускать автоматических публикаций. Сроки хранения указаны в разделе 2. Основанием передачи при отправке записи служит согласие, которое вы даёте в поле для записи (статья 28-8(1)(1) Закона Кореи о защите персональных данных).",
           "es": "El destinatario es Cloudflare, Inc. (Estados Unidos; contacto de privacidad dpo@cloudflare.com). Los datos pueden tratarse en Estados Unidos y en otros países donde Cloudflare tiene centros de datos; la base de datos está configurada con preferencia por la región de Asia-Pacífico (según los ajustes de Cloudflare es una preferencia, no una garantía de que funcione allí). Se transfieren por HTTPS cuando la página del libro de visitas carga las entradas y cuando envías un mensaje, para guardar y publicar los mensajes y evitar publicaciones automáticas. Los plazos de conservación son los de la sección 2. Para el envío de un mensaje, la base legal es el consentimiento que das en el cuadro de escritura (artículo 28-8(1)(1) de la Ley de Protección de Datos Personales de Corea).",
           "fr": "Le destinataire est Cloudflare, Inc. (États-Unis ; contact confidentialité : dpo@cloudflare.com). Les données peuvent être traitées aux États-Unis et dans les autres pays où Cloudflare exploite des centres de données ; la base est configurée de préférence dans la région Asie-Pacifique (selon les réglages de Cloudflare, c’est une préférence et non une garantie qu’elle y fonctionne). Elles sont transférées en HTTPS quand la page du livre d’or charge les messages et quand vous envoyez un mot, pour conserver et publier les mots et empêcher les publications automatiques. Les durées de conservation sont celles de la section 2. Pour l’envoi d’un mot, le fondement est le consentement que vous donnez dans la zone d’écriture (article 28-8(1)(1) de la loi coréenne sur la protection des données personnelles)."
@@ -700,10 +700,10 @@
       "note": {
         "ko": "방문 수를 세는 도구를 Google 애널리틱스 하나로 줄였어요. Cloudflare Web Analytics는 더 이상 쓰지 않아서, 동의 창의 파트너에서도 처리방침의 방문 수 항목에서도 뺐어요. 방문 통계는 지금처럼 동의하신 경우에만 세요. 방명록(Cloudflare Workers·Turnstile)은 그대로예요. 방명록은 열면 바로 글을 불러오도록 바꿨어요('동의하고 글 보기' 단계를 없앴어요). 글을 남길 때의 동의는 그대로예요.",
         "en": "Visit counting now uses a single tool, Google Analytics. Cloudflare Web Analytics is no longer used, so it has been removed from the partners in the consent window and from the visit-counting items in this policy. Visits are still counted only if you agree. The guestbook (Cloudflare Workers and Turnstile) is unchanged. The guestbook now loads entries as soon as the page opens (the ‘Agree and read entries’ step has been removed). The consent you give when writing an entry is unchanged.",
-        "ja": "アクセス数の計測を Google アナリティクス 1 つにまとめました。Cloudflare Web Analytics は使わなくなったため、同意画面のパートナーと本方針のアクセス数に関する項目から外しました。計測はこれまでどおり同意された場合にのみ行います。ゲストブック（Cloudflare Workers・Turnstile）は変わりません。 ゲストブックは、ページを開くとすぐにメッセージを読み込むよう変更しました（「同意して読む」の手順をなくしました）。書き込み時の同意は変わりません。",
+        "ja": "アクセス数の計測を Google アナリティクス 1 つにまとめました。Cloudflare Web Analytics は使わなくなったため、同意画面のパートナーと本方針のアクセス数に関する項目から外しました。計測はこれまでどおり同意された場合にのみ行います。ゲストブック（Cloudflare Workers・Turnstile）は変わりません。ゲストブックは、ページを開くとすぐにメッセージを読み込むよう変更しました（「同意して読む」の手順をなくしました）。書き込み時の同意は変わりません。",
         "ru": "Подсчёт посещений теперь выполняет один инструмент — Google Analytics. Cloudflare Web Analytics больше не используется, поэтому он удалён из списка партнёров в окне согласия и из пунктов этой политики о подсчёте посещений. Посещения по-прежнему учитываются только с вашего согласия. Гостевая книга (Cloudflare Workers и Turnstile) не изменилась. Гостевая книга теперь загружает записи сразу при открытии страницы (шаг «Согласиться и читать» убран). Согласие при отправке записи не изменилось.",
         "es": "El recuento de visitas ahora usa una sola herramienta, Google Analytics. Cloudflare Web Analytics ya no se utiliza, por lo que se ha quitado de los socios de la ventana de consentimiento y de los apartados de esta política sobre el recuento de visitas. Las visitas se siguen contando solo si das tu consentimiento. El libro de visitas (Cloudflare Workers y Turnstile) no cambia. El libro de visitas ahora carga las entradas en cuanto se abre la página (se ha eliminado el paso «Aceptar y leer»). El consentimiento que das al escribir una entrada no cambia.",
-        "fr": "Le comptage des visites repose désormais sur un seul outil, Google Analytics. Cloudflare Web Analytics n'est plus utilisé : il a été retiré des partenaires de la fenêtre de consentement et des rubriques de cette politique relatives au comptage des visites. Les visites ne sont toujours comptées qu'avec votre consentement. Le livre d'or (Cloudflare Workers et Turnstile) ne change pas. Le livre d’or charge désormais les messages dès l’ouverture de la page (l’étape « Accepter et lire » a été supprimée). Le consentement donné lors de l’envoi d’un message ne change pas."
+        "fr": "Le comptage des visites repose désormais sur un seul outil, Google Analytics. Cloudflare Web Analytics n’est plus utilisé : il a été retiré des partenaires de la fenêtre de consentement et des rubriques de cette politique relatives au comptage des visites. Les visites ne sont toujours comptées qu’avec votre consentement. Le livre d’or (Cloudflare Workers et Turnstile) ne change pas. Le livre d’or charge désormais les messages dès l’ouverture de la page (l’étape « Accepter et lire » a été supprimée). Le consentement donné lors de l’envoi d’un message ne change pas."
       }
     },
     {
@@ -758,7 +758,7 @@
         "ja": "芳名録の国外移転について別途同意をいただくようにし、法令で定められた項目（保護責任者、ご請求の方法など）を追加しました。",
         "ru": "Мы стали получать отдельное согласие на передачу записей гостевой книги за рубеж и добавили пункты, обязательные по закону (ответственный за защиту данных, порядок обращений и другие).",
         "es": "Se añadió un consentimiento aparte para la transferencia internacional del libro de visitas y se completaron los apartados exigidos por la ley (responsable, cómo presentar solicitudes, etc.).",
-        "fr": "Un consentement distinct est désormais demandé pour le transfert à l'étranger du livre d'or, et les rubriques exigées par la loi (responsable, modalités des demandes, etc.) ont été ajoutées."
+        "fr": "Un consentement distinct est désormais demandé pour le transfert à l’étranger du livre d’or, et les rubriques exigées par la loi (responsable, modalités des demandes, etc.) ont été ajoutées."
       }
     },
     {
@@ -769,7 +769,7 @@
         "ja": "アクセス統計のイベント2つ（検索、詩を最後まで読む）と、端末ストレージの3項目、動画再生のご案内を追加し、スペイン語版とフランス語版を作成しました。",
         "ru": "Мы добавили два события статистики (поиск и стихотворение, дочитанное до конца), три записи в хранилище устройства и пояснение о воспроизведении видео, а также сделали испанскую и французскую версии.",
         "es": "Se añadieron dos eventos de estadísticas (búsqueda y poema leído hasta el final), tres elementos de almacenamiento del dispositivo y el aviso sobre la reproducción de vídeo, y se crearon las versiones en español y en francés.",
-        "fr": "Ajout de deux événements de statistiques (recherche, poème lu jusqu'au bout), de trois éléments de stockage de l'appareil et d'un avis sur la lecture vidéo, et création des versions espagnole et française."
+        "fr": "Ajout de deux événements de statistiques (recherche, poème lu jusqu’au bout), de trois éléments de stockage de l’appareil et d’un avis sur la lecture vidéo, et création des versions espagnole et française."
       }
     },
     {
@@ -780,7 +780,7 @@
         "ja": "芳名録ページと国外移転のご案内、Cloudflareのアクセス統計、Microsoft Clarityの項目、端末ストレージ（文字サイズ、動きを減らす設定、書きかけの芳名録メッセージ）を追加し、ロシア語版を作成しました。",
         "ru": "Мы добавили страницу гостевой книги и уведомление о передаче за рубеж, статистику Cloudflare, пункт о Microsoft Clarity и записи в хранилище устройства (размер шрифта, уменьшение движения, черновик записи в гостевой книге), а также сделали русскую версию.",
         "es": "Se añadieron la página del libro de visitas, el aviso de transferencia internacional, las estadísticas de Cloudflare, el apartado de Microsoft Clarity y el almacenamiento del dispositivo (tamaño de letra, movimiento reducido y borrador del libro de visitas), y se creó la versión en ruso.",
-        "fr": "Ajout de la page du livre d'or et de l'avis de transfert à l'étranger, des statistiques Cloudflare, d'une rubrique pour Microsoft Clarity et du stockage de l'appareil (taille du texte, mouvement réduit, brouillon du livre d'or), et création de la version russe."
+        "fr": "Ajout de la page du livre d’or et de l’avis de transfert à l’étranger, des statistiques Cloudflare, d’une rubrique pour Microsoft Clarity et du stockage de l’appareil (taille du texte, mouvement réduit, brouillon du livre d’or), et création de la version russe."
       }
     },
     {
@@ -821,7 +821,7 @@
       "ja": "施行日と変更履歴",
       "ru": "Дата вступления в силу и история изменений",
       "es": "Fecha de entrada en vigor e historial de cambios",
-      "fr": "Date d'entrée en vigueur et historique des modifications"
+      "fr": "Date d’entrée en vigueur et historique des modifications"
     },
     "eff": {
       "ko": "{d} 시행",
@@ -864,12 +864,12 @@
       "fr": "Langue"
     },
     "ver": {
-      "ko": "시행일",
-      "en": "Effective date",
+      "ko": "판",
+      "en": "Version",
       "ja": "施行日",
       "ru": "Дата вступления в силу",
-      "es": "Fecha de entrada en vigor",
-      "fr": "Date d'entrée en vigueur"
+      "es": "Versión",
+      "fr": "Version"
     }
   }
 }
