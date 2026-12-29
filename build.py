@@ -1084,6 +1084,20 @@ def save_jpg(src, dst, maxw, quality=80):
     return im.size
 
 
+def slim_js(code, name, miss):
+    # 방문자가 받는 스크립트에서 주석 · 빈칸을 뺌(12/29 동원 '5 진행') — src/는 그대로, docs/로 옮길 때만. 이름 · 문법은 바꾸지 않음(--minify-whitespace).
+    # 도구는 저장소 밖 한 곳(~/작업/웹사이트/build_tools — 작업 사본 · 운영 사본이 함께 씀). 시험용 복사본(임시 폴더)에서도 같은 결과가 나오게 홈 자리도 봄
+    tool = next((p for p in (HERE.parent / "build_tools", Path.home() / "작업/웹사이트/build_tools") if (p / "node_modules/.bin/esbuild").exists()), None)
+    if not tool:
+        miss.append(name)
+        return code
+    r = subprocess.run([str(tool / "node_modules/.bin/esbuild"), "--minify-whitespace", "--charset=utf8", "--loader=js", "--legal-comments=inline"],
+                       input=code, capture_output=True, encoding="utf-8")
+    if r.returncode:
+        raise SystemExit(f"{name} 주석 빼기 실패:\n{r.stderr[:2000]}")
+    return r.stdout
+
+
 def psrc(p):
     # 사진 원본 자리 — content/photos(12/13 인스타그램 연동 끊음 · 사진 속 정보를 지운 폭 1080 JPEG만 둠 — 공개 저장소)
     return CONTENT / "photos" / p["file"]
@@ -3832,18 +3846,21 @@ def main():
     # 글꼴 지문은 style.css의 url()과 시집 쪽 미리 받기(preload)가 같은 꼴 — 둘이 같아야 미리 받은 글꼴을 다시 받지 않음 · 쪽(HTML)은 맨 끝에 stamp()로
     ver = {f"fonts/{f.name}": fp(f.read_bytes()) for f in (ASSETS / "fonts").glob("*.woff2")}
     css = fs_css(motion_css((SRC / "style.css").read_text(encoding="utf-8")))  # 움직임 줄이기 스위치(11/1 밤) — motion_css · 글자 크기(11/3) — fs_css
+    slim_miss = []  # 주석 빼기 도구가 없으면 그대로 옮기고 끝에 알림
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
     if worker:
         css += "\n" + (SRC / "guestbook-book.css").read_text(encoding="utf-8")
         scripts = (SRC / "guestbook-book.js").read_text(encoding="utf-8") + "\n" + (SRC / "main.js").read_text(encoding="utf-8")
-        (ASSETS / "main.js").write_text(scripts, encoding="utf-8")
+        (ASSETS / "main.js").write_text(slim_js(scripts, "main.js", slim_miss), encoding="utf-8")
     else:
-        shutil.copy2(SRC / "main.js", ASSETS / "main.js")
+        (ASSETS / "main.js").write_text(slim_js((SRC / "main.js").read_text(encoding="utf-8"), "main.js", slim_miss), encoding="utf-8")
     (ASSETS / "style.css").write_text(css, encoding="utf-8")
-    shutil.copy2(SRC / "cursor.js", ASSETS / "cursor.js")
+    (ASSETS / "cursor.js").write_text(slim_js((SRC / "cursor.js").read_text(encoding="utf-8"), "cursor.js", slim_miss), encoding="utf-8")
     shutil.copy2(SRC / "turbo.js", ASSETS / "turbo.js")  # Hotwire Turbo 8.0.23(MIT · npm @hotwired/turbo 그대로 — 11/21 페이지 이어 받기 · 라이선스 content/licenses/turbo-LICENSE.txt)  # 커서 점 · 누르면 파동(11/9 'A 점만') — 모든 쪽(처리방침 · 404 포함)
     if ga4(site):
-        shutil.copy2(SRC / "consent.js", ASSETS / "consent.js")  # 동의 창 움직임(11/1) — GA4를 켰을 때만(끄면 사이트 파일이 전과 같음)
+        (ASSETS / "consent.js").write_text(slim_js((SRC / "consent.js").read_text(encoding="utf-8"), "consent.js", slim_miss), encoding="utf-8")  # 동의 창 움직임(11/1) — GA4를 켰을 때만(끄면 사이트 파일이 전과 같음)
+    if slim_miss:
+        print(f"알림: 주석 빼기 도구(esbuild)가 없어 {' · '.join(slim_miss)}를 그대로 옮김 — 설치: npm install --prefix {HERE.parent / 'build_tools'} esbuild@0.28.2 --save-exact")
     ver.update({x: fp((ASSETS / x).read_bytes()) for x in ("style.css", "main.js", "consent.js", "cursor.js", "turbo.js") if (ASSETS / x).exists()})
     tb_v = hashlib.sha256("|".join(ver.get(x, "") for x in ("main.js", "consent.js", "cursor.js", "turbo.js")).encode()).hexdigest()[:10]  # 페이지 이어 받기 스크립트 지문(ndw-build)
 
@@ -4018,9 +4035,11 @@ def main():
     if not any(os.environ.get(x) for x in ("IG_TOKEN_FILE", "IG_CACHE", "SITE_TODAY")) and lm_new != lm_old:
         lm_path.write_text(json.dumps({"_설명": "사이트맵 lastmod 기록(build.py가 씀 — 쪽 본문 지문이 바뀐 날). 손으로 고치지 않음", "pages": lm_new}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     lm_day = lambda pre, kp: (lm_new.get(f"{pre}/{kp}") or {}).get("date", today)  # noqa: E731
+    # 이미지 사이트맵(12/29 동원 '6 진행') — 사진 페이지의 사진 띠는 화면에 오기 전엔 <img src>가 비어 검색 로봇이 사진 주소를 못 찾음 → 한국어 /photo/ 칸에 주소를 적음
+    img_map = "".join(f'<image:image><image:loc>{e(base)}/assets/img/photos/{Path(p_["file"]).stem}.{photo_pick(psrc(p_))[0]}</image:loc></image:image>' for p_ in photos["items"])
     (DOCS / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-        + "".join(f'<url><loc>{e(base)}{pre}/{kp}</loc><lastmod>{lm_day(pre, kp)}</lastmod><xhtml:link rel="alternate" hreflang="ko" href="{e(base)}/{kp}"/>'
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+        + "".join(f'<url><loc>{e(base)}{pre}/{kp}</loc>{img_map if pre == "" and kp == "photo/" else ""}<lastmod>{lm_day(pre, kp)}</lastmod><xhtml:link rel="alternate" hreflang="ko" href="{e(base)}/{kp}"/>'
                   f'<xhtml:link rel="alternate" hreflang="en" href="{e(base)}/en/{kp}"/><xhtml:link rel="alternate" hreflang="ja" href="{e(base)}/ja/{kp}"/><xhtml:link rel="alternate" hreflang="ru" href="{e(base)}/ru/{kp}"/><xhtml:link rel="alternate" hreflang="es" href="{e(base)}/es/{kp}"/><xhtml:link rel="alternate" hreflang="fr" href="{e(base)}/fr/{kp}"/>'
                   f'<xhtml:link rel="alternate" hreflang="x-default" href="{e(base)}/{kp}"/></url>'
                   for pre in ("", "/en", "/ja", "/ru", "/es", "/fr") for kp in (f"{k}/" if k else "" for k in PAGES))  # lastmod는 빌드한 날 · x-default는 머리말과 같게(10/27 가5) · 쪽마다(10/31) · 일본어판(11/1)

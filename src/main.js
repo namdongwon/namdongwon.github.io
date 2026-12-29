@@ -964,7 +964,11 @@
     const side = pv.querySelector(".pvi"), sideB = side && side.querySelector(".pvi-b"), sideF = side && side.querySelector(".pvi-f"), body = pv.querySelector(".pvb");
     const infoEl = document.getElementById("postinfo"), info = infoEl ? JSON.parse(infoEl.textContent) : [];
     const wide = () => !!side && getComputedStyle(side).display !== "none";
-    const room = () => { const bs = getComputedStyle(body); return body.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight) - side.offsetWidth; };
+    // 12/29 동원 'B안' — 글 없는 사진(.plain)은 사진이 화면 가운데라 오른쪽 단추 자리만큼을 왼쪽에도 비움(자리가 모자라면 사진이 작아짐)
+    const room = () => {
+      const bs = getComputedStyle(body), free = body.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+      return free - (pv.classList.contains("plain") ? 2 * (side.offsetWidth + parseFloat(getComputedStyle(side).marginLeft)) : side.offsetWidth);
+    };
     let from = null, n = 0, cur = 0;
     const pid = i => (pcaps[i] && pcaps[i].dataset.pid) || String(i);  // 사진 한 장 링크의 이름 — 사진 파일 이름(12/13 — 전엔 인스타그램 게시물 주소 끝 조각)
     const others = on => [...document.body.children].forEach(el => { if (el !== pv && el.tagName !== "SCRIPT") el.inert = on; });
@@ -1128,7 +1132,10 @@
         if (inf.g && inf.g.length) { const g = document.createElement("p"); g.className = "pvi-g"; g.textContent = inf.g.join(" "); if (ko) g.lang = "ko"; tx.append(g); }
         if (cap) cap.querySelectorAll(".aw, details.cd").forEach(el => tx.append(el.cloneNode(true)));
         row.append(av, tx);
-        if ((inf.t || "").trim() || tx.children.length > 1) sideB.append(row);  // 11/23 동원 "아무것도 말 없는 게시물은 저 아래 nam_dong_won_ 빼도" — 글 · 해시태그 · 작품 정보가 다 없으면 본문 줄을 그리지 않음(머리의 아이디와 같은 말 두 번)
+        // 11/23 동원 "아무것도 말 없는 게시물은 저 아래 nam_dong_won_ 빼도" → 12/29 동원 'B안' — 글 · 해시태그 · 작품 정보가 다 없으면 흰 칸 · 머리 · 날짜도 없이 사진 옆에 단추 둘만
+        const solo = !(inf.t || "").trim() && tx.children.length <= 1;
+        pv.classList.toggle("plain", solo);
+        if (!solo) sideB.append(row);
         const dt = cap && cap.querySelector("small");
         const acts = document.createElement("div");
         acts.className = "pvi-x";
@@ -1139,9 +1146,9 @@
           a.querySelector("span").textContent = uiText("pv_ig", "인스타그램에서 보기");  // 동원 "인스타그램에서 보기가 왼쪽 … 링크 복사는 바로 옆 … 인스타그램 이모지는" — 아이콘 + 글자 버튼을 왼쪽, 링크 복사는 바로 옆
           acts.append(a);
         }
-        acts.append(linkBtn("pvi-l", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3 14.5 21 10 14 3 9.5z"/></svg><span></span>'));
+        acts[solo ? "prepend" : "append"](linkBtn("pvi-l", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3 14.5 21 10 14 3 9.5z"/></svg><span></span>'));  // 단추만 있는 꼴은 위 '링크 복사' · 아래 '인스타그램에서 보기'(Tab 차례도 보이는 차례)
         sideF.append(acts);
-        const day = dt && (dt.textContent.split("·").map(x => x.trim()).find(x => /\d/.test(x)) || "");
+        const day = !solo && dt && (dt.textContent.split("·").map(x => x.trim()).find(x => /\d/.test(x)) || "");
         if (day) { const d = document.createElement("p"); d.className = "pvi-d"; d.textContent = day; sideF.append(d); }
       }
       dots.textContent = "";
@@ -1178,7 +1185,7 @@
     };
     document.querySelectorAll("#photo :is(.pop,.mp-stage)").forEach(b => b.addEventListener("click", () => open(+b.dataset.i, b, +(b.dataset.k || 0))));
     x.addEventListener("click", shut);
-    if (body) body.addEventListener("click", e => { if (e.target === body && e.detail && zm.z <= 1) shut(); });  // 넓은 창 사진 · 글 칸 둘레 빈 바탕(11/23)
+    if (body) body.addEventListener("click", e => { if ((e.target === body || (e.target === side && pv.classList.contains("plain"))) && e.detail && zm.z <= 1) shut(); });  // 넓은 창 사진 · 글 칸 둘레 빈 바탕(11/23) · 단추만 있는 꼴은 단추 위 빈자리도(12/29)
     wrap.addEventListener("click", e => { if (e.target === wrap && e.detail && zm.z <= 1) shut(); });  // 11/20 사진 칸 양옆 빈 바탕(넘김 단추 자리 밖)도 누르면 닫힘
     // ① 사진을 누르면 단추 · 글이 0.3초에 숨어 사진만 남고, 다시 누르면 돌아옴(11/4 동원 'A 누르면 숨김' — 갤러리UX열_v1 01 · 아이폰 사진 앱) · 키보드로 단추에 오면 늘 보임
     // 손가락으로 연 창만 두 번 톡을 기다림(0.28초) — 두 번째 톡이 오면 숨기기 대신 확대(아래 ⑫) · 마우스 · 키보드는 지금처럼 바로

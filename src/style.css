@@ -662,6 +662,13 @@ html[data-motion="reduce"] .pv.hop :is(.pvw,.pvi,.pvf){animation:none}
   .pvi-x>.pvi-go{height:32px;padding:0 16px 0 12px;border-radius:8px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);transition:opacity .15s var(--e2),transform .15s var(--e2)}  /* 11/23 동원 캡처 인스타그램 '게시물 홍보하기'(높이 32 · 모서리 8 · 600 14px · 파랑) "이런식으로 느낌" → 먹 · 흰 글자 */
   .pvi-x>.pvi-go svg{width:18px;height:18px}.pvi-x>.pvi-go:hover{opacity:.85}.pvi-x>.pvi-go:hover span{text-decoration:none}.pvi-x>.pvi-go:active{opacity:.7;transform:scale(.98)}
   .pvi-d{margin:6px 0 0;font:400 12.5px/1 var(--sans);color:var(--muted)}
+  /* 12/29 동원 'B안' — 글 없는 사진(main.js가 .plain): 흰 칸 · 머리 없이 사진을 화면 가운데에, 오른쪽 옆 아래 끝에 맞춰 '링크 복사' · '인스타그램에서 보기'만 · 양옆 단이 같은 폭이라 사진이 늘 가운데 */
+  .pv.plain .pvb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;padding:22px}
+  .pv.plain .pvw{grid-area:1/2}
+  .pv.plain .pvi{grid-area:1/3;justify-self:start;justify-content:flex-end;width:max-content;height:var(--pvh,70vh);margin-left:20px;border:0;background:none}
+  .pv.plain :is(.pvi-h,.pvi-b){display:none}
+  .pv.plain .pvi-f{padding:0;border:0}
+  .pv.plain .pvi-x{flex-direction:column;align-items:flex-start;gap:12px;white-space:nowrap}
 }
 .pvf{flex:none;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
 .pvf p{font:14px/1.5 var(--body)}
@@ -2696,6 +2703,18 @@ html:lang(ko) .bx-buy .bt2,html:lang(ja) .bx-buy .bt2{text-indent:-.6em}
   .bx-buy .cta{margin-top:16px;height:50px}
 }
 @media (min-width:768px) and (max-height:700px){.bx-buy .bx-tx{font-size:14px}.bx-buy .plab{font-size:12.5px}}  /* 아주 낮은 창은 전 크기 — 뒤표지가 한 화면에 */
+@media (min-width:768px){  /* 12/29 동원 '1 진행' — 차례 네 단: 긴 제목이 두 줄이 돼도 옆 단과 줄이 어긋나지 않게 같은 줄 칸을 씀(subgrid — 32칸: 머리 1 + 제목, 남는 칸은 높이 0 · 러시아어는 1440에서도 어긋났음) */
+  .toc4{row-gap:0}
+  .bx-part{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 32}
+  .bx-part ol{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:2/-1}
+  .bx-part li{align-self:start}
+}
+@media (min-width:768px) and (max-width:1023px){  /* 12/29 동원 '1 진행' — 태블릿 시집 페이지: 책 제목 크기 · 차례 단 사이 */
+  html:lang(ko) .bx-buy .bt2{font-size:min(30px,calc((100vw - 149px) * .035))}  /* 시안에서 잰 3.5vw - 5.2px와 같은 값(차이 0.02px) — 단 검사가 빼는 값 5.2px를 작은 글자 크기로 읽어 식을 바꿈 */
+  .toc4{column-gap:22px}
+  html:lang(ko) .bx-part li{margin-inline:-12px;font-size:16px;word-break:keep-all}
+  html:lang(ko):not([data-fs]) .bx-part li{white-space:nowrap}  /* 글자를 키운 때는 한 줄로 묶지 않음 — 긴 제목이 제 단 밖(768에서 44px)으로 나감 */
+}
 /* 움직임 줄이기 — 같은 내용을 정지로: 첫 화면은 물러나지 않음 · 읽기 화면은 바로 열림 */
 :root[data-motion="reduce"] .bx-hi{transform:none!important;opacity:1!important}
 :root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy),:root[data-motion="reduce"] :is(.bx-stage,.bx-rd,.bx-buy) *{animation:none!important;transition:none!important}
@@ -3571,6 +3590,12 @@ html:not(.js) .ff-st,html:not(.js) .ff-st+.ff-vr{display:none}
   .ff .cp{order:0;margin:0}
   .ff-lks{flex-wrap:wrap;gap:6px 16px;margin:0}
   .ff-lks li,.ff .cp,.ff-r{white-space:nowrap}  /* 판마다 길이가 달라(러 · 서) 넘치면 다음 줄로 — 낱말 안에서는 끊지 않음 */
+}
+@media (min-width:768px){  /* 12/29 동원 '1 진행' — 태블릿 · 컴퓨터 바닥글(글이 긴 말은 1440에서도 두 줄): 줄 끝에 '|'이 혼자 남지 않게 세로줄을 묶음 앞에 붙이고, 줄 머리에 온 것은 잘라 냄 */
+  .ff-l{width:calc(100% + (2 * 16px + 1px));margin-left:calc(-2 * 16px - 1px);clip-path:inset(-10px -10px -10px 28px)}
+  .ff-l>.ff-vr{display:none!important}
+  .ff-l>.cp,.ff-l>nav{position:relative;margin-left:calc(2 * 16px + 1px)}
+  .ff-l>nav::before{content:"";position:absolute;left:calc(-16px - 1px);top:50%;width:1px;height:10px;margin-top:calc(-10px / 2);background:var(--line)}
 }
 @media (min-width:1280px){
   .ff-l{order:1;flex:1 1 0;min-width:0;width:auto}

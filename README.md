@@ -15,7 +15,7 @@
 
 ## 만들어 보기
 
-Python 3와 Pillow, fontTools · brotli(글꼴을 쓰는 글자만 남겨 woff2로 줄임)가 필요합니다.
+Python 3와 Pillow, fontTools · brotli(글꼴을 쓰는 글자만 남겨 woff2로 줄임)가 필요합니다. 방문자가 받는 스크립트의 주석 · 빈칸은 esbuild로 뺍니다 — 저장소 옆 `build_tools/`에 `npm install --prefix ../build_tools esbuild@0.28.2 --save-exact`(없으면 그대로 옮기고 알려 줍니다).
 
 ```bash
 python3 build.py

@@ -30,6 +30,22 @@
         "hue": 1.1,
         "sat": 0.878,
         "lum": 0.124
+      },
+      "alt": "어두운 수조에 무리 지어 헤엄치는 붉은 물고기",
+      "en": {
+        "alt": "A school of red fish swimming in a dark tank"
+      },
+      "ja": {
+        "alt": "暗い水槽を群れで泳ぐ赤い魚"
+      },
+      "es": {
+        "alt": "Un banco de peces rojos nadando en un acuario oscuro"
+      },
+      "fr": {
+        "alt": "Banc de poissons rouges nageant dans un bassin sombre"
+      },
+      "ru": {
+        "alt": "Стая красных рыб в тёмном аквариуме"
       }
     },
     {
@@ -43,6 +59,22 @@
         "hue": 3.1,
         "sat": 0.868,
         "lum": 0.288
+      },
+      "alt": "나뭇잎 사이로 햇빛이 비치는 붉고 노란 단풍",
+      "en": {
+        "alt": "Red and yellow maple leaves with sunlight shining through"
+      },
+      "ja": {
+        "alt": "葉の間から日が差す赤と黄色の紅葉"
+      },
+      "es": {
+        "alt": "Hojas de arce rojas y amarillas con el sol entre ellas"
+      },
+      "fr": {
+        "alt": "Feuilles d'érable rouges et jaunes traversées par le soleil"
+      },
+      "ru": {
+        "alt": "Красные и жёлтые кленовые листья с солнцем сквозь крону"
       }
     },
     {
@@ -56,6 +88,22 @@
         "hue": 354.2,
         "sat": 0.897,
         "lum": 0.404
+      },
+      "alt": "붉은 커튼 앞 나무 의자에 앉아 잔을 든 사람",
+      "en": {
+        "alt": "A person holding a glass on a wooden seat before a red curtain"
+      },
+      "ja": {
+        "alt": "赤いカーテンの前の木の椅子でグラスを持つ人"
+      },
+      "es": {
+        "alt": "Una persona con un vaso, sentada ante una cortina roja"
+      },
+      "fr": {
+        "alt": "Une personne assise, un verre à la main, devant un rideau rouge"
+      },
+      "ru": {
+        "alt": "Человек со стаканом на деревянной скамье у красной шторы"
       }
     },
     {
@@ -69,6 +117,22 @@
         "hue": 9.0,
         "sat": 0.892,
         "lum": 0.421
+      },
+      "alt": "분홍 꽃나무와 기와 건물 앞에서 옆을 보는 사람",
+      "en": {
+        "alt": "A person glancing aside before pink blossoms and a tiled-roof building"
+      },
+      "ja": {
+        "alt": "ピンクの花木と瓦屋根の建物の前で横を向く人"
+      },
+      "es": {
+        "alt": "Una persona mira a un lado ante flores rosas y un edificio con tejas"
+      },
+      "fr": {
+        "alt": "Une personne de profil devant des fleurs roses et un toit de tuiles"
+      },
+      "ru": {
+        "alt": "Человек смотрит в сторону у розовых цветов и дома с черепичной крышей"
       }
     },
     {
@@ -82,6 +146,22 @@
         "hue": 34.5,
         "sat": 0.983,
         "lum": 0.2
+      },
+      "alt": "어두운 콘크리트 방의 둥근 빛 속에 선 사람",
+      "en": {
+        "alt": "A person standing in a circle of light in a dim concrete room"
+      },
+      "ja": {
+        "alt": "暗いコンクリートの部屋で丸い光の中に立つ人"
+      },
+      "es": {
+        "alt": "Una persona de pie en un círculo de luz en una sala de hormigón"
+      },
+      "fr": {
+        "alt": "Une personne debout dans un rond de lumière, salle en béton"
+      },
+      "ru": {
+        "alt": "Человек в круге света в тёмном бетонном зале"
       }
     },
     {
@@ -95,6 +175,22 @@
         "hue": 35.8,
         "sat": 0.971,
         "lum": 0.24
+      },
+      "alt": "나무판 위에 몸을 포개고 잠든 작은 설치류",
+      "en": {
+        "alt": "Small rodents sleeping piled together on a wooden ledge"
+      },
+      "ja": {
+        "alt": "木の板の上で重なって眠る小さなげっ歯類"
+      },
+      "es": {
+        "alt": "Pequeños roedores dormidos unos sobre otros en una tabla"
+      },
+      "fr": {
+        "alt": "Petits rongeurs endormis les uns contre les autres sur du bois"
+      },
+      "ru": {
+        "alt": "Маленькие грызуны спят, прижавшись друг к другу, на деревянной полке"
       }
     },
     {
@@ -108,6 +204,22 @@
         "hue": 36.5,
         "sat": 0.999,
         "lum": 0.278
+      },
+      "alt": "낮은 조명 아래 긴 의자와 수조가 있는 실내",
+      "en": {
+        "alt": "A dimly lit interior with benches and a shallow water basin"
+      },
+      "ja": {
+        "alt": "落ち着いた照明の中にベンチと水盤がある室内"
+      },
+      "es": {
+        "alt": "Interior en penumbra con bancos y un estanque de agua"
+      },
+      "fr": {
+        "alt": "Intérieur tamisé avec des bancs et un bassin d'eau"
+      },
+      "ru": {
+        "alt": "Приглушённо освещённый зал со скамьями и водным бассейном"
       }
     },
     {
@@ -121,6 +233,22 @@
         "hue": 32.8,
         "sat": 0.784,
         "lum": 0.282
+      },
+      "alt": "밤 조명에 빛나는 벚나무 아래를 걷는 사람들",
+      "en": {
+        "alt": "People walking under a floodlit cherry tree at night"
+      },
+      "ja": {
+        "alt": "夜の明かりに照らされた桜の下を歩く人々"
+      },
+      "es": {
+        "alt": "Gente paseando bajo un cerezo iluminado de noche"
+      },
+      "fr": {
+        "alt": "Des passants sous un cerisier en fleurs éclairé la nuit"
+      },
+      "ru": {
+        "alt": "Люди идут под подсвеченной цветущей сакурой ночью"
       }
     },
     {
@@ -134,6 +262,22 @@
         "hue": 33.3,
         "sat": 0.999,
         "lum": 0.282
+      },
+      "alt": "노을빛이 금색으로 번지는 잔물결",
+      "en": {
+        "alt": "Ripples glowing gold in the evening light"
+      },
+      "ja": {
+        "alt": "夕日で金色に染まるさざ波"
+      },
+      "es": {
+        "alt": "Olas suaves teñidas de oro por el atardecer"
+      },
+      "fr": {
+        "alt": "Vaguelettes dorées par la lumière du couchant"
+      },
+      "ru": {
+        "alt": "Золотистая рябь на воде в закатном свете"
       }
     },
     {
@@ -147,6 +291,22 @@
         "hue": 39.5,
         "sat": 0.844,
         "lum": 0.289
+      },
+      "alt": "가로등과 벚꽃길 옆 난간에 선 음료를 든 사람",
+      "en": {
+        "alt": "A person with a drink by a railing along a lit cherry blossom road"
+      },
+      "ja": {
+        "alt": "街灯と桜並木の脇で飲み物を手に立つ人"
+      },
+      "es": {
+        "alt": "Una persona con una bebida junto a una calle de cerezos de noche"
+      },
+      "fr": {
+        "alt": "Une personne, boisson en main, près d'une allée de cerisiers la nuit"
+      },
+      "ru": {
+        "alt": "Человек с напитком у ограды вдоль ночной аллеи сакуры"
       }
     },
     {
@@ -160,6 +320,22 @@
         "hue": 38.8,
         "sat": 0.929,
         "lum": 0.314
+      },
+      "alt": "큰 크리스마스트리와 초록 의자가 놓인 라운지",
+      "en": {
+        "alt": "A lounge with a tall Christmas tree and green upholstered chairs"
+      },
+      "ja": {
+        "alt": "大きなクリスマスツリーと緑の椅子があるラウンジ"
+      },
+      "es": {
+        "alt": "Salón con un gran árbol de Navidad y sillones verdes"
+      },
+      "fr": {
+        "alt": "Salon avec un grand sapin de Noël et des fauteuils verts"
+      },
+      "ru": {
+        "alt": "Лаунж с высокой рождественской ёлкой и зелёными креслами"
       }
     },
     {
@@ -173,6 +349,22 @@
         "hue": 39.4,
         "sat": 0.992,
         "lum": 0.322
+      },
+      "alt": "벽에 늘어진 검은 천 조형물 앞에 선 관람객",
+      "en": {
+        "alt": "A visitor facing a black draped sculpture hung on high"
+      },
+      "ja": {
+        "alt": "吊り下げられた黒い布の造形を見上げる鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante ante una escultura de tela negra colgante"
+      },
+      "fr": {
+        "alt": "Une personne devant un drapé noir suspendu"
+      },
+      "ru": {
+        "alt": "Посетитель перед подвешенной чёрной драпировкой"
       }
     },
     {
@@ -186,6 +378,22 @@
         "hue": 31.3,
         "sat": 0.967,
         "lum": 0.337
+      },
+      "alt": "천장에서 늘어진 직물 작품 사이를 걷는 관람객",
+      "en": {
+        "alt": "A visitor walking among woven works hanging from the ceiling"
+      },
+      "ja": {
+        "alt": "天井から下がる織物作品の間を歩く鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante camina entre tapices colgados del techo"
+      },
+      "fr": {
+        "alt": "Une personne marchant entre des tapisseries suspendues"
+      },
+      "ru": {
+        "alt": "Посетитель идёт среди свисающих с потолка тканых работ"
       }
     },
     {
@@ -199,6 +407,22 @@
         "hue": 28.6,
         "sat": 0.99,
         "lum": 0.351
+      },
+      "alt": "붉은 벽돌 건물과 앙상한 나무 앞을 걷는 사람",
+      "en": {
+        "alt": "A person walking past a red brick building and bare trees"
+      },
+      "ja": {
+        "alt": "赤れんがの建物と枯れ木の前を歩く人"
+      },
+      "es": {
+        "alt": "Una persona pasa ante un edificio de ladrillo y árboles sin hojas"
+      },
+      "fr": {
+        "alt": "Une personne longe un bâtiment en briques et des arbres nus"
+      },
+      "ru": {
+        "alt": "Человек идёт мимо кирпичного здания и голых деревьев"
       }
     },
     {
@@ -212,6 +436,22 @@
         "hue": 30.7,
         "sat": 0.998,
         "lum": 0.374
+      },
+      "alt": "도로와 나무 위로 지는 해가 만든 주황빛 하늘",
+      "en": {
+        "alt": "An orange sky as the sun sets over a road and trees"
+      },
+      "ja": {
+        "alt": "道路と木々の向こうに沈む夕日とオレンジの空"
+      },
+      "es": {
+        "alt": "Cielo anaranjado con el sol poniéndose sobre la calle y los árboles"
+      },
+      "fr": {
+        "alt": "Ciel orangé, le soleil se couchant sur une route et des arbres"
+      },
+      "ru": {
+        "alt": "Оранжевое небо и заходящее солнце над дорогой и деревьями"
       }
     },
     {
@@ -225,6 +465,22 @@
         "hue": 34.2,
         "sat": 0.998,
         "lum": 0.399
+      },
+      "alt": "도시 윤곽 너머로 해가 지는 강과 바다 풍경",
+      "en": {
+        "alt": "Sun setting behind a city skyline across open water"
+      },
+      "ja": {
+        "alt": "街の影の向こうに夕日が沈む水辺"
+      },
+      "es": {
+        "alt": "Puesta de sol tras la silueta de la ciudad, frente al agua"
+      },
+      "fr": {
+        "alt": "Coucher de soleil derrière la ville, vu depuis l'eau"
+      },
+      "ru": {
+        "alt": "Закат за силуэтом города над водной гладью"
       }
     },
     {
@@ -238,6 +494,22 @@
         "hue": 32.1,
         "sat": 0.836,
         "lum": 0.406
+      },
+      "alt": "샹들리에와 영상 벽이 있는 전시장의 마스크 쓴 사람",
+      "en": {
+        "alt": "A masked person in a hall with a chandelier and projected walls"
+      },
+      "ja": {
+        "alt": "シャンデリアと映像の壁がある会場に立つマスク姿の人"
+      },
+      "es": {
+        "alt": "Una persona con mascarilla en una sala con lámpara y proyecciones"
+      },
+      "fr": {
+        "alt": "Une personne masquée, salle à lustre et murs de projections"
+      },
+      "ru": {
+        "alt": "Человек в маске в зале с люстрой и видеопроекциями"
       }
     },
     {
@@ -251,6 +523,22 @@
         "hue": 36.8,
         "sat": 0.998,
         "lum": 0.407
+      },
+      "alt": "돌 보도 위에 흩어진 노란 은행잎",
+      "en": {
+        "alt": "Yellow ginkgo leaves scattered over stone paving"
+      },
+      "ja": {
+        "alt": "石畳に散らばる黄色いイチョウの葉"
+      },
+      "es": {
+        "alt": "Hojas amarillas de ginkgo esparcidas sobre el pavimento"
+      },
+      "fr": {
+        "alt": "Feuilles de ginkgo jaunes éparpillées sur les pavés"
+      },
+      "ru": {
+        "alt": "Жёлтые листья гинкго на каменной плитке"
       }
     },
     {
@@ -264,6 +552,22 @@
         "hue": 21.7,
         "sat": 0.895,
         "lum": 0.412
+      },
+      "alt": "파이프 오르간이 있는 무대에 놓인 그랜드 피아노",
+      "en": {
+        "alt": "A grand piano on a concert stage with a pipe organ behind"
+      },
+      "ja": {
+        "alt": "パイプオルガンのある舞台に置かれたグランドピアノ"
+      },
+      "es": {
+        "alt": "Un piano de cola en un escenario con un órgano de tubos"
+      },
+      "fr": {
+        "alt": "Piano à queue sur une scène devant un grand orgue"
+      },
+      "ru": {
+        "alt": "Рояль на сцене на фоне органных труб"
       }
     },
     {
@@ -277,6 +581,22 @@
         "hue": 36.0,
         "sat": 0.381,
         "lum": 0.422
+      },
+      "alt": "흰 목련 앞 벤치에 걸터앉아 음료를 든 사람",
+      "en": {
+        "alt": "A person with a drink perched on a bench before white magnolias"
+      },
+      "ja": {
+        "alt": "白い木蓮を背にベンチで飲み物を持つ人"
+      },
+      "es": {
+        "alt": "Una persona con una bebida en un banco ante magnolias blancas"
+      },
+      "fr": {
+        "alt": "Une personne sur un banc, boisson en main, devant des magnolias"
+      },
+      "ru": {
+        "alt": "Человек с напитком на скамье на фоне белой магнолии"
       }
     },
     {
@@ -290,6 +610,22 @@
         "hue": 34.5,
         "sat": 0.986,
         "lum": 0.43
+      },
+      "alt": "스탠드 조명 옆 소파에서 책으로 얼굴을 가린 사람",
+      "en": {
+        "alt": "A person on a sofa by a lamp, face hidden behind a book"
+      },
+      "ja": {
+        "alt": "ランプ脇のソファで本を顔の前に広げる人"
+      },
+      "es": {
+        "alt": "Una persona en un sofá con un libro que le tapa la cara"
+      },
+      "fr": {
+        "alt": "Une personne sur un canapé, le visage caché par un livre"
+      },
+      "ru": {
+        "alt": "Человек на диване у лампы, лицо скрыто за книгой"
       }
     },
     {
@@ -303,6 +639,22 @@
         "hue": 30.6,
         "sat": 0.991,
         "lum": 0.435
+      },
+      "alt": "나무판을 겹겹이 이어 만든 둥근 터널형 공간",
+      "en": {
+        "alt": "A curved tunnel-like room built from layered strips of wood"
+      },
+      "ja": {
+        "alt": "木の板を重ねて作った丸いトンネル状の空間"
+      },
+      "es": {
+        "alt": "Espacio curvo en forma de túnel hecho de listones de madera"
+      },
+      "fr": {
+        "alt": "Espace courbe en tunnel fait de lames de bois superposées"
+      },
+      "ru": {
+        "alt": "Изогнутое пространство-туннель из деревянных планок"
       }
     },
     {
@@ -316,6 +668,22 @@
         "hue": 29.8,
         "sat": 0.441,
         "lum": 0.454
+      },
+      "alt": "전시장의 커다란 고층 건물 작품을 올려다보는 관람객",
+      "en": {
+        "alt": "A visitor looking up at large artworks of city towers"
+      },
+      "ja": {
+        "alt": "高層ビルを写した大きな作品を見上げる鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante observa grandes obras con rascacielos"
+      },
+      "fr": {
+        "alt": "Une personne regarde de grandes œuvres montrant des gratte-ciel"
+      },
+      "ru": {
+        "alt": "Посетитель рассматривает крупные работы с небоскрёбами"
       }
     },
     {
@@ -387,6 +755,22 @@
         "hue": 31.1,
         "sat": 0.949,
         "lum": 0.475
+      },
+      "alt": "'BIG RED BOOT' 벽 앞에서 큰 빨간 부츠를 신은 사람",
+      "en": {
+        "alt": "A person in giant red boots before a 'BIG RED BOOT' wall"
+      },
+      "ja": {
+        "alt": "「BIG RED BOOT」の壁の前で大きな赤いブーツを履く人"
+      },
+      "es": {
+        "alt": "Una persona con enormes botas rojas ante el mural 'BIG RED BOOT'"
+      },
+      "fr": {
+        "alt": "Une personne en bottes rouges géantes devant « BIG RED BOOT »"
+      },
+      "ru": {
+        "alt": "Человек в огромных красных сапогах у стены «BIG RED BOOT»"
       }
     },
     {
@@ -400,6 +784,22 @@
         "hue": 35.6,
         "sat": 0.983,
         "lum": 0.488
+      },
+      "alt": "흰 벽 앞 흙바닥에 쪼그려 앉아 흙을 만지는 사람",
+      "en": {
+        "alt": "A person crouching to touch a soil-covered floor by a white wall"
+      },
+      "ja": {
+        "alt": "白い壁の前で土の床にしゃがみ土に触れる人"
+      },
+      "es": {
+        "alt": "Una persona en cuclillas toca un suelo de tierra ante un muro blanco"
+      },
+      "fr": {
+        "alt": "Une personne accroupie touche un sol de terre devant un mur blanc"
+      },
+      "ru": {
+        "alt": "Человек на корточках трогает земляной пол у белой стены"
       }
     },
     {
@@ -413,6 +813,22 @@
         "hue": 34.5,
         "sat": 0.721,
         "lum": 0.512
+      },
+      "alt": "둥글게 뚫린 콘크리트 천장 아래 전시장에 선 사람",
+      "en": {
+        "alt": "A person standing in a gallery under a round concrete opening"
+      },
+      "ja": {
+        "alt": "丸く開いたコンクリート天井の下の展示室に立つ人"
+      },
+      "es": {
+        "alt": "Una persona en una sala bajo una abertura circular de hormigón"
+      },
+      "fr": {
+        "alt": "Une personne dans une galerie sous une ouverture ronde en béton"
+      },
+      "ru": {
+        "alt": "Человек в выставочном зале под круглым бетонным проёмом"
       }
     },
     {
@@ -426,6 +842,22 @@
         "hue": 29.6,
         "sat": 0.739,
         "lum": 0.52
+      },
+      "alt": "높은 책장이 솟은 실내에서 위를 보며 웃는 사람",
+      "en": {
+        "alt": "A person smiling upward amid towering bookshelves"
+      },
+      "ja": {
+        "alt": "高い本棚に囲まれ上を見て笑う人"
+      },
+      "es": {
+        "alt": "Una persona sonríe mirando arriba entre altas estanterías"
+      },
+      "fr": {
+        "alt": "Une personne sourit, les yeux levés, parmi de hautes bibliothèques"
+      },
+      "ru": {
+        "alt": "Человек с улыбкой смотрит вверх среди высоких книжных стеллажей"
       }
     },
     {
@@ -439,6 +871,22 @@
         "hue": 34.0,
         "sat": 0.945,
         "lum": 0.538
+      },
+      "alt": "가지마다 소복이 핀 연분홍빛 흰 꽃",
+      "en": {
+        "alt": "Clusters of pale pinkish-white blossoms on thin branches"
+      },
+      "ja": {
+        "alt": "枝いっぱいに咲く淡い桃色がかった白い花"
+      },
+      "es": {
+        "alt": "Racimos de flores blancas rosadas en ramas finas"
+      },
+      "fr": {
+        "alt": "Grappes de fleurs blanc rosé sur de fines branches"
+      },
+      "ru": {
+        "alt": "Гроздья бледно-розовых цветов на тонких ветках"
       }
     },
     {
@@ -452,6 +900,22 @@
         "hue": 29.2,
         "sat": 0.988,
         "lum": 0.564
+      },
+      "alt": "분홍 기둥 위 날개 달린 조각 옆에 쪼그려 앉은 관람객",
+      "en": {
+        "alt": "A visitor crouching by a winged figure atop a pink pole"
+      },
+      "ja": {
+        "alt": "ピンクの柱の上の翼の像のそばにしゃがむ鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante en cuclillas junto a una figura alada sobre un poste rosa"
+      },
+      "fr": {
+        "alt": "Une personne accroupie près d'une figure ailée sur un mât rose"
+      },
+      "ru": {
+        "alt": "Посетитель присел у крылатой фигуры на розовой стойке"
       }
     },
     {
@@ -465,6 +929,22 @@
         "hue": 33.2,
         "sat": 0.759,
         "lum": 0.606
+      },
+      "alt": "아래에서 올려다본 원형 천창과 둥근 벽의 창들",
+      "en": {
+        "alt": "A circular skylight and ringed wall openings seen from below"
+      },
+      "ja": {
+        "alt": "下から見上げた円形の天窓と丸い壁の小窓"
+      },
+      "es": {
+        "alt": "Lucernario circular y ventanas en anillo vistos desde abajo"
+      },
+      "fr": {
+        "alt": "Verrière circulaire et ouvertures en anneau vues d'en bas"
+      },
+      "ru": {
+        "alt": "Круглый световой купол и кольцо окон, вид снизу"
       }
     },
     {
@@ -478,6 +958,22 @@
         "hue": 34.2,
         "sat": 0.972,
         "lum": 0.614
+      },
+      "alt": "유리 천장 아래 곡면 벽에 번진 무지갯빛",
+      "en": {
+        "alt": "Rainbow light spread across a curved wall under a glass roof"
+      },
+      "ja": {
+        "alt": "ガラス屋根の下の曲面の壁に広がる虹色の光"
+      },
+      "es": {
+        "alt": "Luz de arcoíris sobre una pared curva bajo un techo de cristal"
+      },
+      "fr": {
+        "alt": "Lumière irisée sur un mur courbe sous une verrière"
+      },
+      "ru": {
+        "alt": "Радужный свет на изогнутой стене под стеклянной крышей"
       }
     },
     {
@@ -491,6 +987,22 @@
         "hue": 31.5,
         "sat": 0.99,
         "lum": 0.631
+      },
+      "alt": "드레스가 걸린 흰 꽃 장식 벽 앞의 관람객",
+      "en": {
+        "alt": "A visitor before a white floral wall displaying dresses"
+      },
+      "ja": {
+        "alt": "ドレスを飾った白い花の壁の前の鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante ante un muro floral blanco con vestidos"
+      },
+      "fr": {
+        "alt": "Une personne devant un mur fleuri blanc où sont exposées des robes"
+      },
+      "ru": {
+        "alt": "Посетитель у белой цветочной стены с платьями"
       }
     },
     {
@@ -504,6 +1016,22 @@
         "hue": 28.8,
         "sat": 0.277,
         "lum": 0.661
+      },
+      "alt": "색색의 큰 점이 늘어선 흰 벽 앞에서 웃는 사람",
+      "en": {
+        "alt": "A smiling person before a white wall of large colored dots"
+      },
+      "ja": {
+        "alt": "大きな色の点が並ぶ白い壁の前で笑う人"
+      },
+      "es": {
+        "alt": "Una persona sonríe ante una pared blanca con grandes lunares de colores"
+      },
+      "fr": {
+        "alt": "Une personne souriante devant un mur à gros pois colorés"
+      },
+      "ru": {
+        "alt": "Улыбающийся человек у белой стены с крупными цветными кругами"
       }
     },
     {
@@ -517,6 +1045,22 @@
         "hue": 44.6,
         "sat": 0.974,
         "lum": 0.161
+      },
+      "alt": "밤에 노란 나뭇잎 사이에서 빛나는 네모난 등",
+      "en": {
+        "alt": "A square lamp glowing among yellow leaves at night"
+      },
+      "ja": {
+        "alt": "夜の黄色い葉の間で光る四角い照明"
+      },
+      "es": {
+        "alt": "Una farola cuadrada brilla de noche entre hojas amarillas"
+      },
+      "fr": {
+        "alt": "Lampe carrée allumée la nuit parmi des feuilles jaunes"
+      },
+      "ru": {
+        "alt": "Квадратный фонарь светит ночью среди жёлтой листвы"
       }
     },
     {
@@ -530,6 +1074,22 @@
         "hue": 48.4,
         "sat": 0.702,
         "lum": 0.183
+      },
+      "alt": "나무 사이로 보이는 주황 조명의 밤 강변 구조물",
+      "en": {
+        "alt": "An orange-lit structure on the river seen through trees at night"
+      },
+      "ja": {
+        "alt": "木々の間から見える橙色に照らされた夜の川の構造物"
+      },
+      "es": {
+        "alt": "Estructura iluminada en naranja sobre el río, vista entre árboles"
+      },
+      "fr": {
+        "alt": "Ouvrage sur la rivière éclairé en orange, vu à travers les arbres"
+      },
+      "ru": {
+        "alt": "Освещённое оранжевым сооружение на реке сквозь деревья"
       }
     },
     {
@@ -543,6 +1103,22 @@
         "hue": 40.0,
         "sat": 0.991,
         "lum": 0.203
+      },
+      "alt": "벽과 바닥에 드리운 길쭉한 나뭇잎 그림자",
+      "en": {
+        "alt": "Shadows of slender leaves cast across a pale surface"
+      },
+      "ja": {
+        "alt": "淡い面に落ちる細長い葉の影"
+      },
+      "es": {
+        "alt": "Sombras de hojas alargadas sobre una superficie clara"
+      },
+      "fr": {
+        "alt": "Ombres de feuilles effilées sur une surface claire"
+      },
+      "ru": {
+        "alt": "Тени узких листьев на светлой поверхности"
       }
     },
     {
@@ -556,6 +1132,22 @@
         "hue": 45.7,
         "sat": 0.689,
         "lum": 0.215
+      },
+      "alt": "전신주의 전선 너머 밤하늘에 뜬 달과 나무",
+      "en": {
+        "alt": "The moon beyond utility pole wires, with treetops at night"
+      },
+      "ja": {
+        "alt": "電柱の電線の向こうに浮かぶ月と木の葉"
+      },
+      "es": {
+        "alt": "La luna tras los cables de un poste, con árboles de noche"
+      },
+      "fr": {
+        "alt": "La lune derrière les fils d'un poteau, au-dessus des feuillages"
+      },
+      "ru": {
+        "alt": "Луна за проводами столба и ветки деревьев ночью"
       }
     },
     {
@@ -569,6 +1161,22 @@
         "hue": 43.2,
         "sat": 0.972,
         "lum": 0.239
+      },
+      "alt": "불 켜진 긴 다리와 높은 탑이 보이는 강의 야경",
+      "en": {
+        "alt": "A lit bridge and a tall illuminated tower across a river at night"
+      },
+      "ja": {
+        "alt": "明かりの灯る長い橋と高い塔が見える川の夜景"
+      },
+      "es": {
+        "alt": "Vista nocturna del río con un puente y una torre iluminados"
+      },
+      "fr": {
+        "alt": "Nuit sur le fleuve avec un long pont et une haute tour éclairés"
+      },
+      "ru": {
+        "alt": "Ночная река с освещённым мостом и высокой башней"
       }
     },
     {
@@ -582,6 +1190,22 @@
         "hue": 68.7,
         "sat": 0.985,
         "lum": 0.249
+      },
+      "alt": "밤 조명이 가운데서 비쳐 드는 연둣빛 나뭇잎",
+      "en": {
+        "alt": "A lamp shining through bright green foliage at night"
+      },
+      "ja": {
+        "alt": "夜の明かりが透ける黄緑色の葉"
+      },
+      "es": {
+        "alt": "Una luz nocturna atraviesa un follaje verde intenso"
+      },
+      "fr": {
+        "alt": "Lumière nocturne perçant un feuillage vert vif"
+      },
+      "ru": {
+        "alt": "Ночной фонарь просвечивает сквозь ярко-зелёную листву"
       }
     },
     {
@@ -595,6 +1219,22 @@
         "hue": 45.6,
         "sat": 0.515,
         "lum": 0.25
+      },
+      "alt": "캄캄한 밤하늘을 배경으로 뻗은 벚꽃 가지",
+      "en": {
+        "alt": "Blossoming branches against a black night sky"
+      },
+      "ja": {
+        "alt": "暗い夜空に伸びる花の咲いた枝"
+      },
+      "es": {
+        "alt": "Ramas en flor contra un cielo nocturno oscuro"
+      },
+      "fr": {
+        "alt": "Branches en fleurs sur un ciel de nuit noir"
+      },
+      "ru": {
+        "alt": "Цветущие ветки на фоне тёмного ночного неба"
       }
     },
     {
@@ -608,6 +1248,22 @@
         "hue": 49.0,
         "sat": 0.997,
         "lum": 0.267
+      },
+      "alt": "밤 조명을 받아 늘어진 가늘고 긴 나뭇잎",
+      "en": {
+        "alt": "Long narrow leaves drooping in lamplight at night"
+      },
+      "ja": {
+        "alt": "夜の明かりを受けて垂れる細長い葉"
+      },
+      "es": {
+        "alt": "Hojas largas y finas colgando bajo la luz nocturna"
+      },
+      "fr": {
+        "alt": "Longues feuilles fines retombantes éclairées la nuit"
+      },
+      "ru": {
+        "alt": "Узкие свисающие листья в свете ночного фонаря"
       }
     },
     {
@@ -621,6 +1277,22 @@
         "hue": 56.3,
         "sat": 0.967,
         "lum": 0.271
+      },
+      "alt": "저녁 햇살이 닿은 얼룩무늬 나무 줄기와 초록 잎",
+      "en": {
+        "alt": "A mottled tree trunk and green leaves touched by low sunlight"
+      },
+      "ja": {
+        "alt": "夕日が当たるまだら模様の幹と緑の葉"
+      },
+      "es": {
+        "alt": "Tronco moteado y hojas verdes bajo el sol de la tarde"
+      },
+      "fr": {
+        "alt": "Tronc tacheté et feuilles vertes dans le soleil du soir"
+      },
+      "ru": {
+        "alt": "Пятнистый ствол и зелёные листья в вечернем солнце"
       }
     },
     {
@@ -634,6 +1306,22 @@
         "hue": 40.5,
         "sat": 0.865,
         "lum": 0.325
+      },
+      "alt": "벽을 가득 채운 수많은 스피커 앞의 관람객",
+      "en": {
+        "alt": "A visitor before a towering wall filled with speakers"
+      },
+      "ja": {
+        "alt": "無数のスピーカーで埋まる壁の前の鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante ante un alto muro repleto de altavoces"
+      },
+      "fr": {
+        "alt": "Une personne devant un immense mur d'enceintes"
+      },
+      "ru": {
+        "alt": "Посетитель у высокой стены, заполненной колонками"
       }
     },
     {
@@ -647,6 +1335,22 @@
         "hue": 43.6,
         "sat": 0.736,
         "lum": 0.332
+      },
+      "alt": "수국과 색색의 꽃이 층층이 핀 화단",
+      "en": {
+        "alt": "A tiered flowerbed of hydrangeas and many-colored blooms"
+      },
+      "ja": {
+        "alt": "アジサイと色とりどりの花が段々に咲く花壇"
+      },
+      "es": {
+        "alt": "Parterre escalonado con hortensias y flores de colores"
+      },
+      "fr": {
+        "alt": "Massif étagé d'hortensias et de fleurs multicolores"
+      },
+      "ru": {
+        "alt": "Ярусная клумба с гортензиями и разноцветными цветами"
       }
     },
     {
@@ -660,6 +1364,22 @@
         "hue": 49.8,
         "sat": 0.386,
         "lum": 0.364
+      },
+      "alt": "물고기 모양 등이 걸린 밤 개천 옆에 선 사람",
+      "en": {
+        "alt": "A person by a night stream strung with fish-shaped lanterns"
+      },
+      "ja": {
+        "alt": "魚の形の灯籠が並ぶ夜の川辺に立つ人"
+      },
+      "es": {
+        "alt": "Una persona junto a un arroyo nocturno con farolillos en forma de pez"
+      },
+      "fr": {
+        "alt": "Une personne au bord d'un ruisseau sous des lanternes en poissons"
+      },
+      "ru": {
+        "alt": "Человек у ночного ручья под фонариками в виде рыбок"
       }
     },
     {
@@ -673,6 +1393,22 @@
         "hue": 61.0,
         "sat": 0.256,
         "lum": 0.401
+      },
+      "alt": "비탈에 빽빽이 들어선 알록달록한 지붕의 집들",
+      "en": {
+        "alt": "Tightly packed hillside houses with colorful roofs"
+      },
+      "ja": {
+        "alt": "斜面にひしめく色とりどりの屋根の家々"
+      },
+      "es": {
+        "alt": "Casas de colores apiñadas en una ladera"
+      },
+      "fr": {
+        "alt": "Maisons aux toits colorés serrées à flanc de colline"
+      },
+      "ru": {
+        "alt": "Тесно стоящие на склоне дома с разноцветными крышами"
       }
     },
     {
@@ -686,6 +1422,22 @@
         "hue": 41.4,
         "sat": 0.965,
         "lum": 0.429
+      },
+      "alt": "콘크리트 구조 아래 계단을 내려오는 사람의 옆모습",
+      "en": {
+        "alt": "A person in profile descending stairs beneath a concrete slab"
+      },
+      "ja": {
+        "alt": "コンクリートの下の階段を下りる人の横姿"
+      },
+      "es": {
+        "alt": "Una persona de perfil baja una escalera bajo una losa de hormigón"
+      },
+      "fr": {
+        "alt": "Une personne de profil descend un escalier sous une dalle de béton"
+      },
+      "ru": {
+        "alt": "Человек в профиль спускается по лестнице под бетонной плитой"
       }
     },
     {
@@ -699,6 +1451,22 @@
         "hue": 63.9,
         "sat": 0.605,
         "lum": 0.439
+      },
+      "alt": "배 갑판 난간 옆에서 물을 내려다보는 사람",
+      "en": {
+        "alt": "A person on a boat deck looking down over the railing"
+      },
+      "ja": {
+        "alt": "船のデッキの手すりから水面を見下ろす人"
+      },
+      "es": {
+        "alt": "Una persona en la cubierta de un barco mira hacia abajo"
+      },
+      "fr": {
+        "alt": "Une personne sur le pont d'un bateau, le regard vers l'eau"
+      },
+      "ru": {
+        "alt": "Человек на палубе судна смотрит вниз у перил"
       }
     },
     {
@@ -712,6 +1480,22 @@
         "hue": 42.8,
         "sat": 0.89,
         "lum": 0.487
+      },
+      "alt": "아래에서 본 층층의 책장과 천장에 매달린 둥근 구",
+      "en": {
+        "alt": "Tiers of bookshelves and hanging orbs seen from below"
+      },
+      "ja": {
+        "alt": "下から見上げた本棚の層と天井に吊るされた球体"
+      },
+      "es": {
+        "alt": "Pisos de estanterías y esferas colgantes vistos desde abajo"
+      },
+      "fr": {
+        "alt": "Étages de bibliothèques et sphères suspendues vus d'en bas"
+      },
+      "ru": {
+        "alt": "Ярусы книжных полок и подвесные шары, вид снизу"
       }
     },
     {
@@ -725,6 +1509,22 @@
         "hue": 47.7,
         "sat": 0.646,
         "lum": 0.497
+      },
+      "alt": "노을 하늘 아래 성문 앞 잔디밭에 선 사람의 옆모습",
+      "en": {
+        "alt": "A person in profile on a lawn before a palace gate at sunset"
+      },
+      "ja": {
+        "alt": "夕焼け空と城門の前の芝生に立つ横顔の人"
+      },
+      "es": {
+        "alt": "Una persona de perfil ante una puerta tradicional al atardecer"
+      },
+      "fr": {
+        "alt": "Une personne de profil devant une porte ancienne au couchant"
+      },
+      "ru": {
+        "alt": "Человек в профиль на лужайке у старинных ворот на закате"
       }
     },
     {
@@ -738,6 +1538,22 @@
         "hue": 55.3,
         "sat": 0.862,
         "lum": 0.509
+      },
+      "alt": "노란 꽃술의 작은 흰 꽃이 가득한 꽃밭",
+      "en": {
+        "alt": "A bed full of small white daisy-like flowers with yellow centers"
+      },
+      "ja": {
+        "alt": "黄色い芯の小さな白い花が一面に咲く花畑"
+      },
+      "es": {
+        "alt": "Manto de pequeñas flores blancas con centro amarillo"
+      },
+      "fr": {
+        "alt": "Parterre de petites fleurs blanches à cœur jaune"
+      },
+      "ru": {
+        "alt": "Сплошной ковёр мелких белых цветов с жёлтой серединкой"
       }
     },
     {
@@ -751,6 +1567,22 @@
         "hue": 52.9,
         "sat": 0.858,
         "lum": 0.523
+      },
+      "alt": "노란 바탕에 초록 잎 그림 앞에서 턱을 만지는 관람객",
+      "en": {
+        "alt": "A visitor with hand to chin before a yellow painting of green leaves"
+      },
+      "ja": {
+        "alt": "黄色に緑の葉の絵の前で口元に手を当てる鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante pensativo ante un cuadro amarillo con hojas verdes"
+      },
+      "fr": {
+        "alt": "Une personne pensive devant une toile jaune aux feuilles vertes"
+      },
+      "ru": {
+        "alt": "Посетитель в раздумье у жёлтой картины с зелёными листьями"
       }
     },
     {
@@ -764,6 +1596,22 @@
         "hue": 41.6,
         "sat": 0.913,
         "lum": 0.555
+      },
+      "alt": "'Visit' 글자 벽의 커다란 점묘풍 그림을 보며 걷는 관람객",
+      "en": {
+        "alt": "A visitor walking past a huge dappled painting and the word 'Visit'"
+      },
+      "ja": {
+        "alt": "「Visit」の文字の壁と大きな斑点の絵の前を歩く鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante pasa ante un gran cuadro moteado y la palabra 'Visit'"
+      },
+      "fr": {
+        "alt": "Une personne passe devant une grande toile mouchetée et « Visit »"
+      },
+      "ru": {
+        "alt": "Посетитель идёт мимо большой пёстрой картины и надписи «Visit»"
       }
     },
     {
@@ -777,6 +1625,22 @@
         "hue": 42.8,
         "sat": 0.866,
         "lum": 0.568
+      },
+      "alt": "초록과 주황 곡선의 그림 앞을 지나가는 관람객",
+      "en": {
+        "alt": "A visitor walking past a painting of green and orange curves"
+      },
+      "ja": {
+        "alt": "緑と橙の曲線の絵の前を通り過ぎる鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante pasa ante un cuadro de curvas verdes y naranjas"
+      },
+      "fr": {
+        "alt": "Une personne passe devant une toile aux courbes vertes et orange"
+      },
+      "ru": {
+        "alt": "Посетитель проходит мимо картины с зелёными и оранжевыми изгибами"
       }
     },
     {
@@ -790,6 +1654,22 @@
         "hue": 46.7,
         "sat": 0.934,
         "lum": 0.57
+      },
+      "alt": "거대한 먹빛 붓질 작품을 뒷짐 지고 보는 관람객",
+      "en": {
+        "alt": "A visitor, hand behind back, facing a huge black brushwork piece"
+      },
+      "ja": {
+        "alt": "大きな墨の筆跡の作品を後ろ手で眺める鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante ante una enorme obra de trazos negros"
+      },
+      "fr": {
+        "alt": "Une personne, main dans le dos, devant de grands traits d'encre"
+      },
+      "ru": {
+        "alt": "Посетитель, заложив руку за спину, перед огромными чёрными мазками"
       }
     },
     {
@@ -803,6 +1683,22 @@
         "hue": 51.3,
         "sat": 0.889,
         "lum": 0.662
+      },
+      "alt": "휘어진 콘크리트 벽 아래 작은 조각을 보려 앉은 사람",
+      "en": {
+        "alt": "A person crouching by a small sculpture under a curved concrete wall"
+      },
+      "ja": {
+        "alt": "湾曲した壁の下で小さな彫刻を見ようとしゃがむ人"
+      },
+      "es": {
+        "alt": "Una persona en cuclillas ante una pequeña escultura y un muro curvo"
+      },
+      "fr": {
+        "alt": "Une personne accroupie devant une petite sculpture sous un mur courbe"
+      },
+      "ru": {
+        "alt": "Человек присел у маленькой скульптуры под изогнутой стеной"
       }
     },
     {
@@ -816,6 +1712,22 @@
         "hue": 75.5,
         "sat": 0.514,
         "lum": 0.17
+      },
+      "alt": "위에서 빛이 드는 바위 수조 속 작은 투명 물고기들",
+      "en": {
+        "alt": "Small translucent fish in a rocky tank lit from above"
+      },
+      "ja": {
+        "alt": "上から光が差す岩の水槽を泳ぐ小さな透明の魚"
+      },
+      "es": {
+        "alt": "Pececillos translúcidos en un acuario rocoso iluminado desde arriba"
+      },
+      "fr": {
+        "alt": "Petits poissons translucides dans un bassin rocheux éclairé d'en haut"
+      },
+      "ru": {
+        "alt": "Мелкие прозрачные рыбки в скалистом аквариуме с лучом света"
       }
     },
     {
@@ -829,6 +1741,22 @@
         "hue": 81.9,
         "sat": 0.598,
         "lum": 0.238
+      },
+      "alt": "초록과 주황 조명이 비치는 다리 밑 기둥 행렬",
+      "en": {
+        "alt": "Rows of bridge pillars lit green and orange above the water"
+      },
+      "ja": {
+        "alt": "緑と橙の照明に照らされた橋の下の柱の列"
+      },
+      "es": {
+        "alt": "Hileras de pilares bajo un puente con luces verdes y naranjas"
+      },
+      "fr": {
+        "alt": "Alignement de piliers sous un pont, éclairés en vert et orange"
+      },
+      "ru": {
+        "alt": "Ряды опор под мостом в зелёной и оранжевой подсветке"
       }
     },
     {
@@ -842,6 +1770,22 @@
         "hue": 87.3,
         "sat": 0.816,
         "lum": 0.285
+      },
+      "alt": "나무 사이 초록 지붕 쉼터 옆에 서 있는 기린",
+      "en": {
+        "alt": "A giraffe by a green-roofed shelter, framed by trees"
+      },
+      "ja": {
+        "alt": "木々の間、緑の屋根の小屋のそばに立つキリン"
+      },
+      "es": {
+        "alt": "Una jirafa junto a un cobertizo de techo verde, entre árboles"
+      },
+      "fr": {
+        "alt": "Une girafe près d'un abri à toit vert, entre les arbres"
+      },
+      "ru": {
+        "alt": "Жираф у навеса с зелёной крышей среди деревьев"
       }
     },
     {
@@ -855,6 +1799,22 @@
         "hue": 74.8,
         "sat": 0.895,
         "lum": 0.451
+      },
+      "alt": "활짝 벌어진 흰 꽃 속의 노란 수술 근접",
+      "en": {
+        "alt": "Close-up of an open white flower with yellow stamens"
+      },
+      "ja": {
+        "alt": "開いた白い花と黄色い雄しべの接写"
+      },
+      "es": {
+        "alt": "Primer plano de una flor blanca abierta con estambres amarillos"
+      },
+      "fr": {
+        "alt": "Gros plan d'une fleur blanche ouverte aux étamines jaunes"
+      },
+      "ru": {
+        "alt": "Крупный план раскрытого белого цветка с жёлтыми тычинками"
       }
     },
     {
@@ -868,6 +1828,22 @@
         "hue": 99.9,
         "sat": 0.557,
         "lum": 0.495
+      },
+      "alt": "은빛 하늘과 검은 그림자가 일렁이는 수면",
+      "en": {
+        "alt": "Water rippling with silver sky and dark reflections"
+      },
+      "ja": {
+        "alt": "銀色の空と黒い影が揺れる水面"
+      },
+      "es": {
+        "alt": "Agua ondulante con reflejos plateados y oscuros"
+      },
+      "fr": {
+        "alt": "Eau ondoyante aux reflets argentés et sombres"
+      },
+      "ru": {
+        "alt": "Водная гладь с серебристыми и тёмными отражениями"
       }
     },
     {
@@ -881,6 +1857,22 @@
         "hue": 92.2,
         "sat": 0.476,
         "lum": 0.613
+      },
+      "alt": "사람과 의자가 그려진 영상 벽 앞 상자에 앉은 관람객",
+      "en": {
+        "alt": "A visitor seated before a projection of painted people and chairs"
+      },
+      "ja": {
+        "alt": "人と椅子を描いた映像の前で台に座る鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante sentado ante una proyección con personas y sillas"
+      },
+      "fr": {
+        "alt": "Une personne assise devant une projection de gens et de chaises"
+      },
+      "ru": {
+        "alt": "Посетитель сидит перед проекцией с нарисованными людьми и стульями"
       }
     },
     {
@@ -894,6 +1886,22 @@
         "hue": 113.8,
         "sat": 0.625,
         "lum": 0.312
+      },
+      "alt": "큰 나무 그늘 아래 벤치가 놓인 산책로",
+      "en": {
+        "alt": "A path with benches in the shade of large trees"
+      },
+      "ja": {
+        "alt": "大きな木陰にベンチが置かれた散歩道"
+      },
+      "es": {
+        "alt": "Paseo con bancos a la sombra de grandes árboles"
+      },
+      "fr": {
+        "alt": "Allée avec des bancs à l'ombre de grands arbres"
+      },
+      "ru": {
+        "alt": "Аллея со скамейками в тени больших деревьев"
       }
     },
     {
@@ -907,6 +1915,22 @@
         "hue": 126.5,
         "sat": 0.332,
         "lum": 0.471
+      },
+      "alt": "붉은 아치교와 도시가 내려다보이는 언덕의 정자",
+      "en": {
+        "alt": "A hilltop pavilion overlooking a red arch bridge and the city"
+      },
+      "ja": {
+        "alt": "赤いアーチ橋と街を見下ろす丘の東屋"
+      },
+      "es": {
+        "alt": "Pabellón en una colina con vista a un puente rojo y la ciudad"
+      },
+      "fr": {
+        "alt": "Pavillon sur une colline dominant un pont rouge et la ville"
+      },
+      "ru": {
+        "alt": "Беседка на холме с видом на красный арочный мост и город"
       }
     },
     {
@@ -920,6 +1944,22 @@
         "hue": 126.4,
         "sat": 0.968,
         "lum": 0.511
+      },
+      "alt": "초록 벽 앞 턱에 긴 꼬리를 늘어뜨리고 앉은 원숭이",
+      "en": {
+        "alt": "A monkey with a long tail sitting on a ledge by a green wall"
+      },
+      "ja": {
+        "alt": "緑の壁の前の段に長い尾を垂らして座る猿"
+      },
+      "es": {
+        "alt": "Un mono de cola larga sentado en un saliente ante un muro verde"
+      },
+      "fr": {
+        "alt": "Un singe à longue queue assis sur un rebord devant un mur vert"
+      },
+      "ru": {
+        "alt": "Обезьяна с длинным хвостом сидит на выступе у зелёной стены"
       }
     },
     {
@@ -933,6 +1973,22 @@
         "hue": 126.4,
         "sat": 0.2,
         "lum": 0.636
+      },
+      "alt": "거대한 검은 바위 모양 작품 앞에 선 관람객",
+      "en": {
+        "alt": "A visitor standing before a giant black rock-like work"
+      },
+      "ja": {
+        "alt": "巨大な黒い岩のような作品の前に立つ鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante ante una enorme obra negra con forma de roca"
+      },
+      "fr": {
+        "alt": "Une personne devant une énorme œuvre noire semblable à un rocher"
+      },
+      "ru": {
+        "alt": "Посетитель перед огромным чёрным объектом, похожим на скалу"
       }
     },
     {
@@ -946,6 +2002,22 @@
         "hue": 159.5,
         "sat": 0.737,
         "lum": 0.118
+      },
+      "alt": "어둠 속 둥근 빛줄기 안에 선 관람객",
+      "en": {
+        "alt": "A visitor standing inside an arc of light in the dark"
+      },
+      "ja": {
+        "alt": "暗闇の中、弧を描く光の内側に立つ鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante dentro de un arco de luz en la oscuridad"
+      },
+      "fr": {
+        "alt": "Une personne dans un arc de lumière au milieu du noir"
+      },
+      "ru": {
+        "alt": "Посетитель внутри светящейся дуги в темноте"
       }
     },
     {
@@ -959,6 +2031,22 @@
         "hue": 143.4,
         "sat": 0.44,
         "lum": 0.285
+      },
+      "alt": "잎 장식 유리창 너머 누워 있는 검은 털의 동물",
+      "en": {
+        "alt": "A black-furred animal resting behind glass decorated with leaves"
+      },
+      "ja": {
+        "alt": "葉の装飾のガラス越しに横たわる黒い毛の動物"
+      },
+      "es": {
+        "alt": "Un animal de pelaje negro recostado tras un cristal con hojas"
+      },
+      "fr": {
+        "alt": "Un animal au pelage noir allongé derrière une vitre ornée de feuilles"
+      },
+      "ru": {
+        "alt": "Животное с чёрной шерстью лежит за стеклом с узором из листьев"
       }
     },
     {
@@ -972,6 +2060,22 @@
         "hue": 144.3,
         "sat": 0.611,
         "lum": 0.407
+      },
+      "alt": "물길 영상 통로에서 휴대폰으로 찍는 마스크 쓴 사람",
+      "en": {
+        "alt": "A masked person taking a phone photo in a water-lined art tunnel"
+      },
+      "ja": {
+        "alt": "水と映像の通路でスマホ撮影するマスク姿の人"
+      },
+      "es": {
+        "alt": "Una persona con mascarilla fotografía con el móvil un pasillo con agua"
+      },
+      "fr": {
+        "alt": "Une personne masquée photographie au téléphone un couloir d'eau illustré"
+      },
+      "ru": {
+        "alt": "Человек в маске снимает на телефон в галерее с водой и картинами"
       }
     },
     {
@@ -985,6 +2089,22 @@
         "hue": 130.5,
         "sat": 0.292,
         "lum": 0.617
+      },
+      "alt": "바다가 보이는 창가에 앉아 두 손으로 얼굴을 가린 사람",
+      "en": {
+        "alt": "A person by a sea-view window covering their face with both hands"
+      },
+      "ja": {
+        "alt": "海の見える窓辺に座り両手で顔を覆う人"
+      },
+      "es": {
+        "alt": "Una persona junto a una ventana al mar se cubre la cara con las manos"
+      },
+      "fr": {
+        "alt": "Une personne près d'une baie sur la mer, le visage dans les mains"
+      },
+      "ru": {
+        "alt": "Человек у окна с видом на море закрывает лицо руками"
       }
     },
     {
@@ -998,6 +2118,22 @@
         "hue": 182.8,
         "sat": 0.983,
         "lum": 0.15
+      },
+      "alt": "푸른 물속을 헤엄치는 해양 동물의 뒷지느러미",
+      "en": {
+        "alt": "Hind flippers of a marine animal swimming in blue water"
+      },
+      "ja": {
+        "alt": "青い水中を泳ぐ海の動物の後ろひれ"
+      },
+      "es": {
+        "alt": "Aletas traseras de un animal marino nadando en agua azulada"
+      },
+      "fr": {
+        "alt": "Nageoires arrière d'un animal marin dans l'eau bleue"
+      },
+      "ru": {
+        "alt": "Задние ласты морского животного в голубой воде"
       }
     },
     {
@@ -1011,6 +2147,22 @@
         "hue": 178.5,
         "sat": 0.985,
         "lum": 0.3
+      },
+      "alt": "햇빛이 점점이 반짝이는 짙은 초록 물결",
+      "en": {
+        "alt": "Dark green ripples sparkling with points of sunlight"
+      },
+      "ja": {
+        "alt": "日の光が点々ときらめく深緑の水面"
+      },
+      "es": {
+        "alt": "Ondas verde oscuro salpicadas de destellos de sol"
+      },
+      "fr": {
+        "alt": "Rides vert foncé piquées d'éclats de soleil"
+      },
+      "ru": {
+        "alt": "Тёмно-зелёная рябь с солнечными бликами"
       }
     },
     {
@@ -1024,6 +2176,22 @@
         "hue": 185.3,
         "sat": 0.838,
         "lum": 0.489
+      },
+      "alt": "흰 담 사이 계단 아래로 보이는 바다와 작은 집",
+      "en": {
+        "alt": "Steps between white walls leading down toward a house and the sea"
+      },
+      "ja": {
+        "alt": "白い塀の間の階段の先に見える小屋と海"
+      },
+      "es": {
+        "alt": "Escalera entre muros blancos que baja hacia una casa y el mar"
+      },
+      "fr": {
+        "alt": "Escalier entre des murs blancs descendant vers une maison et la mer"
+      },
+      "ru": {
+        "alt": "Лестница меж белых стен к домику и морю"
       }
     },
     {
@@ -1037,6 +2205,22 @@
         "hue": 186.2,
         "sat": 0.715,
         "lum": 0.606
+      },
+      "alt": "붓질 무늬 영상 방의 벤치에서 휴대폰을 든 사람",
+      "en": {
+        "alt": "A person with a phone on a bench in a room of painterly projections"
+      },
+      "ja": {
+        "alt": "筆触模様の映像の部屋のベンチでスマホを構える人"
+      },
+      "es": {
+        "alt": "Una persona con el móvil en un banco, rodeada de pinceladas proyectadas"
+      },
+      "fr": {
+        "alt": "Une personne, téléphone levé, sur un banc dans des projections peintes"
+      },
+      "ru": {
+        "alt": "Человек с телефоном на скамье среди проекций с мазками"
       }
     },
     {
@@ -1050,6 +2234,22 @@
         "hue": 197.8,
         "sat": 0.213,
         "lum": 0.142
+      },
+      "alt": "색색 조명의 현수교가 검은 바다에 비친 야경",
+      "en": {
+        "alt": "A colorfully lit suspension bridge reflected on dark water"
+      },
+      "ja": {
+        "alt": "色とりどりに光る吊り橋が暗い海に映る夜景"
+      },
+      "es": {
+        "alt": "Puente colgante iluminado de colores reflejado en el agua oscura"
+      },
+      "fr": {
+        "alt": "Pont suspendu aux lumières colorées se reflétant sur l'eau noire"
+      },
+      "ru": {
+        "alt": "Разноцветный подвесной мост отражается в тёмной воде"
       }
     },
     {
@@ -1063,6 +2263,22 @@
         "hue": 210.4,
         "sat": 0.97,
         "lum": 0.176
+      },
+      "alt": "바위와 모래가 깔린 어두운 수조의 상어",
+      "en": {
+        "alt": "Sharks in a dim tank with rocks and a sandy floor"
+      },
+      "ja": {
+        "alt": "岩と砂の暗い水槽を泳ぐサメ"
+      },
+      "es": {
+        "alt": "Tiburones en un acuario oscuro con rocas y arena"
+      },
+      "fr": {
+        "alt": "Requins dans un bassin sombre au fond de sable et de roches"
+      },
+      "ru": {
+        "alt": "Акулы в тёмном аквариуме с камнями и песчаным дном"
       }
     },
     {
@@ -1076,6 +2292,22 @@
         "hue": 207.3,
         "sat": 0.996,
         "lum": 0.2
+      },
+      "alt": "푸르게 빛나는 육각형 천장과 야자수 그림자",
+      "en": {
+        "alt": "A blue-lit hexagonal roof with silhouettes of palm trees"
+      },
+      "ja": {
+        "alt": "青く光る六角形の天井とヤシの木の影"
+      },
+      "es": {
+        "alt": "Techo hexagonal iluminado en azul con siluetas de palmeras"
+      },
+      "fr": {
+        "alt": "Toit à hexagones éclairé en bleu et silhouettes de palmiers"
+      },
+      "ru": {
+        "alt": "Синяя шестиугольная крыша и силуэты пальм"
       }
     },
     {
@@ -1089,6 +2321,22 @@
         "hue": 201.7,
         "sat": 0.687,
         "lum": 0.322
+      },
+      "alt": "강가에 앉아 건너편 도시 야경을 바라보는 사람",
+      "en": {
+        "alt": "A person sitting on the riverbank facing the city lights"
+      },
+      "ja": {
+        "alt": "川辺に座り対岸の街明かりを眺める人"
+      },
+      "es": {
+        "alt": "Una persona sentada en la orilla contempla las luces de la ciudad"
+      },
+      "fr": {
+        "alt": "Une personne assise sur la berge face aux lumières de la ville"
+      },
+      "ru": {
+        "alt": "Человек на берегу реки смотрит на огни города"
       }
     },
     {
@@ -1102,6 +2350,22 @@
         "hue": 213.5,
         "sat": 0.983,
         "lum": 0.34
+      },
+      "alt": "조형물 사이로 올려다본 별빛 무늬의 파란 천장",
+      "en": {
+        "alt": "A starry blue ceiling seen up between tall lit structures"
+      },
+      "ja": {
+        "alt": "構造物の間から見上げる星空模様の青い天井"
+      },
+      "es": {
+        "alt": "Techo azul estrellado visto entre altas estructuras iluminadas"
+      },
+      "fr": {
+        "alt": "Plafond bleu étoilé vu entre de hautes structures illuminées"
+      },
+      "ru": {
+        "alt": "Синий звёздный потолок между высокими светящимися конструкциями"
       }
     },
     {
@@ -1115,6 +2379,22 @@
         "hue": 213.6,
         "sat": 0.85,
         "lum": 0.377
+      },
+      "alt": "해 진 뒤 다리 옆 강변을 오가고 쉬는 사람들",
+      "en": {
+        "alt": "People strolling and resting by a bridge along the river at dusk"
+      },
+      "ja": {
+        "alt": "日暮れの橋のたもとの川辺で行き交い憩う人々"
+      },
+      "es": {
+        "alt": "Gente paseando y descansando junto al puente al anochecer"
+      },
+      "fr": {
+        "alt": "Promeneurs au bord du fleuve près d'un pont à la tombée du jour"
+      },
+      "ru": {
+        "alt": "Люди гуляют и отдыхают у моста на набережной в сумерках"
       }
     },
     {
@@ -1128,6 +2408,22 @@
         "hue": 218.2,
         "sat": 0.722,
         "lum": 0.383
+      },
+      "alt": "옛 텔레비전이 겹겹이 쌓인 작품을 보는 사람",
+      "en": {
+        "alt": "A person viewing a wall of stacked old television sets"
+      },
+      "ja": {
+        "alt": "古いテレビを積み重ねた作品を眺める人"
+      },
+      "es": {
+        "alt": "Una persona mira una pared de televisores antiguos apilados"
+      },
+      "fr": {
+        "alt": "Une personne regarde un mur de vieux téléviseurs empilés"
+      },
+      "ru": {
+        "alt": "Человек рассматривает стену из старых телевизоров"
       }
     },
     {
@@ -1141,6 +2437,22 @@
         "hue": 197.0,
         "sat": 0.918,
         "lum": 0.42
+      },
+      "alt": "천장 가득 매달린 투명한 조형물을 촬영하는 사람",
+      "en": {
+        "alt": "A person photographing clear pieces suspended from the ceiling"
+      },
+      "ja": {
+        "alt": "天井を埋める透明な造形を撮影する人"
+      },
+      "es": {
+        "alt": "Una persona fotografía piezas transparentes colgadas del techo"
+      },
+      "fr": {
+        "alt": "Une personne photographie des formes transparentes suspendues"
+      },
+      "ru": {
+        "alt": "Человек фотографирует прозрачные объекты под потолком"
       }
     },
     {
@@ -1154,6 +2466,22 @@
         "hue": 218.7,
         "sat": 0.609,
         "lum": 0.42
+      },
+      "alt": "'靈琴亭' 현판의 정자 앞에서 활짝 웃는 사람",
+      "en": {
+        "alt": "A person smiling before a pavilion with a '靈琴亭' signboard"
+      },
+      "ja": {
+        "alt": "「靈琴亭」の額がある東屋の前で笑う人"
+      },
+      "es": {
+        "alt": "Una persona sonríe ante un pabellón con el letrero '靈琴亭'"
+      },
+      "fr": {
+        "alt": "Une personne souriant devant un pavillon à l'enseigne « 靈琴亭 »"
+      },
+      "ru": {
+        "alt": "Улыбающийся человек у павильона с табличкой «靈琴亭»"
       }
     },
     {
@@ -1167,6 +2495,22 @@
         "hue": 208.8,
         "sat": 0.85,
         "lum": 0.448
+      },
+      "alt": "파란 하늘로 뻗은 잎 없는 굵은 나뭇가지",
+      "en": {
+        "alt": "Thick bare branches reaching into a blue sky"
+      },
+      "ja": {
+        "alt": "青空へ伸びる葉のない太い枝"
+      },
+      "es": {
+        "alt": "Gruesas ramas desnudas contra el cielo azul"
+      },
+      "fr": {
+        "alt": "Grosses branches nues dressées dans le ciel bleu"
+      },
+      "ru": {
+        "alt": "Толстые голые ветви на фоне голубого неба"
       }
     },
     {
@@ -1180,6 +2524,22 @@
         "hue": 207.4,
         "sat": 0.978,
         "lum": 0.452
+      },
+      "alt": "도심이 내려다보이는 카페 자리에서 밖을 보는 사람",
+      "en": {
+        "alt": "A person at a café table gazing out over the city"
+      },
+      "ja": {
+        "alt": "街を見下ろすカフェの席で外を眺める人"
+      },
+      "es": {
+        "alt": "Una persona en una mesa de café contempla la ciudad"
+      },
+      "fr": {
+        "alt": "Une personne à une table de café contemple la ville"
+      },
+      "ru": {
+        "alt": "Человек за столиком кафе смотрит на город"
       }
     },
     {
@@ -1193,6 +2553,22 @@
         "hue": 205.8,
         "sat": 0.856,
         "lum": 0.486
+      },
+      "alt": "짙푸른 하늘에 뭉게뭉게 솟은 흰 구름",
+      "en": {
+        "alt": "A towering white cumulus cloud in a deep blue sky"
+      },
+      "ja": {
+        "alt": "濃い青空に湧き上がる白い入道雲"
+      },
+      "es": {
+        "alt": "Una gran nube blanca en un cielo azul intenso"
+      },
+      "fr": {
+        "alt": "Grand nuage blanc bourgeonnant dans un ciel bleu profond"
+      },
+      "ru": {
+        "alt": "Высокое белое кучевое облако в синем небе"
       }
     },
     {
@@ -1206,6 +2582,22 @@
         "hue": 213.7,
         "sat": 0.973,
         "lum": 0.552
+      },
+      "alt": "아래에서 올려다본 검고 붉은 곤돌라의 대관람차",
+      "en": {
+        "alt": "A Ferris wheel with black and red cabins seen from below"
+      },
+      "ja": {
+        "alt": "黒と赤のゴンドラが並ぶ観覧車の見上げ"
+      },
+      "es": {
+        "alt": "Noria con cabinas negras y rojas vista desde abajo"
+      },
+      "fr": {
+        "alt": "Grande roue aux cabines noires et rouges vue d'en bas"
+      },
+      "ru": {
+        "alt": "Колесо обозрения с чёрными и красными кабинами, вид снизу"
       }
     },
     {
@@ -1219,6 +2611,22 @@
         "hue": 194.7,
         "sat": 0.702,
         "lum": 0.557
+      },
+      "alt": "바다 앞 교차로의 초록 열차와 길 건너는 사람들",
+      "en": {
+        "alt": "A green tram and people crossing at a seaside junction"
+      },
+      "ja": {
+        "alt": "海辺の交差点の緑の車両と横断する人々"
+      },
+      "es": {
+        "alt": "Un tranvía verde y peatones en un cruce junto al mar"
+      },
+      "fr": {
+        "alt": "Un tramway vert et des piétons à un carrefour face à la mer"
+      },
+      "ru": {
+        "alt": "Зелёный трамвайчик и пешеходы на перекрёстке у моря"
       }
     },
     {
@@ -1232,6 +2640,22 @@
         "hue": 202.8,
         "sat": 0.829,
         "lum": 0.582
+      },
+      "alt": "콘크리트 구조물을 실은 바지선과 그 위의 작업자",
+      "en": {
+        "alt": "A barge loaded with concrete blocks and a worker on top"
+      },
+      "ja": {
+        "alt": "コンクリート部材を積んだはしけと作業する人"
+      },
+      "es": {
+        "alt": "Una barcaza cargada de bloques de hormigón con un operario"
+      },
+      "fr": {
+        "alt": "Barge chargée de blocs de béton avec une personne à l'ouvrage"
+      },
+      "ru": {
+        "alt": "Баржа с бетонными блоками и рабочий на ней"
       }
     },
     {
@@ -1245,6 +2669,22 @@
         "hue": 211.4,
         "sat": 0.995,
         "lum": 0.619
+      },
+      "alt": "맑은 파란 하늘 아래 솟은 고층 건물 세 동",
+      "en": {
+        "alt": "Three high-rise towers under a clear blue sky"
+      },
+      "ja": {
+        "alt": "澄んだ青空にそびえる三棟の高層ビル"
+      },
+      "es": {
+        "alt": "Tres torres de gran altura bajo un cielo azul despejado"
+      },
+      "fr": {
+        "alt": "Trois tours sous un ciel bleu dégagé"
+      },
+      "ru": {
+        "alt": "Три высотных здания под ясным голубым небом"
       }
     },
     {
@@ -1258,6 +2698,22 @@
         "hue": 197.0,
         "sat": 0.908,
         "lum": 0.709
+      },
+      "alt": "휘어진 흰 벽 사이에서 사진 찍는 사람의 실루엣",
+      "en": {
+        "alt": "A silhouette taking a photo between tall curving white walls"
+      },
+      "ja": {
+        "alt": "曲がる白い壁の間で写真を撮る人の影"
+      },
+      "es": {
+        "alt": "Silueta de una persona fotografiando entre muros blancos curvos"
+      },
+      "fr": {
+        "alt": "Silhouette photographiant entre de hauts murs blancs courbes"
+      },
+      "ru": {
+        "alt": "Силуэт человека, снимающего между изогнутыми белыми стенами"
       }
     },
     {
@@ -1271,6 +2727,22 @@
         "hue": 239.3,
         "sat": 1.0,
         "lum": 0.265
+      },
+      "alt": "짙은 파란 물속에 떠다니는 여러 마리 해파리",
+      "en": {
+        "alt": "Many jellyfish drifting in deep blue water"
+      },
+      "ja": {
+        "alt": "濃い青の水中を漂うたくさんのクラゲ"
+      },
+      "es": {
+        "alt": "Varias medusas flotando en agua de un azul intenso"
+      },
+      "fr": {
+        "alt": "Méduses flottant dans une eau bleu profond"
+      },
+      "ru": {
+        "alt": "Медузы, парящие в тёмно-синей воде"
       }
     },
     {
@@ -1284,6 +2756,22 @@
         "hue": 247.0,
         "sat": 0.744,
         "lum": 0.316
+      },
+      "alt": "빛나는 투명 판이 매달린 전시장의 마스크 쓴 관람객",
+      "en": {
+        "alt": "A masked visitor beneath hanging luminous panels"
+      },
+      "ja": {
+        "alt": "光る透明な板が吊られた会場のマスク姿の鑑賞者"
+      },
+      "es": {
+        "alt": "Un visitante con mascarilla bajo paneles luminosos colgantes"
+      },
+      "fr": {
+        "alt": "Une personne masquée sous des panneaux lumineux suspendus"
+      },
+      "ru": {
+        "alt": "Посетитель в маске под подвесными светящимися пластинами"
       }
     },
     {
@@ -1297,6 +2785,22 @@
         "hue": 241.7,
         "sat": 0.872,
         "lum": 0.373
+      },
+      "alt": "보랏빛 하늘의 마천루 야경 앞에 선 마스크 쓴 사람",
+      "en": {
+        "alt": "A masked person before a skyscraper skyline under a violet sky"
+      },
+      "ja": {
+        "alt": "紫の空の摩天楼の夜景を背にしたマスク姿の人"
+      },
+      "es": {
+        "alt": "Una persona con mascarilla ante rascacielos bajo un cielo violeta"
+      },
+      "fr": {
+        "alt": "Une personne masquée devant des gratte-ciel sous un ciel violet"
+      },
+      "ru": {
+        "alt": "Человек в маске на фоне небоскрёбов под фиолетовым небом"
       }
     },
     {
@@ -1310,6 +2814,22 @@
         "hue": 223.0,
         "sat": 0.348,
         "lum": 0.389
+      },
+      "alt": "떠 있는 흰 천 작품 앞에 선 사람의 옆모습 실루엣",
+      "en": {
+        "alt": "A profile silhouette before a floating white fabric piece"
+      },
+      "ja": {
+        "alt": "浮かぶ白い布の作品を背にした人の横顔の影"
+      },
+      "es": {
+        "alt": "Silueta de perfil ante una obra de tela blanca flotante"
+      },
+      "fr": {
+        "alt": "Silhouette de profil devant une œuvre de tissu blanc flottant"
+      },
+      "ru": {
+        "alt": "Силуэт в профиль на фоне парящей белой ткани"
       }
     },
     {
@@ -1323,6 +2843,22 @@
         "hue": 240.0,
         "sat": 0.818,
         "lum": 0.616
+      },
+      "alt": "창이 있는 방의 설치물을 마주 보는 사람의 흑백 장면",
+      "en": {
+        "alt": "Black-and-white view of a person facing an installation by a window"
+      },
+      "ja": {
+        "alt": "窓のある部屋の展示物と向き合う人のモノクロ風景"
+      },
+      "es": {
+        "alt": "Escena en blanco y negro: una persona ante una instalación y una ventana"
+      },
+      "fr": {
+        "alt": "Noir et blanc : une personne face à une installation près d'une fenêtre"
+      },
+      "ru": {
+        "alt": "Чёрно-белая сцена: человек перед инсталляцией у окна"
       }
     },
     {
@@ -1336,6 +2872,22 @@
         "hue": 133.8,
         "sat": 0.078,
         "lum": 0.424
+      },
+      "alt": "단풍과 소나무 사이 연못 너머의 이층 정자",
+      "en": {
+        "alt": "A two-story pavilion beyond a pond, framed by maples and pines"
+      },
+      "ja": {
+        "alt": "紅葉と松の間、池の向こうの二階建ての楼閣"
+      },
+      "es": {
+        "alt": "Pabellón de dos pisos tras un estanque, entre arces y pinos"
+      },
+      "fr": {
+        "alt": "Pavillon à deux niveaux au-delà d'un étang, entre érables et pins"
+      },
+      "ru": {
+        "alt": "Двухъярусный павильон за прудом среди клёнов и сосен"
       }
     },
     {
@@ -1349,6 +2901,22 @@
         "hue": 52.6,
         "sat": 0.157,
         "lum": 0.39
+      },
+      "alt": "노을 구름 아래 산 위의 탑과 강을 가로지르는 도로",
+      "en": {
+        "alt": "A hilltop tower and riverside roads under sunset clouds"
+      },
+      "ja": {
+        "alt": "夕焼け雲の下の山上の塔と川を渡る道路"
+      },
+      "es": {
+        "alt": "Torre en una colina y puentes sobre el río bajo nubes del ocaso"
+      },
+      "fr": {
+        "alt": "Tour sur une colline et routes sur le fleuve sous un ciel couchant"
+      },
+      "ru": {
+        "alt": "Башня на холме и дороги над рекой под закатными облаками"
       }
     }
   ]
