@@ -19,6 +19,13 @@ def mobile_script():
 
 
 class NotFoundTest(unittest.TestCase):
+    def test_breakpoint_syncs_heading_language_title_and_footer(self):
+        dom = DOM.replace('languages: ["ko"]', 'languages: ["fr"]').replace(
+            'const matchMedia = s => ({ matches: true });', BREAKPOINT)
+        result = subprocess.run(["node", "--test-concurrency=2"], text=True, capture_output=True,
+                                input=dom + mobile_script() + "\n" + RESIZE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_mobile_language_keeps_footer_controls(self):
         result = subprocess.run(["node", "--test-concurrency=2"], text=True, capture_output=True,
                                 input=DOM + mobile_script() + "\n" + SWITCH)
@@ -50,6 +57,7 @@ main.querySelector = s => s === "h1" ? head : new El("nav");
 const location = { pathname: "/missing/" }, navigator = { languages: ["ko"] };
 const matchMedia = s => ({ matches: true });
 const document = {
+  addEventListener(type, fn) { this[type] = fn; },
   documentElement: {}, title: "test", querySelector: () => main, createElement: t => new El(t),
   getElementById: s => s === "nf-foot" ? foot : {content: footer(s.slice(-2))},
 };
@@ -71,4 +79,39 @@ for (const lang of ["en", "ja", "ru", "es", "fr", "ko"]) {
   assert.equal(settings().getAttribute("aria-expanded"), "true");
 }
 assert.equal(clicks, 6);
+"""
+
+BREAKPOINT = """
+const media = { matches: false, addEventListener(type, fn) { this[type] = fn; },
+  removeEventListener(type, fn) { if (this[type] === fn) delete this[type]; } };
+const matchMedia = s => s.includes("max-width") ? media : { matches: true };
+main.isConnected = true;
+foot.lang = "ko";
+"""
+
+RESIZE = """
+document.documentElement.lang = "ko";
+document.title = "test — ko";
+const settings = foot.childNodes[0].childNodes[0];
+function viewport(small, lang) {
+  media.matches = small;
+  media.change?.();
+  if (small) assert.equal(main.childNodes[0].lang, lang);
+  assert.equal(document.documentElement.lang, lang);
+  assert.equal(document.title, "test — " + lang);
+  assert.equal(foot.lang, lang);
+  assert.equal(foot.childNodes[0].childNodes[0], settings);
+  assert.equal(settings.getAttribute("aria-label"), lang);
+}
+viewport(true, "fr");
+main.childNodes[1].childNodes.find(b => b.lang === "ja").onclick();
+viewport(false, "ko");
+viewport(true, "ja");
+main.isConnected = false;
+document.title = "next";
+media.matches = false;
+media.change?.();
+assert.equal(document.title, "next");
+document["turbo:before-render"]();
+assert.equal(media.change, undefined);
 """

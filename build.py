@@ -3302,6 +3302,7 @@ def page_404(site, ja=True):
               'var q=function(s){return M.querySelector(s)},S={ko:{b:k.nextElementSibling.querySelector("a"),n:q(\'nav[lang="ko"]\')}};'
               'for(var x in T)if(x!=="ko")S[x]={b:q(\'p[lang="\'+x+\'"]:not(.lead) a\'),n:q(\'nav[lang="\'+x+\'"]\')};'
               'var has=function(x){return T.hasOwnProperty(x)&&S[x]&&S[x].b&&S[x].n},m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1];'
+              'var desktop=L&&has(L)?L:"ko";'
               'if(!L||!has(L)){L="ko";var a=navigator.languages||[navigator.language||""];for(var i=0;i<a.length;i++){var c=String(a[i]).slice(0,2).toLowerCase();if(has(c)){L=c;break}}}'
               'var el=function(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n},one=el("div","nf-one"),more=el("p","nf-more");'
               'var f=document.getElementById("nf-foot"),ko=f&&f.cloneNode(true),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
@@ -3315,8 +3316,12 @@ def page_404(site, ja=True):
               'function show(L){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
               'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang);'
               'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-motion")!=="reduce"&&one.animate)one.animate([{opacity:0},{opacity:1}],{duration:250,easing:"ease"})};more.append(u)}'
-              'if(!small.matches)return;document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
+              'if(small.matches)sync(L)}'
+              'function sync(L){document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
               'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){translate(f,L==="ko"?ko:s.content);f.lang=L}}'
+              'function resize(){if(M.isConnected)sync(small.matches?one.lang:desktop)}'
+              'if(small.addEventListener){small.addEventListener("change",resize);'
+              'document.addEventListener("turbo:before-render",function(){small.removeEventListener("change",resize)},{once:true})}'
               'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
