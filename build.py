@@ -2526,7 +2526,6 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
     # 12/17 동원 '검색 내용을 지금 사이트에 맞게' — 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
     ix["contact"] += ([(tg["contact"], L["label_contact"], "", "#contact")] if endpoint else []) + [(tg["contact"], l["name"], "", l["url"]) for l in links]
-    ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
     # 12/17 지금 화면에 있는데 검색에 없던 것 — 시집 메뉴의 네 칸 · 로코코 기능 · 유튜브의 스틸 · 크레딧 · 방명록 쓰기 · 메일 · 처리방침
     pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
     ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in

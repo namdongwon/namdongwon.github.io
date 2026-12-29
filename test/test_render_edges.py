@@ -177,3 +177,12 @@ class RenderTest(unittest.TestCase):
                     links = search_links(page)
                     self.assertTrue(any(link.endswith(("music/", "#music")) for link in links))
                     self.assertEqual(any(link.endswith("#mu1") for link in links), not waiting)
+
+    def test_contact_index_skips_questions_not_rendered_on_page(self):
+        self.site["contact"]["faq"] = [dict(q="old question", a="old answer")]
+        pages = self.render()
+        self.assertNotIn('id="fq1"', pages["contact"])
+        for page in pages.values():
+            links = search_links(page)
+            self.assertTrue(any(link.endswith(("contact/", "#contact")) for link in links))
+            self.assertFalse(any(link.endswith("#fq1") for link in links))
