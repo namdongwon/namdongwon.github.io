@@ -1555,7 +1555,11 @@
       H.dataset.srBack = "1";  // 되돌리는 스크롤 한 번은 '아래로 내림'이 아님 — 맨 위 띠를 숨기지 않게(sc가 읽고 지움)
       scrollTo({ top: lockY, behavior: "instant" });
     };
-    addEventListener("pageshow", ev => { if (ev.persisted && bs.position === "fixed" && srch.hidden) unlock(); });
+    addEventListener("pageshow", ev => {
+      if (!ev.persisted) return;
+      leaving = false;
+      if (bs.position === "fixed" && srch.hidden) unlock();
+    });
     const open = (returnTo = document.activeElement) => {
       if (!srch.hidden) return;
       gaSent.clear();
