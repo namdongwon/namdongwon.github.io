@@ -79,3 +79,17 @@ class RenderTest(unittest.TestCase):
                     self.assertIn('class="big soon"', page)
                     self.assertNotIn('class="vt"', page)
                 self.assertNotIn('src="../assets/img/next.jpg"', page)
+
+    def test_missing_published_list_matches_empty_list(self):
+        self.menu["panes"]["video"] = {"cards": [{"n": "sample", "href": "#video", "img": "img/next.jpg"}]}
+        self.videos["upcoming"]["thumb"] = "sample.jpg"
+        with_list = self.render()
+        del self.videos["items"]
+        with self.subTest(place="menu"):
+            self.assertEqual(self.render(), with_list)
+        writer = next(n for n in next(f for f in TREE.body if getattr(f, "name", "") == "main").body
+                      if isinstance(n, ast.If) and "img/next.jpg" in ast.unparse(n))
+        self.code.update(videos=self.videos, up=self.videos["upcoming"])
+        with self.subTest(place="image"):
+            exec(compile(ast.Module(body=[writer], type_ignores=[]), str(SOURCE), "exec"), self.code)
+            self.assertTrue((self.root / "docs/assets/img/next.jpg").is_file())

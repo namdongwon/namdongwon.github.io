@@ -2208,7 +2208,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if v.startswith("img/stills/"):  # 영상 스틸은 빌드가 쪽을 그린 뒤 만듦(videos.json upcoming.stills 차례 = 1.jpg …) — 원본 목록에 그 번호가 있을 때만
             n_ = int(Path(v).stem) if Path(v).stem.isdigit() else 0
             return f"{P}assets/{v}" if 0 < n_ <= len((videos.get("upcoming") or {}).get("stills", [])) else None
-        if v == "img/next.jpg" and (videos["items"] or not (videos.get("upcoming") or {}).get("thumb")):  # 만들지 않는 조건(main의 next.jpg)이면 빈 칸
+        if v == "img/next.jpg" and (videos.get("items") or not (videos.get("upcoming") or {}).get("thumb")):  # 만들지 않는 조건(main의 next.jpg)이면 빈 칸
             return None
         return f"{P}assets/{v}"  # 표지 · 사진 등도 빌드가 뒤에서 만들어 둠(그릴 때는 아직 없을 수 있음)
 
@@ -3841,7 +3841,7 @@ def main():
         (ASSETS / "img/me.webp").write_bytes(hit.read_bytes())
     # 첫 편 준비 중(10/24)의 썸네일 시안 — 800px(휴대폰 2배·컴퓨터 칸 폭에 넉넉). 흑백은 CSS가 함
     up = videos.get("upcoming") or {}
-    if not videos["items"] and up.get("thumb"):
+    if not videos.get("items") and up.get("thumb"):
         save_jpg(CONTENT / up["thumb"], ASSETS / "img/next.jpg", 1280, quality=80)  # 원본 1280px 그대로(10/28 모양 점검 ⑨ — 800px를 컴퓨터 칸에 1.55배로 늘여 제목 글자가 흐렸음)
     # 썸네일 스틸 넘김 · 소개 첫 화면 문장의 영화 장면(11/1 ⑦ · ①) — 보도 자료 스틸을 16:9 1280px로(content/img/stills, 원본은 편 폴더)
     for i, s in enumerate(up.get("stills", []), 1):
