@@ -2710,7 +2710,8 @@
       strip.addEventListener("wheel", ev => { if (mobileReel.matches || calm()) return; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); scrollBy(0, ev.deltaX); } }, { passive: false });
       docOn("keydown", ev => {  // ← → 는 띠가 화면에 붙어 있을 때만 · 입력 칸 · 패널 · 다른 창이면 그쪽 몫
         if (mobileReel.matches || (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") || ev.defaultPrevented || ev.metaKey || ev.altKey || ev.ctrlKey) return;
-        if ((pnl && pnl.classList.contains("open")) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv)-on( |$)/.test(H.className)) return;
+        if ((pnl && pnl.classList.contains("open")) || document.querySelector("dialog[open]") ||
+            /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") || /(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className)) return;
         const r = reel.getBoundingClientRect();
         if (r.top > ptOf() + 2 || r.bottom < innerHeight * .5) return;
         ev.preventDefault();

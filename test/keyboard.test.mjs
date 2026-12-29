@@ -38,6 +38,34 @@ test("사진 선택 띠에서 위아래 키를 쓰면 사진만 바뀌고 뒤 �
   assert.deepEqual(moves, [-1, 1]);
 });
 
+test("영상 목록 위에 단축키 안내나 동의 창이 열리면 좌우 키를 가로채지 않는다", () => {
+  let keydown, dialog = true, prevented = 0;
+  const H = { className: "" }, moves = [];
+  const document = {
+    activeElement: { tagName: "DIALOG" },
+    querySelector: s => s === "dialog[open]" && dialog ? document.activeElement : null,
+  };
+  register('docOn("keydown", ev => {  // ← → 는 띠', 'if (calm()) strip.addEventListener("scroll"', {
+    docOn: (_, fn) => { keydown = fn; }, H, document, mobileReel: { matches: false }, pnl: null,
+    reel: { getBoundingClientRect: () => ({ top: 0, bottom: 1000 }) },
+    innerHeight: 800, ptOf: () => 0, idx: 1, N: 3, clamp: n => n, goE: n => moves.push(n),
+  });
+  const arrows = () => {
+    for (const key of ["ArrowLeft", "ArrowRight"]) keydown({ key, preventDefault() { prevented++; } });
+  };
+  arrows();
+  dialog = false;
+  H.className = "cz-on";
+  document.activeElement = { tagName: "BUTTON" };
+  arrows();
+  assert.deepEqual(moves, []);
+  assert.equal(prevented, 0);
+  H.className = "";
+  arrows();
+  assert.deepEqual(moves, [0, 2]);
+  assert.equal(prevented, 2);
+});
+
 test("방명록 확인 창과 영상 안내 패널 위에는 물음표로 단축키 안내가 겹쳐 열리지 않는다", () => {
   let keydown, opened = 0, prevented = 0;
   const dialog = { tagName: "DIALOG", open: true };
