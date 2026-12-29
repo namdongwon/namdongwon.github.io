@@ -1745,6 +1745,8 @@ html.js body.lp .top:not(.past) nav .ul{opacity:0}
 }
 @media (max-width:767px) and (prefers-reduced-motion:reduce){html.ff-in .totop.on,html.ff-yt .totop.on,html.ff-tx .totop.on{transition:none}}
 @media (max-width:767px){:root[data-motion="reduce"].ff-in .totop.on,:root[data-motion="reduce"].ff-yt .totop.on,:root[data-motion="reduce"].ff-tx .totop.on{transition:none}}
+/* 12/29 동원 "모바일 버전에서는 버튼 누르면 한 번에 맨 위 맨 아래 가는 거 없애버리자" — 휴대폰(세로 · 눕힘)에는 위 · 아래 단추를 두지 않음(넓은 창은 그대로) */
+@media (max-width:767px),(max-height:500px) and (hover:none) and (pointer:coarse){.totop{display:none}}
 
 /* 당겨서 새로 고침(11/5 — 앱 안 브라우저 · 홈 화면 앱만, main.js가 만듦) · 11/14 살 여덟 개(시안 당겨서새로고침시안_v1 A) — 아이폰은 당겨 생긴 위 빈 칸 가운데, 아니면 띠 아래 · 당긴 만큼 살이 하나씩 · 놓으면 돎(0.8초에 한 바퀴 · 살마다 옅어짐) */
 .ptr{position:fixed;left:50%;top:0;z-index:44;width:26px;height:26px;margin-left:-13px;opacity:0;pointer-events:none;transition:opacity .15s}
