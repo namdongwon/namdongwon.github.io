@@ -2524,7 +2524,7 @@
       }
       // ⑥ 아래로 내리면 띠가 숨고 조금이라도 올리면 나타남(11/4 동원 '넣기' — 손반응열_v1 06) · 맨 위 120px 안 · 띠 안에 초점이 있으면 늘 보임
       if (y > ly + 4 && y > 120 && !top.contains(document.activeElement)) top.classList.add("hide");
-      else if (y < ly - 4 || y <= 120) top.classList.remove("hide");
+      else if ((y < ly - 4 && y < H.scrollHeight - innerHeight - 4) || y <= 120) top.classList.remove("hide");  // 맨 끝에서 사파리 막대가 접히면 끝 자리가 당겨져 '올린 것'처럼 보임 → 띠가 검은 바닥글 위에 남았음(12/29)
       ly = y;
     };
     top.addEventListener("focusin", () => top.classList.remove("hide"));
@@ -4300,12 +4300,12 @@
     // 넘기는 중에 새로 밀면(11/15 동원 "다시 올릴 때 버벅이는 느낌" — 실측: 내린 직후 위로 밀면 내려가던 0.8초를 다 마친 뒤 돌아섬 · 연달아 밀면 칸 끝에서 0까지 느려졌다 다시 빨라짐):
     // 지금 자리에서 바로 새 목표로 이어 감 — 같은 방향이면 다음 칸까지 멈추지 않고 · 반대면 그 자리에서 돌아섬 · 이어 갈 땐 처음부터 빠른 꼴(ease-out 0.7초)
     const easeOut = t => 1 - Math.pow(1 - t, 3);
-    const go = (to, fn = ease, D = 800, arrived) => {
+    const go = (to, fn = ease, D = 800, arrived, lead = 0) => {  // lead — 이미 움직이던 중에 이어받을 때 첫 장면이 멈춰 보이지 않게 그만큼 앞에서 시작
       cancelAnimationFrame(raf);
       busy = true; target = to; motionDir = Math.sign(to - scrollY);
-      const from = scrollY, t0 = performance.now();
+      const from = scrollY, t0 = performance.now() - lead;
       const step = n => {
-        const k = Math.min(1, (n - t0) / D);
+        const k = Math.max(0, Math.min(1, (n - t0) / D));  // 첫 장면 시각이 t0보다 앞설 수 있음 — 음수면 뒤로 살짝 튐
         scrollTo(0, from + (to - from) * fn(k));
         if (k < 1) { raf = requestAnimationFrame(step); return; }
         busy = false;
@@ -4337,21 +4337,23 @@
       if (YS.has(up[i])) while (i > 0 && YS.has(up[i - 1]) && up[i - 1] >= y - span) i--;
       return Math.max(up[i], y - reach);
     };
-    // 12/27 휴대폰(손가락): 컴퓨터 휠과 같은 자리(stops)에 칸 맞춤 표식(.snapm)을 놓음(동원 "다른 페이지들도 … 랜딩페이지처럼 한 번에") —
-    // 손가락 스크롤은 가로채지 않고 브라우저의 scroll-snap이 멈춤 · 한 화면보다 긴 칸은 한 화면이 안 되게 고르게 나눔 · 내려갈 때와 올라올 때 같은 자리
+    // 12/29 휴대폰(손가락) 한 칸씩 — 컴퓨터 휠과 같은 자리(stops)로 우리가 직접 넘김(동원 "3번으로"). 브라우저의 scroll-snap은 손을 떼는 순간 한 장면에 10배를 건너뛰어
+    // 끊겨 보였음(아이폰 사파리 녹화: 끌 때 10점 → 뗀 순간 114점). 끄는 동안은 브라우저 그대로(손가락을 따라 · 막대 접힘) · 손을 떼면 손가락 빠르기에서 이어지는 곡선으로 다음 자리까지 ·
+    // 넘어가는 중 같은 쪽으로 다시 밀면 그다음 자리 · 옆으로 민 것 · 두 손가락 · 창 · 글 칸 · 안에서 따로 구르는 칸은 건드리지 않음 · 한 화면보다 긴 칸은 고르게 나눔 · 내려갈 때와 올라올 때 같은 자리
     (() => {
       const phone = matchMedia("(max-width:767px) and (min-height:501px) and (hover:none) and (pointer:coarse)");
-      const marks = [], probe = document.createElement("i");
+      const probe = document.createElement("i");
       probe.className = "snapp"; probe.setAttribute("aria-hidden", "true");  // 100svh — 사파리 막대가 오르내려도 안 바뀌는 화면 높이
       document.body.append(probe);
       const probeBig = probe.cloneNode();  // 12/29 '한 화면' 칸의 실제 높이(--full — 아래 막대 뒤까지). svh로만 재면 늘린 칸이 두 걸음으로 쪼개짐
       probeBig.classList.add("big");
       document.body.append(probeBig);
+      let ys = [];  // 멈출 자리(위에서부터)
       const lay = () => {
         if (dead) return;
         const act = phone.matches && !still();
-        H.classList.toggle("ndw-snap", act);
-        if (!act) { marks.splice(0).forEach(m => m.remove()); return; }
+        H.classList.toggle("ndw-snap", act);  // 바닥글 한 화면(style.css)
+        if (!act) { ys = []; return; }
         const vh = probe.offsetHeight || innerHeight, end = Math.max(0, H.scrollHeight - vh), out = [0];
         // 바닥글은 따로 셈 — 글 칸들은 바닥글 머리(ft)까지만 나누고, 마지막은 맨 끝(end). 사파리는 막대가 접히면 화면이 80px쯤 커져 ft · end가 어긋남.
         const colo = document.querySelector("footer.foot .colo.ff");
@@ -4364,29 +4366,101 @@
           const a = out[out.length - 1], gap = v - a;
           if (gap < 100) return;  // 너무 가까운 자리는 하나로
           // 바닥글 앞 마지막 걸음은 끝(end)이 svh로 잰 값이라 (--full − svh)만큼 더 길게 나옴 → 그만큼은 나누지 않음
-          const n = gap > (k === base.length - 1 ? 2 * big - vh : big) + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫 · 칸이 넓을수록 손가락이 긴 밀기에도 두 칸을 안 넘음
+          const n = gap > (k === base.length - 1 ? 2 * big - vh : big) + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫
           for (let i = 1; i <= n; i++) out.push(Math.round(a + gap * i / n));
         });
         if (end - out[out.length - 1] > 0) { if (long || out.length < 2) out.push(end); else out[out.length - 1] = end; }
-        while (marks.length < out.length) { const m = document.createElement("i"); m.className = "snapm"; m.setAttribute("aria-hidden", "true"); document.body.append(m); marks.push(m); }
-        while (marks.length > out.length) marks.pop().remove();
-        out.forEach((y, i) => { const t = y + "px"; if (marks[i].style.top !== t) marks[i].style.top = t; });
+        ys = out;
       };
       let wait = 0, width = innerWidth;
       const later = () => { clearTimeout(wait); wait = setTimeout(lay, 120); };
-      // 글을 쓰는 동안은 맞춤을 끔(키보드가 올라올 때 화면이 튀지 않게) — 다 쓰고 화면을 다시 밀 때 켬(누르기만으론 안 움직임) · 두 손가락으로 키운 동안도 끔
       const field = el => el instanceof Element && el.matches("textarea, select, [contenteditable=true], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])");
       const zoomed = () => !!window.visualViewport && window.visualViewport.scale > 1.02;
-      docOn("focusin", e => { if (field(e.target)) H.classList.add("snap-off"); });
-      docOn("touchmove", () => { if (!field(document.activeElement) && !zoomed()) H.classList.remove("snap-off"); }, { passive: true });
-      if (window.visualViewport) on(window.visualViewport, "resize", () => { if (zoomed()) H.classList.add("snap-off"); });
+      const inner = el => {  // 안에서 위아래로 따로 구르는 칸
+        for (; el && el !== document.body && el !== H; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+        return false;
+      };
+      // 글을 쓰는 동안(키보드가 올라온 때) · 두 손가락으로 키운 동안 · 창이 열린 동안은 넘기지 않음
+      const off = t => !phone.matches || guestbookMoving || zoomed() || field(document.activeElement) || covered() || blocked(null)  // null: 쓰고 있지 않은 글 칸에서 시작한 밀기는 넘김
+        || /(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || H.classList.contains("vx-lock") || document.body.style.position === "fixed"
+        || (t instanceof Element && (!!t.closest(".mnu, .pv, .cz, .sheet, .bk3, .srch, .lsw[open] ul, dialog") || inner(t)));
+      const nearest = y => ys.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), ys[0]);
+      let g = null, aim = null;  // g: 지금 손짓 · aim: 넘어가는 중인 자리와 방향
+      docOn("touchstart", e => {
+        if (e.touches.length > 1) { g = null; return; }
+        const cut = busy ? aim : null;
+        if (busy && aim) { cancelAnimationFrame(raf); busy = false; }  // 넘어가는 중에 손을 대면 그 자리에서 멈춤
+        aim = null;
+        if (off(e.target)) { g = null; return; }
+        const t = e.touches[0];
+        g = { x: t.clientX, y: t.clientY, from: scrollY, cut, pts: [[e.timeStamp, t.clientY]], dx: 0, dy: 0 };
+      }, { passive: true });
+      docOn("touchmove", e => {
+        if (!g) return;
+        if (e.touches.length > 1 || e.defaultPrevented) { g = null; return; }
+        const t = e.touches[0];
+        g.dx = t.clientX - g.x; g.dy = g.y - t.clientY;  // dy > 0 = 내리기
+        g.pts.push([e.timeStamp, t.clientY]);
+        while (g.pts.length > 2 && e.timeStamp - g.pts[0][0] > 100) g.pts.shift();
+      }, { passive: true });
+      const release = e => {
+        const s = g;
+        g = null;
+        if (!s || dead || !phone.matches || covered() || zoomed()) return;
+        const side = Math.abs(s.dx) > Math.abs(s.dy);
+        if (side && !s.cut) return;  // 옆으로 민 것
+        const a = s.pts[0], b = s.pts[s.pts.length - 1];
+        const v = e.timeStamp - b[0] < 100 && b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0;  // 손가락 빠르기(px/ms, + = 내리기)
+        // 아주 빠르게 튕기면 손을 뗄 때 쪽 위치가 아직 안 바뀌어 있을 수 있음 → 손가락이 움직인 거리도 봄
+        const moved = Math.abs(scrollY - s.from) >= 8 ? scrollY - s.from : !side && Math.abs(s.dy) >= 12 ? s.dy : 0;
+        if (!moved && !s.cut) return;  // 누르기만
+        if (scrollY < 0 || scrollY > H.scrollHeight - innerHeight + 1) return;  // 끝 너머로 당기는 중(당겨 새로고침 · 튕김) — 브라우저 그대로
+        lay();
+        if (!ys.length) return;
+        let to, dir;
+        if (!moved) ({ to, dir } = s.cut);  // 넘어가는 중에 누르기만 했으면 가던 자리까지
+        else if (Math.abs(moved) < 80 && !(Math.abs(v) >= .3 && Math.abs(moved) >= 24)) {  // 살짝 스친 것(짧고 느림) — 넘기지 않고 있던 자리로
+          to = s.cut ? s.cut.to : nearest(s.from);
+          dir = Math.sign(to - scrollY);
+        } else {
+          dir = Math.abs(v) > .2 ? Math.sign(v) : Math.sign(moved);
+          const base = s.cut && s.cut.dir === dir ? s.cut.to : s.from;
+          const slack = (probe.offsetHeight || innerHeight) * .25;
+          if (dir !== Math.sign(moved)) to = nearest(s.from);  // 밀다가 되돌린 손짓 — 제자리
+          else if (dir > 0) {
+            to = ys.find(y => y > base + 4);
+            if (to !== undefined && scrollY > to + slack) to = ys.find(y => y >= scrollY - slack);  // 손가락으로 이미 한참 지나갔으면 지나간 다음 자리
+          } else {
+            const up = ys.filter(y => y < base - 4);
+            to = up[up.length - 1];
+            if (to !== undefined && scrollY < to - slack) to = up.filter(y => y <= scrollY + slack).pop() ?? up[0];
+          }
+        }
+        if (to === undefined) return;  // 더 갈 자리 없음 — 브라우저 그대로
+        to = Math.min(to, Math.max(0, H.scrollHeight - innerHeight));  // 막대가 접히면 화면이 커져 맨 끝이 당겨짐 — 끝을 넘겨 잡으면 곡선 끝이 잘려 툭 섬
+        if (Math.abs(to - scrollY) < 1) return;
+        aim = { to, dir };
+        busy = true; target = to; motionDir = dir;
+        // 아이폰은 rAF로 옮기는 scrollTo 밑에서도 손가락 관성을 계속 더해 29~84점 지나침(시뮬레이터 실측 · overflow 묶기로는 안 끊김)
+        // → 브라우저의 부드러운 scrollTo를 한 번 걸면 관성이 끊김. 곧이어 우리 곡선이 이어받음
+        scrollTo({ top: scrollY + dir * 2, behavior: "smooth" });
+        // 손을 뗀 바로 그 장면의 scrollY는 화면보다 늦음(곧바로 옮기면 14점 뒤로 튐) → 한 장면 기다렸다 그때 자리에서
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => {
+          const dist = to - scrollY;
+          if (Math.abs(dist) < 1) { busy = false; aim = null; return; }
+          const D = Math.max(500, dur(to)), m = Math.max(0, Math.min(3, v * D / dist));  // 시작 빠르기를 손가락에 맞춤(3 = 넘치지 않는 끝)
+          go(to, k => (k * k * k - 2 * k * k + k) * m + (3 * k * k - 2 * k * k * k), D, () => { aim = null; }, 16);
+        }); });
+      };
+      docOn("touchend", release, { passive: true });
+      docOn("touchcancel", () => { g = null; }, { passive: true });
       on(phone, "change", later);
       addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; later(); } }, { passive: true });
       addEventListener("load", later);
       if (document.fonts) document.fonts.ready.then(later);
       if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.body);
       new MutationObserver(later).observe(H, { attributes: true, attributeFilter: ["data-motion"] });
-      OFF.push(() => { clearTimeout(wait); marks.splice(0).forEach(m => m.remove()); probe.remove(); probeBig.remove(); H.classList.remove("ndw-snap", "snap-off"); });
+      OFF.push(() => { clearTimeout(wait); cancelAnimationFrame(raf); probe.remove(); probeBig.remove(); H.classList.remove("ndw-snap"); });
       lay();
     })();
     const dur = to => Math.round(450 + 350 * Math.min(1, Math.abs(to - scrollY) / innerHeight));  // 넘김 시간은 거리에 비례 — 짧으면 0.45초 · 한 화면이면 0.8초(작은 칸을 0.8초로 끌지 않게)
