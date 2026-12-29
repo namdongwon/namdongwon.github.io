@@ -1145,7 +1145,7 @@
         if (day) { const d = document.createElement("p"); d.className = "pvi-d"; d.textContent = day; sideF.append(d); }
       }
       dots.textContent = "";
-      list.forEach(() => dots.append(document.createElement("i")));
+      if (list.length > 1) list.forEach(() => dots.append(document.createElement("i")));  // 한 장짜리는 점을 두지 않음(12/29 동원 "점만 빼기" — 점은 '몇째 장' 표시)
       if (btn && btn.matches(".wt, .mp-stage")) {  // 누른 사진 자리에서 창이 커지며 열림(11/4 손반응열_v1 08 · 12/16 모바일 미리보기)
         const r = btn.getBoundingClientRect();
         pv.style.setProperty("--ox", `${r.left + r.width / 2}px`);
