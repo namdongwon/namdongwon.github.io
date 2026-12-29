@@ -3590,7 +3590,9 @@ def main():
 
     # docs/를 새로 만든다(옛 결과는 지운다 — docs는 빌드 결과라 원본이 아님). 줄인 글꼴·미리보기 그림은 원본을 못 찾을 때를 위해 먼저 옮겨 둔다
     keep = {}
-    for f in [*(ASSETS / "fonts").glob("*.woff2"), *(ASSETS / f"og{x}.jpg" for x in ("", "-en", "-ja", "-ru", "-book", "-book-en", "-book-ja", "-book-ru")), *ASSETS.glob("og-photo*.jpg"), *ASSETS.glob("og-home*.jpg"), *ASSETS.glob("og-video*.jpg"), *ASSETS.glob("og-guestbook*.jpg"), ASSETS / "img" / "takbon.jpg"]:
+    for f in [*(ASSETS / "fonts").glob("*.woff2"),
+              *(ASSETS / f"{stem}{suffix}.jpg" for stem in ("og", "og-book") for suffix in ("", *(f"-{lg}" for lg in TR))),
+              *ASSETS.glob("og-photo*.jpg"), *ASSETS.glob("og-home*.jpg"), *ASSETS.glob("og-video*.jpg"), *ASSETS.glob("og-guestbook*.jpg"), ASSETS / "img" / "takbon.jpg"]:
         if f.exists():
             keep[f.name] = f.read_bytes()
     if DOCS.exists():
