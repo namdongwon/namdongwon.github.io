@@ -1686,7 +1686,12 @@
         ev.preventDefault();
         leaving = true;
         shut(false);
-        location.replace(a.href);
+        const to = a.href;
+        if (history.state && history.state.layer === ".srch") {
+          // 12/29 점검 — 화면을 고정한 채 떠나면 돌아올 자리가 '맨 위'로 적혔음 → 찾기 칸을 걷고, 고정을 푼 뒤 옮김(보이는 화면은 같음)
+          window.addEventListener("popstate", () => setTimeout(() => { unlock(); history.scrollRestoration = "auto"; location.assign(to); }, 0), { once: true });
+          history.back();
+        } else location.replace(to);
         return;
       }
       if (!href.startsWith("#")) { shut(true); return; }  // 밖으로 나가는 링크(교보 · 유튜브)는 새 창 그대로 · 포커스는 돋보기로(돌아왔을 때 쪽 맨 앞부터 다시가 아니게)
@@ -3214,7 +3219,15 @@
 
   // 쪽 안에서 옮긴 뒤 주소창의 #은 지움 — 그 주소를 나누면 받은 사람이 문 · 첫 화면 없이 그 칸에서 시작했음(10/28 동원 'A 주소창의 # 지우기').
   // 깊은 링크로 들어온 첫 주소(#t23 등)는 그대로 · 뒤로 가기는 전처럼 앞 칸 차례로(기록 칸은 남고 주소만 바뀜)
-  addEventListener("hashchange", () => { if (location.hash) history.replaceState(history.state, "", location.pathname + location.search); });
+  addEventListener("hashchange", () => {
+    if (!location.hash) return;
+    const url = location.pathname + location.search, hist = window.Turbo && window.Turbo.session && window.Turbo.session.history;
+    if (!hist || history.state) { history.replaceState(history.state, "", url); return; }
+    // 12/29 점검 — # 링크가 만든 빈 칸은 Turbo가 새 방문으로 여겨, 다른 페이지에 갔다 뒤로 오면 맨 위였음 → Turbo 표시와 지금 자리를 적음
+    hist.currentIndex++;
+    hist.replace(new URL(url, location.href));
+    hist.updateRestorationData({ scrollPosition: { x: scrollX, y: scrollY } });
+  });
   // 접힌 묶음(영어판 차례의 부 · 지난 소식) 안의 줄로 가는 쪽 안 링크는 먼저 펼침 — 첫 화면 '이달의 한 줄'(#tN) 등(10/29 영어판 차례 접기)
   docOn("click", ev => {
     const a = ev.target.closest && ev.target.closest('a[href^="#"]'), id = a && a.getAttribute("href").slice(1);
@@ -3232,10 +3245,16 @@
   // 뒤로 가기로 창 닫기(10/28 사용 편의 점검 ① — 찾기 · 「탁본」 한 장 · 게시물 사진 창을 연 채 뒤로 가면 사이트를 떠났음).
   // 창이 열리면 기록 한 칸을 쌓고, 뒤로 가기면 그 창의 닫기를 누름 · 닫기 · Esc · 찾기 결과로 닫히면 쌓은 칸을 걷음(옮긴 자리는 되돌리지 않게)
   // 12/14 유튜브 재생 패널도 같은 길 — 패널은 닫는 0.8초 동안 hidden이 아니라서 .open(class)으로 열림을 봄
-  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"], [".vx-pnl", ".vx-pnl .x", "class"]].forEach(([w, x, by = "hidden"]) => {
-    const el = document.querySelector(w), btn = document.querySelector(x);
-    if (!el || !btn) return;
-    const isOpen = () => (by === "class" ? el.classList.contains("open") : !el.hidden);
+  // 12/29 점검 — 책 돌려 보기(.bk3)는 처음 누를 때 만들어져서 아래 backClose를 그때 부름
+  try {
+    if (sessionStorage.getItem("ndw-layer") === ".bk3") {  // 책 창을 연 채 새로 고친 뒤 남은 칸
+      sessionStorage.removeItem("ndw-layer");
+      const n = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (n && n.type === "reload") history.back();
+    }
+  } catch (e) { /* 저장소 막힘 */ }
+  const backClose = (w, el, btn, by = "hidden") => {
+    const isOpen = () => (by === "class" ? el.classList.contains("open") : by === "open" ? el.open : !el.hidden);
     let mine = false, popping = false;
     // 12/20 디버깅 12 — 창을 연 채 새로 고치면 창은 닫히는데 기록 칸만 남아 뒤로 가기 한 번이 헛돎(Turbo가 로드 때 칸의 state를 바꿔 {layer}로는 못 알아봄)
     // → 창이 쌓은 칸은 탭 저장소에 적어 두고, 새로 고침으로 열렸는데 창이 닫혀 있으면 그 칸을 한 칸 걷음. 창이 닫히면 적은 것을 지움
@@ -3255,9 +3274,15 @@
       else if (!isOpen() && mine) { mine = false; ls.set(null); if (!popping && !leaving && history.state && history.state.layer === w) history.back(); popping = false; }
     }).observe(el, { attributes: true, attributeFilter: [by] });
     addEventListener("popstate", () => {
-      setTimeout(() => { history.scrollRestoration = "auto"; }, 0);  // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
+      // 되살리기는 이번 뒤로 가기가 끝난 뒤에 켬 — 바로 켜면 예전에 적어 둔 위치로 쪽이 옮겨졌음(찾기 2400 → 0)
+      // 12/29 점검 — Turbo가 있으면 자리는 Turbo가 되살림: 'auto'로 두면 둘이 부딪혀 두 번째 뒤로 가기부터 읽던 자리를 잃었음
+      setTimeout(() => { history.scrollRestoration = window.Turbo && window.Turbo.session ? "manual" : "auto"; }, 0);
       if (mine && isOpen()) { popping = true; btn.click(); }
     });
+  };
+  [[".srch", ".srch .x"], [".sheet", ".sheet .close"], [".pv", ".pvx"], [".vx-pnl", ".vx-pnl .x", "class"]].forEach(([w, x, by]) => {
+    const el = document.querySelector(w), btn = document.querySelector(x);
+    if (el && btn) backClose(w, el, btn, by);
   });
   // ── 마우스 반응 열(11/1 동원 버튼 '권하는 묶음으로 (권장)' — 패스트캠퍼스 강의 쪽에서 고른 열, 시안 `기준/브랜드 시안/고른열시안_v1.mp4`)
   // 마우스로만 하는 것은 마우스 기기(hover:hover · pointer:fine)에서만 · 움직이는 것은 '동작 줄이기'면 빼고 · 라이브러리 없이
@@ -4039,6 +4064,7 @@
       h.textContent = matchMedia("(hover: hover) and (pointer: fine)").matches ? uiText("bk3_hint", "끌어서 돌려 보세요 · ← → 키 · Esc 닫기") : uiText("bk3_swipe", "손가락으로 밀어 돌려 보세요");
       dlg.append(dim, shade, stage, x, tt, h);
       document.body.append(dlg);
+      backClose(".bk3", dlg, x, "open");  // 12/29 점검 — 뒤로 가기로 책 창만 닫힘
       x.addEventListener("click", close);
       dlg.addEventListener("cancel", e => { e.preventDefault(); close(); });
       dlg.addEventListener("close", finish);
@@ -4388,6 +4414,7 @@
   return () => {  // 떼기 — Turbo가 다음 페이지 body를 넣기 바로 앞(turbo:before-render)
     dead = true; AC.abort(); IV.forEach(i => clearInterval(i)); OB.forEach(o => o.disconnect());
     OFF.forEach(f => { try { f(); } catch (x) { /* 하나가 못 떼도 나머지는 뗌 */ } });
+    ["cz", "ndw-ann"].forEach(id => { const el = document.getElementById(id); if (el) el.inert = false; });  // 12/29 점검 — 메뉴를 연 채 링크로 떠나면 다음 페이지까지 남는 쿠키 창이 잠겨 있었음(새로 고침해야 풀림)
     H.classList.remove("sr-on", "pv-on", "mnu-on", "mini-used", "thx", "vx-lock", "bx-lock", "mu-on");  // 이 페이지 창 · 장면이 <html>에 남긴 표시(<html>은 페이지가 바뀌어도 그대로라)
     H.style.overflow = ""; H.style.removeProperty("--rbar-y"); delete H.dataset.srBack;
   };
@@ -4397,6 +4424,7 @@
   // ── Turbo 붙임(turbo.js가 있는 페이지만 — 메뉴 페이지 여덟 · 처리방침(지난 판 포함) · 404, 여섯 판 · 11/21 4단계부터 언어 바꾸기도)
   const T = window.Turbo;
   if (!T || !T.session) return;
+  window.addEventListener("pageshow", e => { if (e.persisted) history.scrollRestoration = "manual"; });
   const PG = /^\/(?:(?:en|ja|ru|es|fr)\/)?(?:(?:book|photo|video|music|rococo|guestbook|contact|privacy(?:\/\d{4}-\d\d-\d\d)?)\/)?$/;  // 갈아 끼우는 곳 — 메뉴 페이지 · 처리방침(지난 판), 여섯 판(11/21 — 1단계 소개 · 시집 → 2단계 메뉴 → 4단계 처리방침 · 언어)
   const ok = url => {
     let to; try { to = new URL(url, location.href); } catch (x) { return false; }

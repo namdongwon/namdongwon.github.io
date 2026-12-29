@@ -17,7 +17,7 @@ test("검색 결과로 다른 페이지에 갔다 돌아와도 다시 연 검색
     addEventListener(type, fn) { listeners[type] = fn; },
   };
   const context = {
-    srch, window: {}, scrollY: 720, gaSent: new Set(), inp: { focus() {} },
+    srch, window: {}, history: { state: null }, scrollY: 720, gaSent: new Set(), inp: { focus() {} },
     H: { dataset: {}, classList: { add() {}, remove() {} } },
     document: { body: { style, children: [] } },
     addEventListener(type, fn) { listeners[type] = fn; },
@@ -58,7 +58,7 @@ test("잘못 인코딩한 주소 조각도 초기화와 링크 클릭을 중단�
     };
     runInNewContext([
       part("const H = document.documentElement;", "const reduce = matchMedia"),
-      part('addEventListener("hashchange", () => { if (location.hash)', "// 뒤로 가기로 창 닫기"),
+      part('addEventListener("hashchange", () => {\n    if (!location.hash) return;', "// 뒤로 가기로 창 닫기"),
     ].join("\n"), context);
     click({ target: { closest: () => ({ getAttribute: () => hash }) } });
     assert.deepEqual(ids, [expected, expected]);
@@ -80,7 +80,7 @@ test("공유 주소에서 바로 열린 사진도 뒤로 가기 한 번으로 �
   };
   const x = { ...node(), click() { pv.hidden = true; } };
   const context = {
-    history, location, posts: [["sample"]], pid: () => "sample",
+    history, window: {}, location, posts: [["sample"]], pid: () => "sample",
     document: { createElement: node, querySelector(s) {
       if (s === ".pv") return pv;
       if (s === ".pvx") return x;
@@ -101,7 +101,7 @@ test("공유 주소에서 바로 열린 사진도 뒤로 가기 한 번으로 �
     "let from, n, cur, shutT = 0;",
     part("const open = (i, btn, start = 0)", "const shut = () =>"),
     part("const vh = /^#v-", "\n  }"),
-    part('[[".srch", ".srch .x"]', "// ── 마우스 반응 열"),
+    part("const backClose = (", "// ── 마우스 반응 열"),
   ].join("\n"), context);
   assert.equal(location.hash, "");
   assert.equal(pv.hidden, false);
@@ -116,6 +116,7 @@ test("검색 사진 주소에서 열린 창을 새로 고쳐도 같은 기록 �
   const pv = { hidden: false }, pushes = [], replacements = [];
   let back;
   const context = {
+    window: {},
     location: { hash: "#p3" },
     document: { querySelector: s => s === ".pv" ? pv : s === ".pvx" ? { click: () => { pv.hidden = true; } } : null },
     performance: { getEntriesByType: () => [{ type: "reload" }] },
@@ -128,9 +129,55 @@ test("검색 사진 주소에서 열린 창을 새로 고쳐도 같은 기록 �
     MutationObserver: class { observe() {} },
     addEventListener(type, fn) { if (type === "popstate") back = fn; },
   };
-  runInNewContext(part('[[".srch", ".srch .x"]', "// ── 마우스 반응 열"), context);
+  runInNewContext(part("const backClose = (", "// ── 마우스 반응 열"), context);
   assert.deepEqual(pushes, []);
   assert.deepEqual(replacements, [".pv"]);
   back();
   assert.equal(pv.hidden, true);
+});
+
+
+test("찾기 칸 위에서 다른 페이지로 갈 때는 칸을 걷고 화면 고정을 푼 뒤 옮긴다", () => {
+  const listeners = {}, win = {}, style = {}, steps = [];
+  const srch = { hidden: true, style: { setProperty() {} }, addEventListener(type, fn) { listeners[type] = fn; } };
+  const history = { state: { layer: ".srch" }, scrollRestoration: "manual", back() { steps.push("back"); } };
+  const context = {
+    srch, history, scrollY: 720, gaSent: new Set(), inp: { focus() {} },
+    window: { addEventListener(type, fn) { win[type] = fn; } }, setTimeout(fn) { fn(); },
+    H: { dataset: {}, classList: { add() {}, remove() {} } },
+    document: { body: { style, children: [] } },
+    addEventListener() {},
+    location: { replace() { steps.push("replace"); }, assign(url) { steps.push(["assign", url, style.position, history.scrollRestoration]); } },
+    scrollTo({ top }) { steps.push(["scroll", top]); },
+    res: { contains: () => false }, run() {}, phFit() {},
+  };
+  runInNewContext([
+    part("let leaving = ", "const sq = document.querySelector"),
+    "let from, lastQ;",
+    part("const others = on => [...document.body.children].forEach(el => { if (el !== srch", "const goTo = href =>"),
+    part('srch.addEventListener("click", ev => {\n      const a = ', "// ⌘K"),
+    "this.search = { open };",
+  ].join("\n"), context);
+  context.search.open();
+  const a = { href: "/photo/", getAttribute: () => "/photo/", dataset: {} };
+  listeners.click({ target: { closest: () => a }, preventDefault() {} });
+  assert.deepEqual(steps, ["back"]);
+  win.popstate();
+  assert.deepEqual(steps, ["back", ["scroll", 720], ["assign", "/photo/", "", "auto"]]);
+});
+
+test("Turbo가 있는 페이지는 뒤로 가기 뒤에도 자리 되살리기를 Turbo에 맡긴다", () => {
+  for (const [window_, expected] of [[{ Turbo: { session: {} } }, "manual"], [{}, "auto"]]) {
+    let back;
+    const history = { scrollRestoration: "manual" };
+    const context = {
+      window: window_, history, location: { hash: "" }, performance: {},
+      document: { querySelector: () => null }, setTimeout(fn) { fn(); },
+      MutationObserver: class { observe() {} },
+      addEventListener(type, fn) { if (type === "popstate") back = fn; },
+    };
+    runInNewContext(part("const backClose = (", "// ── 마우스 반응 열") + '\nbackClose(".x", { hidden: true }, {});', context);
+    back();
+    assert.equal(history.scrollRestoration, expected);
+  }
 });
