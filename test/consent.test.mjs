@@ -114,6 +114,10 @@ function page(storage = new Map(), cf = "") {
   return {
     commands, events, updates, scripts, chooseGoogle, sendEvents, renderPage, press, outside,
     grant: () => consent.button(".cz-yes").emit("click"),
+    isOpen: () => !consent.panel.hidden,
+    blockCookies: () => Object.defineProperty(document, "cookie", {
+      get() { throw new DOMException("cookies unavailable", "SecurityError"); },
+    }),
     isTagDisabled: () => window[disableFlag] === true,
     cfScripts: () => scripts.filter(s => /cloudflareinsights/.test(s.src || "")),
     notifyStorage: () => window.emit("storage", { key, storageArea: localStorage }),
@@ -122,6 +126,24 @@ function page(storage = new Map(), cf = "") {
 }
 
 const eventNames = ["search", "search_empty", "search_click", "poem_read", "share", "kyobo_click"];
+
+test("쿠키 읽기가 막혀 있어도 거절과 철회를 마치고 창을 닫는다", () => {
+  const storage = new Map();
+  const site = page(storage);
+  site.blockCookies();
+  site.press("Escape");
+  assert.equal(site.isOpen(), false);
+  assert.equal(JSON.parse(storage.get(key)).g, false);
+  assert.equal(site.scripts.length, 0);
+
+  const returning = page(new Map([[key, allow]]));
+  returning.blockCookies();
+  returning.chooseGoogle(false);
+  assert.equal(returning.isOpen(), false);
+  assert.equal(returning.isTagDisabled(), true);
+  returning.sendEvents();
+  assert.deepEqual(returning.events(), []);
+});
 
 test("withdrawal suppresses every site event and disables the tag until re-consent", () => {
   const site = page();

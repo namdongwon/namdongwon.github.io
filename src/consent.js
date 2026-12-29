@@ -85,17 +85,23 @@
   const wipeF = () => {  // 동의를 거두면 새로 받지 않음 — 이미 받은 비콘은 쪽을 다시 열 때(문서 새로 읽기)부터 끊김(Cloudflare가 거두기 신호를 주지 않음)
     delete w.dataset.cfBeacon;
   };
+  const expireCookies = pattern => {
+    const host = location.hostname.replace(/^www\./, "");
+    let cookies;
+    try { cookies = document.cookie; } catch { return; }  // 접근이 막혀도 거절과 창 닫기는 계속한다.
+    for (const cookie of cookies.split(";")) {
+      const name = cookie.split("=")[0].trim();
+      if (!pattern.test(name)) continue;
+      for (const domain of ["", ";domain=" + host, ";domain=." + host]) {
+        try { document.cookie = name + "=;max-age=0;path=/" + domain; } catch { /* 다음 범위도 시도 */ }
+      }
+    }
+  };
   const wipeC = () => {  // 동의를 거두면 Clarity 쿠키(_clck · _clsk)를 지우고 이번 쪽의 Clarity도 거절로[출처 learn.microsoft.com/clarity/setup-and-installation/consent-mode — clarity('consent', false)]
     if (st.loadedC && window.clarity) window.clarity("consent", false);
-    const host = location.hostname.replace(/^www\./, "");
-    document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_cl(ck|sk)$/.test(n)).forEach(n =>
-      ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
+    expireCookies(/^_cl(ck|sk)$/);
   };
-  const wipe = () => {  // 동의를 거두면 GA 쿠키(_ga · _ga_…)를 지움
-    const host = location.hostname.replace(/^www\./, "");
-    document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_ga/.test(n)).forEach(n =>
-      ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = n + "=;max-age=0;path=/" + d; }));
-  };
+  const wipe = () => expireCookies(/^_ga/);
   const applyAnalytics = v => {
     if (!id) return;
     const granted = ok(v);
