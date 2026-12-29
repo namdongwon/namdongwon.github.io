@@ -74,3 +74,18 @@ class VideoLinksTest(unittest.TestCase):
                        lang="ko", html=html, vx_sec="detail", a_="assets/img/", sr_th={"video": ("", "", "")},
                        tg={"video": "video"}, t=lambda key, **kw: "1|2|3|4")
         self.assertEqual([row[5][0] for row in ns["ix"]["video"]], ["", ""])
+
+    def test_menu_card_skips_thumbnail_that_is_not_written(self):
+        mimg = function(RENDER, "mimg")
+        writer = next(n for n in function(TREE.body, "main").body if isinstance(n, ast.If)
+                      and "img/next.jpg" in ast.unparse(n))
+        for published in (False, True):
+            for thumb in ("", "thumb.jpg"):
+                with self.subTest(published=published, thumb=thumb):
+                    up = {"thumb": thumb}
+                    videos = {"upcoming": up, "items": [{"title": "published"}] if published else []}
+                    outputs = []
+                    run_nodes([writer], videos=videos, up=up, CONTENT=Path("input"), ASSETS=Path("assets"),
+                              save_jpg=lambda src, dst, *a, **kw: outputs.append(str(dst)))
+                    ns = run_nodes([mimg], videos=videos, P="", Path=Path, walls=[], mu_cover="")
+                    self.assertEqual(ns["mimg"]("img/next.jpg") is not None, "assets/img/next.jpg" in outputs)

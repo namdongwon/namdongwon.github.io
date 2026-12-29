@@ -2207,6 +2207,8 @@ def render(site, poem, videos, photos, lang="ko"):
         if v.startswith("img/stills/"):  # 영상 스틸은 빌드가 쪽을 그린 뒤 만듦(videos.json upcoming.stills 차례 = 1.jpg …) — 원본 목록에 그 번호가 있을 때만
             n_ = int(Path(v).stem) if Path(v).stem.isdigit() else 0
             return f"{P}assets/{v}" if 0 < n_ <= len((videos.get("upcoming") or {}).get("stills", [])) else None
+        if v == "img/next.jpg" and (videos["items"] or not (videos.get("upcoming") or {}).get("thumb")):  # 만들지 않는 조건(main의 next.jpg)이면 빈 칸
+            return None
         return f"{P}assets/{v}"  # 표지 · 사진 등도 빌드가 뒤에서 만들어 둠(그릴 때는 아직 없을 수 있음)
 
     def mhref(v):
