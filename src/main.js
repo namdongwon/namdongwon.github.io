@@ -568,7 +568,7 @@
       if (ev.shiftKey && i === 0) { ev.preventDefault(); const b = kBtn.find(x => x.dataset.mk === cur); if (b) b.focus(); }
       else if (!ev.shiftKey && i === L.length - 1) {
         ev.preventDefault();
-        const k = navA.findIndex(x => x.dataset.pg === cur), nx = navA[k + 1] || mmTop.querySelector(".act button, .act a");
+        const k = navA.findIndex(x => x.dataset.pg === cur), nx = navA[k + 1] || mmTop.querySelector(".act summary, .act button, .act > a");
         byKey = null; close(); if (nx) nx.focus();
       }
     });

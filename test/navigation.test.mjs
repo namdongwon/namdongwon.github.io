@@ -46,6 +46,35 @@ test("검색 단축키는 닫힌 책 창을 무시하고 열린 안내·동의 �
   assert.deepEqual([closed, reading, helping, shortcuts()], [3, 0, 0, 0]);
 });
 
+test("마지막 메뉴에서 Tab을 누르면 닫힌 목록 안의 링크 대신 언어 선택 단추로 간다", () => {
+  const document = {};
+  const focusable = label => ({ label, focus() { document.activeElement = this; } });
+  const current = { ...focusable("card"), tabIndex: 0 };
+  const trigger = focusable("summary"), hidden = { label: "link", focus() {} };
+  const navA = ["music", "guestbook"].map(pg => ({ ...focusable(pg), dataset: { pg } }));
+  const mmTop = {
+    querySelector(selector) {
+      const selectors = selector.split(/,\s*/);
+      // 실제 .act 순서대로 언어 summary, 닫힌 목록 안 링크, 검색 단추를 놓는다.
+      if (selectors.some(s => s.endsWith("summary"))) return trigger;
+      if (selectors.includes(".act a")) return hidden;
+      return focusable("search");
+    },
+  };
+  for (const [cur, dest] of [["music", "guestbook"], ["guestbook", "summary"]]) {
+    let keydown, closed = 0;
+    const mm = { addEventListener: (_, fn) => { keydown = fn; } };
+    current.focus();
+    handlers("const links = () => { const p = panes.find", 'mmTop.addEventListener("focusin"', {
+      document, kBtn: [], mm, mmTop, navA, cur, byKey: null,
+      panes: [{ hidden: false, querySelectorAll: () => [current] }], close() { closed++; },
+    });
+    keydown({ key: "Tab", preventDefault() {} });
+    assert.equal(document.activeElement.label, dest);
+    assert.equal(closed, 1);
+  }
+});
+
 test("모바일 메뉴와 단축키 안내에서는 한 화면 넘김이 스크롤을 가로채지 않는다", () => {
   const listeners = {}, classes = new Set();
   let dialog = null, moved = 0, prevented = 0;
