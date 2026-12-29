@@ -31,3 +31,24 @@ class ShareCardTest(unittest.TestCase):
             self.assertEqual(set(saved), cards)
             for card in cards:
                 self.assertEqual(saved[card], card.encode())
+
+    def test_empty_photo_list_uses_name_card_for_photo_and_video(self):
+        import shutil
+        make = next(n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name == "make_og_pages")
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            langs = ("ko", "en", "ja", "ru", "es", "fr")
+            keep = {}
+            for lang in langs:
+                suffix = "" if lang == "ko" else "-" + lang
+                (assets / f"og{suffix}.jpg").write_bytes(lang.encode())
+                keep[f"og-guestbook{suffix}.jpg"] = b"guestbook"
+            ns = run_nodes([make], ASSETS=assets, LANGS=langs, TR=langs[1:], shutil=shutil,
+                           OG_PAGES=("photo", "video", "guestbook"), load=lambda _: {},
+                           ui_lang=lambda *_: {})
+            ns["make_og_pages"]({"base_url": "https://example.invalid"}, {"items": []}, {}, keep)
+            for lang in langs:
+                suffix = "" if lang == "ko" else "-" + lang
+                for page in ("photo", "video", "guestbook"):
+                    image = assets / f"og-{page}{suffix}.jpg"
+                    self.assertEqual(image.read_bytes(), b"guestbook" if page == "guestbook" else lang.encode())

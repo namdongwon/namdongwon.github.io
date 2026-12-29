@@ -1386,7 +1386,6 @@ def make_og_pages(site, photos, src, keep):
     # 1200×630 · 이름 카드(make_og)와 같은 틀: 왼쪽 쪽 이름(굵은 명조) · 한 줄(보통 명조 · 회색) · 주소(쪽 주소까지), 오른쪽 그 쪽 그림(흑백 — 사진 넷 / 첫 편 스틸 / 엽서)
     W, H = 1200, 630
     covers = [psrc(p) for p in photos["items"][:4]]
-    still = psrc(photos["items"][5]) if len(photos["items"]) > 5 else covers[0]  # 유튜브 카드 그림은 동원이 직접 찍은 인스타 사진(다른 영화의 보도 자료 스틸은 출처 줄을 붙일 자리가 없어 쓰지 않음)
     host = site["base_url"].replace("https://", "").rstrip("/")
     for lang in LANGS:
         L = ui_lang(load("ui.json"), lang)
@@ -1400,6 +1399,10 @@ def make_og_pages(site, photos, src, keep):
             need = ("BonMyeongjoKR-Bold.ttf", "BonMyeongjoKR-Regular.ttf", "Pretendard-Light.otf"); tf_ = lambda z, b: font(src["BonMyeongjoKR-Bold.ttf" if b else "BonMyeongjoKR-Regular.ttf"], z)
         for k in OG_PAGES:
             out = f"og-{k}-{lang}.jpg" if lang in TR else f"og-{k}.jpg"
+            if not covers and k in ("photo", "video"):
+                # 사진을 모두 내렸으면 지난 사진 대신 같은 언어의 이름 카드를 쓴다.
+                shutil.copyfile(ASSETS / (f"og-{lang}.jpg" if lang in TR else "og.jpg"), ASSETS / out)
+                continue
             if not all(n in src for n in need):
                 if out in keep:
                     (ASSETS / out).write_bytes(keep[out])
@@ -1414,6 +1417,7 @@ def make_og_pages(site, photos, src, keep):
                     ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(cp)).convert("L").convert("RGB"), (206, 246), Image.LANCZOS)
                     art.paste(ph, ((n % 2) * 214, (n // 2) * 254))
             elif k == "video":
+                still = psrc(photos["items"][5]) if len(photos["items"]) > 5 else covers[0]  # 보도 자료 대신 직접 찍은 사진만 씀
                 art = ImageOps.fit(ImageOps.exif_transpose(Image.open(still)).convert("L").convert("RGB"), (480, 270), Image.LANCZOS)
             else:
                 art = Image.new("RGB", (420, 500), "#f6f6f4")
