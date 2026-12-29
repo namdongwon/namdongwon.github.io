@@ -2863,10 +2863,16 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
                 + "\n".join(blocks) + f"\n    {dock}\n  </section>\n")
 
-    end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{P}assets/img/end-1536.webp" '
-               f'srcset="{P}assets/img/end-800.webp 800w, {P}assets/img/end-1536.webp 1536w" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
-               f'width="1536" height="1024" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
-               '</figure></div>') if (CONTENT / "img/end.jpg").exists() else ""  # 12/26 마지막 장 그림
+    end_box = ""
+    if (CONTENT / "img/end.jpg").exists():
+        with Image.open(CONTENT / "img/end.jpg") as end_image:
+            end_w, end_h = scaled_size(*end_image.size, 1536)
+        end_src = f"{P}assets/img/end-1536.webp"
+        end_set = image_srcset(f"{P}assets/img/end-800.webp", 800, end_src, end_w)
+        end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{end_src}" '
+                   f'srcset="{end_set}" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
+                   f'width="{end_w}" height="{end_h}" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
+                   '</figure></div>')
     sec = {
         # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임

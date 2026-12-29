@@ -237,3 +237,17 @@ class RenderTest(unittest.TestCase):
                 srcset = re.search(r'<source media="\(min-width: 768px\)" srcset="([^"]+)"', page)[1]
                 self.check_sources(srcset, sorted({min(360, width), min(480, width)}))
                 self.assertIn('class="xs-wave" alt="" loading="lazy"', page)
+
+    def test_end_image_candidates_match_generated_files(self):
+        (self.content / "img").mkdir()
+        for width in (600, 800, 1200, 1800):
+            with self.subTest(width=width):
+                Image.new("RGB", (width, 400)).save(self.content / "img/end.jpg")
+                page = self.render()[""]
+                self.write_images()
+                tag = re.search(r'<img src="assets/img/end-1536.webp"[^>]+>', page)[0]
+                self.check_sources(re.search(r'srcset="([^"]+)"', tag)[1],
+                                   sorted({min(800, width), min(1536, width)}))
+                with Image.open(self.code["ASSETS"] / "img/end-1536.webp") as im:
+                    self.assertIn(f'width="{im.width}" height="{im.height}"', tag)
+                self.assertIn('loading="lazy"', tag)
