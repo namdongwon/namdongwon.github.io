@@ -568,7 +568,7 @@
       if (ev.shiftKey && i === 0) { ev.preventDefault(); const b = kBtn.find(x => x.dataset.mk === cur); if (b) b.focus(); }
       else if (!ev.shiftKey && i === L.length - 1) {
         ev.preventDefault();
-        const k = navA.findIndex(x => x.dataset.pg === cur), nx = navA[k + 1] || mmTop.querySelector(".act button, .act a");
+        const k = navA.findIndex(x => x.dataset.pg === cur), nx = navA[k + 1] || mmTop.querySelector(".act summary, .act button, .act > a");
         byKey = null; close(); if (nx) nx.focus();
       }
     });
@@ -770,7 +770,17 @@
       let tm = 0, hov = false;
       const mouse = ev => ev.pointerType === "mouse" && matchMedia("(hover: hover)").matches;
       lsw.addEventListener("pointerenter", ev => { if (!mouse(ev)) return; clearTimeout(tm); if (lsw.classList.contains("out")) { lsw.classList.remove("out"); hov = true; } else if (!lsw.open) { lsw.open = true; hov = true; } });  // 사라지는 0.15초 사이에 돌아오면 그대로 펼침
-      const shut = () => { if (!lsw.open) return; lsw.classList.add("out"); setTimeout(() => { if (!hov && lsw.classList.contains("out")) { lsw.classList.remove("out"); lsw.open = false; } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300); };  // 11/23 닫을 때도 0.3초 사라짐(style.css .out — 토스 GNB 닫힘 실측)
+      const shut = () => {
+        if (!lsw.open) return;
+        if (H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          lsw.open = false;
+          return;
+        }
+        lsw.classList.add("out");
+        setTimeout(() => {
+          if (!hov && lsw.classList.contains("out")) { lsw.classList.remove("out"); lsw.open = false; }
+        }, 300);
+      };
       lsw.addEventListener("pointerleave", ev => { if (!mouse(ev) || !hov) return; clearTimeout(tm); tm = setTimeout(() => { hov = false; shut(); }, 250); });
       sm.addEventListener("click", ev => { if (hov && lsw.open) ev.preventDefault(); });
       lsw.addEventListener("toggle", () => { if (!lsw.open) { hov = false; clearTimeout(tm); } });
@@ -1016,6 +1026,7 @@
       }, reduce ? 0 : 150);
     };
     const step = d => {
+      if (shutT || pv.hidden) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
       if ((d > 0 && k >= n - 1) || (d < 0 && k <= 0)) { hop(d); return; }
       view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
@@ -1026,7 +1037,7 @@
     view.addEventListener("scroll", upd, { passive: true });
     view.addEventListener("scroll", () => {
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
-      [k, k + 1].forEach(j => { const im = view.children[j] && view.children[j].querySelector("img"); if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
+      [k - 1, k, k + 1].forEach(j => { const im = view.children[j] && view.children[j].querySelector("img"); if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } });
     }, { passive: true });
     let shutT = 0;  // 닫기 끝손질 타이머
     const gone = () => { clearTimeout(shutT); shutT = 0; pv.hidden = true; view.textContent = ""; zm.img = null; zm.z = 1; pv.classList.remove("zoom", "zg"); };
@@ -1043,7 +1054,7 @@
       view.textContent = "";
       list.forEach((src, k) => {
         const f = document.createElement("figure"), img = document.createElement("img");
-        if (Math.abs(k - start) > 1 && k > 1) img.dataset.src = src; else img.src = src;  // 셋째 장부터는 넘길 때 한 장 앞씩(10/27 점검 — 열 때 여러 장을 한꺼번에 받아 둘째 장이 늦었음)
+        if (Math.abs(k - start) > 1) img.dataset.src = src; else img.src = src;  // 중간 장으로 바로 열어도 현재와 양옆만 먼저 받음
         // 첫 장만 그 사진의 설명, 둘째 장부터는 '게시물 사진 2 / 20' — 첫 장 설명을 되풀이하면 다른 사진을 설명하게 됨(10/27 점검 남은 것 가4 · 장마다 설명은 출간 뒤)
         img.alt = k ? uiText("post_photo", "게시물 사진 {k} / {n}", { k: k + 1, n }) : sceneAlt || `${alt} (1 / ${n})`;
         if (sim.lang && !k) img.lang = sim.lang;  // 영어판의 한국어 대체 글은 한국어로(띠의 사진과 같게)
@@ -1156,11 +1167,12 @@
       x.focus();
     };
     const shut = () => {
-      if (pv.hidden) return;
-      pv.classList.remove("on");
+      if (pv.hidden || shutT) return;
+      clearTimeout(hopT);
+      hopT = 0;
+      pv.classList.remove("on", "hop");
       others(false);
       H.classList.remove("pv-on");
-      clearTimeout(shutT);
       shutT = setTimeout(gone, reduce ? 0 : 300);
       if (from) from.focus();
     };
@@ -1291,7 +1303,7 @@
     addEventListener("resize", zReset);
     if (prev) { prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1)); }
     docOn("keydown", ev => {  // 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 Esc · 좌우 키가 듣게 문서에서 받음(10/28 점검 3 — 「탁본」 한 장과 같게)
-      if (pv.hidden) return;
+      if (pv.hidden || shutT) return;
       if (ev.key === "Escape") shut();
       else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
         ev.preventDefault();
@@ -3063,7 +3075,8 @@
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
     let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
     docOn("keydown", ev => {
-      if (mobile.matches || on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (mobile.matches || on < 0 || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || document.querySelector("dialog[open]")) return;
       const el = ev.target instanceof Element ? ev.target : null;
       if (el && el.closest("input, textarea, select, [contenteditable=true], .srch")) return;
       const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;

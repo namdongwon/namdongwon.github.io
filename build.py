@@ -609,7 +609,7 @@ def sentence(w, lang="ko", kinds=None):
     # 대표 편 정보 한 문장(10/24 ⑩ A — Le Cinéma Club식): '영화 〈제목〉 만든 이. 2001. 일본.' / 'Film *Title* Maker. 2001. Japan.'
     # 제목 · 만든 이만 먹, 갈래 낱말과 나머지는 옅게(Kunsthalle Basel식 진하기 위계). 사람 이름은 한 덩어리로.
     # data-title은 부호 없는 제목 — 재생 단추 · 플레이어 이름(main.js). 영어판 제목은 <cite>가 기울임(style.css)
-    who = e(w["creator"]).replace(" ", NB)
+    who = e(w.get("creator") or "").replace(" ", NB)
     # 원제(11/6 동원 'B 사실 줄 끝' — 시안 영상원제시안_v1 · Letterboxd · MUBI · Filmarks): videos.json의 orig · orig_lang(판마다 같음) —
     # 그 판의 제목과 다를 때만 사실 줄 끝에 '원제 リリイ・シュシュのすべて.' · 원제 글은 그 말의 lang으로
     orig, olang = (w.get("orig") or "").strip(), (w.get("orig_lang") or "").strip()
@@ -619,8 +619,9 @@ def sentence(w, lang="ko", kinds=None):
              if orig and orig != w["title"] else "")  # 원제 + 마침표는 한 덩어리(.on) — 들어가면 통째로, 줄보다 길면 그 안에서 갈림
     facts = w.get("facts", [])
     tail = (" " + NB.join(f"{keep(x)}." for x in facts) if facts else "") + (f" {ospan}" if ospan else "")  # 연도 · 나라는 한 덩어리(11/6 — 원제가 붙은 뒤 '2001. / 일본.'으로 갈렸음 · 시안 B처럼 '만든 이.' 뒤에서 갈리게)
-    kind = e((kinds or {}).get(w["kind"], w["kind"]))
-    name = e(w["title"]) if lang in ("en", "es", "fr") else marked(w["kind"], w["title"], lang)  # 일본어판은 『 』 「 」(11/1)
+    key = w.get("kind") or ""
+    kind = e((kinds or {}).get(key, key))
+    name = e(w["title"]) if not key or lang in ("en", "es", "fr") else marked(key, w["title"], lang)  # 일본어판은 『 』 「 」(11/1)
     if lang == "ja":  # 일본어판(11/1): 부호 앞뒤 빈칸 없이 · 마침은 '。' — '映画『제목』만든 이。2001。日本。'(일본어 관행 — 『 』 안팎에 빈칸을 두지 않음)
         return (f'<p class="vt" data-title="{e(w["title"])}">{kind}<b><cite>{name}</cite>{who}</b>。'
                 + "".join(f"{keep(x)}。" for x in w.get("facts", [])) + ospan + "</p>")
@@ -1064,10 +1065,20 @@ def fp(b):  # 파일 지문 — 내용 sha256 앞 10자(11/2 캐시 버스팅: �
     return hashlib.sha256(b).hexdigest()[:10]
 
 
+def scaled_size(w, h, maxw):
+    # 긴 가로 사진도 최소 한 줄은 남긴다. 저장할 파일과 HTML에 같은 반올림을 쓴다.
+    return (maxw, max(1, round(h * maxw / w))) if w > maxw else (w, h)
+
+
+def image_srcset(small, limit, large, width):
+    # 원본을 확대하지 않으므로 두 파일의 폭이 같으면 한 번만 알린다.
+    return (f"{small} {limit}w, " if width > limit else "") + f"{large} {width}w"
+
+
 def save_jpg(src, dst, maxw, quality=80):
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
     if im.width > maxw:
-        im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
+        im = im.resize(scaled_size(*im.size, maxw), Image.LANCZOS)
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst, "JPEG", quality=quality, optimize=True, progressive=True)
     return im.size
@@ -1141,7 +1152,7 @@ def photo_pick(src):
             return _PHOTO[k]
         im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
         if im.width > 1080:
-            im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+            im = im.resize(scaled_size(*im.size, 1080), Image.LANCZOS)
         b = io.BytesIO()
         im.save(b, "JPEG", quality=80, optimize=True, progressive=True)
         jb = b.getvalue()
@@ -1160,7 +1171,7 @@ def out_size(src, maxw):
         w, h = im.size
         if im.getexif().get(274) in (5, 6, 7, 8):
             w, h = h, w
-    return (maxw, round(h * maxw / w)) if w > maxw else (w, h)
+    return scaled_size(w, h, maxw)
 
 
 def font(path, size):
@@ -1593,13 +1604,23 @@ def render(site, poem, videos, photos, lang="ko"):
     links = [l for l in S["links"] if l["url"]]
     # 구조화 데이터(10/27 점검 남은 것 가5): 사람 + 사이트 이름(검색 결과 윗줄) + 책. 값 · ISBN은 넣지 않음(10/24 동원 "값과 ISBN은 지금은 넣지 말자")
     me, kb = f"{base}/#me", site["book"]
+    # 사양은 자유 글이다. 읽을 수 없는 쪽수 때문에 다른 페이지까지 생성을 중단하지 않는다.
+    book_meta = {}
+    count = re.search(r"(?<!\d)(\d+)쪽", kb["spec"])
+    if count:
+        try:
+            book_meta["numberOfPages"] = int(count[1])
+        except ValueError:  # 정수 변환 자릿수 제한을 넘긴 경우
+            pass
+    publisher = kb["spec"].split(" · ")[-1]
+    if publisher.strip():
+        book_meta["publisher"] = {"@type": "Organization", "name": publisher}
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Person", "@id": me, "name": S["name"], "alternateName": site["name"] if tr_ else site["en"]["name"],
          "url": here, "description": S["tagline"], "sameAs": [l["url"] for l in links]},
         {"@type": "WebSite", "name": S["name"], "url": base + "/", "inLanguage": lang, "publisher": {"@id": me}},
         {"@type": "Book", "name": kb["title"], "alternateName": [book["title"], site["en"]["book"]["title"]] if lang == "ja" and book["title"] != kb["title"] else site["en"]["book"]["title"], "author": {"@id": me}, "inLanguage": "ko",
-         "datePublished": kb["published"], "numberOfPages": int(re.search(r"(\d+)쪽", kb["spec"]).group(1)),
-         "publisher": {"@type": "Organization", "name": kb["spec"].split(" · ")[-1]}, "url": kb["buy_url"], "image": f"{base}/assets/img/cover.jpg"}]}
+         "datePublished": kb["published"], **book_meta, "url": kb["buy_url"], "image": f"{base}/assets/img/cover.jpg"}]}
     poem_t = e(S["poem"]["title"])
     # 로코코(11/15 동원 'D 큰 한 줄 · 좌우 번갈아' — 원고 content/rococo.json · 기획 기준/로코코 소개 페이지 기획_v1.md): 판 말이 비면 영어 → 한국어
     RC = load("rococo.json") if (CONTENT / "rococo.json").exists() else {}
@@ -1729,8 +1750,16 @@ def render(site, poem, videos, photos, lang="ko"):
         # 전시 작품 사진("art")은 자르지 않음(10/24 ⑫ A 흰 벽 — style.css의 .art) · 캡션은 작품 틀
         # 대체 글은 사진 설명(photos.json의 alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
         a = p["art"] if is_art(p) else None
-        alt = p.get("alt") or (", ".join(x for x in (a.get("artist"), (a["title"] if lat else f'«{a["title"]}»' if ru else f'「{a["title"]}」' if tr_ else f'〈{a["title"]}〉') if a.get("title") else "", a.get("year")) if x)
-                               if a else (p["where"] or L["photo_alt"].format(n=i + 1)))
+        alt = p.get("alt") or ""
+        if not alt.strip() and a:
+            art_title = a.get("title") or ""
+            if art_title.strip():
+                art_title = art_title if lat else f'«{art_title}»' if ru else f'「{art_title}」' if tr_ else f'〈{art_title}〉'
+            alt = ", ".join(x for x in (a.get("artist"), art_title, a.get("year")) if x and x.strip())
+        if not alt.strip():
+            alt = p.get("where") or ""
+        if not alt.strip():
+            alt = L["photo_alt"].format(n=i + 1)
         art = ' class="art"' if a else ""
         w, h = out_size(psrc(p), 1080)
         # 띠의 둘째 장부터는 data-src — main.js가 보는 장 + 다음 한 장만 받음(10/27 점검: 가까이 오면 큰 사진 3–5장을 한꺼번에 받아 첫 장이 늦었음)
@@ -1744,7 +1773,8 @@ def render(site, poem, videos, photos, lang="ko"):
             img = (f'<button type="button" class="pop" data-i="{i}" aria-haspopup="dialog" aria-label="{name} — {t("pop", n=k)}">{img}'
                    f'<span class="many" aria-hidden="true">{t("many", n=k)}</span></button>')
         shots.append(f'<figure{art}>{img}</figure>')
-        words = " · ".join(x for x in (p["where"], p["when"]) if x)
+        words = " · ".join(x for x in (p.get("where"), p.get("when")) if x)
+        credit = p.get("credit")
         # 작품 캡션 두 결 두 줄(10/25 ⑦ A — Mennour식): '작가, 〈작품〉, 해'는 먹 한 줄로 세우고, 전시 · 미술관은 작은 줄로(작가 이름이 가장 옅은 글자가 되지 않게)
         head, tail = art_parts(a, lang) if a else ("", "")
         aw = f'<span class="aw">{head}</span>' if head else ""
@@ -1754,9 +1784,9 @@ def render(site, poem, videos, photos, lang="ko"):
         deep, det = bool(a and (a.get("show") or a.get("venue"))), ""
         if deep:
             rows = [(t("cap_show"), marked("전시", a["show"], lang) if a.get("show") else ""), (t("cap_venue"), e(a.get("venue", ""))),
-                    (t("cap_photo"), keep(re.sub(r"^\s*(사진|Photo|写真|Фото|Foto)\s*[:：]\s*", "", p["credit"])) if p["credit"] else e(S["name"]))]  # 칸 이름이 이미 '사진'이라 출처 글 앞 '사진:'은 뗌(11/19 QA)
+                    (t("cap_photo"), keep(re.sub(r"^\s*(사진|Photo|写真|Фото|Foto)\s*[:：]\s*", "", credit)) if credit else e(S["name"]))]  # 칸 이름이 이미 '사진'이라 출처 글 앞 '사진:'은 뗌(11/19 QA)
             det = (f'<details class="cd"><summary>{t("cap_more")}</summary><dl>' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl></details>")
-        small = "" if deep else (NB + "· ").join(x for x in (tail, keep(p["credit"]) if p["credit"] else "") if x)
+        small = "" if deep else (NB + "· ").join(x for x in (tail, keep(credit) if credit else "") if x)
         wtxt = keep(words)
         # 글이 있는 사진만 캡션 줄(12/13 — 새 사진엔 글이 없어 빈 칸 · 지어낸 글이나 자리표시를 싣지 않음) · data-pid는 사진 한 장 링크의 이름(파일 이름)
         line = f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det if words or small or aw else ""  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
@@ -1797,7 +1827,7 @@ def render(site, poem, videos, photos, lang="ko"):
             c = item_color(p, k, f)
             name = alts[i] if k == 0 else L["js"]["post_photo"].format(k=k + 1, n=len(files))
             lab = f'{name} — {k + 1} / {len(files)}' if k == 0 else name
-            scene = k == 0 and p.get("alt") and not (tr_ and HANGUL.search(name))
+            scene = k == 0 and (p.get("alt") or "").strip() and not (tr_ and HANGUL.search(name))
             scene_attr = f' data-scene-alt="{e(name)}"' if scene else ""
             if scene:
                 lab = L["photo_scene_view"].format(n="{photo-order}", scene=name)
@@ -1810,7 +1840,7 @@ def render(site, poem, videos, photos, lang="ko"):
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
                      f' data-mp-src="{src}" data-mp-name="{e(name)}"{scene_attr}>'
-                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="440px">'  # 12/17 동원 '저화질' — 120×160 물결용 판을 늘려 쓰던 것(NW-52) → 운영과 같은 판
+                     f'<picture><source media="(min-width: 768px)" srcset="{image_srcset(wsrc(f, "-360"), 360, src, ww)}" sizes="440px">'
                      f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
                      f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))
@@ -1855,9 +1885,9 @@ def render(site, poem, videos, photos, lang="ko"):
         if u.get("title"):  # 찾기: 다음 편(준비 중) → 영상 칸
             ix["video"].append((tg["video"], " ".join(y for y in (kinds.get(u.get("kind", ""), u.get("kind", "")), u["title"], u.get("creator", "")) if y),
                                 L["search_soon"], "#video"))
-        if u.get("thumb"):
+        if u.get("thumb") and u.get("title"):
             # 첫 편 준비 중(10/24 B): 고른 썸네일 시안을 흑백으로 + '준비 중' + 스틸 출처. 올리면 이 자리에 유튜브 썸네일(색)과 재생 단추
-            first = e(u["title"]) if lat else marked(u["kind"], u["title"], lang)
+            first = e(u["title"]) if lat or not u.get("kind") else marked(u["kind"], u["title"], lang)
             # 썸네일에 올리면 보도 자료 스틸이 넘어감(11/1 ⑦ '올리면 재생되는 썸네일' — 영상 · 예고편 대신 스틸만, 마우스 기기만 · main.js) — 스틸은 올릴 때 처음 받음
             ds = f' data-stills="{"|".join(f"{P}assets/img/stills/{i}.jpg" for i in range(1, len(u["stills"]) + 1))}"' if u.get("stills") else ""
             # 대체 글(11/19 어드민 칸 보강 thumb_alt · stills_alt — 말판마다, 비면 한국어 · 칸 정의 v1 7절 6): 썸네일은 thumb_alt가 먼저 · 스틸은 i번째 줄 = stills[i](main.js가 넘길 때 alt도)
@@ -1870,7 +1900,7 @@ def render(site, poem, videos, photos, lang="ko"):
             info = sentence(u, lang, kinds) + (f'<p class="cr">{keep(u["credit"])}</p>' if u.get("credit") else "")
         else:
             latest = f'<div class="big soon" role="img" aria-label="{t("first_soon")}"><span>{t("first_soon")}</span></div>'
-            info = sentence(u, lang, kinds)
+            info = sentence(u, lang, kinds) if u.get("title") else ""
         past = ""
         go, sub_ = t("go_channel"), "?sub_confirmation=1"  # 11/18 첫 편 전에는 구독 확인 창으로(동원 버튼 "B '유튜브에서 구독하기' (권장)" — 유튜브 고객센터 안내 기능 · 문구가 누른 뒤 일을 그대로 말함)
     # 지난 편이 없을 때(첫 편 전 · 첫 편만 있을 때, 10/29 동원 'B 접고 첫 편을 크게' — 새 눈 비평 그 밖 8): '지난 편' 칸 대신 한 줄 + 컴퓨터는 첫 편을 두 단에 걸쳐 크게(#video.solo)
@@ -2193,7 +2223,8 @@ def render(site, poem, videos, photos, lang="ko"):
         if v == "@faq":
             return [plain(x["q"]) for x in (S["contact"].get("faq") or [])][:4]
         if v == "@toc6":
-            return [x["title"] for x in book["toc"]["parts"][0]["items"][:6]]
+            parts = book["toc"]["parts"]
+            return [x["title"] for x in parts[0]["items"][:6]] if parts else []
         return list(v or [])
 
     def mimg(v):
@@ -2207,7 +2238,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if v.startswith("img/stills/"):  # 영상 스틸은 빌드가 쪽을 그린 뒤 만듦(videos.json upcoming.stills 차례 = 1.jpg …) — 원본 목록에 그 번호가 있을 때만
             n_ = int(Path(v).stem) if Path(v).stem.isdigit() else 0
             return f"{P}assets/{v}" if 0 < n_ <= len((videos.get("upcoming") or {}).get("stills", [])) else None
-        if v == "img/next.jpg" and (videos["items"] or not (videos.get("upcoming") or {}).get("thumb")):  # 만들지 않는 조건(main의 next.jpg)이면 빈 칸
+        if v == "img/next.jpg" and (videos.get("items") or not (videos.get("upcoming") or {}).get("thumb")):  # 만들지 않는 조건(main의 next.jpg)이면 빈 칸
             return None
         return f"{P}assets/{v}"  # 표지 · 사진 등도 빌드가 뒤에서 만들어 둠(그릴 때는 아직 없을 수 있음)
 
@@ -2310,15 +2341,14 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{e(ch["name"])}</p><div class="mm-row mm-xr"><span class="mm-k" aria-hidden="true">{e(ch["name"])}</span>'
                 f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt">{thumb}'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
-                f'<span class="mm-vh">{marked(u_.get("kind", "영화"), u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
+                f'<span class="mm-vh">{marked(u_.get("kind") or "영화", u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
                 '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
 
-    def mm_me(k_, pane):
+    def mm_me(k_, pane, vis):
         # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
         # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 셋(About Me → · 걸어온 길 첫 해 — 끝 해 · 연락하기 →) · 자주 묻는 질문은 12/13 뺌 · 위 멘트는 옛 앞 세 칸 멘트를 이음
         # (이름 아래 '크리에이티브 스튜디오'는 넣지 않음 — 아래 한 줄 끝과 같은 말이라)
         cs = pane["cards"]
-        vis = [c_ for c_ in cs if c_.get("show", True)]
         sep = ", " if lang == "ko" else "、" if lang == "ja" else " "
         kick = mtext(pane["kick"], "소개 멘트") if pane.get("kick") else sep.join(mtext(c_.get("k", ""), "소개 멘트") for c_ in vis[:3]).rstrip(", ")  # 한 · 일은 쉼표를 넣어 잇고, 다른 말은 멘트에 든 쉼표 그대로 · 끝 쉼표만 뗌
         yrs = sorted(mlines("@years"))  # 첫 해 — 끝 해
@@ -2341,11 +2371,11 @@ def render(site, poem, videos, photos, lang="ko"):
             return mm_rc(k_, pane)
         if pane.get("player"):
             return mm_mu(k_, pane)
-        if pane.get("about"):
-            return mm_me(k_, pane)
         if pane.get("hero") and not V["items"] and V["upcoming"].get("title"):
             return mm_vid(k_, pane)
         cards = [c_ for c_ in pane["cards"] if c_.get("show", True)]
+        if pane.get("about") and len(cards) >= 3:  # 소개 전용 목록에 필요한 칸이 모자라면 일반 카드로
+            return mm_me(k_, pane, cards)
         kicks = ([mtext(pane["solo"], f"{k_ or '소개'} solo")] if len(cards) == 1 and pane.get("solo")
                  else [mtext(c_.get("k", ""), f"{k_ or '소개'} 멘트") for c_ in cards])
         out = []
@@ -2512,7 +2542,6 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
     # 12/17 동원 '검색 내용을 지금 사이트에 맞게' — 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
     ix["contact"] += ([(tg["contact"], L["label_contact"], "", "#contact")] if endpoint else []) + [(tg["contact"], l["name"], "", l["url"]) for l in links]
-    ix["contact"] += [(tg["contact"], plain(x["q"]), L["faq_title"], f"#fq{i}") for i, x in enumerate(S["contact"].get("faq") or [], 1)]  # 자주 묻는 질문 — 질문 글로 찾고 그 질문으로(펼쳐짐)
     # 12/17 지금 화면에 있는데 검색에 없던 것 — 시집 메뉴의 네 칸 · 로코코 기능 · 유튜브의 스틸 · 크레딧 · 방명록 쓰기 · 메일 · 처리방침
     pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
     ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in
@@ -2826,7 +2855,7 @@ def render(site, poem, videos, photos, lang="ko"):
             pre = ab.get("status") == "preparing" or ab.get("date", "") > day.isoformat()  # 발매 전(발매일이 빌드한 날보다 뒤 · status preparing) — 표지에 '준비 중'(유튜브 첫 편 썸네일과 같은 배지 · 11/17 동원 "준비중 띄워야지")
             vst = f' style="background-image:url({c0})"' if c0 else ""
             vy = f'<div class="ma-vy" aria-hidden="true"><i><b{vst}></b></i></div>'  # 11/23 표지 뒤 레코드판(Erased Tapes 꼴) — 재생하면 오른쪽으로 나와 33회전(1.8초에 한 바퀴) · main.js
-            blocks.append(f'''    <div class="ma"><div class="ma-l"><div class="ma-st">{vy}<div class="ma-cv{" soon" if pre else ""}">{f'<img src="{c0}" alt="{e(loc(ab["cover_alt"]) if isinstance(ab.get("cover_alt"), dict) else ab.get("cover_alt") or "")}" loading="lazy" decoding="async"{focus_style(ab.get("cover_focus"))}>' if c0 else ""}{SOON if pre else ""}</div></div></div>
+            blocks.append(f'''    <div class="ma"><div class="ma-l"><div class="ma-st">{vy}<div class="ma-cv{" soon" if pre else ""}">{f'<img src="{c0}" alt="{loc(ab.get("cover_alt"))}" loading="lazy" decoding="async"{focus_style(ab.get("cover_focus"))}>' if c0 else ""}{SOON if pre else ""}</div></div></div>
       <div class="ma-r"><p class="mu-k">{kind}</p><h2 class="mu-t"{hid}>{loc(ab["title"])}</h2><p class="mu-one">{e(S["name"])}</p>
       <ol class="ma-ol" aria-label="{t("mu_list")}">{"".join(rows)}</ol><p class="ma-meta">{meta}</p>{"".join(lys)}</div></div>''')
         if not blocks:
@@ -2840,10 +2869,16 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f"""  <section id="music" aria-labelledby="music-t" data-play="{play}" data-pause="{pause}" data-ic-play='{MU_PLAY}' data-ic-pause='{MU_PAUSE}'>\n"""
                 + "\n".join(blocks) + f"\n    {dock}\n  </section>\n")
 
-    end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{P}assets/img/end-1536.webp" '
-               f'srcset="{P}assets/img/end-800.webp 800w, {P}assets/img/end-1536.webp 1536w" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
-               f'width="1536" height="1024" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
-               '</figure></div>') if (CONTENT / "img/end.jpg").exists() else ""  # 12/26 마지막 장 그림
+    end_box = ""
+    if (CONTENT / "img/end.jpg").exists():
+        with Image.open(CONTENT / "img/end.jpg") as end_image:
+            end_w, end_h = scaled_size(*end_image.size, 1536)
+        end_src = f"{P}assets/img/end-1536.webp"
+        end_set = image_srcset(f"{P}assets/img/end-800.webp", 800, end_src, end_w)
+        end_box = (f'<div class="endp" data-si="{t("si_end")}"><figure><img src="{end_src}" '
+                   f'srcset="{end_set}" sizes="(max-width:699px) calc(100vw - 32px), 780px" '
+                   f'width="{end_w}" height="{end_h}" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
+                   '</figure></div>')
     sec = {
         # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
@@ -2929,6 +2964,8 @@ def render(site, poem, videos, photos, lang="ko"):
         ix["video"] = [x for x in ix["video"] if not x[3].startswith("#v-")]
     if page_soon(site, "rococo"):
         ix["rococo"] = []
+    if page_soon(site, "music"):
+        ix["music"] = []
     items = [list(x) for k in ix for x in ix[k]]
     top_of = {"": "me", "book": "poem", "photo": "photo", "video": "video", "music": "music", "rococo": "rococo", "guestbook": "guestbook", "contact": "contact"}  # 메뉴 이름 · 쪽 제목에 쓰는 칸
 
@@ -3287,6 +3324,7 @@ def page_404(site, ja=True):
               'var q=function(s){return M.querySelector(s)},S={ko:{b:k.nextElementSibling.querySelector("a"),n:q(\'nav[lang="ko"]\')}};'
               'for(var x in T)if(x!=="ko")S[x]={b:q(\'p[lang="\'+x+\'"]:not(.lead) a\'),n:q(\'nav[lang="\'+x+\'"]\')};'
               'var has=function(x){return T.hasOwnProperty(x)&&S[x]&&S[x].b&&S[x].n},m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1];'
+              'var desktop=L&&has(L)?L:"ko";'
               'if(!L||!has(L)){L="ko";var a=navigator.languages||[navigator.language||""];for(var i=0;i<a.length;i++){var c=String(a[i]).slice(0,2).toLowerCase();if(has(c)){L=c;break}}}'
               'var el=function(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n},one=el("div","nf-one"),more=el("p","nf-more");'
               'var f=document.getElementById("nf-foot"),ko=f&&f.cloneNode(true),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
@@ -3297,11 +3335,15 @@ def page_404(site, ja=True):
               'if(a.matches(".lsw ul")){a.replaceChildren(...b.cloneNode(true).childNodes);return}'
               '["aria-label","title","href","lang","data-lp"].forEach(function(k){if(b.hasAttribute(k))a.setAttribute(k,b.getAttribute(k))});'
               'translate(a,b)})}'
-              'function show(L){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
-              'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang);'
+              'function show(L,focus){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
+              'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang,document.activeElement===this);'
               'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-motion")!=="reduce"&&one.animate)one.animate([{opacity:0},{opacity:1}],{duration:250,easing:"ease"})};more.append(u)}'
-              'if(!small.matches)return;document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
+              'if(small.matches)sync(L);if(focus){t.tabIndex=-1;t.focus({preventScroll:true})}}'
+              'function sync(L){document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
               'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){translate(f,L==="ko"?ko:s.content);f.lang=L}}'
+              'function resize(){if(M.isConnected)sync(small.matches?one.lang:desktop)}'
+              'if(small.addEventListener){small.addEventListener("change",resize);'
+              'document.addEventListener("turbo:before-render",function(){small.removeEventListener("change",resize)},{once:true})}'
               'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3840,7 +3882,7 @@ def main():
         (ASSETS / "img/me.webp").write_bytes(hit.read_bytes())
     # 첫 편 준비 중(10/24)의 썸네일 시안 — 800px(휴대폰 2배·컴퓨터 칸 폭에 넉넉). 흑백은 CSS가 함
     up = videos.get("upcoming") or {}
-    if not videos["items"] and up.get("thumb"):
+    if not videos.get("items") and up.get("thumb"):
         save_jpg(CONTENT / up["thumb"], ASSETS / "img/next.jpg", 1280, quality=80)  # 원본 1280px 그대로(10/28 모양 점검 ⑨ — 800px를 컴퓨터 칸에 1.55배로 늘여 제목 글자가 흐렸음)
     # 썸네일 스틸 넘김 · 소개 첫 화면 문장의 영화 장면(11/1 ⑦ · ①) — 보도 자료 스틸을 16:9 1280px로(content/img/stills, 원본은 편 폴더)
     for i, s in enumerate(up.get("stills", []), 1):
@@ -3854,7 +3896,7 @@ def main():
         with Image.open(CONTENT / "img/end.jpg") as original:
             pic = original.convert("RGB")
         for w_ in (800, 1536):
-            (pic if w_ >= pic.width else pic.resize((w_, round(pic.height * w_ / pic.width)), Image.LANCZOS)).save(ASSETS / f"img/end-{w_}.webp", "WEBP", quality=82, method=6)
+            (pic if w_ >= pic.width else pic.resize(scaled_size(*pic.size, w_), Image.LANCZOS)).save(ASSETS / f"img/end-{w_}.webp", "WEBP", quality=82, method=6)
     for p in photos["items"]:
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)
@@ -3871,7 +3913,7 @@ def main():
                     continue
                 if im is None:
                     im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")  # 사진 속 정보(위치 등)는 남기지 않음
-                im2 = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
+                im2 = im.resize(scaled_size(*im.size, w), Image.LANCZOS) if im.width > w else im
                 b = io.BytesIO()
                 im2.save(b, "WEBP", quality=72, method=6)
                 wc.mkdir(parents=True, exist_ok=True)

@@ -730,7 +730,7 @@ html:lang(ja) .srch,html:lang(ru) .srch{--sr-bold:var(--sans)}  /* 굵은 판(PT
 /* 최근 검색어 — 제안 아래 작은 가로 줄 · 머리 옆 아주 작은 '모두 지우기'(누르는 자리는 ::before로 44) */
 .srch .rc{margin-top:45px}
 .srch .rc-h{display:flex;align-items:center;gap:12px}
-.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 11px/22px var(--sans);color:var(--sr-del)}
+.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 11px/22px var(--sans);color:var(--sr-sub)}
 .srch .rc-x::before{content:"";position:absolute;inset:-12px -8px}
 .srch .rc-l{list-style:none;display:flex;flex-wrap:wrap;column-gap:18px;margin:6px 0 0;padding:0}
 .srch .rc-l li{display:flex;align-items:center;min-width:0;max-width:100%}
@@ -1587,7 +1587,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 @keyframes wopen{from{opacity:0;transform:scale(.98);filter:blur(4px)}}
 .srch:not([hidden]),.cz-box:not([hidden]){animation:wopen .22s var(--e2)}  /* ④ 찾기 · 동의 창 열림 */
 @keyframes msh{from{clip-path:inset(0 0 100% 0)}}@keyframes mfd{from{opacity:0;transform:translateY(6px)}}.mnu:not([hidden]),.srch:not([hidden]){animation:msh .5s cubic-bezier(.2,0,0,1) both}.mnu:not([hidden]) ol,.srch:not([hidden])>.in{animation:mfd .3s .2s var(--e2) both}  /* ② 메뉴 · 찾기 시트 — 흰 면이 0.5초에 내려오고 글은 0.2초 늦게(11/4 동원 'B 시트가 내려오고 글' — 갤러리UX열_v1 02 · 로에베 실측) — 찾기는 위 wopen 대신 */
-:root[data-motion="reduce"] :is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}@media (prefers-reduced-motion:reduce){:is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}}
+:root[data-motion="reduce"] :is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}@media (prefers-reduced-motion:reduce){:is(.mnu,.srch,.mnu ol,.srch>.in){animation:none!important}}
 /* 12/16 모바일 반응형 통합 시안 — 동작 줄이기에서 메뉴 글자·검색 단추도 즉시 바뀜 */
 @media (max-width:767px) and (prefers-reduced-motion:reduce){
   :is(header.top,.mnu,.srch) *{animation:none!important;transition:none!important}
@@ -1597,7 +1597,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 }
 :root[data-motion="reduce"] .ficons a:hover{transform:none}
 :root[data-motion="reduce"] :is(.srch,.cz-box){animation:none}:root[data-motion="reduce"] .pv{transform:none;filter:none}
-@media (prefers-reduced-motion:reduce){.ficons a:hover{transform:none}:is(.srch,.cz-box){animation:none}.pv{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.ficons a:hover{transform:none}:is(.srch,.cz-box){animation:none!important}.pv{transform:none;filter:none}}
 /* (11/4 고침 — 이 자리의 닫는 괄호를 위 벽 768 블록 끝으로 옮김) */
 /* ⑦ 유튜브 썸네일 스틸 넘김(← '올리면 재생되는 썸네일') — 넘기는 동안 아래 흰 칸 줄로 몇째 장인지 · 흑백은 그대로(준비 중) */
 .nt .sbar{position:absolute;left:0;right:0;bottom:0;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(var(--k,0) * 100% / var(--n,6)),#fff calc(var(--k,0) * 100% / var(--n,6)),#fff calc((var(--k,0) + 1) * 100% / var(--n,6)),transparent calc((var(--k,0) + 1) * 100% / var(--n,6)))}

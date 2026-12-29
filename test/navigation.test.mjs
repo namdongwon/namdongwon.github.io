@@ -46,6 +46,63 @@ test("검색 단축키는 닫힌 책 창을 무시하고 열린 안내·동의 �
   assert.deepEqual([closed, reading, helping, shortcuts()], [3, 0, 0, 0]);
 });
 
+test("언어 목록은 사이트나 운영체제에서 동작을 줄이면 사라짐 시간을 기다리지 않는다", () => {
+  function delay(os, site) {
+    const queue = [], classes = new Set();
+    const picker = {
+      querySelector: () => ({ addEventListener() {} }),
+      addEventListener(event, fn) { this[event] = fn; },
+      classList: { add: c => classes.add(c), contains: c => classes.has(c), remove: c => classes.delete(c) },
+    };
+    handlers('document.querySelectorAll(".lsw").forEach', "// 11/28", {
+      document: { querySelectorAll: () => [picker] }, docOn() {},
+      H: { getAttribute: () => site ? "reduce" : null },
+      matchMedia: q => ({ matches: q.includes("hover") || os }), reduce: site || os,
+      setTimeout(fn, ms) { queue.push({ fn, ms }); }, clearTimeout() {},
+    });
+    picker.pointerenter({ pointerType: "mouse" });
+    picker.pointerleave({ pointerType: "mouse" });
+    assert.equal(picker.open, true);
+    const grace = queue.shift();
+    assert.equal(grace.ms, 250);
+    grace.fn();
+    const fade = queue.shift();
+    fade?.fn();
+    assert.equal(picker.open, false);
+    return fade?.ms ?? 0;
+  }
+  assert.deepEqual([delay(false, false), delay(true, false), delay(false, true)], [300, 0, 0]);
+});
+
+test("마지막 메뉴에서 Tab을 누르면 닫힌 목록 안의 링크 대신 언어 선택 단추로 간다", () => {
+  const document = {};
+  const focusable = label => ({ label, focus() { document.activeElement = this; } });
+  const current = { ...focusable("card"), tabIndex: 0 };
+  const trigger = focusable("summary"), hidden = { label: "link", focus() {} };
+  const navA = ["music", "guestbook"].map(pg => ({ ...focusable(pg), dataset: { pg } }));
+  const mmTop = {
+    querySelector(selector) {
+      const selectors = selector.split(/,\s*/);
+      // 실제 .act 순서대로 언어 summary, 닫힌 목록 안 링크, 검색 단추를 놓는다.
+      if (selectors.some(s => s.endsWith("summary"))) return trigger;
+      if (selectors.includes(".act a")) return hidden;
+      return focusable("search");
+    },
+  };
+  for (const [cur, dest] of [["music", "guestbook"], ["guestbook", "summary"]]) {
+    let keydown, closed = 0;
+    const mm = { addEventListener: (_, fn) => { keydown = fn; } };
+    current.focus();
+    handlers("const links = () => { const p = panes.find", 'mmTop.addEventListener("focusin"', {
+      document, kBtn: [], mm, mmTop, navA, cur, byKey: null,
+      panes: [{ hidden: false, querySelectorAll: () => [current] }], close() { closed++; },
+    });
+    keydown({ key: "Tab", preventDefault() {} });
+    assert.equal(document.activeElement.label, dest);
+    assert.equal(closed, 1);
+  }
+});
+
 test("모바일 메뉴와 단축키 안내에서는 한 화면 넘김이 스크롤을 가로채지 않는다", () => {
   const listeners = {}, classes = new Set();
   let dialog = null, moved = 0, prevented = 0;
