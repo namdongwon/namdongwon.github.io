@@ -138,3 +138,17 @@ class RenderTest(unittest.TestCase):
                 else:
                     menu = re.search(r'class="mm-in" data-pg="" hidden>(.*?)</div>', page)[1]
                     self.assertEqual(re.findall(r"card\d", menu), [c["n"] for c in cards[:count]])
+
+    def set_photo(self, **row):
+        folder = self.content / "photos"
+        folder.mkdir(exist_ok=True)
+        Image.new("RGB", (24, 32)).save(folder / "pic.jpg")
+        self.photos["items"] = [dict(file="pic.jpg", **row)]
+
+    def test_optional_photo_caption_fields_can_be_absent(self):
+        for art in ({}, {"title": "sample", "show": "show"}):
+            with self.subTest(art=art):
+                self.set_photo(art=art, where="", when="", credit="")
+                expected = self.render()["photo"]
+                self.set_photo(art=art)
+                self.assertEqual(self.render()["photo"], expected)

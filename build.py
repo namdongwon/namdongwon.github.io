@@ -1741,7 +1741,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 대체 글은 사진 설명(photos.json의 alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
         a = p["art"] if is_art(p) else None
         alt = p.get("alt") or (", ".join(x for x in (a.get("artist"), (a["title"] if lat else f'«{a["title"]}»' if ru else f'「{a["title"]}」' if tr_ else f'〈{a["title"]}〉') if a.get("title") else "", a.get("year")) if x)
-                               if a else (p["where"] or L["photo_alt"].format(n=i + 1)))
+                               if a else (p.get("where") or L["photo_alt"].format(n=i + 1)))
         art = ' class="art"' if a else ""
         w, h = out_size(psrc(p), 1080)
         # 띠의 둘째 장부터는 data-src — main.js가 보는 장 + 다음 한 장만 받음(10/27 점검: 가까이 오면 큰 사진 3–5장을 한꺼번에 받아 첫 장이 늦었음)
@@ -1755,7 +1755,8 @@ def render(site, poem, videos, photos, lang="ko"):
             img = (f'<button type="button" class="pop" data-i="{i}" aria-haspopup="dialog" aria-label="{name} — {t("pop", n=k)}">{img}'
                    f'<span class="many" aria-hidden="true">{t("many", n=k)}</span></button>')
         shots.append(f'<figure{art}>{img}</figure>')
-        words = " · ".join(x for x in (p["where"], p["when"]) if x)
+        words = " · ".join(x for x in (p.get("where"), p.get("when")) if x)
+        credit = p.get("credit")
         # 작품 캡션 두 결 두 줄(10/25 ⑦ A — Mennour식): '작가, 〈작품〉, 해'는 먹 한 줄로 세우고, 전시 · 미술관은 작은 줄로(작가 이름이 가장 옅은 글자가 되지 않게)
         head, tail = art_parts(a, lang) if a else ("", "")
         aw = f'<span class="aw">{head}</span>' if head else ""
@@ -1765,9 +1766,9 @@ def render(site, poem, videos, photos, lang="ko"):
         deep, det = bool(a and (a.get("show") or a.get("venue"))), ""
         if deep:
             rows = [(t("cap_show"), marked("전시", a["show"], lang) if a.get("show") else ""), (t("cap_venue"), e(a.get("venue", ""))),
-                    (t("cap_photo"), keep(re.sub(r"^\s*(사진|Photo|写真|Фото|Foto)\s*[:：]\s*", "", p["credit"])) if p["credit"] else e(S["name"]))]  # 칸 이름이 이미 '사진'이라 출처 글 앞 '사진:'은 뗌(11/19 QA)
+                    (t("cap_photo"), keep(re.sub(r"^\s*(사진|Photo|写真|Фото|Foto)\s*[:：]\s*", "", credit)) if credit else e(S["name"]))]  # 칸 이름이 이미 '사진'이라 출처 글 앞 '사진:'은 뗌(11/19 QA)
             det = (f'<details class="cd"><summary>{t("cap_more")}</summary><dl>' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl></details>")
-        small = "" if deep else (NB + "· ").join(x for x in (tail, keep(p["credit"]) if p["credit"] else "") if x)
+        small = "" if deep else (NB + "· ").join(x for x in (tail, keep(credit) if credit else "") if x)
         wtxt = keep(words)
         # 글이 있는 사진만 캡션 줄(12/13 — 새 사진엔 글이 없어 빈 칸 · 지어낸 글이나 자리표시를 싣지 않음) · data-pid는 사진 한 장 링크의 이름(파일 이름)
         line = f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det if words or small or aw else ""  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
