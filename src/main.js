@@ -3692,10 +3692,11 @@
     };
     // 열린 창은 화면에 실제로 그려지는지로 봄 — 고정(fixed) 창은 offsetParent가 늘 null이라 뒤 페이지가 넘어갔음(12/14)
     const shown = d => !d.hidden && d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden";
+    const covered = () => H.classList.contains("mnu-on") || document.querySelector("dialog[open]");
     const blocked = t => still() || H.style.overflow === "hidden" || H.classList.contains("bx-lock") || [...document.querySelectorAll('[aria-modal="true"]')].some(shown)
       || (t instanceof Element && t.closest("input, textarea, select, [contenteditable=true], .lsw[open] ul, .srch"));
     addEventListener("wheel", e => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || covered()) return;
       if (guestbookMoving) {
         e.preventDefault();
         lastWheel = movedAt = performance.now();
@@ -3721,7 +3722,7 @@
       movedAt = now; move(e.deltaY);  // 넘기는 중이면 move가 지금 자리에서 새 목표로 이어 감
     }, { passive: false });
     addEventListener("keydown", e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || covered() || blocked(e.target)) return;
       const dir = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) ? -1 : 0;
       if (!dir || (e.target instanceof Element && e.target.closest("button, a, summary") && e.key === " ")) return;
       e.preventDefault();

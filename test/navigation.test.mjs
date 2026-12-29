@@ -45,3 +45,34 @@ test("검색 단축키는 닫힌 책 창을 무시하고 열린 안내·동의 �
   consent.hidden = false;
   assert.deepEqual([closed, reading, helping, shortcuts()], [3, 0, 0, 0]);
 });
+
+test("모바일 메뉴와 단축키 안내에서는 한 화면 넘김이 스크롤을 가로채지 않는다", () => {
+  const listeners = {}, classes = new Set();
+  let dialog = null, moved = 0, prevented = 0;
+  const context = {
+    H: { classList: { contains: name => classes.has(name) }, style: { overflow: "" } },
+    document: { querySelectorAll: () => [], querySelector: s => s === "dialog[open]" ? dialog : null },
+    Element: class { closest() { return null; } },
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    still: () => false, guestbookMoving: false, move: () => moved++,
+    lastWheel: 0, movedAt: 0, lastAbs: 0, lastDir: 0, busy: false, armed: true,
+    pend: 0, motionDir: 0, performance: { now: () => 1000 },
+  };
+  handlers("const shown = d => !d.hidden", "\n  })();", context);
+  function scroll() {
+    moved = prevented = 0;
+    context.lastWheel = 0;
+    const event = { target: new context.Element(), preventDefault: () => prevented++ };
+    listeners.wheel({ ...event, deltaX: 0, deltaY: 40 });
+    listeners.keydown({ ...event, key: "PageDown" });
+    listeners.keydown({ ...event, key: "ArrowUp" });
+    return [moved, prevented];
+  }
+  classes.add("mnu-on");
+  const menu = scroll();
+  classes.clear();
+  dialog = { open: true };
+  const help = scroll();
+  dialog = null;
+  assert.deepEqual([menu, help, scroll()], [[0, 0], [0, 0], [3, 3]]);
+});
