@@ -547,7 +547,7 @@
     addEventListener("resize", close);
     // 키보드(11/15 동원 "① 메뉴 펼침 키보드" — 애플 실측 꼴): 메뉴 링크 다음 Tab이면 ⌄ 단추(초점일 때만 보임) → Enter · Space로 그 쪽 칸 열고 닫음 ·
     // 연 채 Tab이면 칸 안 첫 카드로 · 칸 마지막에서 Tab이면 닫고 다음 메뉴로 · 칸 첫머리에서 Shift+Tab이면 단추로 · Esc면 닫고 단추로 · 띠의 다른 곳에 초점이 가면 닫힘
-    const links = () => { const p = panes.find(x => !x.hidden); return p ? [...p.querySelectorAll("a")] : []; };
+    const links = () => { const p = panes.find(x => !x.hidden); return p ? [...p.querySelectorAll("a[href]")].filter(a => a.tabIndex >= 0) : []; };
     kBtn.forEach(b => {
       b.addEventListener("focus", () => { const a = navA.find(x => x.dataset.pg === b.dataset.mk); if (a) { b.style.left = a.offsetLeft + a.offsetWidth / 2 - 6 + "px"; b.style.top = a.offsetTop + a.offsetHeight + 2 + "px"; } });
       b.addEventListener("click", () => { if (cur === b.dataset.mk) { byKey = null; close(); return; } clearTimeout(tClose); byKey = b; open(b.dataset.mk); });
@@ -560,6 +560,7 @@
     mm.addEventListener("keydown", ev => {
       if (ev.key !== "Tab") return;
       const L = links(), i = L.indexOf(document.activeElement);
+      if (i < 0) return;
       if (ev.shiftKey && i === 0) { ev.preventDefault(); const b = kBtn.find(x => x.dataset.mk === cur); if (b) b.focus(); }
       else if (!ev.shiftKey && i === L.length - 1) {
         ev.preventDefault();

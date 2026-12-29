@@ -76,3 +76,31 @@ test("모바일 메뉴와 단축키 안내에서는 한 화면 넘김이 스크�
   dialog = null;
   assert.deepEqual([menu, help, scroll()], [[0, 0], [0, 0], [3, 3]]);
 });
+
+test("메뉴 안에서 Tab과 Shift+Tab은 탐색에서 제외한 사진을 건너뛴다", () => {
+  const document = {};
+  const item = tabIndex => ({
+    tabIndex, focus() { document.activeElement = this; },
+    addEventListener(type, fn) { if (type === "keydown") this.keydown = fn; },
+  });
+  const trigger = item(0), mm = item(-1), photo = item(-1), link = item(0);
+  trigger.dataset = { mk: "" };
+  const anchors = [photo, link];
+  handlers("const links = () => { const p = panes.find", 'mmTop.addEventListener("focusin"', {
+    document, kBtn: [trigger], mm, cur: "", panes: [{ hidden: false, querySelectorAll: () => anchors }],
+  });
+  const tab = { key: "Tab", preventDefault() { this.prevented = true; } };
+  trigger.keydown(tab);
+  assert.equal(document.activeElement, link);
+  assert.equal(tab.prevented, true);
+  mm.keydown({ ...tab, shiftKey: true });
+  assert.equal(document.activeElement, trigger);
+
+  anchors.pop();
+  tab.prevented = false;
+  trigger.keydown(tab);
+  assert.equal(tab.prevented, false);
+  photo.focus();
+  mm.keydown(tab);
+  assert.equal(tab.prevented, false);
+});
