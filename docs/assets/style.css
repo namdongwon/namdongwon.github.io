@@ -699,7 +699,7 @@ html:lang(ja) .srch,html:lang(ru) .srch{--sr-bold:var(--sans)}
 
 .srch .rc{margin-top:45px}
 .srch .rc-h{display:flex;align-items:center;gap:12px}
-.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 calc(11px * var(--fs))/22px var(--sans);color:var(--sr-del)}
+.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 calc(11px * var(--fs))/22px var(--sans);color:var(--sr-sub)}
 .srch .rc-x::before{content:"";position:absolute;inset:-12px -8px}
 .srch .rc-l{list-style:none;display:flex;flex-wrap:wrap;column-gap:18px;margin:6px 0 0;padding:0}
 .srch .rc-l li{display:flex;align-items:center;min-width:0;max-width:100%}
@@ -1488,7 +1488,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 @keyframes wopen{from{opacity:0;transform:scale(.98);filter:blur(4px)}}
 .srch:not([hidden]),.cz-box:not([hidden]){animation:wopen .22s var(--e2)}  
 @keyframes msh{from{clip-path:inset(0 0 100% 0)}}@keyframes mfd{from{opacity:0;transform:translateY(6px)}}.mnu:not([hidden]),.srch:not([hidden]){animation:msh .5s cubic-bezier(.2,0,0,1) both}.mnu:not([hidden]) ol,.srch:not([hidden])>.in{animation:mfd .3s .2s var(--e2) both}  
-:root[data-motion="reduce"] :is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}@media (prefers-reduced-motion:reduce){:is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}}:where(:root[data-motion="reduce"]) :is(.mnu,.srch,.mnu ol,.srch>.in),:where(:root[data-motion="reduce"]):is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}
+:root[data-motion="reduce"] :is(.mnu,.srch,.mnu ol,.srch>.in){animation:none}@media (prefers-reduced-motion:reduce){:is(.mnu,.srch,.mnu ol,.srch>.in){animation:none!important}}:where(:root[data-motion="reduce"]) :is(.mnu,.srch,.mnu ol,.srch>.in),:where(:root[data-motion="reduce"]):is(.mnu,.srch,.mnu ol,.srch>.in){animation:none!important}
 
 @media (max-width:767px) and (prefers-reduced-motion:reduce){
   :is(header.top,.mnu,.srch) *{animation:none!important;transition:none!important}
@@ -1498,7 +1498,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 }
 :root[data-motion="reduce"] .ficons a:hover{transform:none}
 :root[data-motion="reduce"] :is(.srch,.cz-box){animation:none}:root[data-motion="reduce"] .pv{transform:none;filter:none}
-@media (prefers-reduced-motion:reduce){.ficons a:hover{transform:none}:is(.srch,.cz-box){animation:none}.pv{transform:none;filter:none}}:where(:root[data-motion="reduce"]) .ficons a:hover,:where(:root[data-motion="reduce"]).ficons a:hover{transform:none}:where(:root[data-motion="reduce"]) :is(.srch,.cz-box),:where(:root[data-motion="reduce"]):is(.srch,.cz-box){animation:none}:where(:root[data-motion="reduce"]) .pv,:where(:root[data-motion="reduce"]).pv{transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.ficons a:hover{transform:none}:is(.srch,.cz-box){animation:none!important}.pv{transform:none;filter:none}}:where(:root[data-motion="reduce"]) .ficons a:hover,:where(:root[data-motion="reduce"]).ficons a:hover{transform:none}:where(:root[data-motion="reduce"]) :is(.srch,.cz-box),:where(:root[data-motion="reduce"]):is(.srch,.cz-box){animation:none!important}:where(:root[data-motion="reduce"]) .pv,:where(:root[data-motion="reduce"]).pv{transform:none;filter:none}
 
 
 .nt .sbar{position:absolute;left:0;right:0;bottom:0;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(var(--k,0) * 100% / var(--n,6)),#fff calc(var(--k,0) * 100% / var(--n,6)),#fff calc((var(--k,0) + 1) * 100% / var(--n,6)),transparent calc((var(--k,0) + 1) * 100% / var(--n,6)))}
