@@ -48,6 +48,23 @@ test("검색 결과로 다른 페이지에 갔다 돌아와도 다시 연 검색
   assert.deepEqual(moves, [720, 300]);
 });
 
+test("잘못 인코딩한 주소 조각도 초기화와 링크 클릭을 중단시키지 않는다", () => {
+  for (const [hash, expected] of [["#100%", "100%"], ["#%EA%B0", "%EA%B0"], ["#%ED%95%9C", "한"], ["#t23", "t23"]]) {
+    const ids = [];
+    let click;
+    const context = {
+      location: { hash }, document: { getElementById(id) { ids.push(id); return null; } },
+      docOn(_, fn) { click = fn; }, addEventListener() {},
+    };
+    runInNewContext([
+      part("const H = document.documentElement;", "const reduce = matchMedia"),
+      part('addEventListener("hashchange", () => { if (location.hash)', "// 뒤로 가기로 창 닫기"),
+    ].join("\n"), context);
+    click({ target: { closest: () => ({ getAttribute: () => hash }) } });
+    assert.deepEqual(ids, [expected, expected]);
+  }
+});
+
 test("공유 주소에서 바로 열린 사진도 뒤로 가기 한 번으로 닫힌다", () => {
   const entries = [], location = new URL("https://example.invalid/photo/#v-sample-1");
   const node = () => ({

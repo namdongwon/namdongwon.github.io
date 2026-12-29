@@ -29,6 +29,10 @@
   const track = C => C && class extends C { constructor(...a) { super(...a); OB.push(this); } };
   const MutationObserver = track(window.MutationObserver), IntersectionObserver = track(window.IntersectionObserver), ResizeObserver = track(window.ResizeObserver);  // eslint-disable-line no-shadow
   const H = document.documentElement;
+  const hashId = id => {
+    try { return decodeURIComponent(id); }
+    catch { return id; }  // 주소가 % 중간에서 잘려도 나머지 초기화를 계속함
+  };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || H.getAttribute("data-motion") === "reduce";  // 판권면 '움직임 줄이기' 스위치(11/1 밤)도 같은 값
   const motion = !reduce && "IntersectionObserver" in window;
   const revisit = H.classList.contains("seen");  // 다시 온 방문(head 스크립트 — 이 기기에 시집 페이지를 열어 본 표시가 있음): 첫 화면 이름 · 책 · 창살 빛을 처음부터 머문 자리로(10/27 숨 재기 3)
@@ -1830,7 +1834,7 @@
     // 다른 페이지에서 '…#칸' 주소로 온 때 — 브라우저가 멈춘 자리에서 띠가 숨었으면 칸 머리를 맞춤(뒤로 가기로 다른 자리에 돌아온 때는 그대로)
     const arrive = () => {
       if (dead || location.hash.length < 2) return;
-      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const el = document.getElementById(hashId(location.hash.slice(1)));
       if (!el || !el.matches(JUMP_SEC)) return;
       const r = el.getBoundingClientRect().top;
       if (r < 0 || r > top.offsetHeight + 90 || !(top.classList.contains("hide") || (homeStep() && r + scrollY > 120))) return;
@@ -1843,7 +1847,7 @@
       const a = ev.target.closest && ev.target.closest("a[href]");
       if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       const u = new URL(a.href, location.href);
-      if (u.origin === location.origin && u.pathname === location.pathname && u.hash.length > 1) aimSec(document.getElementById(decodeURIComponent(u.hash.slice(1))));
+      if (u.origin === location.origin && u.pathname === location.pathname && u.hash.length > 1) aimSec(document.getElementById(hashId(u.hash.slice(1))));
     });
     // 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — dmcg.co): 위 안개는 띠 바로 밑(띠가 숨으면 화면 맨 위) · 맨 위에선 없음 · 아래 안개는 맨 아래에 닿으면 없음
     const fogT = document.createElement("i"), fogB = document.createElement("i");
@@ -2402,7 +2406,7 @@
         return out;
       };
       frame();
-      const h0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const h0 = location.hash && document.getElementById(hashId(location.hash.slice(1)));
       if (h0 && h0.closest(".bx-part")) {  // 글꼴 · 그림이 다 온 뒤 한 번 더
         setTimeout(() => { if (!dead) goRow(h0, true); }, 0);
         const again = () => setTimeout(() => { if (!dead) goRow(h0, true); }, 120);
@@ -3183,12 +3187,12 @@
   // 접힌 묶음(영어판 차례의 부 · 지난 소식) 안의 줄로 가는 쪽 안 링크는 먼저 펼침 — 첫 화면 '이달의 한 줄'(#tN) 등(10/29 영어판 차례 접기)
   docOn("click", ev => {
     const a = ev.target.closest && ev.target.closest('a[href^="#"]'), id = a && a.getAttribute("href").slice(1);
-    const el = id && document.getElementById(decodeURIComponent(id)), fold = el && el.closest("details");
+    const el = id && document.getElementById(hashId(id)), fold = el && el.closest("details");
     if (fold && !fold.open) fold.open = true;
   });
   // 깊은 링크(#t23 · #l9 · #n1 …)로 열면 그 줄에 찾기와 같은 옅은 바탕 1.6초(10/28 사용 편의 점검 ⑤ — 어느 줄로 왔는지 표시가 없었음)
   if (location.hash) {
-    const hit = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const hit = document.getElementById(hashId(location.hash.slice(1)));
     const fold = hit && hit.closest("details");
     if (fold && !fold.open) { fold.open = true; hit.scrollIntoView({ block: "center" }); }  // 접힌 부 안의 줄이면 펼친 뒤 그 줄로
     if (hit && !hit.matches("section, article")) flashHit(hit);
