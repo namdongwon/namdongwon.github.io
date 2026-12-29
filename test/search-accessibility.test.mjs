@@ -25,3 +25,22 @@ test("최근 검색어 모두 지우기 글자는 밝은 판·어두운 판에�
     assert.ok(ratio >= 4.5, [root, fg, bg, ratio].join(" "));
   }
 });
+
+test("기기의 동작 줄이기가 메뉴·검색·동의 창 열림보다 우선한다", () => {
+  // 넓은 화면에 적용되는 단일 조건 블록만 검사한다. :is의 우선순위는 안쪽에서 가장 큰 값이다.
+  const rules = [...css.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)]
+    .flatMap(m => [...m[1].matchAll(/:is\(([^()]+)\)\s*\{([^{}]*?animation:\s*none[^{}]*)\}/g)]);
+  const priority = s => 10 * (s.match(/\.[\w-]+|\[hidden\]/g) || []).length + Number(s.endsWith(" ol"));
+  const running = [];
+  for (const target of [".cz-box", ".mnu", ".srch", ".mnu ol", ".srch>.in"]) {
+    const open = target.replace(/^(\.[\w-]+)/, "$1:not([hidden])");
+    assert.ok(css.includes(open));
+    const wins = rules.some(([, list, body]) => {
+      const selectors = list.split(",").map(x => x.trim());
+      return selectors.includes(target) && (/animation:\s*none\s*!important/.test(body)
+        || Math.max(...selectors.map(priority)) >= priority(open));
+    });
+    if (!wins) running.push(target);
+  }
+  assert.deepEqual(running, []);
+});
