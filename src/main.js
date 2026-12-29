@@ -1016,6 +1016,7 @@
       }, reduce ? 0 : 150);
     };
     const step = d => {
+      if (shutT || pv.hidden) return;
       const k = Math.round(view.scrollLeft / Math.max(1, view.clientWidth));
       if ((d > 0 && k >= n - 1) || (d < 0 && k <= 0)) { hop(d); return; }
       view.scrollBy({ left: d * view.clientWidth, behavior: reduce ? "auto" : "smooth" });
@@ -1156,11 +1157,12 @@
       x.focus();
     };
     const shut = () => {
-      if (pv.hidden) return;
-      pv.classList.remove("on");
+      if (pv.hidden || shutT) return;
+      clearTimeout(hopT);
+      hopT = 0;
+      pv.classList.remove("on", "hop");
       others(false);
       H.classList.remove("pv-on");
-      clearTimeout(shutT);
       shutT = setTimeout(gone, reduce ? 0 : 300);
       if (from) from.focus();
     };
@@ -1291,7 +1293,7 @@
     addEventListener("resize", zReset);
     if (prev) { prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1)); }
     docOn("keydown", ev => {  // 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 Esc · 좌우 키가 듣게 문서에서 받음(10/28 점검 3 — 「탁본」 한 장과 같게)
-      if (pv.hidden) return;
+      if (pv.hidden || shutT) return;
       if (ev.key === "Escape") shut();
       else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
         ev.preventDefault();
