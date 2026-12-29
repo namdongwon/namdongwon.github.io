@@ -730,7 +730,7 @@ html:lang(ja) .srch,html:lang(ru) .srch{--sr-bold:var(--sans)}  /* 굵은 판(PT
 /* 최근 검색어 — 제안 아래 작은 가로 줄 · 머리 옆 아주 작은 '모두 지우기'(누르는 자리는 ::before로 44) */
 .srch .rc{margin-top:45px}
 .srch .rc-h{display:flex;align-items:center;gap:12px}
-.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 11px/22px var(--sans);color:var(--sr-del)}
+.srch .rc-x{position:relative;padding:0;border:0;background:none;cursor:pointer;font:400 11px/22px var(--sans);color:var(--sr-sub)}
 .srch .rc-x::before{content:"";position:absolute;inset:-12px -8px}
 .srch .rc-l{list-style:none;display:flex;flex-wrap:wrap;column-gap:18px;margin:6px 0 0;padding:0}
 .srch .rc-l li{display:flex;align-items:center;min-width:0;max-width:100%}
