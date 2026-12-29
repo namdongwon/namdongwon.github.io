@@ -1070,6 +1070,11 @@ def scaled_size(w, h, maxw):
     return (maxw, max(1, round(h * maxw / w))) if w > maxw else (w, h)
 
 
+def image_srcset(small, limit, large, width):
+    # 원본을 확대하지 않으므로 두 파일의 폭이 같으면 한 번만 알린다.
+    return (f"{small} {limit}w, " if width > limit else "") + f"{large} {width}w"
+
+
 def save_jpg(src, dst, maxw, quality=80):
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # 사진 속 정보(위치 등)는 저장하지 않음
     if im.width > maxw:
@@ -1829,7 +1834,7 @@ def render(site, poem, videos, photos, lang="ko"):
             strip = (f'<button type="button" class="pop wt xs-st{" art" if is_art(p) else ""}' + '{selected}'
                      f'" data-i="{i}" data-k="{k}" aria-label="{e(lab)}"{lang_} style="--c:{c["hex"]}" data-xc="{e(xc)}"{ko_xc}'
                      f' data-mp-src="{src}" data-mp-name="{e(name)}"{scene_attr}>'
-                     f'<picture><source media="(min-width: 768px)" srcset="{wsrc(f, "-360")} 360w, {wsrc(f)} 480w" sizes="440px">'  # 12/17 동원 '저화질' — 120×160 물결용 판을 늘려 쓰던 것(NW-52) → 운영과 같은 판
+                     f'<picture><source media="(min-width: 768px)" srcset="{image_srcset(wsrc(f, "-360"), 360, src, ww)}" sizes="440px">'
                      f'<img class="xs-wave" alt="" loading="lazy" decoding="async" width="{ww}" height="{wh}"></picture>'
                      f'<img class="xs-detail" alt="" decoding="async" width="{ww}" height="{wh}"></button>')
             xs.append((strip_key(c), i, k, strip, c["hex"], src, name, lang_))

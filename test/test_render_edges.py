@@ -140,6 +140,8 @@ class RenderTest(unittest.TestCase):
                     self.assertEqual(re.findall(r"card\d", menu), [c["n"] for c in cards[:count]])
 
     def set_photo(self, **row):
+        self.code["_PHOTO"].clear()
+        self.code["_XSC"].clear()
         folder = self.content / "photos"
         folder.mkdir(exist_ok=True)
         Image.new("RGB", (24, 32)).save(folder / "pic.jpg")
@@ -214,3 +216,24 @@ class RenderTest(unittest.TestCase):
             for file in (self.code["ASSETS"] / "img").rglob("*.*"):
                 with Image.open(file) as image:
                     self.assertEqual(image.height, 1)
+
+    def check_sources(self, srcset, expected):
+        advertised = []
+        for option in srcset.split(", "):
+            src, width = option.split()
+            self.assertTrue(width.endswith("w"))
+            with Image.open(self.root / "docs" / src.removeprefix("../")) as im:
+                self.assertEqual(width, f"{im.width}w")
+                advertised.append(im.width)
+        self.assertEqual(advertised, expected)
+
+    def test_strip_candidates_match_generated_files(self):
+        for width in (270, 360, 420, 600):
+            with self.subTest(width=width):
+                self.set_photo()
+                Image.new("RGB", (width, 180)).save(self.content / "photos/pic.jpg")
+                page = self.render()["photo"]
+                self.write_images()
+                srcset = re.search(r'<source media="\(min-width: 768px\)" srcset="([^"]+)"', page)[1]
+                self.check_sources(srcset, sorted({min(360, width), min(480, width)}))
+                self.assertIn('class="xs-wave" alt="" loading="lazy"', page)
