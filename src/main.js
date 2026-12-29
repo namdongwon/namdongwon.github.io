@@ -3075,7 +3075,8 @@
     // 12/14 동원 "마우스 갖다대었을때 키보드로 오른쪽 왼쪽 누르면 사진 이동되면서 열리게" — 띠를 펼친 채 ← → 옆 사진 · Enter나 그 사진 클릭으로 크게
     let byKey = false, mx = 0;  // byKey: 키보드로 옮긴 뒤(마우스가 6px 넘게 움직이면 다시 마우스 자리) · mx: 마우스 가로 자리
     docOn("keydown", ev => {
-      if (mobile.matches || on < 0 || H.classList.contains("pv-on") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (mobile.matches || on < 0 || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (/(^| )(sr|mnu|pv|cz)-on( |$)/.test(H.className) || document.querySelector("dialog[open]")) return;
       const el = ev.target instanceof Element ? ev.target : null;
       if (el && el.closest("input, textarea, select, [contenteditable=true], .srch")) return;
       const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;

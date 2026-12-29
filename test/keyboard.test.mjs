@@ -38,6 +38,32 @@ test("사진 선택 띠에서 위아래 키를 쓰면 사진만 바뀌고 뒤 �
   assert.deepEqual(moves, [-1, 1]);
 });
 
+test("사진 띠가 펼쳐졌어도 다른 창에서 누른 방향키와 Enter는 뒤 사진을 열지 않는다", () => {
+  let dialog = false, keydown;
+  const H = { className: "", classList: { contains: name => H.className.split(" ").includes(name) } };
+  const document = { querySelector: s => s === "dialog[open]" && dialog ? {} : null };
+  const moves = [];
+  const strips = [0, 1, 2].map(i => ({ click: () => moves.push("click" + i) }));
+  register("let byKey = false, mx = 0", 'xbar.addEventListener("pointermove"', {
+    docOn: (_, fn) => { keydown = fn; }, document, H, Element: class {},
+    mobile: { matches: false }, xbar: { contains: () => false }, on: 1, strips, grow: i => moves.push(i),
+  });
+  const press = key => keydown({ key, preventDefault: () => moves.push(key) });
+  press("ArrowRight");
+  assert.deepEqual(moves, ["ArrowRight", 2]);
+  moves.length = 0;
+  for (const state of ["dialog", "cz-on", "sr-on", "pv-on", "mnu-on"]) {
+    dialog = state === "dialog";
+    H.className = state;
+    press("ArrowLeft");
+    press("Enter");
+  }
+  assert.deepEqual(moves, []);
+  H.className = "";
+  press("ArrowLeft");
+  assert.deepEqual(moves, ["ArrowLeft", 0]);
+});
+
 test("영상 목록 위에 단축키 안내나 동의 창이 열리면 좌우 키를 가로채지 않는다", () => {
   let keydown, dialog = true, prevented = 0;
   const H = { className: "" }, moves = [];
