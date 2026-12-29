@@ -3266,12 +3266,19 @@ def page_404(site, ja=True):
               'var has=function(x){return T.hasOwnProperty(x)&&S[x]&&S[x].b&&S[x].n},m=location.pathname.match(/^\\/(en|ja|ru|es|fr)\\//),L=m&&m[1];'
               'if(!L||!has(L)){L="ko";var a=navigator.languages||[navigator.language||""];for(var i=0;i<a.length;i++){var c=String(a[i]).slice(0,2).toLowerCase();if(has(c)){L=c;break}}}'
               'var el=function(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n},one=el("div","nf-one"),more=el("p","nf-more");'
-              'var f=document.getElementById("nf-foot"),ko=f&&Array.prototype.map.call(f.childNodes,function(n){return n.cloneNode(true)}),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
+              'var f=document.getElementById("nf-foot"),ko=f&&f.cloneNode(true),small=matchMedia("(max-width:767px)"),title=document.title.split(" \\u2014 ")[0];'
+              # 설정 단추와 펼침 상태는 그대로 두고, 같은 틀의 번역과 주소만 바꾼다. 언어 목록은 현재 언어가 맨 앞이라 순서도 달라진다.
+              'function translate(dst,src){src.childNodes.forEach(function(b,i){var a=dst.childNodes[i];'
+              'if(!a||a.nodeType!==b.nodeType)return;'
+              'if(a.nodeType===3){a.nodeValue=b.nodeValue;return}if(a.nodeType!==1)return;'
+              'if(a.matches(".lsw ul")){a.replaceChildren(...b.cloneNode(true).childNodes);return}'
+              '["aria-label","title","href","lang","data-lp"].forEach(function(k){if(b.hasAttribute(k))a.setAttribute(k,b.getAttribute(k))});'
+              'translate(a,b)})}'
               'function show(L){var t=el("h1","h2",T[L][0]),d=el("p","lead",T[L][1]),p=el("p"),n=S[L].n.cloneNode(true);t.lang=d.lang=p.lang=one.lang=L;p.append(S[L].b.cloneNode(true));one.replaceChildren(t,d,p,n);'
               'more.replaceChildren();for(var x in N)if(x!==L&&has(x)){var u=el("button","",N[x]);u.type="button";u.lang=x;u.onclick=function(){show(this.lang);'
               'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-motion")!=="reduce"&&one.animate)one.animate([{opacity:0},{opacity:1}],{duration:250,easing:"ease"})};more.append(u)}'
               'if(!small.matches)return;document.documentElement.lang=L;document.title=title+" \\u2014 "+T[L][0];'
-              'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){if(L==="ko")f.replaceChildren.apply(f,ko.map(function(n){return n.cloneNode(true)}));else f.replaceChildren(s.content.cloneNode(true));f.lang=L}}'
+              'var s=document.getElementById("nf-foot-"+L);if(f&&(L==="ko"||s)){translate(f,L==="ko"?ko:s.content);f.lang=L}}'
               'M.append(one,more);M.setAttribute("data-one","");show(L)})('+ json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ',' + json.dumps({lg: LANG_NAME[lg] for lg in LANGS if lg in nf_txt}, ensure_ascii=False) + ')</script>')
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
