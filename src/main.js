@@ -1334,6 +1334,21 @@
     view.addEventListener("touchend", zEnd);
     view.addEventListener("touchcancel", zEnd);
     addEventListener("resize", zReset);
+    // 12/30 전체 점검(아이폰) — 게시물이 모두 한 장이라 손가락으로는 옆 사진에 갈 길이 없었음(화살표는 마우스 기기만): 게시물 끝 장에서 옆으로 밀면 이웃 게시물로(hop) · 게시물 안 넘김은 전처럼 브라우저가
+    let sw = null;
+    view.addEventListener("touchstart", e => {
+      sw = e.touches.length === 1 && zm.z <= 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, k: Math.round(view.scrollLeft / Math.max(1, view.clientWidth)) } : null;
+    }, { passive: true });
+    view.addEventListener("touchend", e => {
+      const s = sw;
+      sw = null;
+      if (!s || e.touches.length || zm.z > 1) return;
+      const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const d = dx < 0 ? 1 : -1;
+      if ((d > 0 && s.k >= n - 1) || (d < 0 && s.k <= 0)) hop(d);
+    }, { passive: true });
+    view.addEventListener("touchcancel", () => { sw = null; }, { passive: true });
     if (prev) { prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1)); }
     docOn("keydown", ev => {  // 창 안 빈자리를 눌러 포커스가 쪽 바탕으로 빠져도 Esc · 좌우 키가 듣게 문서에서 받음(10/28 점검 3 — 「탁본」 한 장과 같게)
       if (pv.hidden || shutT) return;
@@ -2934,7 +2949,7 @@
     if (nm) nm.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calmF() ? "auto" : "smooth" }); });
     // 화면 가장자리 흰 안개(.fog)는 먹 푸터 위에선 걷음 — 위 안개는 푸터가 화면 위까지 오면 · 아래 안개는 푸터가 보이면
     let fp = false;
-    const fogs = () => { fp = false; if (dead) return; const r = ffc.getBoundingClientRect(); H.classList.toggle("ff-top", r.top < 120); H.classList.toggle("ff-vis", r.top < innerHeight); };
+    const fogs = () => { fp = false; if (dead) return; const r = ffc.getBoundingClientRect(); H.classList.toggle("ff-top", r.top < 120); H.classList.toggle("ff-vis", r.top < innerHeight); if (r.top < innerHeight) H.style.setProperty("--ffh", `${Math.round(r.height)}px`); };
     addEventListener("scroll", () => { if (!fp) { fp = true; requestAnimationFrame(fogs); } }, { passive: true });
     fogs();
   }

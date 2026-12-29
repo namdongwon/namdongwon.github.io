@@ -1556,7 +1556,7 @@ html:is(:lang(ko),:lang(ja)) .cz :is(.cz-dd,.cz-ex,.cz-d>p,.cz-vc ul,.cz-ui,.cz-
 .js img.fi{opacity:0;transition:opacity .5s linear}.js img.fi.ld{opacity:1}  /* ① 스며듦 */
 .top{transition:transform .25s var(--e2),box-shadow .4s}.top.hide{transform:translateY(-100%)}  /* ⑥ 내리면 숨는 띠 */
 .buy .ar{display:inline-block;margin-left:.3em;transition:transform var(--mid) var(--e2)}  /* ⑤ 화살표 */
-.fog{position:fixed;left:0;right:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease-out,transform .25s var(--e2)}.fog.t{top:var(--tb);height:min(96px,12svh);transform:translateY(var(--toph,56px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.t.up{transform:none}.fog.b{bottom:0;height:min(91px,12svh);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.on{opacity:1}@media print{.fog{display:none}}  /* 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — 갤러리UX열_v1 00 · dmcg.co 실측 11단 곡선 · 아래 91px): 글이 맨 위 띠 밑 · 화면 아래 끝에서 스며듦 · 위는 띠를 따라(숨으면 화면 맨 위) · 맨 위 · 맨 아래에선 0.35초에 사라짐 · 맨 위로 단추(9) · 띠(10) 아래 */
+.fog{position:fixed;left:0;right:0;z-index:8;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s ease-out,transform .25s var(--e2),visibility 0s .35s}.fog.t{top:var(--tb);height:min(96px,12svh);transform:translateY(var(--toph,56px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.t.up{transform:none}.fog.b{bottom:0;height:min(91px,12svh);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 100%,transparent) 0%,color-mix(in srgb,var(--bg) 97%,transparent) 10%,color-mix(in srgb,var(--bg) 90%,transparent) 20%,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 50%,transparent) 50%,color-mix(in srgb,var(--bg) 35%,transparent) 60%,color-mix(in srgb,var(--bg) 22%,transparent) 70%,color-mix(in srgb,var(--bg) 10%,transparent) 80%,color-mix(in srgb,var(--bg) 3%,transparent) 90%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}.fog.on{opacity:1;visibility:visible;transition-delay:0s}@media print{.fog{display:none}}  /* 가장자리 안개(11/4 동원 'A 위 · 아래 안개' — 갤러리UX열_v1 00 · dmcg.co 실측 11단 곡선 · 아래 91px): 글이 맨 위 띠 밑 · 화면 아래 끝에서 스며듦 · 위는 띠를 따라(숨으면 화면 맨 위) · 맨 위 · 맨 아래에선 0.35초에 사라짐 · 맨 위로 단추(9) · 띠(10) 아래 */
 .totop{border:1.5px solid transparent!important;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--ink) calc(var(--p,0) * 1turn),var(--line) 0) border-box!important}  /* ⑩A 테두리가 곧 진행 줄(원 하나) */
 @media (hover:hover){.totop:hover{box-shadow:inset 0 0 0 12px var(--ink)}}  /* 11/28 툭 끊김 — 바탕 그라데이션을 바꿔 끼우면 전환이 안 돼 툭 채워졌음 → 안쪽 그림자로 0.2초에 먹이 참(진행 테두리는 그대로) */  /* 올리면 먹으로 채움(11/6 동원 "마우스 올리면 화살표가 사라져" — 위 진행 줄의 !important 바탕이 먹 채움을 덮어 흰 화살표가 흰 바탕에 묻혔음) */
 /* 불러오는 중 고리(11/6 'B 둥근 고리' — 위 '맨 위로'와 같은 먹 고리 · 4분의 3 · 0.8초에 한 바퀴): 0.3초 넘게 걸릴 때만 나타남(빨리 오면 깜빡이지 않게) · 움직임 줄이기면 돌지 않음 */
@@ -2218,7 +2218,7 @@ main>#me.hub{display:block;padding:0 0 64px}
 main>#guestbook.gx{position:relative;display:block;isolation:isolate;color:var(--ink)}
 main>#guestbook.gx[data-worker]{padding-block:0}
 .gx .h2{color:var(--ink)}
-:root:has(.gx[data-mode="end"]) .fog{opacity:0!important}  /* 끝 화면(먹) 위에 흰 안개 띠가 겹치지 않게 */
+:root:has(.gx[data-mode="end"]) .fog{opacity:0!important;visibility:hidden!important}  /* 끝 화면(먹) 위에 흰 안개 띠가 겹치지 않게 */
 .gx>.l,.gx-stage{position:relative;z-index:1}
 .gx .h2,.gx .lead{transition:color .9s ease}
 .gx .h2{margin-top:12px;font:400 24px/1.3 var(--serif);letter-spacing:-.01em}
@@ -2616,7 +2616,7 @@ html:not(:lang(ko)):not(:lang(ja)) .toc4{grid-template-columns:minmax(0,1fr)}
 .bx-part li small,.toc-tail small{display:block;font:400 12.5px/1.5 var(--serif);color:var(--faint)}
 .bx-part li.hit,.toc-tail li.hit{background-color:var(--hv)}
 .toc-tail{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:30px;font:400 13px/1.6 var(--serif);color:var(--muted)}
-html:has(.bx-stage) .fog.b{opacity:0!important}  /* 12/13 진행 줄을 빼자 차례 카드 끝줄이 아래 흰 안개에 덮임 — 시집 페이지는 아래 안개 없음 */
+html:has(.bx-stage) .fog.b{opacity:0!important;visibility:hidden!important}  /* 12/13 진행 줄을 빼자 차례 카드 끝줄이 아래 흰 안개에 덮임 — 시집 페이지는 아래 안개 없음 */
 
 /* 「탁본」 펼쳐 읽기(D) — 스크립트가 있으면 #poem이 온 화면 읽기 판(한 면 = 한 연) · 차례 「탁본」 줄 크기에서 clip-path로 펼쳐짐 · 닫으면 그 줄로 접혀 돌아감 */
 html.bx-lock{overflow:hidden}
@@ -3613,7 +3613,7 @@ html:not(.js) .ff-st,html:not(.js) .ff-st+.ff-vr{display:none}
   .ff-l{order:1;flex:1 1 0;min-width:0;width:auto}
   .ff-r{order:2;width:auto}
 }
-html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important}  /* 먹 푸터 위에 흰 안개가 겹치지 않게 */
+html.ff-top .fog.t,html.ff-vis .fog.b{opacity:0!important;visibility:hidden!important}  /* 먹 푸터 위에 흰 안개가 겹치지 않게 · 투명만으로는 아이폰 사파리가 도구 막대를 안개 색(흰)으로 칠해 감추기까지(12/30) */
 @media (max-width:767px){.foot .colo.ff .ctl{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;row-gap:12px}}  /* 휴대폰 — 이름 | 단추 한 줄씩 */
 :root[data-motion="reduce"] .foot .colo.ff *,:root[data-motion="reduce"] .foot .colo.ff *::before,:root[data-motion="reduce"] .foot .colo.ff *::after{animation:none!important;transition:none!important}
 :root[data-motion="reduce"] .colo.ff .ff-nm{opacity:1!important}
@@ -3843,6 +3843,9 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   html :is(.mnu,.srch,.pv){box-shadow:0 var(--under) 0 var(--bg)}
   html .cz{box-shadow:0 var(--under) 0 color-mix(in srgb,var(--bg) 80%,transparent)}
   html .bk3.on{box-shadow:0 var(--under) 0 #0d0d0d}
+  /* 12/30 전체 점검(아이폰) — 바닥글 끝에서 사파리 아래 막대 뒤가 흰 띠: 바닥글이 보이는 동안 바탕색은 먹 · 바닥글 위까지는 흰 칠을 덧대 본문 모양은 그대로(멈춘 자리를 따지지 않음) */
+  html.ff-vis{background-color:#000}
+  html.ff-vis body{background:linear-gradient(var(--bg),var(--bg)) top/100% calc(100% - var(--ffh,0px)) no-repeat #000}
 }
 @media (max-width:767px) and (min-height:501px) and (max-height:620px) and (hover:none) and (pointer:coarse){  /* 키 낮은 폰 — 글이 이미 화면을 채워, 여백을 더하면 칸이 넘쳐 걸음이 하나 더 생김 · 연표(러시아어 320)는 줄 사이를 좁혀 한 화면에 */
   html main>#contact.ct{padding-bottom:22px}
