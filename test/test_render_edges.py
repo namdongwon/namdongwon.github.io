@@ -152,3 +152,13 @@ class RenderTest(unittest.TestCase):
                 expected = self.render()["photo"]
                 self.set_photo(art=art)
                 self.assertEqual(self.render()["photo"], expected)
+
+    def test_photo_with_only_venue_still_has_a_name(self):
+        for where, expected in [("", "photo 1"), ("place", "place")]:
+            with self.subTest(where=where):
+                self.set_photo(art={"venue": "hall"}, where=where, when="", credit="")
+                page = self.render()["photo"]
+                self.assertEqual(re.search(r'id="mp-name"[^>]*>([^<]*)', page)[1], expected)
+                self.assertEqual(re.search(r'data-mp-name="([^"]*)"', page)[1], expected)
+                self.assertEqual(re.search(r'class="pop wt [^>]*aria-label="([^"]*)"', page)[1],
+                                 expected + " — 1 / 1")
