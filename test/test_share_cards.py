@@ -74,33 +74,26 @@ class ShareCardTest(unittest.TestCase):
                 self.assertTrue(all(s and not unicodedata.combining(s[0]) for s in lines))
         self.assertEqual(wrap(d, "one two three", 1, 7), ["one two", "three"])
 
-    def test_tagline_stays_clear_of_cover_and_address(self):
-        import unicodedata
-        from types import SimpleNamespace
-        from unittest.mock import MagicMock
-
-        funcs = [n for n in TREE.body if isinstance(n, ast.FunctionDef)
-                 and n.name in {"_wrap", "_wrap_ja", "make_og"}]
-        draw, image, ops = MagicMock(), MagicMock(), MagicMock()
-        draw.textlength.side_effect = lambda s, font: len(s) * 30
-        ops.exif_transpose.return_value.convert.return_value.resize.return_value.width = 360
-        face = SimpleNamespace(getlength=lambda s: 60)
-        ns = run_nodes(funcs, Image=image, ImageOps=ops, ImageDraw=SimpleNamespace(Draw=lambda _: draw),
-                       ASSETS=Path("."), TR=("en", "ja", "ru", "es", "fr"), NO_HEAD="、。",
-                       font=lambda *a: face, vfont=lambda *a: face, unicodedata=unicodedata)
-        fonts = dict.fromkeys(["BonMyeongjoKR-Bold.ttf", "BonMyeongjoKR-Regular.ttf", "SourceHanSerifJP-Bold.otf",
-                               "SourceHanSerifJP-Regular.otf", "Pretendard-Light.otf", "PretendardJP-Light.otf", "NR"])
-        for lang in ("ko", *ns["TR"]):
-            with self.subTest(lang=lang):
-                draw.reset_mock()
-                site = {"name": "sample", "base_url": "https://example.invalid", "tagline": "abc " * 40}
-                ns["make_og"](site, None, fonts, lang)
-                lines = draw.text.call_args_list[1:-1]
-                self.assertGreater(len(lines), 0)
-                for call in lines:
-                    (x, y), text = call.args
-                    self.assertLessEqual(x + draw.textlength(text, face), 1200 - 110 - 360 - 48)
-                    self.assertLessEqual(y + 40, 540)
+    def test_name_card_is_the_home_capture_in_every_language(self):
+        import shutil
+        main = next(n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+        cards = next(n for n in main.body if isinstance(n, ast.For) and isinstance(n.target, ast.Name)
+                     and n.target.id == "lg" and "og-bookpage" in ast.dump(n))
+        with tempfile.TemporaryDirectory() as tmp:
+            assets, content = Path(tmp) / "assets", Path(tmp) / "content"
+            assets.mkdir()
+            (content / "og").mkdir(parents=True)
+            langs = ("ko", "en", "ja", "ru", "es", "fr")
+            for lang in langs:
+                suffix = "" if lang == "ko" else "-" + lang
+                (content / "og" / f"og-home{suffix}.jpg").write_bytes(b"home " + lang.encode())
+                (content / "og" / f"og-bookpage{suffix}.jpg").write_bytes(b"book " + lang.encode())
+                (assets / f"og{suffix}.jpg").write_bytes(b"old name card")
+            run_nodes([cards], ASSETS=assets, CONTENT=content, LANGS=langs, TR=langs[1:], shutil=shutil, keep={})
+            for lang in langs:
+                suffix = "" if lang == "ko" else "-" + lang
+                self.assertEqual((assets / f"og{suffix}.jpg").read_bytes(), b"home " + lang.encode())
+                self.assertEqual((assets / f"og-bookpage{suffix}.jpg").read_bytes(), b"book " + lang.encode())
 
     def test_explicit_line_breaks_are_measured_separately(self):
         import unicodedata

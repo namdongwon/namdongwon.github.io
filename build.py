@@ -1341,9 +1341,9 @@ def og_book(d, site, src, lang, words, room):
     d.text((100, 566), site["base_url"].replace("https://", "") + (f"/{lang}" if lang in TR else ""), font=font(sans[300], 22), fill="#717171")
 
 
-def make_og(site, cover, src, lang="ko", words=None):
-    # 카톡·인스타에 링크를 붙였을 때 뜨는 미리보기 그림(1200×630) — 줄이기 전 원본 글꼴로 그림. 영어판은 og-en.jpg(Newsreader) · 일본어판은 og-ja.jpg(11/1 — Source Han Serif JP · Pretendard JP)
-    # words(책 카드 낱말 — kick · on)가 있으면 출간일 책 카드 og-book.jpg · og-book-en.jpg · og-book-ja.jpg(10/27 B). 이름 카드는 늘 그대로 만듦(예전에 읽어 간 주소가 비지 않게)
+def make_og(site, cover, src, lang, words):
+    # 출간일 책 카드(10/27 B) og-book.jpg · og-book-<말>.jpg (1200×630) — 줄이기 전 원본 글꼴로 그림. words = 책 카드 낱말(kick · on)
+    # 이름 카드 og.jpg는 12/30부터 그리지 않고 첫 화면 캡처를 그대로 씀(main의 '공유 카드' 칸 — 디자인 · 소개 글이 바뀌면 저절로 따라감)
     W, H = 1200, 630
     im = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(im)
@@ -1351,55 +1351,10 @@ def make_og(site, cover, src, lang="ko", words=None):
     ch = 500
     c = c.resize((round(c.width * ch / c.height), ch), Image.LANCZOS)
     x, y = W - c.width - 110, (H - ch) // 2
-    if words:
-        og_book(d, site, src, lang, words, x - 100 - 48)
-        out = f"og-book-{lang}.jpg" if lang in TR else "og-book.jpg"
-    elif lang == "ja":  # 일본어판 이름 카드(11/1) — 한국어 카드와 같은 짜임(굵은 명조 이름 · 보통 명조 한 줄 · 주소), 이름이 길어 칸에 맞게 줄이고 한 줄은 글자 사이에서 넘김
-        room = x - 100 - 48
-        size = 118
-        while font(src["SourceHanSerifJP-Bold.otf"], size).getlength(site["name"]) > room and size > 60:
-            size -= 2
-        d.text((96, 196), site["name"], font=font(src["SourceHanSerifJP-Bold.otf"], size), fill="#111111")
-        tf, yy = font(src["SourceHanSerifJP-Regular.otf"], 34), 196 + round(size * 1.2) + 44
-        for line in _wrap_ja(d, site["tagline"], tf, room)[:3]:
-            d.text((100, yy), line, font=tf, fill="#555555")
-            yy += 52
-        d.text((100, 540), site["base_url"].replace("https://", "") + "/ja", font=font(src["PretendardJP-Light.otf"], 24), fill="#717171")
-        out = "og-ja.jpg"
-    elif lang == "ru":  # 러시아어판 이름 카드(11/6) — 영어 카드와 같은 짜임, 글꼴은 키릴 글자가 있는 Source Han Serif JP · Pretendard
-        room = x - 100 - 48
-        size = 108
-        while font(src["SourceHanSerifJP-Bold.otf"], size).getlength(site["name"]) > room and size > 60:
-            size -= 2
-        d.text((96, 196), site["name"], font=font(src["SourceHanSerifJP-Bold.otf"], size), fill="#111111")
-        tf, yy = font(src["SourceHanSerifJP-Regular.otf"], 34), 196 + round(size * 1.2) + 44
-        for line in _wrap(d, site["tagline"], tf, room)[:3]:
-            d.text((100, yy), line, font=tf, fill="#555555")
-            yy += 50
-        d.text((100, 540), site["base_url"].replace("https://", "") + "/ru", font=font(src["Pretendard-Light.otf"], 24), fill="#717171")
-        out = "og-ru.jpg"
-    elif lang == "ko":
-        d.text((96, 232), site["name"], font=font(src["BonMyeongjoKR-Bold.ttf"], 118), fill="#111111")
-        tf = font(src["BonMyeongjoKR-Regular.ttf"], 34)
-        for i, line in enumerate(_wrap(d, site["tagline"], tf, x - 100 - 48)[:3]):
-            d.text((100, 392 + i * 50), line, font=tf, fill="#555555")
-        d.text((100, 540), site["base_url"].replace("https://", ""), font=font(src["Pretendard-Light.otf"], 24), fill="#717171")  # --faint
-        out = "og.jpg"
-    else:
-        room = x - 100 - 48
-        size = 108
-        while vfont(src["NR"], size, (650, 72)).getlength(site["name"]) > room and size > 60:
-            size -= 2
-        d.text((96, 196), site["name"], font=vfont(src["NR"], size, (650, 72)), fill="#111111")
-        tf, yy = vfont(src["NR"], 34, (400, 34)), 196 + size + 44
-        for line in _wrap(d, site["tagline"], tf, room)[:3]:
-            d.text((100, yy), line, font=tf, fill="#555555")
-            yy += 48
-        d.text((100, 540), site["base_url"].replace("https://", "") + f"/{lang}", font=font(src["Pretendard-Light.otf"], 24), fill="#717171")
-        out = f"og-{lang}.jpg"  # 영어 · 스페인어(11/10) — 같은 Newsreader 카드
+    og_book(d, site, src, lang, words, x - 100 - 48)
     d.rectangle((x - 1, y - 1, x + c.width, y + ch), outline="#e2e2e2")
     im.paste(c, (x, y))
-    im.save(ASSETS / out, "JPEG", quality=86, optimize=True)
+    im.save(ASSETS / (f"og-book-{lang}.jpg" if lang in TR else "og-book.jpg"), "JPEG", quality=86, optimize=True)
 
 
 OG_PAGES = ("photo", "video", "guestbook")  # 쪽마다 공유 카드(11/4 동원 'A 지금 틀 그대로 (권장)' — 목업 공유카드시안_v2): 이 쪽들은 이름 카드 대신 제 그림 · 제 한 줄
@@ -1607,7 +1562,7 @@ def render(site, poem, videos, photos, lang="ko"):
     NAMES[:] = [e(n) for n in (ch.get("name"), *(ch.get(x, {}).get("name") for x in TR)) if n]
     NOWRAP[:] = [e(S["name"])] if lang == "ja" and " " not in S["name"] and S["name"] != site["name"] else []
     title = S.get("tab_title") or f'{S["name"]} — {S["tagline"]}'  # 영어 탭 제목만 짧게(10/27 밤 '이대로 넣어' — en.tab_title, 소개 칸 한 줄은 tagline 그대로)
-    # 링크 미리보기(og): 출간일 책 카드 기간에는 책 그림 · 책 제목(10/27 B — book_card), 그 밖엔 이름 카드 · 이름 제목. 탭 제목(<title>)은 늘 이름
+    # 링크 미리보기(og): 출간일 책 카드 기간에는 책 그림 · 책 제목(10/27 B — book_card), 그 밖엔 시집 쪽 캡처 · 이름 제목. 탭 제목(<title>)은 늘 이름
     card = book_card(site)
     gc = goatcounter(site)  # 방문 셈(10/27) — GoatCounter가 알려 준 꼴 그대로(쪽 맨 끝, async)[출처 goatcounter.com/help/start]
     # 교보 링크 누름(10/27 동원 수락 — 관리 화면 숫자판 M2 '책장에 꽂기', 정의서 v2 W2): 네 자리 × 한 · 영에 이름을 붙여 셈 — 방문 셈을 켰을 때만.
@@ -1619,7 +1574,7 @@ def render(site, poem, videos, photos, lang="ko"):
                          + (f' data-ga-click="{e("책장에 꽂기-" + where + (f"-{lang}" if tr_ else ""))}"' if ga else ""))
     dtxt = lambda s: (lambda d: f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d))(date.fromisoformat(s)) if tr_ else s.replace("-", ".")  # noqa: E731  소식 · 방명록 날짜 — 한국어 2026.11.01 · 영어 November 1, 2026(같은 쪽 다른 영어 날짜와 같은 꼴, 10/27 점검) · 일본어 2026年11月1日
     gc_tag = f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n' if gc else ""
-    og_img = (f"og-book-{lang}.jpg" if tr_ else "og-book.jpg") if card else (f"og-{lang}.jpg" if tr_ else "og.jpg")
+    og_img = (f"og-book-{lang}.jpg" if tr_ else "og-book.jpg") if card else (f"og-bookpage-{lang}.jpg" if tr_ else "og-bookpage.jpg")  # 책 카드 기간 밖엔 시집 쪽 캡처(12/30)
     og_title = L["og_book_title"].format(title=book["title"], name=S["name"]) if card else title
     # 첫 화면 og 설명(전엔 책 카드 기간 og_book_desc)은 11/21부터 첫 화면 문장 tk_about — 아래 쪽 만들기에서
     # 검색 미리 보기(11/5 동원 백 오피스 'A Yoast 꼴 (권장)'): content/seo.json 쪽마다 제목 · 설명 — 채운 칸만 <title> · meta description · og에, 빈 칸은 지금 값 그대로
@@ -3698,7 +3653,7 @@ def main():
     keep = {}
     for f in [*(ASSETS / "fonts").glob("*.woff2"),
               *(ASSETS / f"{stem}{suffix}.jpg" for stem in ("og", "og-book") for suffix in ("", *(f"-{lg}" for lg in TR))),
-              *ASSETS.glob("og-photo*.jpg"), *ASSETS.glob("og-home*.jpg"), *ASSETS.glob("og-video*.jpg"), *ASSETS.glob("og-guestbook*.jpg"), ASSETS / "img" / "takbon.jpg"]:
+              *ASSETS.glob("og-photo*.jpg"), *ASSETS.glob("og-home*.jpg"), *ASSETS.glob("og-bookpage*.jpg"), *ASSETS.glob("og-video*.jpg"), *ASSETS.glob("og-guestbook*.jpg"), ASSETS / "img" / "takbon.jpg"]:
         if f.exists():
             keep[f.name] = f.read_bytes()
     if DOCS.exists():
@@ -3968,35 +3923,26 @@ def main():
             x, data = photo_pick(k)
             (ASSETS / "img/photos/post" / f"{Path(k).stem}.{x}").write_bytes(data)
 
-    if all(k in srcs for k in ("BonMyeongjoKR-Bold.ttf", "BonMyeongjoKR-Regular.ttf", "Pretendard-Light.otf")):
-        make_og(site, cover, srcs)
-    elif "og.jpg" in keep:
-        (ASSETS / "og.jpg").write_bytes(keep["og.jpg"])
-    for lg in ("en", "es", "fr"):  # 스페인어 · 프랑스어판(11/10)도 영어 카드 짜임
-        if all(k in srcs for k in ("NR", "Pretendard-Light.otf")):
-            make_og(localize(site, lg), cover, srcs, lg)
-        elif f"og-{lg}.jpg" in keep:
-            (ASSETS / f"og-{lg}.jpg").write_bytes(keep[f"og-{lg}.jpg"])
-    if all(k in srcs for k in ("SourceHanSerifJP-Bold.otf", "SourceHanSerifJP-Regular.otf", "PretendardJP-Light.otf")):  # 일본어판 이름 카드(11/1)
-        make_og(localize(site, "ja"), cover, srcs, "ja")
-    elif "og-ja.jpg" in keep:
-        (ASSETS / "og-ja.jpg").write_bytes(keep["og-ja.jpg"])
-    if all(k in srcs for k in ("SourceHanSerifJP-Bold.otf", "SourceHanSerifJP-Regular.otf", "Pretendard-Light.otf")):  # 러시아어판 이름 카드(11/6)
-        make_og(localize(site, "ru"), cover, srcs, "ru")
-    elif "og-ru.jpg" in keep:
-        (ASSETS / "og-ru.jpg").write_bytes(keep["og-ru.jpg"])
-    make_og_pages(site, photos, srcs, keep)  # 쪽마다 공유 카드(11/4)
-    for lg in LANGS:  # 첫 화면 공유 카드 — 11/21 동원 "공유 카드 이런식으로 보여주는 게 더 멋있을 거 같아 딱 이런 느낌"(진짜 첫 화면 캡처): og_shot.py가 찍어 둔
-        # content/og/og-home(-<말>).jpg를 그대로 옮김(빌드는 크롬을 띄우지 않음 · 첫 화면 모습이 바뀌면 og_shot.py를 다시 돌려 커밋) · 없으면 지난 그림 · 그것도 없으면 이름 카드
-        out = f"og-home-{lg}.jpg" if lg in TR else "og-home.jpg"
-        shot = CONTENT / "og" / out
-        if shot.exists():
-            (ASSETS / out).write_bytes(shot.read_bytes())
-        elif out in keep:
-            (ASSETS / out).write_bytes(keep[out])
-        else:
-            shutil.copyfile(ASSETS / (f"og-{lg}.jpg" if lg in TR else "og.jpg"), ASSETS / out)
-            print(f"알림: content/og/{out}가 없어 이름 카드로 대신함 — 빌드 뒤 og_shot.py로 찍으세요")
+    # 공유 카드 — 진짜 화면 캡처(11/21 첫 화면 · 12/30 시집 쪽과 이름 카드까지): og_shot.py가 찍어 둔 content/og의 그림을 그대로 옮김
+    # (빌드는 크롬을 띄우지 않음 · 다시 찍기는 올리기 전 시험 run_all4.sh가 매번 돌림) · 그림이 없으면 지난 그림 · 한국어 그림 · 첫 화면 그림 차례로 대신함
+    for lg in LANGS:
+        suf = f"-{lg}" if lg in TR else ""
+        for stem in ("og-home", "og-bookpage"):
+            out = f"{stem}{suf}.jpg"
+            shot = CONTENT / "og" / out
+            if shot.exists():
+                (ASSETS / out).write_bytes(shot.read_bytes())
+                continue
+            data = keep.get(out)
+            for other in (CONTENT / "og" / f"{stem}.jpg", CONTENT / "og" / f"og-home{suf}.jpg"):
+                if data is None and other.exists():
+                    data = other.read_bytes()
+            print(f"알림: content/og/{out}가 없어 다른 그림으로 대신함 — 빌드 뒤 og_shot.py로 찍으세요")
+            if data is not None:
+                (ASSETS / out).write_bytes(data)
+        if (ASSETS / f"og-home{suf}.jpg").exists():  # 이름 카드(소개 · 음악 · 로코코 · 연락하기 등 제 그림이 없는 쪽) = 그 말의 첫 화면
+            shutil.copyfile(ASSETS / f"og-home{suf}.jpg", ASSETS / f"og{suf}.jpg")
+    make_og_pages(site, photos, srcs, keep)  # 쪽마다 공유 카드(11/4) — 이름 카드를 대신 쓰는 경우가 있어 위 뒤에
     if book_card(site):  # 출간일 책 카드 기간(10/27 B) — 쪽의 og 태그도 이 그림 · 책 제목을 가리킴(render)
         ui = load("ui.json")
         ptd = ("Pretendard-Light.otf", "Pretendard-SemiBold.otf")
