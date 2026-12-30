@@ -2284,12 +2284,12 @@
     "fr": "Aperçu de la page"
   },
   "mm_d_me": {
-    "ko": "시를 쓰는 회사원 {name}",
-    "en": "{name}, an office worker who writes poems",
-    "ja": "詩を書く会社員、{name}",
-    "ru": "{name} — офисный работник, который пишет стихи",
-    "es": "{name}, un oficinista que escribe poemas",
-    "fr": "{name}, employé de bureau qui écrit des poèmes"
+    "ko": "크리에이티브 스튜디오 {name}",
+    "en": "{name}, a creative studio",
+    "ja": "クリエイティブスタジオ、{name}",
+    "ru": "{name} — творческая студия",
+    "es": "{name}, un estudio creativo",
+    "fr": "{name}, studio créatif"
   },
   "mm_d_book": {
     "ko": "첫 시집 · 시 예순 편",

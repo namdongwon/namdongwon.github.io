@@ -8,8 +8,8 @@
   "base_url": "https://namdongwon.com",
   "name": "남동원",
   "logo": "NAM DONGWON",
-  "tagline": "보는 것을 리뷰하는, 시를 쓰는 회사원",
-  "description": "시를 쓰는 회사원 남동원. 첫 시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』와 영화·책·전시 리뷰 채널 ‘아름다울 남’.",
+  "tagline": "크리에이티브 스튜디오",
+  "description": "크리에이티브 스튜디오 남동원. 첫 시집 『문을 열고 나오면 살아 있는 것들로 가득 차 있다』와 영화·책·전시 리뷰 채널 ‘아름다울 남’.",
   "book": {
     "title": "문을 열고 나오면 살아 있는 것들로 가득 차 있다",
     "title_lines": [
@@ -1520,9 +1520,9 @@
   "en": {
     "name": "Dongwon Nam",
     "logo": "NAM DONGWON",
-    "tagline": "An office worker who writes poems and reviews what he sees",
-    "tab_title": "Dongwon Nam — An office worker who writes poems",
-    "description": "Dongwon Nam, an office worker who writes poems. First poetry collection: “Open the Door, Step Out, and It Is Full of Living Things.”",
+    "tagline": "Creative studio",
+    "tab_title": "Dongwon Nam — Creative studio",
+    "description": "Dongwon Nam, a creative studio. First poetry collection: “Open the Door, Step Out, and It Is Full of Living Things.”",
     "book": {
       "title": "Open the Door, Step Out, and It Is Full of Living Things",
       "title_lines": [
@@ -1602,9 +1602,9 @@
   "ja": {
     "name": "ナム・ドンウォン",
     "logo": "NAM DONGWON",
-    "tagline": "見るものをレビューする、詩を書く会社員",
-    "tab_title": "ナム・ドンウォン — 詩を書く会社員",
-    "description": "詩を書く会社員、ナム・ドンウォン。第一詩集『扉をあけて出ると、生きているものたちで満ちている』と、映画・本・展示のレビューチャンネル「美しいナム」。",
+    "tagline": "クリエイティブスタジオ",
+    "tab_title": "ナム・ドンウォン — クリエイティブスタジオ",
+    "description": "クリエイティブスタジオ、ナム・ドンウォン。第一詩集『扉をあけて出ると、生きているものたちで満ちている』と、映画・本・展示のレビューチャンネル「美しいナム」。",
     "book": {
       "title": "扉をあけて出ると、生きているものたちで満ちている",
       "title_lines": [
@@ -1684,9 +1684,9 @@
   "ru": {
     "name": "Нам Донвон",
     "logo": "NAM DONGWON",
-    "tagline": "Офисный служащий, который пишет стихи и рецензии на то, что видит",
-    "tab_title": "Нам Донвон — офисный служащий, который пишет стихи",
-    "description": "Нам Донвон, офисный служащий, который пишет стихи. Первый сборник стихов: «Открой дверь и выйди — всё полно живого».",
+    "tagline": "Творческая студия",
+    "tab_title": "Нам Донвон — Творческая студия",
+    "description": "Нам Донвон — творческая студия. Первый сборник стихов: «Открой дверь и выйди — всё полно живого».",
     "book": {
       "title": "Открой дверь и выйди — всё полно живого",
       "title_lines": [
@@ -1766,9 +1766,9 @@
   "es": {
     "name": "Dongwon Nam",
     "logo": "NAM DONGWON",
-    "tagline": "Un oficinista que escribe poemas y reseña lo que ve",
-    "tab_title": "Dongwon Nam — oficinista que escribe poemas",
-    "description": "Dongwon Nam, oficinista que escribe poemas. Primer poemario: «Abre la puerta, sal, y todo está lleno de seres vivos».",
+    "tagline": "Estudio creativo",
+    "tab_title": "Dongwon Nam — Estudio creativo",
+    "description": "Dongwon Nam, estudio creativo. Primer poemario: «Abre la puerta, sal, y todo está lleno de seres vivos».",
     "book": {
       "title": "Abre la puerta, sal, y todo está lleno de seres vivos",
       "title_lines": [
@@ -1848,9 +1848,9 @@
   "fr": {
     "name": "Dongwon Nam",
     "logo": "NAM DONGWON",
-    "tagline": "Un employé de bureau qui écrit des poèmes et commente ce qu’il voit",
-    "tab_title": "Dongwon Nam — employé de bureau qui écrit des poèmes",
-    "description": "Dongwon Nam, employé de bureau qui écrit des poèmes. Premier recueil : « Ouvre la porte, sors, et tout est plein d’êtres vivants ».",
+    "tagline": "Studio créatif",
+    "tab_title": "Dongwon Nam — Studio créatif",
+    "description": "Dongwon Nam, studio créatif. Premier recueil : « Ouvre la porte, sors, et tout est plein d’êtres vivants ».",
     "book": {
       "title": "Ouvre la porte, sors, et tout est plein d’êtres vivants",
       "title_lines": [
