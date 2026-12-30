@@ -479,8 +479,8 @@
   // 메뉴 펼침(11/15 동원 무인양품 캡처 → 메뉴펼침시안_v1 'B 사진 카드' — 빌드의 #mm): 넓은 창(1024~) · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 그 쪽 칸이 열림
   // (지나가기만 하면 안 열림) · 열린 채 다른 메뉴로 옮기면 칸은 두고 안만 바뀜 · 띠와 칸 밖으로 나가면 0.2초 뒤 닫힘 · 이름 · 찾기 · 연락하기 위로 가도 닫힘 · Esc · 스크롤 · 키보드 초점이면 닫힘
   // 닫혀 있을 땐 inert + aria-hidden(키보드 · 읽기 도구는 메뉴 링크 그대로 — 같은 링크는 바닥글에도 있음) · 사진은 처음 열 때 받음(data-src)
-  // 12/13 동원 "사진 gnb 마우스 오버하면 처음에는 항상 저 첫 색의 물고기가 나오게" — 메뉴 색 띠(mm-xs)는 열 때마다 첫 색(맨 왼쪽) 사진이 펼쳐진 채
-  // (12/9 '페이지에서 마지막에 본 사진 먼저'(sessionStorage xs-seen)는 이 지시로 접음) · 숨은 채 바꿔서 열릴 때 이미 그 자리
+  // 12/30 동원 "처음에 생선 나오는 거 하지 말고 모두 닫힌 채로 · 마우스 올려도 열리지 말자(GNB 마우스 오버만)" — 마우스로 여는 판(#mm)의 색 띠는 늘 모두 닫힘
+  // (12/13 '처음에는 항상 첫 색 물고기'는 이 지시로 접음 — build.py mm_xs의 첫 칸 .o는 휴대폰 메뉴 몫으로 남김) · 아래 xsFirst(첫 칸 펼침)는 휴대폰 메뉴만 씀 · 숨은 채 바꿔서 열릴 때 이미 닫힌 채
   const xsFirst = root => {
     if (!root) return;
     root.querySelectorAll(".mm-xs").forEach(b => [...b.children].forEach((x, i) => x.classList.toggle("o", !i)));
@@ -495,8 +495,8 @@
     const show = k => {
       const p = panes.find(x => x.dataset.pg === k);
       if (!p) return null;
-      xsFirst(p);
-      p.querySelectorAll("img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
+      p.querySelectorAll(".mm-xs > .o").forEach(x => x.classList.remove("o"));
+      p.querySelectorAll("img[data-src]:not(.mm-xs img)").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });  // 닫힌 색 띠의 사진은 받지 않음
       panes.forEach(x => { x.hidden = x !== p; x.classList.remove("go"); });
       return p;
     };
@@ -3220,12 +3220,13 @@
     docOn("pointermove", ev => { if (!mobile.matches && on >= 0 && ev.pointerType === "mouse" && !xbar.contains(ev.target) &&!H.classList.contains("pv-on") && !xbar.querySelector(":focus-visible")) grow(-1); }, { passive: true });
     addEventListener("resize", () => { if (!mobile.matches && on >= 0) grow(on, true); }, { passive: true });
   }
-  // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 메뉴 띠(build.py mm_xs)도 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
-  // 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 사진은 처음 펼칠 때 받음(넣고 한 번 잰 뒤 펼쳐야 투명 0에서 스며듦) · 떠나도 마지막 띠를 둠 · 휴대폰 메뉴 복제본도 같은 셈
+  // 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나") — 휴대폰 메뉴의 띠(build.py mm_xs 복제본)는 마우스가 지나가면 그 자리 띠가 펼침(페이지 띠와 같은 셈 — 고르는 자리는
+  // 고른 너비 기준이라 열린 띠가 늘 마우스 밑) · 사진은 처음 펼칠 때 받음(넣고 한 번 잰 뒤 펼쳐야 투명 0에서 스며듦) · 떠나도 마지막 띠를 둠
+  // 마우스로 여는 판(#mm)은 펼치지 않음(12/30 동원)
   docOn("pointermove", ev => {
     if (ev.pointerType === "touch") return;
     const b = ev.target instanceof Element ? ev.target.closest(".mm-xs") : null;
-    if (!b) return;
+    if (!b || b.closest("#mm")) return;
     const s = [...b.children], r = b.getBoundingClientRect(), t = s[Math.max(0, Math.min(s.length - 1, Math.floor((ev.clientX - r.left) / r.width * s.length)))];
     if (!t || t.classList.contains("o")) return;
     if (!t.firstChild && t.dataset.im) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = t.dataset.im; t.append(im); void im.offsetWidth; }
