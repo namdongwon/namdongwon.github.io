@@ -1372,7 +1372,7 @@ def og_page_text(site, photos, lang, k):
 
 
 def make_og_pages(site, photos, src, keep):
-    # 1200×630 · 이름 카드(make_og)와 같은 틀: 왼쪽 쪽 이름(굵은 명조) · 한 줄(보통 명조 · 회색) · 주소(쪽 주소까지), 오른쪽 그 쪽 그림(흑백 — 사진 넷 / 첫 편 스틸 / 엽서)
+    # 1200×630 · 이름 카드(make_og)와 같은 틀: 왼쪽 쪽 이름(굵은 명조) · 한 줄(보통 명조 · 회색) · 주소(쪽 주소까지), 오른쪽 그 쪽 그림(흑백 — 사진 넷 / 첫 편 스틸) · 방명록은 12/30부터 그리지 않고 화면 캡처(og_shot.py)
     W, H = 1200, 630
     covers = [psrc(p) for p in photos["items"][:4]]
     host = site["base_url"].replace("https://", "").rstrip("/")
@@ -1387,6 +1387,8 @@ def make_og_pages(site, photos, src, keep):
         else:
             need = ("BonMyeongjoKR-Bold.ttf", "BonMyeongjoKR-Regular.ttf", "Pretendard-Light.otf"); tf_ = lambda z, b: font(src["BonMyeongjoKR-Bold.ttf" if b else "BonMyeongjoKR-Regular.ttf"], z)
         for k in OG_PAGES:
+            if k == "guestbook":  # 화면이 바뀌면 따라가게 캡처를 씀(12/30 — 옛 엽서 모양이 남았었음)
+                continue
             out = f"og-{k}-{lang}.jpg" if lang in TR else f"og-{k}.jpg"
             if not covers and k in ("photo", "video"):
                 # 사진을 모두 내렸으면 지난 사진 대신 같은 언어의 이름 카드를 쓴다.
@@ -1405,17 +1407,9 @@ def make_og_pages(site, photos, src, keep):
                 for n, cp in enumerate(covers):
                     ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(cp)).convert("L").convert("RGB"), (206, 246), Image.LANCZOS)
                     art.paste(ph, ((n % 2) * 214, (n // 2) * 254))
-            elif k == "video":
+            else:
                 still = psrc(photos["items"][5]) if len(photos["items"]) > 5 else covers[0]  # 보도 자료 대신 직접 찍은 사진만 씀
                 art = ImageOps.fit(ImageOps.exif_transpose(Image.open(still)).convert("L").convert("RGB"), (480, 270), Image.LANCZOS)
-            else:
-                art = Image.new("RGB", (420, 500), "#f6f6f4")
-                ad = ImageDraw.Draw(art)
-                ad.rectangle((0, 0, 419, 499), outline="#d9d9d9", width=2)
-                ad.text((32, 30), L["gb_to"], font=addr_f, fill="#717171")
-                ad.text((32, 70), L["gb_h"], font=tf_(40, True), fill="#111111")
-                for n in range(5):
-                    ad.line((32, 140 + n * 64, 388, 140 + n * 64), fill="#d0d0d0", width=2)
             ax, ay = W - art.width - 110, (H - art.height) // 2
             room = ax - 100 - 48
             size = 110
@@ -3923,11 +3917,11 @@ def main():
             x, data = photo_pick(k)
             (ASSETS / "img/photos/post" / f"{Path(k).stem}.{x}").write_bytes(data)
 
-    # 공유 카드 — 진짜 화면 캡처(11/21 첫 화면 · 12/30 시집 쪽과 이름 카드까지): og_shot.py가 찍어 둔 content/og의 그림을 그대로 옮김
+    # 공유 카드 — 진짜 화면 캡처(11/21 첫 화면 · 12/30 시집 쪽 · 방명록 · 이름 카드까지): og_shot.py가 찍어 둔 content/og의 그림을 그대로 옮김
     # (빌드는 크롬을 띄우지 않음 · 다시 찍기는 올리기 전 시험 run_all4.sh가 매번 돌림) · 그림이 없으면 지난 그림 · 한국어 그림 · 첫 화면 그림 차례로 대신함
     for lg in LANGS:
         suf = f"-{lg}" if lg in TR else ""
-        for stem in ("og-home", "og-bookpage"):
+        for stem in ("og-home", "og-bookpage", "og-guestbook"):
             out = f"{stem}{suf}.jpg"
             shot = CONTENT / "og" / out
             if shot.exists():

@@ -42,7 +42,7 @@ class ShareCardTest(unittest.TestCase):
             for lang in langs:
                 suffix = "" if lang == "ko" else "-" + lang
                 (assets / f"og{suffix}.jpg").write_bytes(lang.encode())
-                keep[f"og-guestbook{suffix}.jpg"] = b"guestbook"
+                (assets / f"og-guestbook{suffix}.jpg").write_bytes(b"guestbook capture")
             ns = run_nodes([make], ASSETS=assets, LANGS=langs, TR=langs[1:], shutil=shutil,
                            OG_PAGES=("photo", "video", "guestbook"), load=lambda _: {},
                            ui_lang=lambda *_: {})
@@ -51,7 +51,7 @@ class ShareCardTest(unittest.TestCase):
                 suffix = "" if lang == "ko" else "-" + lang
                 for page in ("photo", "video", "guestbook"):
                     image = assets / f"og-{page}{suffix}.jpg"
-                    self.assertEqual(image.read_bytes(), b"guestbook" if page == "guestbook" else lang.encode())
+                    self.assertEqual(image.read_bytes(), b"guestbook capture" if page == "guestbook" else lang.encode())
 
     def test_long_word_fits_share_card_column_without_losing_letters(self):
         import unicodedata
@@ -88,12 +88,14 @@ class ShareCardTest(unittest.TestCase):
                 suffix = "" if lang == "ko" else "-" + lang
                 (content / "og" / f"og-home{suffix}.jpg").write_bytes(b"home " + lang.encode())
                 (content / "og" / f"og-bookpage{suffix}.jpg").write_bytes(b"book " + lang.encode())
+                (content / "og" / f"og-guestbook{suffix}.jpg").write_bytes(b"guestbook " + lang.encode())
                 (assets / f"og{suffix}.jpg").write_bytes(b"old name card")
             run_nodes([cards], ASSETS=assets, CONTENT=content, LANGS=langs, TR=langs[1:], shutil=shutil, keep={})
             for lang in langs:
                 suffix = "" if lang == "ko" else "-" + lang
                 self.assertEqual((assets / f"og{suffix}.jpg").read_bytes(), b"home " + lang.encode())
                 self.assertEqual((assets / f"og-bookpage{suffix}.jpg").read_bytes(), b"book " + lang.encode())
+                self.assertEqual((assets / f"og-guestbook{suffix}.jpg").read_bytes(), b"guestbook " + lang.encode())
 
     def test_explicit_line_breaks_are_measured_separately(self):
         import unicodedata
