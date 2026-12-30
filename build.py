@@ -1569,7 +1569,7 @@ def render(site, poem, videos, photos, lang="ko"):
     dtxt = lambda s: (lambda d: f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d))(date.fromisoformat(s)) if tr_ else s.replace("-", ".")  # noqa: E731  소식 · 방명록 날짜 — 한국어 2026.11.01 · 영어 November 1, 2026(같은 쪽 다른 영어 날짜와 같은 꼴, 10/27 점검) · 일본어 2026年11月1日
     gc_tag = f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n' if gc else ""
     og_img = (f"og-book-{lang}.jpg" if tr_ else "og-book.jpg") if card else (f"og-bookpage-{lang}.jpg" if tr_ else "og-bookpage.jpg")  # 책 카드 기간 밖엔 시집 쪽 캡처(12/30)
-    og_title = L["og_book_title"].format(title=book["title"], name=S["name"]) if card else title
+    og_title = L["og_book_title"].format(title=book["title"], name=S["name"]) if card else ""  # 책 카드 기간 밖엔 쪽 이름 '시집 — 남동원'(12/30 동원)
     # 첫 화면 og 설명(전엔 책 카드 기간 og_book_desc)은 11/21부터 첫 화면 문장 tk_about — 아래 쪽 만들기에서
     # 검색 미리 보기(11/5 동원 백 오피스 'A Yoast 꼴 (권장)'): content/seo.json 쪽마다 제목 · 설명 — 채운 칸만 <title> · meta description · og에, 빈 칸은 지금 값 그대로
     # 한국어는 item.title · desc, 옮긴 판은 item[lang]. 책 카드 기간(card)의 첫 화면 · 시집 og는 책 카드가 먼저
@@ -3031,7 +3031,7 @@ def render(site, poem, videos, photos, lang="ko"):
         ptitle = title if not k else f'{L["nav"][secs.index(top_of[k])]} — {S["name"]}'
         tab = S["logo"] if not k else f'{S["logo"]} — {L["nav"][secs.index(top_of[k])]}'  # 탭 제목은 표장 먼저(11/3 동원 "내 지금 웹사이트 이렇게 나오는 것도 바꾸자" → 목업 탭제목시안_v1 'B 표장만') — 링크 미리보기(og) · 읽기 도구용 h1은 이름 · 소개 그대로
         h1 = "" if bpg else f'<h1 class="sr">{e(S["name"] if not k else ptitle)}</h1>\n'  # 시집 쪽은 첫 화면 h1(이름 · 첫 시집) 그대로, 다른 쪽은 읽기 도구용 쪽 제목
-        oimg, otitle, odesc = (og_img, og_title, og_poem) if k == "book" else (f"og-{lang}.jpg" if tr_ else "og.jpg", ptitle, S["description"])
+        oimg, otitle, odesc = (og_img, og_title or ptitle, og_poem) if k == "book" else (f"og-{lang}.jpg" if tr_ else "og.jpg", ptitle, S["description"])
         if not k:  # 첫 화면(11/21 'B 첫 화면 닮은 카드' · '이름 한 줄 + 첫 화면 문장'): 책 카드 기간에도 첫 화면 카드 — 제목은 이름 한 줄, 설명은 첫 화면 CREATIVE STUDIO 아래 문장(tk_about)
             oimg, odesc = (f"og-home-{lang}.jpg" if tr_ else "og-home.jpg"), L["tk_about"].format(city=L["tk_city"])
         if k in OG_PAGES:  # 쪽마다 공유 카드(11/4) — 그 쪽 그림 · 그 쪽 한 줄
