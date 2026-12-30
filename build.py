@@ -234,6 +234,14 @@ def build_day():
     return date.fromisoformat(s) if s else datetime.now(ZoneInfo("Asia/Seoul")).date()
 
 
+def year_span(s, yr):
+    # 바닥글 저작권 줄의 연도(12/30 동원 '바꾸기') — 원고에는 처음 공개한 해만 두고, 해가 바뀐 뒤 빌드하면 '© 2026–2027'처럼 늘림
+    def span(m):
+        first, last = int(m.group(1)), int(m.group(2) or m.group(1))
+        return m.group(0) if yr <= last else f"© {first}–{yr}"
+    return re.sub(r"©\s*(\d{4})(?:\s*[–-]\s*(\d{4}))?", span, s or "", count=1)
+
+
 def verify_tags(site):
     # 검색 등록 소유 확인(10/27 동원 "수락" · "네이버도 함께 (권장)") — site.json verify.google · verify.naver에 인증 태그의 content 값만 넣으면
     # 한국어 첫 쪽(주소 맨 앞 — 두 곳 모두 이 주소로 등록) 머리말에 한 줄씩. 비면 넣지 않음 · 인증 뒤에도 지우지 않음(구글 · 네이버가 다시 확인함). 순서 `기준/검색 등록 순서_v1.md`
@@ -2405,7 +2413,7 @@ def render(site, poem, videos, photos, lang="ko"):
     dom_html = dom.replace(".", '<span class="dot">.</span>')
     colo = (f'<div class="colo ff"><div class="ff-nmw"><a class="ff-nm" href="#" aria-label="{dom} — {t("totop")}">{dom_html}</a></div>'
             f'<div class="ff-bot"><div class="ff-fold" id="ff-set"><div><div class="ff-setrow">{ctl}</div></div></div>'
-            f'<div class="ff-line"><div class="ff-side ff-l"><p class="cp">{e(S["copyright"])}</p><span class="ff-vr" aria-hidden="true"></span>'
+            f'<div class="ff-line"><div class="ff-side ff-l"><p class="cp">{e(year_span(S["copyright"], build_day().year))}</p><span class="ff-vr" aria-hidden="true"></span>'
             f'<nav aria-label="{t("foot_pages")}"><ul class="ff-lks">{nav_li}</ul></nav><span class="ff-vr" aria-hidden="true"></span>'
             f'<nav aria-label="{t("foot_info")}"><ul class="ff-lks">{info_li}</ul></nav></div>'
             f'<div class="ff-side ff-r"><ul class="ficons">{icons}</ul><span class="ff-vr" aria-hidden="true"></span>'
@@ -3364,11 +3372,11 @@ def brace_check():
 
 
 def gap_check():
-    from datetime import date
-    yr, hits = date.today().year, []
-    site = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
-    for c in [site.get("copyright", "")] + [(site.get(lg) or {}).get("copyright", "") for lg in ("en", "ja")]:
-        m = re.search(r"©\s*(\d{4})(?:\s*[–-]\s*(\d{4}))?", c)
+    yr, hits = build_day().year, []
+    for lg in ("", "en/", "ja/"):  # 만든 페이지의 바닥글을 읽음(12/30 — 원고에는 처음 해만 있고 year_span이 늘림)
+        page = DOCS / lg / "index.html"
+        cp = re.search(r'<p class="cp">([^<]*)</p>', page.read_text(encoding="utf-8")) if page.exists() else None
+        m = re.search(r"©\s*(\d{4})(?:\s*[–-]\s*(\d{4}))?", html.unescape(cp.group(1)) if cp else "")
         if m and int(m.group(2) or m.group(1)) < yr:
             hits.append(f"© {m.group(0)[1:].strip()} → 올해 {yr}")
     pairs = ("『』", "「」", "〈〉", "《》")
