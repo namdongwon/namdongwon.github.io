@@ -40,6 +40,12 @@ W, H, DPR = 1440, 756, 2
 HIDE = "#cz,#pl,.cur,.ttp,.rip,.lsug{display:none!important}"
 
 
+def changed_between(a, b):
+    """밝기가 32 넘게 다른 점이 0.05%를 넘으면 아직 그려지는 중."""
+    hist = ImageChops.difference(a.convert("L"), b.convert("L")).histogram()
+    return sum(hist[33:]) > a.width * a.height * 0.0005
+
+
 def differs(path, im):
     """지금 파일과 눈에 띄게 다른가 — 밝기가 32 넘게 다른 점이 0.2%를 넘으면 다른 그림."""
     if not path.exists():
@@ -66,7 +72,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     prof = tempfile.mkdtemp(prefix="ogshot-")
     c = None
-    changed, same = [], 0
+    changed, same, unsettled = [], 0, []
     try:
         c = wr.CDP(["--headless=new", "--remote-debugging-pipe", "--no-first-run", "--hide-scrollbars", f"--user-data-dir={prof}", "about:blank"])
         tid = c.send("Target.createTarget", {"url": "about:blank"})["targetId"]
@@ -89,13 +95,30 @@ def main():
                 end = time.time() + 15
                 while time.time() < end and not ev(ready):
                     c.pump(0.1)
-                t0 = time.time()
-                while time.time() - t0 < 3:  # 그림이 다 스며들도록
-                    c.pump(0.1)
-                png = base64.b64decode(c.send("Page.captureScreenshot", {"format": "png"}, s)["data"])
-                im = Image.open(io.BytesIO(png)).convert("RGB").resize((1200, 630), Image.LANCZOS)
+                def wait(sec):
+                    t0 = time.time()
+                    while time.time() - t0 < sec:
+                        c.pump(0.1)
+
+                def shot():
+                    png = base64.b64decode(c.send("Page.captureScreenshot", {"format": "png"}, s)["data"])
+                    return Image.open(io.BytesIO(png)).convert("RGB").resize((1200, 630), Image.LANCZOS)
+
+                wait(3)  # 그림이 다 스며들도록
                 out = OUT / (f"{stem}-{lang}.jpg" if lang != "ko" else f"{stem}.jpg")
-                if differs(out, im):
+                # 맥이 바쁘면 3초 뒤에도 덜 그려진 화면이 찍힘(12/30 — 검색 글자 · 밑줄이 빠진 채 저장) → 움직임이 끝나고 앞뒤 두 장이 같을 때만 씀
+                im, settled = shot(), False
+                for _ in range(20):
+                    wait(1)
+                    nxt = shot()
+                    still = ev("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)")
+                    settled = still and not changed_between(im, nxt)
+                    im = nxt
+                    if settled:
+                        break
+                if not settled:
+                    unsettled.append(out.name)
+                elif differs(out, im):
                     im.save(out, "JPEG", quality=88, optimize=True)
                     changed.append(out.name)
                 else:
@@ -112,6 +135,8 @@ def main():
             left = NOTE.read_text(encoding="utf-8").replace(mine, "", 1)
             NOTE.write_text(left, encoding="utf-8")
     print(f"공유 카드: 바뀜 {len(changed)}장 · 그대로 {same}장" + (f" — {', '.join(changed)}" if changed else ""))
+    if unsettled:  # 덜 그려진 화면은 저장하지 않고 지난 그림을 둠
+        raise SystemExit(f"공유 카드: 화면이 멈추지 않아 못 찍은 것 {len(unsettled)}장 — {', '.join(unsettled)}")
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
