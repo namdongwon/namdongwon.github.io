@@ -68,7 +68,7 @@ def main():
         mine = f"{datetime.now():%m/%d %H:%M} og_shot.py — 공유 카드 찍기(약 1분)\n"
         with NOTE.open("a", encoding="utf-8") as f:
             f.write(("" if not now or now.endswith("\n") else "\n") + mine)
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(DOCS)))
+    srv = Server(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(DOCS)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     prof = tempfile.mkdtemp(prefix="ogshot-")
     c = None
@@ -85,16 +85,30 @@ def main():
         base = f"http://127.0.0.1:{srv.server_address[1]}/"
         for stem, path in PAGES:
             for lang in LANGS:
-                c.send("Page.navigate", {"url": base + ("" if lang == "ko" else f"{lang}/") + path}, s)
-                c.wait_event("Page.loadEventFired", 60)
+                url = base + ("" if lang == "ko" else f"{lang}/") + path
                 ev = lambda x: c.send("Runtime.evaluate", {"expression": x, "awaitPromise": True, "returnByValue": True}, s)["result"].get("value")  # noqa: E731
+                # main.js를 한 번 못 받으면 페이지가 'js' 표시를 떼고 스크립트 없는 화면으로 멈춰 있음(12/31 러시아어 시집 카드 — 검색 단추 · 밑줄 빠짐)
+                # → 그 주소에서 스크립트가 돌고(밑줄 칸이 생김) 첫 화면 그림이 실제로 뜬 것만 준비된 것으로 봄 · 아니면 다시 열기 세 번
+                pics = ("!!document.querySelector('.cvh-cv img.on')" if not path else
+                        "[...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0 }).every(i => i.complete && i.naturalWidth > 0)")
+                ready = (f"location.href === {url!r} && document.documentElement.classList.contains('js') "
+                         f"&& !!document.querySelector('.top nav > .ul') && ({pics})")
+                drawn = False
+                for _ in range(3):
+                    c.send("Page.navigate", {"url": url}, s)
+                    c.wait_event("Page.loadEventFired", 60)
+                    end = time.time() + 15
+                    while time.time() < end and not ev(ready):
+                        c.pump(0.1)
+                    drawn = bool(ev(ready))
+                    if drawn:
+                        break
+                out = OUT / (f"{stem}-{lang}.jpg" if lang != "ko" else f"{stem}.jpg")
+                if not drawn:
+                    unsettled.append(out.name)
+                    continue
                 ev("document.fonts.ready.then(() => 1)")
                 ev(f"(() => {{ const st = document.createElement('style'); st.textContent = {HIDE!r}; document.head.appendChild(st); return 1 }})()")
-                ready = "!!document.querySelector('.cvh-cv img.on')" if not path else (
-                    "[...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0 }).every(i => i.complete)")
-                end = time.time() + 15
-                while time.time() < end and not ev(ready):
-                    c.pump(0.1)
                 def wait(sec):
                     t0 = time.time()
                     while time.time() - t0 < sec:
@@ -105,7 +119,6 @@ def main():
                     return Image.open(io.BytesIO(png)).convert("RGB").resize((1200, 630), Image.LANCZOS)
 
                 wait(3)  # 그림이 다 스며들도록
-                out = OUT / (f"{stem}-{lang}.jpg" if lang != "ko" else f"{stem}.jpg")
                 # 맥이 바쁘면 3초 뒤에도 덜 그려진 화면이 찍힘(12/30 — 검색 글자 · 밑줄이 빠진 채 저장) → 움직임이 끝나고 앞뒤 두 장이 같을 때만 씀
                 im, settled = shot(), False
                 for _ in range(20):
@@ -137,6 +150,10 @@ def main():
     print(f"공유 카드: 바뀜 {len(changed)}장 · 그대로 {same}장" + (f" — {', '.join(changed)}" if changed else ""))
     if unsettled:  # 덜 그려진 화면은 저장하지 않고 지난 그림을 둠
         raise SystemExit(f"공유 카드: 화면이 멈추지 않아 못 찍은 것 {len(unsettled)}장 — {', '.join(unsettled)}")
+
+
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 64  # 한꺼번에 몰리는 요청을 거절하지 않게(기본 5)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
