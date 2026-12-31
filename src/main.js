@@ -2458,6 +2458,9 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc");
+    // 12/31 새 시집 페이지(말 없는 장면 일곱) — 장면마다 한 화면, 그 아래 표지 화면. 차례(#toc)가 빠져 멈출 자리를 여기서(동원 "내릴 때마다 한 페이지씩")
+    const scenes = [...document.querySelectorAll(".gstory .gsp")];
+    if (!toc && scenes.length) bxs.stops = () => [...scenes.slice(1), bxs].map(el => el.getBoundingClientRect().top + scrollY);
     if (hi && toc) {  // 12/13 동원 'A안 네 단' — 차례는 네 단 한 화면(옆 넘김 · 고정 구간 없음) · 첫 화면은 차례가 올라오며 물러남
       const tocTop = () => toc.getBoundingClientRect().top + scrollY;
       const barH = () => { const bt = document.querySelector("nav.bt"); return (bt ? bt.offsetHeight : 0) + tbH(); };  // 탭 줄 + 검은 선
@@ -4217,7 +4220,7 @@
     });
     docOn("bx-goto", ev => {  // 찾기 결과 — #back은 책을 뒤표지로 · #bookcard(책 제목)는 표지 화면 머리로
       if (ev.detail === "#back") { ev.preventDefault(); setTimeout(showBack, 250); }
-      else if (ev.detail === "#bookcard") { ev.preventDefault(); document.getElementById("home").scrollIntoView({ behavior: still() ? "auto" : "smooth" }); }
+      else if (ev.detail === "#bookcard") { ev.preventDefault(); const st = document.getElementById("home").parentElement; scrollTo({ top: st.getBoundingClientRect().top + scrollY, behavior: still() ? "auto" : "smooth" }); }  // 붙는(sticky) 첫 화면 대신 감싼 칸 머리 — 위 장면이 남지 않게
     });
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });

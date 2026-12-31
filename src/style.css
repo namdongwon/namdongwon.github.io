@@ -2615,13 +2615,15 @@ html:not(.js) .ct-hint{display:none}
    첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목 sticky · 차례 판 머리가 아래에 살짝 → 올라와 덮음 · 첫 화면 물러남) · 덮는 판부터 D(고정 가로 넘김 차례 · 「탁본」 펼쳐 읽기 · 사기) */
 .bx-stage,.bx-rd,.bx-buy{--bx-side:max(20px,calc((100vw - 1200px) / 2));--bx-e:cubic-bezier(.76,0,.24,1);--bx-o:cubic-bezier(.22,1,.36,1)}
 /* 12/31 시집 페이지 그림 이야기(가 2 · 시안 '한 장면씩') — 글 없는 흑백 선 그림 일곱 장면, 내리면 하나씩 · 흰 종이 위(어둡게 보기에서도 — 책의 검은 면이 뒤집히지 않게) */
-.gstory{display:block;--gap:26vh;padding:14vh 0 calc(8vh + var(--top) + 24px);background:#fff}  /* display:block — 768px 위의 칸 2단 격자(main>section)를 타지 않게 */  /* 아래 여백 — 표지 화면이 띠 높이만큼 끌어올려지고(.bx-stage), 찾기로 건너뛰면 띠가 숨으므로 일곱째 그림 끝자락이 남지 않게 */
-.gstory .gsp{width:min(660px,88vw);margin:0 auto var(--gap)}
-.gstory .gsp7{width:min(360px,56vw);margin-bottom:0}
-.gsp img{display:block;width:100%;height:auto}
-.js .gstory .gsp.rv{transform:translateY(18px);transition:opacity .8s ease,transform .8s ease;transition-delay:0s}
-.js .gstory .gsp.rv.in{transform:none}
-@media (max-width:760px){.gstory{--gap:16vh}}
+.gstory{display:block;padding:0 0 var(--top);background:#fff}  /* display:block — 768px 위의 칸 2단 격자(main>section)를 타지 않게 · 아래 여백 = 표지 화면이 띠 높이만큼 끌어올려지는 몫 */
+/* 장면 하나 = 한 화면(12/31 동원 "내릴 때마다 한 페이지씩") — 그림은 그 가운데 · 휴대폰은 아래 막대 뒤(--under)까지 칸을 늘리고 가운데는 보이는 높이 기준 */
+.gstory .gsp{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:100vh;height:var(--full,100svh);margin:0;padding:0 0 var(--under,0px)}
+.gstory .gsp1{height:calc(var(--full,100svh) - var(--top))}  /* 첫 장면은 맨 위 띠 아래에서 시작 — 둘째 장면 머리가 화면 한 장 자리에 */
+.gsp img{display:block;width:min(660px,88vw);height:72%;object-fit:contain}
+.gstory .gsp7 img{width:min(360px,56vw)}
+.js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}
+.js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}  /* 떠오름은 그림만 — 칸이 움직이면 넘김의 멈출 자리가 18px 어긋남 */
+.js .gstory .gsp.rv.in img{transform:none}
 .bx-stage{--bx-peek:78px;--bx-show:0px;position:relative;margin-top:calc(-1 * var(--top))}  /* 12/9 동원 "차례가 더 밑으로 … 딱 처음에 들어갔을때 이렇게만" — 첫 화면에 차례 판 머리를 보이지 않음(--bx-show 0 · 전엔 --bx-peek만큼 보였음 · 판 머리 높이는 --bx-peek 그대로) */
 /* 첫 화면 — 맨 위 띠(sticky) 밑에서 시작해 화면 높이 그대로 붙음 · 아래 --bx-peek만큼 차례 판 머리가 보임 */
 .bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;height:100vh;height:100svh;min-height:520px;margin:0;padding:var(--top) 20px var(--bx-show)}

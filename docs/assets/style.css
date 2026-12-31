@@ -3,11 +3,11 @@
 
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=b7d4f01ef3") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=da7ba02d04") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=e4113657f6") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=c9ae68db90") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=916759bbf0") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=1ade9357f5") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=a801648aef") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=49159669a1") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=43f8a6c790") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=1570a4b4bf") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=425bddaa12") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -2463,13 +2463,15 @@ html:not(.js) .ct-hint{display:none}
 
 .bx-stage,.bx-rd,.bx-buy{--bx-side:max(20px,calc((100vw - 1200px) / 2));--bx-e:cubic-bezier(.76,0,.24,1);--bx-o:cubic-bezier(.22,1,.36,1)}
 
-.gstory{display:block;--gap:26vh;padding:14vh 0 calc(8vh + var(--top) + 24px);background:#fff}    
-.gstory .gsp{width:min(660px,88vw);margin:0 auto var(--gap)}
-.gstory .gsp7{width:min(360px,56vw);margin-bottom:0}
-.gsp img{display:block;width:100%;height:auto}
-.js .gstory .gsp.rv{transform:translateY(18px);transition:opacity .8s ease,transform .8s ease;transition-delay:0s}
-.js .gstory .gsp.rv.in{transform:none}
-@media (max-width:760px){.gstory{--gap:16vh}}
+.gstory{display:block;padding:0 0 var(--top);background:#fff}  
+
+.gstory .gsp{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:100vh;height:var(--full,100svh);margin:0;padding:0 0 var(--under,0px)}
+.gstory .gsp1{height:calc(var(--full,100svh) - var(--top))}  
+.gsp img{display:block;width:min(660px,88vw);height:72%;object-fit:contain}
+.gstory .gsp7 img{width:min(360px,56vw)}
+.js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}
+.js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}  
+.js .gstory .gsp.rv.in img{transform:none}
 .bx-stage{--bx-peek:78px;--bx-show:0px;position:relative;margin-top:calc(-1 * var(--top))}  
 
 .bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;height:100vh;height:100svh;min-height:520px;margin:0;padding:var(--top) 20px var(--bx-show)}
@@ -3325,7 +3327,7 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
 }
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .rca-h1{letter-spacing:-.02em}
 
-@font-face{font-family:"PTDB";src:url("fonts/ndw-sans-bold.woff2?v=47cb42307e") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTDB";src:url("fonts/ndw-sans-bold.woff2?v=ed63f30735") format("woff2");font-weight:700;font-display:swap}
 main>section#rococo.rca{--serif:var(--sans)}
 main>section#rococo.rca :is(.rca-kick,.rca-h1,.rca-sk,.rca-h2,.rca-fh .h,.rca-tr h4,.rca-et){font-family:"PTDB",var(--sans);font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 main>section#rococo.rca .rca-h1{line-height:1.3}
