@@ -2837,13 +2837,12 @@ def render(site, poem, videos, photos, lang="ko"):
                    f'width="{end_w}" height="{end_h}" alt="{t("end_alt")}" loading="lazy" decoding="async" draggable="false">'
                    '</figure></div>')
     sec = {
-        # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
-        # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
+        # 그림 다음 표지 영역은 '첫 화면' 대신 저자 · 시집 이름을 담은 h1을 읽기 도구의 영역 이름으로도 쓴다.
         # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
         # 12/31 가 2: 그림 이야기 → 표지 · 제목 한 화면. #bookcard(찾기의 책 제목 · 옛 주소) · #back(메뉴 '뒤표지 · 책등' — main.js가 책을 띄워 뒤표지로)은 표지 화면의 빈 표시
-        "home": f"""  {story}<div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}"><i id="bookcard" aria-hidden="true"></i><i id="back" aria-hidden="true"></i>
+        "home": f"""  {story}<div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-labelledby="book-title"><i id="bookcard" aria-hidden="true"></i><i id="back" aria-hidden="true"></i>
     <div class="bx-hi"><figure class="bx-cov"><button type="button" disabled aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}" data-name="{e(plain(book["title"]))}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" loading="lazy" draggable="false"></button></figure>
-      <div class="bx-tt"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
+      <div class="bx-tt"><h1 class="hh" id="book-title"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
   </section></div>
 """,
@@ -3002,7 +3001,7 @@ def render(site, poem, videos, photos, lang="ko"):
         lang_href = {x: f'{PP}{"" if x == "ko" else x + "/"}{kp}' for x in others}  # 같은 쪽의 다른 판 — 바닥글 '언어' 줄(~L:말~)
         ptitle = title if not k else f'{L["nav"][secs.index(top_of[k])]} — {S["name"]}'
         tab = S["logo"] if not k else f'{S["logo"]} — {L["nav"][secs.index(top_of[k])]}'  # 탭 제목은 표장 먼저(11/3 동원 "내 지금 웹사이트 이렇게 나오는 것도 바꾸자" → 목업 탭제목시안_v1 'B 표장만') — 링크 미리보기(og) · 읽기 도구용 h1은 이름 · 소개 그대로
-        h1 = "" if bpg else f'<h1 class="sr">{e(S["name"] if not k else ptitle)}</h1>\n'  # 시집 쪽은 첫 화면 h1(이름 · 첫 시집) 그대로, 다른 쪽은 읽기 도구용 쪽 제목
+        h1 = "" if bpg else f'<h1 class="sr">{e(S["name"] if not k else ptitle)}</h1>\n'  # 시집 쪽은 표지의 h1 하나만 쓴다.
         oimg, otitle, odesc = (og_img, og_title or ptitle, og_poem) if k == "book" else (f"og-{lang}.jpg" if tr_ else "og.jpg", ptitle, S["description"])
         if not k:  # 첫 화면(11/21 'B 첫 화면 닮은 카드' · '이름 한 줄 + 첫 화면 문장'): 책 카드 기간에도 첫 화면 카드 — 제목은 이름 한 줄, 설명은 첫 화면 CREATIVE STUDIO 아래 문장(tk_about)
             oimg, odesc = (f"og-home-{lang}.jpg" if tr_ else "og-home.jpg"), L["tk_about"].format(city=L["tk_city"])

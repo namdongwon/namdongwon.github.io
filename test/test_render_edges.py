@@ -106,6 +106,22 @@ class RenderTest(unittest.TestCase):
                 menu = re.search(r'class="mm-ph mm-tc">(.*?)</span>', self.render()[""])[1]
                 self.assertEqual(menu, "".join(f"<i>{r['title']}</i>" for r in rows[:6]))
 
+    def test_book_cover_region_uses_the_heading_after_the_drawings(self):
+        self.code["story_sizes"] = lambda: [(1320, 980)] * 7
+        words = labels({}, "ko")
+        words.update(story_label="drawings", story_alt="one|two|three|four|five|six|seven")
+        self.code["ui_lang"] = lambda ui, lang: words
+        doc = self.render()["book"]
+        main = re.search(r"<main\b[^>]*>(.*?)</main>", doc, re.S)[1]
+        drawings, cover = main.split('<section id="home"', 1)
+        self.assertIn('aria-label="drawings"', drawings)
+        self.assertEqual(re.findall(r'<img [^>]*alt="([^"]+)"', drawings),
+                         ["one", "two", "three", "four", "five", "six", "seven"])
+        self.assertEqual(len(re.findall(r"<h1\b", main)), 1)
+        heading = re.search(r'<h1\b[^>]* id="([^"]+)"', cover)
+        self.assertIsNotNone(heading)
+        self.assertIn(f'aria-labelledby="{heading[1]}"', cover.split(">", 1)[0])
+
     def test_book_metadata_without_a_page_count(self):
         cases = [("", None), ("publisher", None), ("120쪽 · publisher", 120)]
         limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
