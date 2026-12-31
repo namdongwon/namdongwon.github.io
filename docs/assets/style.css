@@ -2469,6 +2469,9 @@ html:not(.js) .ct-hint{display:none}
 .gstory .gsp1{height:calc(var(--full,100svh) - var(--top))}  
 .gsp img{display:block;width:min(660px,88vw);height:72%;object-fit:contain}
 .gstory .gsp7 img{width:min(360px,56vw)}
+
+.gstory+.bx-stage>#home.bx-hero{padding-top:calc(var(--tb) + 12px);padding-bottom:12px}
+body:has(.gstory)>.fog{display:none}  
 .js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}
 .js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}  
 .js .gstory .gsp.rv.in img{transform:none}

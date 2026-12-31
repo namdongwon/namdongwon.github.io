@@ -37,7 +37,7 @@ LANGS = ("ko", "en", "ja", "ru", "es", "fr")
 PAGES = (("og-home", ""), ("og-bookpage", "book/"), ("og-guestbook", "guestbook/"))  # (파일 이름 앞, 쪽 주소)
 NOTE = TOOLS / "site_tests" / "크롬 쓰는 중.txt"
 W, H, DPR = 1440, 756, 2
-HIDE = "#cz,#pl,.cur,.ttp,.rip,.lsug,.gstory{display:none!important}"  # .gstory — 시집 페이지 맨 위 장면 그림(12/31)은 빼고 전처럼 제목 화면을 찍음
+HIDE = "#cz,#pl,.cur,.ttp,.rip,.lsug,.gstory{display:none!important}.gstory+.bx-stage>#home.bx-hero{padding:var(--top) 20px 0!important}"  # .gstory — 시집 페이지 맨 위 장면 그림(12/31)은 빼고 전처럼 제목 화면을 찍음
 
 
 def changed_between(a, b):
