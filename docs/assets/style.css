@@ -1488,8 +1488,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 :root:not(.thx)::view-transition-group(ndw-ul){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media (hover:hover) and (pointer:fine){
   .buy,button.buy{border-bottom-color:var(--line)}    
-  .buy::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:1.5px;background:var(--ink);opacity:0;transition:opacity .18s ease;pointer-events:none}  
-  .buy:hover::after,.buy:focus-visible::after{opacity:1}
+  .buy:hover,.buy:focus-visible{border-bottom-color:var(--ink)}  
   .buy:hover .ar.ne{transform:translate(2px,-2px)}.buy:hover .ar.dn{transform:translateY(3px)}
 }
 :root[data-motion="reduce"] img.fi{transition:none}:root[data-motion="reduce"] .top{transition:none}:root[data-motion="reduce"] .pv.fromt{transform:none}
@@ -1525,7 +1524,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 .nt.scrub .sbar{opacity:1}
 
 .ask-off a.buy{align-items:center;padding:12px 16px;border:0;border-radius:var(--btn-r);background:var(--ink);color:var(--bg)}
-@media (prefers-reduced-motion:no-preference){:where(:root:not([data-motion="reduce"])) .ask-off a.buy,:where(:root:not([data-motion="reduce"])).ask-off a.buy{transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease,border-color .2s ease}:where(:root:not([data-motion="reduce"])) .ask-off a.buy::after,:where(:root:not([data-motion="reduce"])).ask-off a.buy::after{display:none}:where(:root:not([data-motion="reduce"])) .ask-off a.buy.pull,:where(:root:not([data-motion="reduce"])).ask-off a.buy.pull{transition:transform .18s ease-out}}
+@media (prefers-reduced-motion:no-preference){:where(:root:not([data-motion="reduce"])) .ask-off a.buy,:where(:root:not([data-motion="reduce"])).ask-off a.buy{transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .2s ease,color .2s ease,border-color .2s ease}:where(:root:not([data-motion="reduce"])) .ask-off a.buy.pull,:where(:root:not([data-motion="reduce"])).ask-off a.buy.pull{transition:transform .18s ease-out}}
 
 
 
