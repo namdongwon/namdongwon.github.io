@@ -191,7 +191,7 @@
     const tocItems = toc ? [...toc.querySelectorAll(".toc-h, .bx-part, .toc-tail")] : [];
     const grouped = new Set([...aboutIntro, ...tocItems]);
     const sels = ["main :is(section,article) > .label", "#poem .h2", ".pbook", "#me .h2", ".tagl", ".bio", ".years li", ".now", "#photo .head", "#photo .caps",
-      "#photo .nav2", ".bhead", ".btext", ".btoc h3", ".btoc .parts > div", ".btoc .parts > details", ".btoc .tail", ".ch2", ".big", ".vt", ".sub", ".toc li", ".empty", ".pastnone", "#contact .h2", ".lead", ".ask > *", ".sns", ".colo", "#palette .h2", ".pal", ".pk"];
+      "#photo .nav2", ".bhead", ".btext", ".btoc h3", ".btoc .parts > div", ".btoc .parts > details", ".btoc .tail", ".ch2", ".big", ".vt", ".sub", ".toc li", ".gsp:not(.gsp1)", ".empty", ".pastnone", "#contact .h2", ".lead", ".ask > *", ".sns", ".colo", "#palette .h2", ".pal", ".pk"];
     const seen = new Set(grouped);
     sels.forEach(sel => document.querySelectorAll(sel).forEach(el => {
       if (seen.has(el)) return;
@@ -3569,18 +3569,6 @@
     OFF.push(() => { observer.disconnect(); H.classList.remove("ff-yt"); });
   }
   // 12/27 휴대폰 시집: 둥근 단추가 차례 · 뒤표지 글의 오른쪽 끝을 덮던 것 — 글 칸이 화면 아래쪽에 걸친 동안 감춤(연표와 같은 방식)
-  const textAreas = document.querySelectorAll(".bx-stage>#toc, #bookcard");
-  if (toTop && textAreas.length && "IntersectionObserver" in window) {
-    const mobile = matchMedia("(max-width: 767px)"), under = new Set();
-    const showText = () => H.classList.toggle("ff-tx", mobile.matches && under.size > 0);
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); });
-      showText();
-    }, { rootMargin: "-60% 0px 0px 0px" });
-    textAreas.forEach(el => observer.observe(el));
-    on(mobile, "change", showText);
-    OFF.push(() => { observer.disconnect(); H.classList.remove("ff-tx"); });
-  }
   if (toTop) {
     toTop.hidden = false;
     const showTop = () => {
@@ -4102,13 +4090,13 @@
     paint();
     if (document.fonts) document.fonts.ready.then(ask);  // 글꼴이 오면 탭 폭이 달라짐 — 밑줄 다시 맞춤
   })();
-  // 12/17 동원 '넣어' — 시집 뒤표지를 누르면 입체 책이 떠오르고 끌어서 돌려 봄(시안 기준/브랜드 시안/시집_입체책팝업_시안_v1.mp4)
-  // 12/26 동원 '이거도 똑같이 책 누르면 돌려보기' — 첫 화면 앞표지도 같은 창(앞표지에서 떠올라 앞표지로 돌아감)
+  // 12/17 동원 '넣어' — 시집 책을 누르면 입체 책이 떠오르고 끌어서 돌려 봄(시안 기준/브랜드 시안/시집_입체책팝업_시안_v1.mp4)
+  // 12/31 뒤표지 칸을 빼서 첫 화면 앞표지 하나만 — 메뉴 · 찾기의 '뒤표지 · 책등'(book/#back)은 같은 창을 뒤표지 쪽으로 엶
   (() => {
-    const opens = [...document.querySelectorAll("#bookcard button.obj, .bx-cov button")];
+    const opens = [...document.querySelectorAll(".bx-cov button")];
     if (!opens.length || typeof HTMLDialogElement !== "function") return;
-    let open = null, thumb = null, base = 180;  // 누른 책 · 그 그림 · 돌아갈 면(0 앞 · 180 뒤)
-    const show = v => { (base ? [...open.querySelectorAll("img")] : [open.parentElement]).forEach(i => { i.style.visibility = v; }); };
+    let open = null, thumb = null;  // 누른 책 · 그 그림
+    const show = v => { open.parentElement.style.visibility = v; };
     let dlg = null, stage, box, shade, raf = 0, P = 0, ry = 180, rx = 0, ryT = 180, rxT = 0, spin = 0, anim = null, drag = null, BW = 0, BH = 0;
     const still = () => reduce || H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mix = (a, b, k) => a + (b - a) * k, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -4148,7 +4136,7 @@
     const close = () => {
       if (!dlg || !dlg.open || (anim && anim.back)) return;
       dlg.classList.remove("on");
-      const to = base + 360 * Math.round((ry - base) / 360);
+      const to = 360 * Math.round(ry / 360);
       fly(0, to, true, () => { finish(); dlg.close(); }, Math.abs(to - ry) > 30 ? 800 : 0);  // 누른 면 쪽으로 가깝게 돌며 제자리로 — 돌 것이 있으면 천천히 · 12/29 전체 점검: 책을 먼저 다시 보이게 하고 닫음(숨은 단추로는 초점이 못 돌아감)
     };
     const build = () => {
@@ -4162,8 +4150,7 @@
       ["f", "b", "s", "e", "t", "u"].forEach(c => box.append(mk("i", c)));
       stage.append(box);
       x.type = "button"; x.setAttribute("aria-label", uiText("bk3_close", "닫기"));
-      const name = document.getElementById("bx-bt");
-      tt.textContent = name ? name.innerText.replace(/[『』«»“”]/g, "").trim() : "";
+      tt.textContent = (opens[0].dataset.name || "").replace(/[『』«»“”]/g, "").trim();
       h.textContent = matchMedia("(hover: hover) and (pointer: fine)").matches ? uiText("bk3_hint", "끌어서 돌려 보세요 · ← → 키 · Esc 닫기") : uiText("bk3_swipe", "손가락으로 밀어 돌려 보세요");
       dlg.append(dim, shade, stage, x, tt, h);
       document.body.append(dlg);
@@ -4207,17 +4194,31 @@
       dlg.addEventListener("pointerup", up);
       dlg.addEventListener("pointercancel", up);
     };
-    opens.forEach(btn => btn.addEventListener("click", () => {
+    const openBook = (btn, face) => {  // face — 떠오른 뒤 보이는 면(0 앞 · 180 뒤)
       if (!dlg) build();
       if (dlg.open) return;
-      open = btn; thumb = btn.querySelector("img"); base = btn.closest("#bookcard") ? 180 : 0;
-      size(); P = 0; ry = ryT = base; rx = rxT = 0;
+      open = btn; thumb = btn.querySelector("img");
+      size(); P = 0; ry = ryT = 0; rx = rxT = 0;
       dlg.showModal();
       show("hidden");
       render();
       void dlg.offsetWidth; dlg.classList.add("on");
-      fly(1, base + 360, false, null, 1600);  // 12/26 동원 '우아하게 발레처럼' → '조금 더 빨리' — 한 바퀴 돌며 떠오름
-    }));
+      fly(1, face + 360, false, null, 1600);  // 12/26 동원 '우아하게 발레처럼' → '조금 더 빨리' — 한 바퀴 돌며 떠오름
+    };
+    opens.forEach(btn => btn.addEventListener("click", () => openBook(btn, 0)));
+    const showBack = () => openBook(opens[0], 180);
+    if (location.hash === "#back") { const wait = setTimeout(showBack, 450); OFF.push(() => clearTimeout(wait)); }  // 다른 페이지에서 온 때 — 글꼴 · 표지가 자리 잡은 뒤
+    docOn("click", ev => {  // 시집 페이지의 메뉴 카드 '뒤표지 · 책등' — 페이지를 새로 열지 않고 책만 띄움
+      const a = ev.target.closest && ev.target.closest('a[href$="#back"]');
+      if (!a || a.closest(".srch") || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      if (new URL(a.href, location.href).pathname !== location.pathname) return;
+      ev.preventDefault();
+      setTimeout(showBack, 250);  // 메뉴 판이 먼저 닫힌 뒤
+    });
+    docOn("bx-goto", ev => {  // 찾기 결과 — #back은 책을 뒤표지로 · #bookcard(책 제목)는 표지 화면 머리로
+      if (ev.detail === "#back") { ev.preventDefault(); setTimeout(showBack, 250); }
+      else if (ev.detail === "#bookcard") { ev.preventDefault(); document.getElementById("home").scrollIntoView({ behavior: still() ? "auto" : "smooth" }); }
+    });
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
   })();

@@ -128,7 +128,8 @@
           "n": "@toc_label",
           "href": "~R~book/#toc",
           "fit": "tc",
-          "lines": "@toc6"
+          "lines": "@toc6",
+          "show": false
         }
       ]
     },

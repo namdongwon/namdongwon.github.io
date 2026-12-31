@@ -37,7 +37,7 @@ LANGS = ("ko", "en", "ja", "ru", "es", "fr")
 PAGES = (("og-home", ""), ("og-bookpage", "book/"), ("og-guestbook", "guestbook/"))  # (파일 이름 앞, 쪽 주소)
 NOTE = TOOLS / "site_tests" / "크롬 쓰는 중.txt"
 W, H, DPR = 1440, 756, 2
-HIDE = "#cz,#pl,.cur,.ttp,.rip,.lsug{display:none!important}"
+HIDE = "#cz,#pl,.cur,.ttp,.rip,.lsug,.gstory{display:none!important}"  # .gstory — 시집 페이지 맨 위 장면 그림(12/31)은 빼고 전처럼 제목 화면을 찍음
 
 
 def changed_between(a, b):
@@ -113,6 +113,10 @@ def main():
                     t0 = time.time()
                     while time.time() - t0 < sec:
                         c.pump(0.1)
+
+                end = time.time() + 15  # 숨기고 나서 화면에 올라온 그림(시집 앞표지 — 늦게 불러오기)까지 받고 찍음
+                while time.time() < end and not ev(pics):
+                    c.pump(0.1)
 
                 def shot():
                     png = base64.b64decode(c.send("Page.captureScreenshot", {"format": "png"}, s)["data"])

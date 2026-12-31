@@ -181,7 +181,7 @@ JA_PHRASE = {
     "風が吹く": "風が|吹く",
     "いま歩き出す": "いま|歩き出す",
 }
-JA_TITLE_PHRASE = {"扉をあけて出ると、": "扉をあけて|出ると、", "生きているものたちで満ちている": "生きている|ものたちで|満ちている"}  # 일본어 시집 제목 두 줄의 문절(12/29 — 뒤표지 #bx-bt)
+STORY_N = 7  # 시집 쪽 그림 이야기 장면 수 — ui.json story_alt(6개 말)도 같은 수
 SPLIT = {}  # 시집 제목 → (큰 제목, 작은 제목) — render()가 원고의 book.display에서 채움(이스케이프한 글, tt())
 NOSP = set()  # SPLIT 가운데 두 토막을 빈칸 없이 잇는 제목 — 일본어(11/1 번역 메모: 일본어 제목은 빈칸 없이)
 NAMES = []  # 채널 이름(한 · 영) — render()가 videos.json에서 채움(names())
@@ -1078,6 +1078,18 @@ def load(name):
 
 def fp(b):  # 파일 지문 — 내용 sha256 앞 10자(11/2 캐시 버스팅: 내용이 바뀌면 주소 끝 ?v=가 바뀜)
     return hashlib.sha256(b).hexdigest()[:10]
+
+
+def story_sizes():
+    # 시집 쪽 그림 이야기(12/31 가 2) 원본 content/img/story/1.png … 7.png의 크기 — 하나라도 없으면 그림 칸을 그리지 않음(시험이 만든 빈 원고 폴더)
+    files = [CONTENT / f"img/story/{i}.png" for i in range(1, STORY_N + 1)]
+    if not all(f.exists() for f in files):
+        return []
+    sizes = []
+    for f in files:
+        with Image.open(f) as im:
+            sizes.append(im.size)
+    return sizes
 
 
 def scaled_size(w, h, maxw):
@@ -2438,20 +2450,10 @@ def render(site, poem, videos, photos, lang="ko"):
         ptitle = f'<span class="tt"><i><span class="tt">{a}</span></i> <span class="tt"><i>{z}</i>{tail}</span></span>'
     else:
         ptitle = tt(bt, not lat, tail, q=RQ if ru else None)
-    note = f'<p class="note">{t("ship_note")}</p>' if L["ship_note"] else ""
-    # 책 카드 박물관 라벨(10/29 동원 'A 라벨은 책 카드로' — 새 눈 비평 고침 2): 휴대폰은 첫 화면 라벨이 여기로 — 작품은 카드 제목이, 소장처는 사기 단추가 맡아
-    # 지은이(만든 사람 줄 그대로) · 사양 · (이달의 한 줄) · 재료만. 제목 아래 사양 · 만든 사람 두 줄(small)은 컴퓨터 · 태블릿에서만 보임(그쪽은 첫 화면 라벨이 그대로)
-    plab = (f'<dl class="plab"><div><dt>{t("ex_author")}</dt><dd>{e(S["name"])}</dd></div>'
-            + "".join(f'<div><dt>{e(r["k"])}</dt><dd>{keep(r["v"])}</dd></div>' for r in book["colophon"]) + '\x00MONTH\x00'  # 사양 → 판권면처럼 판 · 꼴 · 펴낸 곳 · ISBN(11/4 동원 'B 판권면처럼 칸 나눔' — 판권문장시안_v1 · Nieves · 七月堂 · 사실은 교보 상품 쪽 제작사양 그대로)
-            f'<div><dt>{t("ex_medium")}</dt><dd>{medium}</dd></div></dl>')
-    # 시집 소개 · 차례(10/25 A 아래로 이어 쌓기) — 책 카드 다음에 머리 두 줄 → 소개 한 단락 → 차례(「탁본」 줄만 먹)
-    # 글은 교보에 올린 최종본 그대로. 영어판은 옮긴 제목 곁에 한국어 원제를 작게(「탁본」 대역과 같은 방식)
-    bi, toc, toc_ko = book["intro"], book["toc"], site["book"]["toc"]  # 차례 줄은 {title, page, en: {title}}(10/25 원고 옮기기 — 한 · 영이 한 줄에)
-    ko_tag = ' lang="ko"'
-
-    # 차례에서 열기(10/25 ④ C): 달마다 시 한 편 — 그달 줄은 먹으로 바뀌고 아래에 한 행이 열림, 지난달 줄은 먹으로 남음(차례가 자람).
-    # book.monthly는 빌드한 달까지만 열림(출간 소식과 같은 날짜 규칙). 영어판은 옮긴 행 아래에 한국어 원문을 작게
+    # 시집 쪽 = 글 없는 흑백 선 그림 일곱 장면(12/31 동원 '가 2' · '스테이징까지 넣어') → 표지 · 제목 · 책장에 꽂기 · 공유.
+    # 차례 · 뒤표지 칸 · 책 정보 · 소개 글은 그리지 않음(원고 site.json · monthly.json은 그대로 — 상세는 교보문고 · 되살릴 땐 git 12/31 앞 판)
     day = build_day()
+    toc_ko = site["book"]["toc"]
     titles = {r["title"] for p in toc_ko["parts"] for r in p["items"]} | {r["title"] for r in toc_ko["tail"]}
     mk = tb["monthly"]["items"]
     for m in mk:
@@ -2459,55 +2461,20 @@ def render(site, poem, videos, photos, lang="ko"):
             raise SystemExit(f"이달의 한 줄 제목이 차례에 없음: {m['title']} (content/monthly.json)")
         if not (m.get("en") or {}).get("lines"):  # 이달의 한 줄은 영어 꼭(설계서 ②)
             raise SystemExit(f"이달의 한 줄 영어가 비어 있음: {m['title']} (content/monthly.json)")
-    opened = sorted((row_lang(m, lang) for m in mk if m["month"] <= day.strftime("%Y-%m")), key=lambda m: m["month"])
-    mo, cur = {m["title"]: m for m in opened}, (opened[-1]["title"] if opened else None)
+    sizes_ = story_sizes()
+    story_alt = L["story_alt"].split("|") if sizes_ else []
+    if len(story_alt) != len(sizes_):
+        raise SystemExit(f"ui.json story_alt는 장면 수({len(sizes_)})만큼 — {lang} {len(story_alt)}칸")
 
-    tn = [0]
-    month_row = [""]  # 첫 화면 라벨의 '이달의 한 줄' 줄 — 그달 줄이 열렸을 때만(toc_li가 채움)
-
-    def toc_li(row, ko_row, part=None):
-        tn[0] += 1  # 차례 줄마다 id(t1, t2 …) — 찾기 결과가 그 줄로 감
-        ix["toc"].append((tg["toc"], row["title"] + (f' · {ko_row["title"]}' if tr_ else ""),
-                          L["search_toc_where"].format(part=part, page=row["page"]) if part else L["search_page"].format(page=row["page"]), f"#t{tn[0]}"))
-        m = mo.get(ko_row["title"])
-        cls = "mo" if m and ko_row["title"] == cur else ("mo past" if m else "")
-        ko = f' <small{ko_tag}>{e(ko_row["title"])}</small>' if tr_ else ""
-        attr = f' id="t{tn[0]}"' + (f' class="{cls}"' if cls else "")
-        # 12/13 동원 "그냥 시의 제목만 나열되면" → 'A안 네 단' — 제목만(쪽수 · 점선 · 달 표시 없음)
-        return f'<li{attr}><span class="bx-t">{e(row["title"])}{ko}</span></li>'
-
-    def part(p, kp):
-        lis = "".join(toc_li(r, k, p["name"]) for r, k in zip(p["items"], kp["items"]))
-        return f'<section class="bx-part" aria-label="{e(p["name"])}"><h3>{e(p["name"])}</h3><ol>{lis}</ol></section>'
-    parts = "".join(part(p, kp) for p, kp in zip(toc["parts"], toc_ko["parts"]))
-    tail_lis = "".join(toc_li(r, k) for r, k in zip(toc["tail"], toc_ko["tail"]))
-    # A의 덮는 판(손잡이 선 · 「차례」 · 4부 · 60편) = D 고정 구간의 머리 — 첫 화면 아래에 살짝 보이다가 올라와 덮고, 그대로 붙어 가로 넘김(세로 스크롤 → 부마다 머묾 + 넘김)
-    bx_toc = (f'<section id="toc" class="bx-toc" aria-labelledby="toc-t"><h2 id="toc-t" class="toc-h">{e(toc["label"])}</h2>'
-              f'<div class="toc4">{parts}</div><ul class="toc-tail">{tail_lis}</ul></section>')  # 12/13 'A안 네 단' — 네 부가 한 화면(옆 넘김 · 카드 없음)
-    month_row[0] = ""  # 12/9 이달의 한 줄 무대를 빼서 라벨의 '이달의 한 줄 — 읽기 ↓' 줄도 뺌(갈 곳 #mline이 없음)
-    exl, plab = (x.replace("\x00MONTH\x00", month_row[0]) for x in (exl, plab))
-    exl = exl.replace("<dl>", f'<dl class="n{6 if month_row[0] else 5}">', 1)  # 라벨 칸 수 — 컴퓨터 한 줄 짜임이 '이달의 한 줄'이 든 달(여섯 칸)에도 맞게(10/29 고침 2)  # 첫 화면 라벨의 '이달의 한 줄' — 차례에서 그달 줄을 찾은 뒤(열린 줄이 없으면 빈 칸)
-    # 시집 상태 낱말 · 시집 소식(10/25 A 쌓이는 소식 세 줄) — 빌드한 날 기준: 나온 날 전이면 '출간 예정', 그날부터 '판매 중'.
-    # 소식은 책에 일어난 일(판권면 '고친 날'은 사이트에 일어난 일) — 날짜가 지난 것만, 최근 세 줄 + 나머지는 '지난 소식'으로 접음
-    on_sale = day >= date.fromisoformat(book["published"])  # 12/9 '판매 중'이면 점에 초록 불(.on — 동원 "초록 불 들어와야 하는 거 아닌가?" → 교보마크시안_v1 B)
-    state = f'<p class="bstate{" on" if on_sale else ""}"><i aria-hidden="true"></i>{t("book_on" if on_sale else "book_soon")}</p>'
-    # 12/13 동원 "이것도 빼자" — 시집 쪽 '시집 소식' 칸을 뺌(글 news.json과 RSS 피드는 그대로 · 화면 · 찾기 · 메뉴 '새' 점에는 안 씀)
-    # 12/8 시집 A+D — 사기(D 맨 끝): 뒤표지는 아래에서 · 책등은 위에서 엇갈려 맞물림 → 제목 · 소개 · 판 정보(판권면 칸) · '책장에 꽂기' 단추 · 소식.
-    # 같은 그림 두 번 금지 — 앞표지는 첫 화면에만, 여기는 뒤표지 + 책등. 메뉴 '시집 뒷면'(book/#back) · 찾기의 책 제목(#bookcard)이 여기로
-    # 12/29 점검 — 일본어 뒤표지 제목이 402 · 820에서 낱말 중간에서 꺾임 → 문절 뒤 <wbr> + style.css keep-all(JA_PHRASE와 같은 '|' 꼴)
-    bx_title = book_title
-    if lang == "ja":
-        for line in book["title_lines"]:
-            bx_title = bx_title.replace(e(line), e(JA_TITLE_PHRASE.get(line, line)).replace("|", "<wbr>"))
-    bx_buy = (f'<section id="bookcard" class="bx-buy" aria-labelledby="bx-bt"><i id="back" aria-hidden="true"></i><div class="bx-bx">'
-              f'<p class="bcap"><span>{t("bx_backcap")}</span></p>'  # 12/13 동원 "뒤표지 책등은 왼쪽 위에 … (시집)은 빼도 되지"
-              
-              f'<button type="button" class="obj" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}"><img class="bk" src="{P}assets/img/back.jpg" width="600" height="882" alt="" loading="lazy" draggable="false">'
-              f'<img class="sp" src="{P}assets/img/spine.jpg" width="42" height="878" alt="" loading="lazy" draggable="false"></button>'
-              f'<div class="info">{state}<h2 class="bt2 rv2" id="bx-bt">{bx_title}</h2>'
-              f'<p class="bx-tx rv2">{keep(bi["text"])}</p>{plab}'
-              f'<a class="cta rv2" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("책카드")}><span class="ctl">{e(book["buy_label"])}</span>'
-              f'<span class="cts">{kyobo_mark(t("buy_where"), chip=True)}<span class="ar" aria-hidden="true">↗</span></span></a>{note}</div></div></section>')
+    def story_fig(i, alt):
+        w, h = sizes_[i - 1]
+        big, small = scaled_size(w, h, 1320), scaled_size(w, h, 720)
+        sizes = "(max-width: 642px) 56vw, 360px" if i == STORY_N else "(max-width: 750px) 88vw, 660px"
+        first = 'fetchpriority="high"' if i == 1 else 'loading="lazy"'  # 첫 장면은 처음 화면(LCP) · 나머지는 늦게 읽기
+        return (f'<figure class="gsp gsp{i}"><img src="{P}assets/img/story/{i}.webp" srcset="{P}assets/img/story/{i}-720.webp {small[0]}w, {P}assets/img/story/{i}.webp {big[0]}w"'
+                f' sizes="{sizes}" width="{big[0]}" height="{big[1]}" alt="{e(alt)}" {first} decoding="async" draggable="false"></figure>')
+    story = (f'<section class="gstory" aria-label="{t("story_label")}">'
+             + "".join(story_fig(i, a) for i, a in enumerate(story_alt, 1)) + "</section>\n  ") if sizes_ else ""
     ui_js = json.dumps({**L["js"], "guestbookBook": {**gb_labels, 
                         "promptHero": L["gb_ask"],
                         "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
@@ -2522,7 +2489,7 @@ def render(site, poem, videos, photos, lang="ko"):
              "photo": (wall_first[0] if wall_first else "pen", "" if wall_first else "i", t("mm_d_photo")),
              "video": (f"{P}assets/img/next.jpg" if not V["items"] and up_raw.get("thumb") else "", "", sr_d("video", "mm_d_video")),
              "contact": ("mail", "i", ""), "guestbook": ("pen", "i", t("mm_d_gb")), "rococo": (f"{P}assets/img/rococo-app.png", "", rc_t("oneliner")), "music": (mu_cover or "note", "" if mu_cover else "i", sr_d("music", "mm_d_music"))}
-    ix["sec"] = [(tg["sec"], x, w, f"#{'toc' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
+    ix["sec"] = [(tg["sec"], x, w, f"#{'home' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
     # 12/13 동원 "없는 데이터가 있는 거 같은데" — 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
@@ -2533,7 +2500,6 @@ def render(site, poem, videos, photos, lang="ko"):
     pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
     ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in
                    ((L["mm_front"], "#home", "cover.jpg"), (L["mm_back"], "#back", "back.jpg"), (L["mm_side"], "#back", "spine.jpg"))]
-    ix["book"].append((tg["book"], book["toc"]["label"], "", "#toc", f"{pg_} {book['toc']['label']}", [a_ + "cover.jpg", "ct", pg_]))
     rn_ = L["nav"][6]
     ix["rococo"] = [(rn_, (f_.get("title") or {}).get(lang) or f_["title"]["ko"], "", "#rc-feat", f"{rn_} rococo", [a_ + "rococo-app.png", "", rn_])
                     for f_ in (RC.get("features") or [])]
@@ -2870,22 +2836,18 @@ def render(site, poem, videos, photos, lang="ko"):
         # 시집 쪽 h1(11/1 동원 버튼 "함께 넣어 (권장)" — 명품 사이트 조사 제안 ①: 상품 쪽 h1은 상품 이름): 이름 · 첫 시집 줄 + 큰 제목 + 작은 제목을 한 h1로 — 보이는 모양은 그대로(전엔 h1이 위 작은 줄뿐).
         # 휴대폰의 작은 제목은 책 옆(.side .hs — 읽기 도구에는 숨김)이 보이고, h1 안의 작은 제목(.hsl)은 휴대폰에선 화면 밖 글(읽기 도구만) · 768px부터 보임
         # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
-        # 11/29 링크 점검(관리 화면 — 11/19부터 48곳 '열리지 않음'): 메뉴 '시집 뒷면' book/#back은 main.js가 읽는 주소라 자리가 없었음 → 첫 화면 맨 앞에 숨은 #back 표시(hidden — 화면 · 스크롤 그대로)
-        # 12/8 시집 A+D(동원 "시집 페이지 맨 위에는 A 부분으로 하고 그 아래는 전부 D로" — 시안 기준/브랜드 시안/시집쪽시안_v1/A_고정덮기 · D_가로넘김):
-        # 첫 화면 = A 고정 + 덮기(앞표지 + 큰 명조 제목이 sticky로 붙고, 아래 차례 판 머리가 살짝 보이다가 올라와 덮음 · 덮이는 동안 첫 화면이 물러남)
-        # 덮는 판부터 아래는 D — 고정 가로 넘김 차례(#toc) · 「탁본」 펼쳐 읽기(#poem이 한 면 = 한 연 읽기 화면이 됨) · 이달의 한 줄 · 팔레트 · 사기(#bookcard)
-        "home": f"""  <div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}">
-    <div class="bx-hi"><figure class="bx-cov"><button type="button" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" fetchpriority="high" draggable="false"></button></figure>
+        # 12/31 가 2: 그림 이야기 → 표지 · 제목 한 화면. #bookcard(찾기의 책 제목 · 옛 주소) · #back(메뉴 '뒤표지 · 책등' — main.js가 책을 띄워 뒤표지로)은 표지 화면의 빈 표시
+        "home": f"""  {story}<div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}"><i id="bookcard" aria-hidden="true"></i><i id="back" aria-hidden="true"></i>
+    <div class="bx-hi"><figure class="bx-cov"><button type="button" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}" data-name="{e(plain(book["title"]))}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" loading="lazy" draggable="false"></button></figure>
       <div class="bx-tt"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
-  </section>
-  {bx_toc}</div>
-""",  # 12/9 동원 "이것도 없애줘" — 이달의 한 줄 무대(#mline · stage[0]) 뺌 · 차례 카드의 월 꼬리표(li.mo)는 그대로
+  </section></div>
+""",
         # 11/18 시 칸은 <article>(따로 읽히는 한 편 — HTML 표준) — 읽기 모드 단추는 '긴 문단 · article' 글자 수로 뜨는데(Readability isProbablyReaderable) 한국어 시 행은 짧아 못 넘음 · 칸 전체로 899자(점수 27.5 > 20)
         # 「탁본」 — 스크립트가 있으면 D의 '펼쳐 읽기' 화면(차례 「탁본」 줄에서 clip-path로 펼쳐짐 · 한 면 = 한 연 · 끌어 넘김 · ← → · Esc) · 없으면 차례 아래 그대로 읽힘.
         # 길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 · 읽은 사람의 한 줄은 그대로(같은 .poem · .ln)
         "poem": "",  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 칸을 내지 않음(글은 content/poem*.txt에 남음)
-        "palette": "  " + bx_buy + "\n",  # 12/9 동원 "이것도 없애줘" — 글자 팔레트 칸(#palette) 뺌 · 이 자리 이름은 사기 칸이 그대로 씀
+        "palette": "",  # 12/9 글자 팔레트 칸 뺌 · 12/31 사기(뒤표지) 칸도 뺌
         # 소개 허브(11/23) — 약력 → 연혁 → 마지막 장 그림(12/26 — 갈래 다섯 줄은 뺌). '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {hero}  <section id="me" class="hub" aria-labelledby="me-t">
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
@@ -2937,10 +2899,8 @@ def render(site, poem, videos, photos, lang="ko"):
 
     def mark(*keys):
         return hashlib.sha1("\n".join(map(str, keys)).encode("utf-8")).hexdigest()[:8]
-    open_months = [m["month"] for m in mk if m["month"] <= day.strftime("%Y-%m")]
     nwm = {"": mark(tb["now"].get("updated", ""), len(tb["years"].get("items", []))),
-           "book": mark(*sorted(open_months)[-1:],
-                        *([pin["date"] + pin["text"][:20]] if pin else [])),  # 읽은 사람의 한 줄(11/3)이 바뀌면 시집 쪽에 점
+           "book": mark("story-ga2"),  # 12/31 시집 쪽에 보이는 것 = 그림 이야기 · 표지(이달의 한 줄 · 읽은 사람의 한 줄은 화면에 없어 새 점을 켜지 않음) · 장면을 바꾸면 이 글도
            "photo": mark(*[x.get("file", "") for x in photos.get("items", [])]),
            "video": mark((videos.get("upcoming") or {}).get("title", ""), *[x.get("youtube_id", "") for x in videos.get("items", [])]),
            "rococo": mark(RC.get("status", ""), *(RC.get("stores") or {}).values(), *(RC.get("beta") or {}).values()),  # 로코코(11/15) — 상태 · 스토어 · 베타 링크가 바뀌면 점
@@ -3871,6 +3831,23 @@ def main():
     save_jpg(CONTENT / site["book"]["spine"], ASSETS / "img/spine.jpg", 42, quality=88)
     save_jpg(cover, ASSETS / "img/cover-full.jpg", 1000, quality=84)  # 소개 첫 화면 책(12/28) — 408px를 2배 화면에서도 또렷하게
     save_jpg(CONTENT / site["book"]["spine"], ASSETS / "img/spine-full.jpg", 100, quality=88)
+    # 시집 쪽 그림 이야기(12/31 가 2) — 흑백 선 그림이라 WebP 두 폭(1320 · 720). 디스크 저장(.cache/story — 원본 지문이 같으면 지난 결과)
+    for i in range(1, len(story_sizes()) + 1):
+        raw = (CONTENT / f"img/story/{i}.png").read_bytes()
+        for name, maxw in ((f"{i}.webp", 1320), (f"{i}-720.webp", 720)):
+            hit = HERE / ".cache/story" / (hashlib.sha1(raw + f"|{maxw}-webp82-v1".encode()).hexdigest()[:20] + ".webp")
+            if not hit.exists():
+                with Image.open(io.BytesIO(raw)) as im:
+                    im = im.convert("L")
+                    if im.width > maxw:
+                        im = im.resize(scaled_size(*im.size, maxw), Image.LANCZOS)
+                    b = io.BytesIO()
+                    im.save(b, "WEBP", quality=82, method=6)
+                hit.parent.mkdir(parents=True, exist_ok=True)
+                hit.write_bytes(b.getvalue())
+            out = ASSETS / "img/story" / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(hit.read_bytes())
     # 소개 첫 화면의 사람(11/1) — 투명 바탕 그대로 WebP(원고 PNG 300KB → 52KB). 원본 사진 · 사람만 남기기는 기준/브랜드 시안/첫화면_TOKA시안_v1/
     if ME_IMG.exists():  # 디스크 저장(11/4 점심 QA — 이 한 장에 1.8초 · 원본 지문이 같으면 .cache/me의 지난 결과)
         hit = HERE / ".cache/me" / (hashlib.sha1(ME_IMG.read_bytes() + b"|me82-v1").hexdigest()[:20] + ".webp")
