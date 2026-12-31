@@ -3,11 +3,11 @@
 
 
 @font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-light.woff2?v=a54e970548") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=1ade9357f5") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=a801648aef") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=49159669a1") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=43f8a6c790") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=1570a4b4bf") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo.woff2?v=d365f11f68") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"BMJ";src:url("fonts/bon-myeongjo-bold.woff2?v=dd5ce8deb4") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-light.woff2?v=f43fc67672") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-regular.woff2?v=784ce9525b") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PTD";src:url("fonts/ndw-sans-semibold.woff2?v=f802e74153") format("woff2");font-weight:600;font-display:swap}
 
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-first.woff2?v=425bddaa12") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BMJF";src:url("fonts/bon-myeongjo-bold-first.woff2?v=795c50a95f") format("woff2");font-weight:700;font-display:swap}
@@ -2463,27 +2463,28 @@ html:not(.js) .ct-hint{display:none}
 
 .bx-stage,.bx-rd,.bx-buy{--bx-side:max(20px,calc((100vw - 1200px) / 2));--bx-e:cubic-bezier(.76,0,.24,1);--bx-o:cubic-bezier(.22,1,.36,1)}
 
-.gstory{display:block;padding:0 0 var(--top);background:#fff}  
+.gstory{display:block;padding:0 0 var(--top);background:#fff;background-clip:content-box}  
 
 .gstory .gsp{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:100vh;height:var(--full,100svh);margin:0;padding:0 0 var(--under,0px)}
-.gstory .gsp1{height:calc(var(--full,100svh) - var(--top))}  
+.gstory .gsp1{height:calc(var(--full,100svh) - var(--top) - var(--lsug,0px))}  
 .gsp img{display:block;width:min(660px,88vw);height:72%;object-fit:contain}
 .gstory .gsp7 img{width:min(360px,56vw)}
 
 .gstory+.bx-stage>#home.bx-hero{padding-top:calc(var(--tb) + 12px);padding-bottom:calc(12px + var(--under,0px))}  
 body:has(.gstory)>.fog{display:none}  
-.js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}
-.js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}  
-.js .gstory .gsp.rv.in img{transform:none}
+@media (prefers-reduced-motion:no-preference){:where(:root:not([data-motion="reduce"])) .js .gstory .gsp.rv,:where(:root:not([data-motion="reduce"])).js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}:where(:root:not([data-motion="reduce"])) .js .gstory .gsp.rv img,:where(:root:not([data-motion="reduce"])).js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}:where(:root:not([data-motion="reduce"])) .js .gstory .gsp.rv.in img,:where(:root:not([data-motion="reduce"])).js .gstory .gsp.rv.in img{transform:none}}
 .bx-stage{--bx-peek:78px;--bx-show:0px;position:relative;margin-top:calc(-1 * var(--top))}  
 
-.bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;height:100vh;height:100svh;min-height:520px;margin:0;padding:var(--top) 20px var(--bx-show)}
+.bx-stage>#home.bx-hero{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:var(--full,100svh);margin:0;padding:var(--top) 20px var(--bx-show)}
 #home.bx-hero.bx-gone{visibility:hidden}
+
+#home.bx-hero>:is(#bookcard,#back){position:absolute;top:calc(var(--top) + 12px)}
 .bx-hi{display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 42%;will-change:transform,opacity}
 .bx-cov{width:148px;margin:0;aspect-ratio:600/881;background:var(--bg);box-shadow:0 0 0 1px var(--rule),0 2px 3px rgba(17,17,17,.06),0 22px 44px -22px rgba(17,17,17,.42)}
 .bx-cov img{display:block;width:100%;height:100%;object-fit:cover}
 
 .bx-cov button{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.bx-cov button:disabled{cursor:default}
 .bx-cov:has(button:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
 #home.bx-hero .hh{margin:36px 0 0;font-weight:400}
 #home.bx-hero .kick{display:block;margin:0;font:400 11px/1.5 var(--sans);letter-spacing:.12em;color:var(--faint)}
@@ -3330,7 +3331,7 @@ main>section#rococo.rca{display:block;padding:0;--rca-out:cubic-bezier(.22,1,.36
 }
 :is(html:lang(en),html:lang(ru),html:lang(es),html:lang(fr)) .rca-h1{letter-spacing:-.02em}
 
-@font-face{font-family:"PTDB";src:url("fonts/ndw-sans-bold.woff2?v=ed63f30735") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PTDB";src:url("fonts/ndw-sans-bold.woff2?v=411630e14f") format("woff2");font-weight:700;font-display:swap}
 main>section#rococo.rca{--serif:var(--sans)}
 main>section#rococo.rca :is(.rca-kick,.rca-h1,.rca-sk,.rca-h2,.rca-fh .h,.rca-tr h4,.rca-et){font-family:"PTDB",var(--sans);font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 main>section#rococo.rca .rca-h1{line-height:1.3}
@@ -3712,7 +3713,7 @@ html:not(.js) .wall.xs .xs-st:first-child{flex-grow:12}html:not(.js) .wall.xs .x
   html main>#photo{min-height:calc(var(--full) - var(--top))}
   html main>#guestbook.gx{min-height:calc(var(--full) - var(--top,56px))}
   html main>#guestbook.gx[data-worker] .gx-stage{min-height:calc(var(--full) - var(--top,56px));padding-bottom:calc(24px + var(--top,56px) + var(--under))}
-  html .bx-stage>#home.bx-hero{height:var(--full);padding-bottom:calc(12px + var(--under))}
+  html .bx-stage>#home.bx-hero{padding-bottom:calc(12px + var(--under))}
   html .bx-stage>#toc.bx-toc{min-height:calc(var(--full) - 48px)}
   html main>section.bx-buy{min-height:calc(var(--full) - 48px)}
   html .hub .yt{box-sizing:border-box;min-height:var(--full);margin:0;padding:20px 0 60px;display:flex;flex-direction:column;justify-content:center}  

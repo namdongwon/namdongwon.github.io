@@ -17,7 +17,7 @@
       el.classList.remove("hit");
     }, 1600);
   };
-  const boot = (via = false) => {  // via: Turbo로 갈아 끼워 연 페이지
+  const boot = (via = false, restoring = false) => {  // via: Turbo로 갈아 끼워 연 페이지
   const AC = new AbortController(), SIG = AC.signal, IV = [], OB = [], OFF = [];
   let dead = false;
   const o_ = o => (o === undefined ? { signal: SIG } : typeof o === "boolean" ? { capture: o, signal: SIG } : { ...o, signal: SIG });
@@ -2460,7 +2460,13 @@
     const hero = bxs.querySelector("#home"), hi = hero && hero.querySelector(".bx-hi"), toc = bxs.querySelector("#toc");
     // 12/31 새 시집 페이지(말 없는 장면 일곱) — 장면마다 한 화면, 그 아래 표지 화면. 차례(#toc)가 빠져 멈출 자리를 여기서(동원 "내릴 때마다 한 페이지씩")
     const scenes = [...document.querySelectorAll(".gstory .gsp")];
-    if (!toc && scenes.length) bxs.stops = () => [...scenes.slice(1), bxs].map(el => el.getBoundingClientRect().top + scrollY);
+    if (!toc && scenes.length) bxs.stops = () => {
+      const stops = [...scenes.slice(1), bxs].map(el => el.getBoundingClientRect().top + scrollY);
+      // 낮은 창이나 여러 줄 단추가 있는 판은 표지 내용의 끝까지 본 뒤 바닥글로. 휴대폰 아래 막대용 빈 여백은 빼요.
+      const last = hi.getBoundingClientRect().bottom + scrollY - innerHeight;
+      if (last > stops[stops.length - 1] + 2) stops.push(last);
+      return stops;
+    };
     if (hi && toc) {  // 12/13 동원 'A안 네 단' — 차례는 네 단 한 화면(옆 넘김 · 고정 구간 없음) · 첫 화면은 차례가 올라오며 물러남
       const tocTop = () => toc.getBoundingClientRect().top + scrollY;
       const barH = () => { const bt = document.querySelector("nav.bt"); return (bt ? bt.offsetHeight : 0) + tbH(); };  // 탭 줄 + 검은 선
@@ -3684,6 +3690,7 @@
     const page = document.querySelector("#photo.wallp, #video.vx, #video.wait, #rococo.rca, #rococo.wait, #music, #guestbook, #contact.ct");  // 연락하기도(12/13 동원 "연락하기도 똑같이") · '준비 중' 세 페이지도(12/17)
     if (!home && !(book && book.stops) && !page) return;  // 소개(첫 화면) · 시집 · 사진 · 유튜브 · 음악 · 로코코 · 방명록(12/13 동원 "소개 페이지처럼 … 한칸씩")
     const guestbook = page?.id === "guestbook" && document.querySelector("#gb3[data-worker]");
+    const story = book && document.querySelector(".gstory");
     const still = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const topH = () => (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight;
@@ -3762,7 +3769,8 @@
       const inGuestbook = rect && (d > 0
         ? rect.top + scrollY <= y + 2 && rect.bottom + scrollY > y + innerHeight + 2
         : rect.top + scrollY < y - 2 && rect.bottom + scrollY > y);
-      const gap = inGuestbook ? 2 : tol;
+      const inCover = story && Math.abs(book.getBoundingClientRect().top + scrollY - y) <= tol;
+      const gap = inGuestbook || inCover ? 2 : tol;
       if (d > 0) {
         let i = s.findIndex(v => v > y + gap);
         if (i < 0) return end > y + 1 ? Math.min(end, y + reach) : y;
@@ -3779,7 +3787,8 @@
     // 끊겨 보였음(아이폰 사파리 녹화: 끌 때 10점 → 뗀 순간 114점). 끄는 동안은 브라우저 그대로(손가락을 따라 · 막대 접힘) · 손을 떼면 손가락 빠르기에서 이어지는 곡선으로 다음 자리까지 ·
     // 넘어가는 중 같은 쪽으로 다시 밀면 그다음 자리 · 옆으로 민 것 · 두 손가락 · 창 · 글 칸 · 안에서 따로 구르는 칸은 건드리지 않음 · 한 화면보다 긴 칸은 고르게 나눔 · 내려갈 때와 올라올 때 같은 자리
     (() => {
-      const phone = matchMedia("(max-width:767px) and (min-height:501px) and (hover:none) and (pointer:coarse)");
+      // 시집 그림은 가로로 눕힌 폰과 태블릿도 한 손짓에 한 장면
+      const phone = matchMedia((story ? "" : "(max-width:767px) and (min-height:501px) and ") + "(hover:none) and (pointer:coarse)");
       const probe = document.createElement("i");
       probe.className = "snapp"; probe.setAttribute("aria-hidden", "true");  // 100svh — 사파리 막대가 오르내려도 안 바뀌는 화면 높이
       document.body.append(probe);
@@ -3797,14 +3806,15 @@
         const colo = document.querySelector("footer.foot .colo.ff");
         const ft = colo ? Math.min(end, Math.round(colo.getBoundingClientRect().top + scrollY)) : end;
         const long = !!colo && colo.offsetHeight > parseFloat(getComputedStyle(colo).minHeight) + 48;  // 바닥글이 한 화면보다 김 → 머리 · 끝 두 자리(안 그러면 윗부분을 못 읽음) · 48px까지는 이름 위 빈 여백뿐이라 끝 한 자리
-        const base = stops(1).filter(v => v < ft - 100);
+        const minGap = story ? 2 : 100;
+        const base = stops(1).filter(v => v < ft - minGap);
         base.push(ft);
         const big = probeBig.offsetHeight || vh;
         base.forEach((v, k) => {
           const a = out[out.length - 1], gap = v - a;
-          if (gap < 100) return;  // 너무 가까운 자리는 하나로
+          if (gap < minGap) return;  // 낮은 창에서 표지의 끝까지 가는 짧은 걸음도 남김
           // 바닥글 앞 마지막 걸음은 끝(end)이 svh로 잰 값이라 (--full − svh)만큼 더 길게 나옴 → 그만큼은 나누지 않음
-          const n = gap > (k === base.length - 1 ? 2 * big - vh : big) + 48 ? Math.ceil(gap / (vh - 80)) : 1;  // 80 = 겹쳐 보일 몫
+          const n = gap > (k === base.length - 1 ? 2 * big - vh : big) + 48 ? Math.ceil(gap / Math.max(vh / 2, vh - 80)) : 1;  // 80 = 겹쳐 보일 몫
           for (let i = 1; i <= n; i++) out.push(Math.round(a + gap * i / n));
         });
         if (end - out[out.length - 1] > 0) { if (long || out.length < 2) out.push(end); else out[out.length - 1] = end; }
@@ -3824,6 +3834,28 @@
         || (t instanceof Element && (!!t.closest(".mnu, .pv, .cz, .sheet, .bk3, .srch, .lsw[open] ul, dialog") || inner(t)));
       const nearest = y => ys.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), ys[0]);
       let g = null, aim = null;  // g: 지금 손짓 · aim: 넘어가는 중인 자리와 방향
+      if (story) {
+        // 이미 시작한 넘김이 단추·Tab·검색이 고른 자리를 다음 프레임에 덮지 않게
+        const interrupt = () => {
+          cancelAnimationFrame(raf);
+          busy = false; pend = 0; aim = g = null;
+        };
+        docOn("focusin", interrupt);
+        docOn("bx-goto", interrupt);
+        docOn("click", e => { if (e.target.closest?.(".totop")) interrupt(); }, true);
+        // 창 크기가 바뀌기 전에 맞춰 둔 장면(넘기는 중이면 목적지)만 새 높이에 맞춤
+        let marks = book.stops(), lastY = scrollY;
+        addEventListener("scroll", () => { lastY = scrollY; }, { passive: true });
+        addEventListener("resize", () => {
+          const i = marks.findIndex(y => Math.abs(y - (busy ? target : lastY)) <= 2);
+          const before = marks;
+          marks = book.stops();
+          if (i < 0 || marks[0] === before[0] || still() || zoomed() || H.classList.contains("sr-on")) return;
+          interrupt();
+          lastY = marks[Math.min(i, marks.length - 1)];
+          scrollTo({ top: lastY, behavior: "instant" });
+        }, { passive: true });
+      }
       docOn("touchstart", e => {
         if (e.touches.length > 1) { g = null; return; }
         const cut = busy ? aim : null;
@@ -3863,7 +3895,8 @@
         } else {
           dir = Math.abs(v) > .2 ? Math.sign(v) : Math.sign(moved);
           const base = s.cut && s.cut.dir === dir ? s.cut.to : s.from;
-          const slack = (probe.offsetHeight || innerHeight) * .25;
+          // 시집은 손가락을 뗄 때 이미 다음 자리를 지났어도 한 걸음만 (표지 끝까지 짧게 남은 때 포함)
+          const slack = story ? Infinity : (probe.offsetHeight || innerHeight) * .25;
           if (dir !== Math.sign(moved)) to = nearest(s.from);  // 밀다가 되돌린 손짓 — 제자리
           else if (dir > 0) {
             to = ys.find(y => y > base + 4);
@@ -4166,8 +4199,10 @@
         if (e.key === "Escape" || e.key === "Tab" || e.key === "Enter" || e.key === " ") { e.stopPropagation(); return; }
         const d = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
         e.stopPropagation();
+        if (d || ["PageUp", "PageDown", "Home", "End"].includes(e.key)) e.preventDefault();
         if (!d || anim) return;
-        e.preventDefault(); spin = 0; ryT += d[0]; rxT += d[1]; kick();
+        spin = 0; ryT += d[0]; rxT += d[1];
+        if (still()) { ry = ryT; rx = rxT; render(); } else kick();
       });
       dlg.addEventListener("pointerdown", e => {
         // 책이 옆으로 돌아 얇아져도 앞에서 보던 네모 안은 책 — 같은 자리를 이어 눌러도 닫히지 않게
@@ -4197,7 +4232,10 @@
       dlg.addEventListener("pointerup", up);
       dlg.addEventListener("pointercancel", up);
     };
+    let backTimer = 0;
+    const cancelBack = () => clearTimeout(backTimer);
     const openBook = (btn, face) => {  // face — 떠오른 뒤 보이는 면(0 앞 · 180 뒤)
+      cancelBack();
       if (!dlg) build();
       if (dlg.open) return;
       open = btn; thumb = btn.querySelector("img");
@@ -4208,19 +4246,34 @@
       void dlg.offsetWidth; dlg.classList.add("on");
       fly(1, face + 360, false, null, 1600);  // 12/26 동원 '우아하게 발레처럼' → '조금 더 빨리' — 한 바퀴 돌며 떠오름
     };
-    opens.forEach(btn => btn.addEventListener("click", () => openBook(btn, 0)));
-    const showBack = () => openBook(opens[0], 180);
-    if (location.hash === "#back") { const wait = setTimeout(showBack, 450); OFF.push(() => clearTimeout(wait)); }  // 다른 페이지에서 온 때 — 글꼴 · 표지가 자리 잡은 뒤
+    opens.forEach(btn => {
+      btn.addEventListener("click", () => openBook(btn, 0));
+      btn.disabled = false;  // 스크립트 없이 열면 작동하지 않는 단추에 Tab이 멈추지 않게
+    });
+    const showBack = (delay = 250) => {
+      cancelBack();
+      backTimer = setTimeout(() => openBook(opens[0], 180), delay);
+    };
+    docOn("turbo:visit", cancelBack);
+    addEventListener("pagehide", cancelBack);
+    OFF.push(cancelBack);
+    // 뒤로 돌아온 기록에서 창을 다시 열면 pushState가 앞으로 갈 기록을 지움
+    if (location.hash === "#back" && !restoring) showBack(450);
     docOn("click", ev => {  // 시집 페이지의 메뉴 카드 '뒤표지 · 책등' — 페이지를 새로 열지 않고 책만 띄움
       const a = ev.target.closest && ev.target.closest('a[href$="#back"]');
       if (!a || a.closest(".srch") || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       if (new URL(a.href, location.href).pathname !== location.pathname) return;
       ev.preventDefault();
-      setTimeout(showBack, 250);  // 메뉴 판이 먼저 닫힌 뒤
+      showBack();  // 메뉴 판이 먼저 닫힌 뒤
     });
     docOn("bx-goto", ev => {  // 찾기 결과 — #back은 책을 뒤표지로 · #bookcard(책 제목)는 표지 화면 머리로
-      if (ev.detail === "#back") { ev.preventDefault(); setTimeout(showBack, 250); }
-      else if (ev.detail === "#bookcard") { ev.preventDefault(); const st = document.getElementById("home").parentElement; scrollTo({ top: st.getBoundingClientRect().top + scrollY, behavior: still() ? "auto" : "smooth" }); }  // 붙는(sticky) 첫 화면 대신 감싼 칸 머리 — 위 장면이 남지 않게
+      if (ev.detail === "#back") { ev.preventDefault(); showBack(); }
+      else if (ev.detail === "#bookcard") {
+        ev.preventDefault();
+        cancelBack();
+        opens[0].focus({ preventScroll: true });
+        document.getElementById("bookcard").scrollIntoView({ behavior: still() ? "auto" : "smooth" });
+      }
     });
     addEventListener("resize", () => { if (dlg && dlg.open) { size(); render(); } }, { passive: true });
     OFF.push(() => { if (dlg) { if (dlg.open) dlg.close(); finish(); dlg.remove(); dlg = null; } });
@@ -4537,7 +4590,8 @@
     H.style.overflow = ""; H.style.removeProperty("--rbar-y"); delete H.dataset.srBack;
   };
   };
-  let stop = boot();
+  let restoring = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward";
+  let stop = boot(false, restoring);
   const H = document.documentElement;
   // ── Turbo 붙임(turbo.js가 있는 페이지만 — 메뉴 페이지 여덟 · 처리방침(지난 판 포함) · 404, 여섯 판 · 11/21 4단계부터 언어 바꾸기도)
   const T = window.Turbo;
@@ -4556,6 +4610,7 @@
   };
   T.config.forms.mode = "off";  // 폼(방명록 · 찾기)은 지금처럼 — Turbo가 가로채지 않음
   T.config.drive.progressBarDelay = 1e9;  // 위 파란 줄 대신 우리 '느린 쪽 이동' 고리(0.4초)
+  document.addEventListener("turbo:visit", e => { restoring = e.detail.action === "restore"; });
   document.addEventListener("turbo:click", e => { if (!ok(e.detail.url)) e.preventDefault(); });  // 막으면 브라우저가 보통대로 새 페이지를 받음
   document.addEventListener("turbo:before-visit", e => { if (!ok(e.detail.url)) { e.preventDefault(); location.href = e.detail.url; } });
   document.addEventListener("turbo:before-prefetch", e => { if (!ok(e.target.href)) e.preventDefault(); });  // 미리 받기도 두 페이지 사이만(나머지는 speculationrules가 맡음)
@@ -4617,7 +4672,7 @@
     // → 넘김 효과가 끝난 뒤에 붙임(효과가 없으면 다음 화면) · 그동안 기능은 잠깐 비지만 손이 닿기 전에 붙음
     const vt = lastVT;
     const run = () => { if (g !== gen) return;
-      stop = boot(true);
+      stop = boot(true, restoring);
       const m = document.getElementById("main");
       if (m) { if (!m.hasAttribute("tabindex")) m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }  // 읽기 도구 · 키보드가 새 본문 처음에서 시작
       ann.textContent = document.title;  // 읽기 도구에 '페이지 바뀜' 알림(새 페이지 제목)

@@ -2842,7 +2842,7 @@ def render(site, poem, videos, photos, lang="ko"):
         # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
         # 12/31 가 2: 그림 이야기 → 표지 · 제목 한 화면. #bookcard(찾기의 책 제목 · 옛 주소) · #back(메뉴 '뒤표지 · 책등' — main.js가 책을 띄워 뒤표지로)은 표지 화면의 빈 표시
         "home": f"""  {story}<div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-label="{t("home_label")}"><i id="bookcard" aria-hidden="true"></i><i id="back" aria-hidden="true"></i>
-    <div class="bx-hi"><figure class="bx-cov"><button type="button" aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}" data-name="{e(plain(book["title"]))}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" loading="lazy" draggable="false"></button></figure>
+    <div class="bx-hi"><figure class="bx-cov"><button type="button" disabled aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}" data-name="{e(plain(book["title"]))}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" loading="lazy" draggable="false"></button></figure>
       <div class="bx-tt"><h1 class="hh"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
   </section></div>
