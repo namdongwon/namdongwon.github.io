@@ -20,7 +20,7 @@ html:lang(en) #home .ht,html:lang(es) #home .ht,html:lang(fr) #home .ht,html:lan
 .nf [lang="en"]{font-family:"NRD","ARW","BMJ",serif}  
 html:lang(en) #home dd i,html:lang(es) #home dd i,html:lang(fr) #home dd i,html:lang(en) .pgno i,html:lang(es) .pgno i,html:lang(fr) .pgno i,html:lang(en) .cap small i,html:lang(es) .cap small i,html:lang(fr) .cap small i,html:lang(en) .sheet .sbk i,html:lang(es) .sheet .sbk i,html:lang(fr) .sheet .sbk i{font-family:"NRD",serif;font-weight:400;font-size:1.15em;letter-spacing:0}  
 
-@font-face{font-family:"NDD";src:url("fonts/ndw-bodoni-logo.woff2?v=868dc831af") format("woff2");font-weight:400;font-display:swap}  
+@font-face{font-family:"NDD";src:url("fonts/ndw-bodoni-logo.woff2?v=07ba368973") format("woff2");font-weight:400;font-display:swap}  
 @font-face{font-family:"ARW";src:url("fonts/bon-myeongjo-arrow.woff2?v=f5104197ae") format("woff2");font-weight:400;font-display:swap;unicode-range:U+2190-2199}  
 @font-face{font-family:"NRD";src:url("fonts/newsreader.woff2?v=3765c0d7c7") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
 @font-face{font-family:"NRD";src:url("fonts/newsreader-italic.woff2?v=184ba32807") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
@@ -1529,7 +1529,7 @@ header.top{view-transition-name:ndw-top}.top nav .ul.on{view-transition-name:ndw
 
 
 
-@font-face{font-family:"NDC";src:url("fonts/ndw-bodoni-cap.woff2?v=9944160fce") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NDC";src:url("fonts/ndw-bodoni-cap.woff2?v=ae6cc06863") format("woff2");font-weight:400;font-display:swap}
 .cvh{--cvh-ink:#111;--cvh-sub:#333;--cvh-ln:#bdbdba;--cvh-bg1:#f4f4f3;--cvh-bg2:#fafaf9;--cvh-bg3:#f1f1f0;--cvh-bg4:#e9e9e7;--cvh-s1a:rgba(0,0,0,.34);--cvh-s1b:rgba(0,0,0,.11);--cvh-s2a:rgba(0,0,0,.24);--cvh-s2b:rgba(0,0,0,.07);--cvh-s3:rgba(0,0,0,.55);--cvh-ph:#f6f6f4;--cvh-dim:1;
   position:relative;container-type:size;height:100vh;height:100svh;min-height:400px;margin-top:calc(-1 * var(--top));overflow:hidden;color:var(--cvh-ink);line-height:1.5;background:linear-gradient(180deg,var(--cvh-bg1) 0,var(--cvh-bg2) 46%,var(--cvh-bg3) 69%,var(--cvh-bg4) 100%)}
 :root[data-theme="dark"] .cvh{--cvh-ink:var(--ink);--cvh-sub:#cbcac5;--cvh-ln:var(--line);--cvh-bg1:#171717;--cvh-bg2:#1d1d1c;--cvh-bg3:#141414;--cvh-bg4:#0d0d0d;--cvh-s1a:rgba(0,0,0,.8);--cvh-s1b:rgba(0,0,0,.4);--cvh-s2a:rgba(0,0,0,.65);--cvh-s2b:rgba(0,0,0,.28);--cvh-s3:rgba(0,0,0,.85);--cvh-ph:#262626;--cvh-dim:.86}
