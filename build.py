@@ -1661,8 +1661,6 @@ def render(site, poem, videos, photos, lang="ko"):
             return inner
         if v == "buy":
             return f'<a href="{e(book["buy_url"])}" target="_blank" rel="noopener">{inner}</a>'
-        if v == "#photo":  # 12/31 연표 '사진' 줄 — 쪽을 나눈 뒤라 사진 페이지로(연표는 첫 페이지에만 · 말마다 제 판의 photo/)
-            return f'<a href="photo/">{inner}</a>'
         if v.startswith("#"):
             return f'<a href="{e(v)}">{inner}</a>'
         if re.match(r"https?://", v):
