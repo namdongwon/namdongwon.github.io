@@ -885,7 +885,9 @@ HEAD_JS, HEAD_JS_PLAIN = HEAD_JS.replace("__CIN__", STAG_JS + CUR_EARLY), HEAD_J
 # 11/18 옛 주소 이어 주기(동원 버튼 "옛 주소 이어 주기 (권장)"): 10/31 쪽 나누기 전 한 쪽 주소(/#poem · /#toc · /#l7 · /#photo · /#contact …)가 첫 화면 맨 위로 떨어졌음(실측 9곳)
 # → 판 첫 화면에서 옮겨 간 칸 이름이면 그 쪽으로 바로 바꿔 감(location.replace — 뒤로 가기에 옛 주소가 남지 않게 · 그리기 전 머리에서). 첫 화면에 있는 칸(#me · #y3 …)은 그대로
 OLD_HASH_JS = ('(function(){var h=location.hash.slice(1),m=location.pathname.match(/^(\\/(?:en|ja|ru|es|fr)\\/|\\/)(?:index\\.html)?$/);if(!h||!m)return;'
-               'var R=[[/^(poem|toc|palette|mline|bookcard|[ltn]\\d+)$/,"book/"],[/^(photo|posts|p\\d+|v-[\\w-]+-\\d+)$/,"photo/"],[/^video$/,"video/"],[/^(music|mu\\d+)$/,"music/"],'
+               # 사라진 시집 칸은 그 판의 첫 장면으로 보내고, 표지로 가는 #bookcard는 유지한다.
+               'if(/^(poem|toc|palette|mline|[ltn]\\d+)$/.test(h)){location.replace(m[1]+"book/"+location.search);return}'
+               'var R=[[/^bookcard$/,"book/"],[/^(photo|posts|p\\d+|v-[\\w-]+-\\d+)$/,"photo/"],[/^video$/,"video/"],[/^(music|mu\\d+)$/,"music/"],'
                '[/^(contact|fq\\d+)$/,"contact/"],[/^guestbook$/,"guestbook/"],[/^rococo$/,"rococo/"]];'
                'for(var i=0;i<R.length;i++)if(R[i][0].test(h)){location.replace(m[1]+R[i][1]+location.search+"#"+h);return}})();')
 HEAD_JS, HEAD_JS_PLAIN = (x.replace("<script>(function(){var H=", "<script>" + OLD_HASH_JS + "(function(){var H=", 1) for x in (HEAD_JS, HEAD_JS_PLAIN))
@@ -2576,6 +2578,8 @@ def render(site, poem, videos, photos, lang="ko"):
             return ""
         if x.get("q"):
             return f'<li role="none"><button type="button"{sug_opt(k)} data-q="{e(x["q"])}"><span>{e(x["label"])}</span></button></li>'
+        if x.get("go") == "#toc":  # 순위가 부족해 예비 제안을 쓸 때도 현재 시집 메뉴와 같은 이름과 목적지
+            x = {**x, "label": L["nav"][1], "go": "#home"}
         href = book["buy_url"] if x.get("go") == "buy" else (x.get("go") or "#home")
         ext = href.startswith("http")
         return (f'<li role="none"><a{sug_opt(k)} href="{e(href)}"' + (' target="_blank" rel="noopener"' if ext else "") + (gcc("찾기") if x.get("go") == "buy" else "")

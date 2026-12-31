@@ -2622,7 +2622,7 @@ html:not(.js) .ct-hint{display:none}
 .gsp img{display:block;width:min(660px,88vw);height:72%;object-fit:contain}
 .gstory .gsp7 img{width:min(360px,56vw)}
 /* 표지 화면은 그림 아래에 있어 여기 올 때 맨 위 띠가 숨음 — 띠 자리를 비우면 아래로 치우쳐(12/31 동원 "가운데 맞아?") 검은 선 아래 한 화면의 가운데로 */
-.gstory+.bx-stage>#home.bx-hero{padding-top:calc(var(--tb) + 12px);padding-bottom:12px}
+.gstory+.bx-stage>#home.bx-hero{padding-top:calc(var(--tb) + 12px);padding-bottom:calc(12px + var(--under,0px))}  /* --under = 휴대폰 아래 막대 뒤 몫 — 빼먹으면 표지가 75px 아래로 감 */
 body:has(.gstory)>.fog{display:none}  /* 선 그림 위의 흰 안개는 그림이 바래 보임(12/31 동원 "하얀색 그라데이션 없애줘") — 이 페이지만 */
 .js .gstory .gsp.rv{transform:none;transition:opacity .8s ease;transition-delay:0s}
 .js .gstory .gsp.rv img{transform:translateY(18px);transition:transform .8s ease}  /* 떠오름은 그림만 — 칸이 움직이면 넘김의 멈출 자리가 18px 어긋남 */
