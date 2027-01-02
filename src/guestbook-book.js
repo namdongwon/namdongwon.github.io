@@ -107,7 +107,7 @@
     return { records, cursor: body.nextCursor, hidden: body.hasHidden === true };
   }
 
-  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { openComposer, scrollTo }) {
+  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { scrollTo }) {
     const zone = document.getElementById("gb3");
     if (!zone || !strings) return;
     const get = id => document.getElementById(id);

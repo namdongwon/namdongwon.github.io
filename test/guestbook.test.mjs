@@ -92,7 +92,7 @@ test("한도에서 가운데 입력을 잘라낸 뒤 초안이 화면의 글과 
     value: "", getAttribute: () => "150", focus() {}, blur() {},
     setSelectionRange(start) { this.selectionStart = start; },
   });
-  runInNewContext(section(main, 'const DK = "gb-draft"', "let waitingToOpenComposer"), {
+  runInNewContext(section(main, 'const DK = "gb-draft"', "let fitGuestbookInput"), {
     gbTa: ta, gbf: form, gbCnt: { ...el(), querySelector: () => count },
     gbMsg: { classList: { contains: () => false } }, gxPill: null, gbWorker: false,
     document: { activeElement: ta, createElement: el }, H: { lang: "ko" }, setTimeout: fn => fn(),
@@ -120,7 +120,7 @@ test("프랑스어 방명록은 한 글자를 지워도 글자 수와 되돌리�
   const button = Object.assign(new EventTarget(), { lastChild: {} });
   const ta = Object.assign(new EventTarget(), { value: "a".repeat(150), getAttribute: () => "150" });
   const count = {};
-  runInNewContext(section(main, 'const DK = "gb-draft"', "let waitingToOpenComposer"), {
+  runInNewContext(section(main, 'const DK = "gb-draft"', "let fitGuestbookInput"), {
     gbTa: ta, gbf: new EventTarget(), gbCnt: { before() {}, querySelector: () => count },
     gbMsg: { classList: { contains: () => false } }, gxPill: null, H: { lang: "fr" },
     document: { createElement: tag => tag === "button" ? button : { appendChild() {} } },
