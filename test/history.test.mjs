@@ -182,7 +182,7 @@ test("Turbo가 있는 페이지는 뒤로 가기 뒤에도 자리 되살리기�
   }
 });
 
-// 12/29 '4건 다' 2 — 휴대폰 메뉴를 연 채 뒤로 가면 메뉴만 닫힘. 기록 · 뒤로 가기(늦게 옴)를 흉내 냄
+// 12/29 — 휴대폰 메뉴를 연 채 뒤로 가면 메뉴만 닫힘. 기록 · 뒤로 가기(늦게 옴)를 흉내 냄
 function menuWorld() {
   const stack = [{ page: "/about/" }], watch = new Map(), pops = [], docClicks = [], timers = [];
   let at = 0, pending = 0;

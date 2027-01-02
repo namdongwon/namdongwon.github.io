@@ -5,7 +5,7 @@ body.gb3-reading .fog { opacity:0!important; }
   --paper:#f8f8f8; --paper-light:#fbfbfb; --ink-book:#252525; --sub-book:#545454;
   --seam:#686868; --rim:#4c4c4c; --page-edge:#dedede;
   --book-width:1120px; --leaf-max:506px;
-  --book-header:0px; --book-notice:0px;  /* 12/16 동원 '크기는 왜 작아지는 건데' — 머리 메뉴가 나와도 책 크기 · 자리는 그대로(메뉴는 받침대 위 여백을 덮음) */
+  --book-header:0px; --book-notice:0px;  /* 머리 메뉴가 나와도 책 크기 · 자리는 그대로(메뉴는 받침대 위 여백을 덮음) */
   --book-nav-height:44px; --book-nav-gap:8px; --book-edge:28px;
   --exhibit-fit:calc(100svh - var(--book-header) - var(--book-notice) - var(--book-nav-height) - var(--book-nav-gap) - 2 * var(--book-edge));
   --exhibit-before:clamp(44px,7svh,72px);
@@ -77,7 +77,7 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 .gb3-leaf-body.is-long { justify-content:flex-start; }
 .gb3-text {
-  margin:0; color:var(--ink-book); font:400 calc(clamp(20px,1.72vw,27px) * var(--fs,1))/1.64 var(--serif);  /* 12/29 '4건 다' — 글자 설정을 따름(clamp · 20px 넘는 글자는 빌드 fs_css가 안 키워 직접) */
+  margin:0; color:var(--ink-book); font:400 calc(clamp(20px,1.72vw,27px) * var(--fs,1))/1.64 var(--serif);  /* 글자 설정을 따름(clamp · 20px 넘는 글자는 빌드 fs_css가 안 키워 직접) */
   letter-spacing:-.021em; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;
 }
 .gb3-leaf-body.is-long .gb3-text { letter-spacing:0; }
@@ -140,12 +140,12 @@ body.gb3-reading .fog { opacity:0!important; }
 }
 @media (hover:hover) { .gb3-nav button:hover:not([aria-disabled=true]) { background:#e7e7e7; } }
 .gb3-nav button:active:not([aria-disabled=true]) { transform:scale(.965); }
-/* 12/17 동원 'B안' — 가운데는 막대만. 번호는 책 쪽에 찍혀 있고, 읽어 주기(output)에는 글자가 그대로 들림 */
+/* 가운데는 막대만. 번호는 책 쪽에 찍혀 있고, 읽어 주기(output)에는 글자가 그대로 들림 */
 .gb3-nav output { display:flex; justify-content:center; align-items:center; font-size:0; }
 .gb3-nav output::before { content:''; width:2px; height:20px; border-radius:1px; background:currentColor; opacity:.8; }
 .gb3-nav button[aria-disabled=true] { opacity:.43; }
 .gb3-nav button:is([data-gb3-nav=prev],[data-gb3-nav=next]) { font-size:21px; }
-.gb3-status {  /* 12/16 동원 '이것도 좀 토스트로' — 화면 안내는 아래 토스트, 여기는 읽어 주기 전용 */
+.gb3-status {  /* 화면 안내는 아래 토스트, 여기는 읽어 주기 전용 */
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
 .gb3-measure { position:absolute; inset:0 auto auto 0; z-index:-3; visibility:hidden; pointer-events:none; }
@@ -229,7 +229,7 @@ body.gb3-reading .fog { opacity:0!important; }
   .gb3-leaf[data-side=right] .gb3-folio { align-self:flex-start; }
   .gb3-leaf[data-side=right] .gb3-actions { inset:auto 17px 10px auto; }
   .gb3-actions { right:17px; bottom:10px; }
-  .gb3-text { font-size:calc(22px * var(--fs,1)); }  /* 12/29 '4건 다' — 글자 설정을 따름 */
+  .gb3-text { font-size:calc(22px * var(--fs,1)); }  /* 글자 설정을 따름 */
   .gb3-gutter { display:none; }
   .gb3-writing-tool { width:75px; right:33px; }
   .gb3-nav { gap:3px; }

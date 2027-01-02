@@ -287,7 +287,7 @@ test("cloudflare beacon is skipped when refused, when f is missing, or when no t
   assert.equal(page(new Map([[key, cfAllow]]), cfToken).cfScripts().length, 1, "stored consent loads it on return");
 });
 
-// 12/28 첫 창(시안 5) — 거절 글 단추 없음: 바깥 누르기 · Esc가 거절, 저장한 선택이 있으면 닫기만
+// 12/28 첫 창 — 거절 글 단추 없음: 바깥 누르기 · Esc가 거절, 저장한 선택이 있으면 닫기만
 for (const [how, act] of [["outside click", site => site.outside()], ["Escape", site => site.press("Escape")]]) {
   test(`first window ${how} refuses when nothing is stored`, () => {
     const storage = new Map();
