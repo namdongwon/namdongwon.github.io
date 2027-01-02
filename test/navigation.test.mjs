@@ -74,6 +74,54 @@ test("언어 목록은 사이트나 운영체제에서 동작을 줄이면 사�
   assert.deepEqual([delay(false, false), delay(true, false), delay(false, true)], [300, 0, 0]);
 });
 
+test("바닥글 언어 목록은 위쪽에 공간이 모자랄 때만 안에서 스크롤한다", () => {
+  const events = {}, fold = {}, classes = new Set(), css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  let bottom = 190.5, hidden = true;
+  const list = {
+    style: {}, scrollTop: 0,
+    getBoundingClientRect: () => ({ bottom }),
+    get offsetHeight() { return Math.min(274, parseInt(this.style.maxHeight) || 274); },
+    get clientHeight() { return this.offsetHeight - 2; },
+    get scrollHeight() { return 272; },
+  };
+  const lsw = {
+    open: true, querySelector: () => list,
+    addEventListener: (type, fn) => { events[type] = fn; },
+    classList: {
+      contains: c => classes.has(c),
+      toggle: (c, active) => active ? classes.add(c) : classes.delete(c),
+    },
+  };
+  handlers("const fitLanguages = ", "const setSt = ", {
+    lsw, top: { classList: { contains: () => hidden }, offsetHeight: 48 },
+    tbH: () => 6, window: {}, addEventListener: (type, fn) => { events[type] = fn; },
+    fold, ResizeObserver: class {
+      constructor(fn) { this.fn = fn; }
+      observe(el) { if (el === fold) events.fold = this.fn; }
+    },
+  });
+  events.toggle();
+  assert.ok(classes.has("ls-scroll"));
+  assert.equal(list.style.maxHeight, "184px");
+  assert.ok(css.includes(".lsw.ls-scroll ul{overflow-y:auto"));
+  assert.ok(css.includes(".lsw.ls-scroll ul::before{content:none}"));
+  list.scrollTop = 60;
+  hidden = false;
+  events.resize();
+  assert.equal(list.style.maxHeight, "142px");
+  assert.equal(list.scrollTop, 60);
+  // 설정이 함께 접히면 창 크기가 그대로여도 목록 아래끝이 올라간다.
+  bottom = 159;
+  events.fold?.();
+  assert.equal(list.style.maxHeight, "111px");
+  bottom = 720;
+  events.resize();
+  assert.equal(list.style.maxHeight, "");
+  assert.ok(!classes.has("ls-scroll"));
+  events.toggle();
+  assert.equal(list.scrollTop, 0);
+});
+
 test("마지막 메뉴에서 Tab을 누르면 닫힌 목록 안의 링크 대신 언어 선택 단추로 간다", () => {
   const document = {};
   const focusable = label => ({ label, focus() { document.activeElement = this; } });

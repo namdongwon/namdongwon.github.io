@@ -128,6 +128,26 @@ function page(storage = new Map(), cf = "", clarity = "") {
 
 const eventNames = ["search", "search_empty", "search_click", "poem_read", "share", "kyobo_click"];
 
+test("280 폭의 일본어 파트너 목록은 선택 표시가 있어도 두 단추가 한 줄에 들어간다", () => {
+  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../docs/ja/index.html", import.meta.url), "utf8");
+  const partner = page.split('class="cz-box cz-3"')[1];
+  const pairs = [...partner.matchAll(/<span class="cz-rd"[^>]*>(.*?)<\/span>/g)];
+  assert.ok(pairs.length >= 2);
+  const narrow = css.split("@media (max-width:319px){")[1].split("\n}")[0];
+  const pad = narrow.match(/html:lang\(ja\) \.cz-3 \.cz-rd button\{padding-inline:([\d.]+)em/);
+  const font = 12, inset = pad ? Number(pad[1]) * font : 20;
+  const box = 280 - 2 * (16 + 1 + 16);
+  const available = Math.min(box - 2 * 12, box - 2 * (2 + 12) - 15);
+  for (const [, group] of pairs) {
+    const labels = [...group.matchAll(/<button[^>]*>([^<]+)<\/button>/g)];
+    assert.equal(labels.length, 2);
+    // 글자와 선택 표시를 각각 전각 한 자로 넉넉히 잡고 간격, 선, 여백을 더한다.
+    const chars = labels.reduce((sum, [, label]) => sum + [...label].length, 1);
+    assert.ok(chars * font + 4 + 5 + 4 * (inset + 1) <= available);
+  }
+});
+
 test("쿠키 읽기가 막혀 있어도 거절과 철회를 마치고 창을 닫는다", () => {
   const storage = new Map();
   const site = page(storage);
@@ -287,7 +307,7 @@ test("cloudflare beacon is skipped when refused, when f is missing, or when no t
   assert.equal(page(new Map([[key, cfAllow]]), cfToken).cfScripts().length, 1, "stored consent loads it on return");
 });
 
-// 12/28 첫 창(시안 5) — 거절 글 단추 없음: 바깥 누르기 · Esc가 거절, 저장한 선택이 있으면 닫기만
+// 12/28 첫 창 — 거절 글 단추 없음: 바깥 누르기 · Esc가 거절, 저장한 선택이 있으면 닫기만
 for (const [how, act] of [["outside click", site => site.outside()], ["Escape", site => site.press("Escape")]]) {
   test(`first window ${how} refuses when nothing is stored`, () => {
     const storage = new Map();

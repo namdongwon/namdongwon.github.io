@@ -107,7 +107,7 @@
     return { records, cursor: body.nextCursor, hidden: body.hasHidden === true };
   }
 
-  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { openComposer, scrollTo }) {
+  window.mountGuestbookBook = function mountGuestbookBook(hero, strings, signal, { scrollTo }) {
     const zone = document.getElementById("gb3");
     if (!zone || !strings) return;
     const get = id => document.getElementById(id);
@@ -121,7 +121,7 @@
     const local = mine(), added = new Map(), removed = new Set(), reported = new Set();
     let posts = [], slots = [], index = 0, cursor = null;
     let submitting = false, attempt = null;  // attempt: 답을 못 받은 글 — 같은 글을 다시 보내면 같은 번호로 보내 한 편만 실림
-    // 12/19 동원 '안내 칸(동의하고 글 보기) 굳이 있어야 하나' → 없앰: 책을 열면 글을 바로 불러옴(처리방침 ③ — 글을 볼 때 접속 정보가 Cloudflare Workers로 처리 · 동의는 글을 남길 때 체크칸 하나). 12/17 L1(열 때 연결 막기)을 되돌린 것
+    // 책을 열면 글을 바로 불러옴(처리방침 ③ — 글을 볼 때 접속 정보가 Cloudflare Workers로 처리 · 동의는 글을 남길 때 체크칸 하나)
     let reading = false, readState = "loading", pending = null, confirmation = null, gesture = null, skipTap = false;
     let refitAfterSubmit = false;
     const shownPart = new Map(), segmentCache = new Map();
@@ -278,7 +278,7 @@
     }
 
     function slotsForPosts() {
-      // 12/17 동원 '이것도 없애자' — 책의 '여기에 글 남기기' 칸을 뺌(글쓰기는 첫 화면 칸). 넓은 창은 두 쪽씩이라 홀수면 빈 오른쪽 쪽
+      // 책에는 '여기에 글 남기기' 칸이 없음(글쓰기는 첫 화면 칸). 넓은 창은 두 쪽씩이라 홀수면 빈 오른쪽 쪽
       slots = posts.map((post, i) => ({ kind: "post", post, folio: i + 1 }));
       if (!slots.length) slots.push({ kind: "waiting", folio: 1 });
       if (step() === 2 && slots.length % 2 === 1) slots.push({ kind: "blank", folio: slots.length + 1 });
@@ -475,9 +475,9 @@
       return ["link", "contact", "word", "repeat", "empty", "length", "turnstile", "invalid"].includes(error.reason)
         ? (error.reason === "contact" ? "link" : error.reason) : "failed";
     }
-    /* 12/16 동원 'A안 토스트로' — 진행 표시는 화면 아래 토스트 하나가 '보안 확인 중 → 싣는 중 → 실렸어요'로 이어져요. 읽어 주기는 .msg(role=status)가 그대로 함 */
+    /* 진행 표시는 화면 아래 토스트 하나가 '보안 확인 중 → 싣는 중 → 실렸어요'로 이어져요. 읽어 주기는 .msg(role=status)가 그대로 함 */
     let toast = null, toastTimer = 0, toastGone = 0;
-    // 12/16 동원 '본인에게 해당되는 내용 띄워주면 되지' — 걸린 제한과 다시 되는 때를 그대로. 서버가 안 알려 주면 두 기준을 함께
+    // 걸린 제한과 다시 되는 때를 그대로. 서버가 안 알려 주면 두 기준을 함께
     const code429 = error => error.status === 429;
     function failureText(error) {
       const code = reason(error), at = Number(error.retryAt);
@@ -516,7 +516,7 @@
       fill(stage, text);
       toast.classList.add("on");
     }
-    /* 12/17 동원 '퍼센트로' — 진짜 진행률은 알 수 없어 단계마다 목표(확인 60 · 적기 95 · 끝 100)까지 차오름 */
+    /* 진짜 진행률은 알 수 없어 단계마다 목표(확인 60 · 적기 95 · 끝 100)까지 차오름 */
     let pct = 0, pctFrame = 0;
     function fill(stage, label) {
       cancelAnimationFrame(pctFrame);
@@ -733,7 +733,7 @@
       resized.observe(object);
       signal.addEventListener("abort", () => resized.disconnect(), { once: true });
     }
-    // 12/29 '4건 다' 3 — 판권면 '글자'(data-fs)를 바꾸면 장을 다시 나눔(글씨만 키우면 긴 글이 장 밖으로 넘침)
+    // 판권면 '글자'(data-fs)를 바꾸면 장을 다시 나눔(글씨만 키우면 긴 글이 장 밖으로 넘침)
     if ("MutationObserver" in window) {
       const sized = new MutationObserver(() => reflow(true));
       sized.observe(document.documentElement, { attributes: true, attributeFilter: ["data-fs"] });

@@ -10,7 +10,6 @@ import hashlib
 import html
 import html as html_mod  # 함수 안에서 html 이름을 쪽 글로 쓰는 곳이 있어 새 창 안내(new_tab_mark)는 이 이름으로
 import io
-import itertools
 import json
 import math
 import os
@@ -31,14 +30,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 HERE = Path(__file__).resolve().parent
 CONTENT = HERE / "content"
 ME_IMG = CONTENT / "img/me_back.png"  # 사진 창 · 찾기의 작은 얼굴(me.webp) — 사람만 남긴 흑백(11/1). 12/28까지는 소개 첫 화면의 사람 사진이기도 했음
-# 소개 첫 화면 '한 권'(12/28 시안 3번)의 작은 머리글(CREATIVE STUDIO — ui.json tk_big) 글꼴: Bodoni Moda 400 · 작은 크기 보정 12 고정, 영문 · 숫자 · 문장부호 + tk_big 글자만
+# 소개 첫 화면 '한 권'(12/28)의 작은 머리글(CREATIVE STUDIO — ui.json tk_big) 글꼴: Bodoni Moda 400 · 작은 크기 보정 12 고정, 영문 · 숫자 · 문장부호 + tk_big 글자만
 CAP_FONT = ("ndw-bodoni-cap.woff2", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 400, "opsz": 12})
 SRC = HERE / "src"
 DOCS = HERE / "docs"
 ASSETS = DOCS / "assets"
 def _poem_dir():
-    # 시집 작업 폴더(본명조 원본 글꼴 자리) — 12/9 03:1x 시집 폴더가 ~/Downloads/남동원 시집 → ~/작업/시집(새 저장소)으로 옮겨져 글꼴을 못 찾던 것
-    # (어드민 세션 알림): 새 자리의 1집 폴더 → 새 자리 전체 → 옛 자리 차례로, 있는 곳을 씀
+    # 본명조 원본은 시집 폴더에서 찾는다.
+    # 첫 권 폴더, 시집 폴더, 이전 위치 순으로 확인한다.
     new = Path.home() / "작업/시집"
     one = sorted(p for p in new.iterdir() if p.is_dir() and unicodedata.normalize("NFC", p.name).startswith("[1집]")) if new.is_dir() else []
     for p in (*one, new, Path.home() / "Downloads/남동원 시집"):
@@ -51,14 +50,14 @@ POEM_DIR = _poem_dir()
 PTD_DIR = HERE.parent / "기준/폰트"
 
 # 원본 글꼴 → 사이트에서 쓰는 줄인 판(woff2). 라이선스(OFL)상 이름이 예약된 글꼴(Pretendard)은 줄인 판에 다른 이름(NDW …)을 붙인다.
-# 명조는 본명조 한 가족(10/26 동원 "응 바꿔" — 나눔명조 · 은바탕에서): 시집 작업 폴더의 BonMyeongjo KR(Noto Serif CJK KR을 TrueType으로 바꾸고
+# 명조는 본명조 한 가족: 시집 작업 폴더의 BonMyeongjo KR(Noto Serif CJK KR을 TrueType으로 바꾸고
 # 이름을 바꾼 판 — 원본 예약 이름 'Source'를 쓰지 않음)이라 이름은 그대로 두고 '줄인 판' 표시만 남긴다. Light는 첫 화면 큰 제목 글자만(LIGHT_ONLY)
 FONTS = [
     ("BonMyeongjoKR-Light.ttf", POEM_DIR, "작업 파일)/fonts/out", "bon-myeongjo-light.woff2", False),
     ("BonMyeongjoKR-Regular.ttf", POEM_DIR, "작업 파일)/fonts/out", "bon-myeongjo.woff2", False),
     ("BonMyeongjoKR-Bold.ttf", POEM_DIR, "작업 파일)/fonts/out", "bon-myeongjo-bold.woff2", False),
     ("Pretendard-Light.otf", PTD_DIR, "", "ndw-sans-light.woff2", True),
-    ("Pretendard-Regular.otf", PTD_DIR, "", "ndw-sans-regular.woff2", True),  # 본문 고딕(11/2 동원 '기본적인 글씨체들 전부 고딕체로' → 'A Regular 400')
+    ("Pretendard-Regular.otf", PTD_DIR, "", "ndw-sans-regular.woff2", True),  # 본문 고딕(11/2 Regular 400)
     ("Pretendard-SemiBold.otf", PTD_DIR, "", "ndw-sans-semibold.woff2", True),
     ("Pretendard-Bold.otf", PTD_DIR, "", "ndw-sans-bold.woff2", True),  # 12/17 로코코 페이지 제목(PTDB — 토스 값 700)
 ]
@@ -75,7 +74,6 @@ KYOBO_SVG = re.sub(r'\s*(width|height)="\d+"', "", (Path(__file__).parent / "con
 
 
 def kyobo_mark(where, mono=False, chip=False):
-    # 12/9 동원 "교보문고 표현할 때 약간 마크라던가 좀 더 특색있게" → 시안 기준/브랜드 시안/교보마크시안_v1 → 버튼 "B 교보 색 + 초록 불":
     # 사는 곳 글 '교보문고'(다른 판은 'Kyobo Book Centre · in Korean')의 이름 몫을 교보 공식 로고로(content/img/kyobo-출처.txt) · ' · 한국어판' 꼬리는 글 그대로 ·
     # 먹 단추 안은 mono(글자색 한 색) · 읽기 도구는 aria-label로 이름을 읽음
     brand, _, rest = where.partition(" · ")
@@ -92,26 +90,26 @@ THEME_ICONS = {k: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" st
     "system": '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17h6M10 13.5V17"/>',
     "light": '<circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/>',
     "dark": '<path d="M16.6 12.4A7 7 0 0 1 7.6 3.4a7 7 0 1 0 9 9z"/>',
-}.items()}  # 판권면 화면 고르기 그림(10/28 동원 "이모지로 하자 글자 말고" → "B 선 그림 먹") — 돋보기와 같은 20칸 · 선 1.4 · 모니터 · 해 · 달
-# 언어 펼침 목록의 국기(11/10 동원 "밖에서는 지구본 같은 거여도 이거 누를 때는 국기가 있어야 할 거 같아 각 나라의 국기로 하고 영어는 영국 국기로 해줘" — 11/9 '국기는 쓰지 않음'을 바꿈)
-# 이모지 대신 SVG — 윈도우는 국기 이모지를 그리지 못해 'KR' 글자로 보임 · 색은 각 나라 공식 색(10/28 동원 '국기 무채색' 거절 — 색 그대로) · 3 : 2 칸에 맞춤(영국은 2 : 1의 가운데)
+}.items()}  # 판권면 화면 고르기 그림 — 돋보기와 같은 20칸 · 선 1.4 · 모니터 · 해 · 달
+# 언어 펼침 목록의 국기(11/10) — 영어는 영국 국기
+# 이모지 대신 SVG — 윈도우는 국기 이모지를 그리지 못해 'KR' 글자로 보임 · 색은 각 나라 공식 색 · 3 : 2 칸에 맞춤(영국은 2 : 1의 가운데)
 FLAG_ICON = {
     "ko": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><g transform="translate(18 12) rotate(33.69)"><circle r="6" fill="#0047A0"/><path d="M-6 0A6 6 0 0 1 6 0A3 3 0 0 0 0 0A3 3 0 0 1-6 0Z" fill="#CD2E3A"/></g><g fill="#000"><g transform="translate(7.85 5.23) rotate(-56.31)"><rect x="-2.4" y="-1.9" width="4.8" height="1"/><rect x="-2.4" y="-0.3" width="4.8" height="1"/><rect x="-2.4" y="1.3" width="4.8" height="1"/></g><g transform="translate(28.15 18.77) rotate(-56.31)"><rect x="-2.4" y="-1.9" width="2.1" height="1"/><rect x=".3" y="-1.9" width="2.1" height="1"/><rect x="-2.4" y="-0.3" width="2.1" height="1"/><rect x=".3" y="-0.3" width="2.1" height="1"/><rect x="-2.4" y="1.3" width="2.1" height="1"/><rect x=".3" y="1.3" width="2.1" height="1"/></g><g transform="translate(28.15 5.23) rotate(-123.69)"><rect x="-2.4" y="-1.9" width="2.1" height="1"/><rect x=".3" y="-1.9" width="2.1" height="1"/><rect x="-2.4" y="-0.3" width="4.8" height="1"/><rect x="-2.4" y="1.3" width="2.1" height="1"/><rect x=".3" y="1.3" width="2.1" height="1"/></g><g transform="translate(7.85 18.77) rotate(-123.69)"><rect x="-2.4" y="-1.9" width="4.8" height="1"/><rect x="-2.4" y="-0.3" width="2.1" height="1"/><rect x=".3" y="-0.3" width="2.1" height="1"/><rect x="-2.4" y="1.3" width="4.8" height="1"/></g></g></svg>',
     "en": '<svg class="flg" viewBox="7.5 0 45 30" aria-hidden="true" focusable="false"><clipPath id="fgt"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#fgt)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>',
     "ja": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#BC002D"/></svg>',
     "ru": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><rect y="8" width="36" height="8" fill="#0039A6"/><rect y="16" width="36" height="8" fill="#D52B1E"/></svg>',
-    "es": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#AA151B"/><rect y="6" width="36" height="12" fill="#F1BF00"/><g transform="translate(12 12)"><rect x="-4" y="-3.2" width="1.1" height="7.6" fill="#E0E0E0"/><rect x="2.9" y="-3.2" width="1.1" height="7.6" fill="#E0E0E0"/><rect x="-4.3" y="-3.8" width="1.7" height=".7" fill="#C8A400"/><rect x="2.6" y="-3.8" width="1.7" height=".7" fill="#C8A400"/><rect x="-4.4" y="1.2" width="8.8" height=".8" fill="#AA151B"/><clipPath id="esS"><path d="M-2.2-2.3h4.4v3.6a2.2 2.2 0 0 1-4.4 0z"/></clipPath><g clip-path="url(#esS)"><rect x="-2.2" y="-2.3" width="2.2" height="2.2" fill="#C8102E"/><rect y="-2.3" width="2.2" height="2.2" fill="#F2F2F2"/><rect x="-2.2" y="-.1" width="2.2" height="3.6" fill="#F1BF00"/><rect x="-1.75" y="-.1" width=".4" height="3.6" fill="#C8102E"/><rect x="-.95" y="-.1" width=".4" height="3.6" fill="#C8102E"/><rect y="-.1" width="2.2" height="3.6" fill="#C8102E"/></g><path d="M-2.2-2.3h4.4v3.6a2.2 2.2 0 0 1-4.4 0z" fill="none" stroke="#C8A400" stroke-width=".35"/><ellipse cx="0" cy="-.1" rx=".6" ry=".7" fill="#2B4DA0" stroke="#AA151B" stroke-width=".15"/><path d="M-2.3-4.6h4.6v1.4h-4.6zM-1.8-5.3l.6.7.6-.9.6.9.6-.9.6.9.6-.7v.7h-3.6z" fill="#C8A400"/></g></svg>',  # 스페인(11/10) — 문장(기둥 둘 · 방패 · 왕관)을 깃대 쪽 높이 절반 자리에 단순하게(11/10 동원 "스페인 국기가 그 안에 마크가 없어서")
+    "es": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#AA151B"/><rect y="6" width="36" height="12" fill="#F1BF00"/><g transform="translate(12 12)"><rect x="-4" y="-3.2" width="1.1" height="7.6" fill="#E0E0E0"/><rect x="2.9" y="-3.2" width="1.1" height="7.6" fill="#E0E0E0"/><rect x="-4.3" y="-3.8" width="1.7" height=".7" fill="#C8A400"/><rect x="2.6" y="-3.8" width="1.7" height=".7" fill="#C8A400"/><rect x="-4.4" y="1.2" width="8.8" height=".8" fill="#AA151B"/><clipPath id="esS"><path d="M-2.2-2.3h4.4v3.6a2.2 2.2 0 0 1-4.4 0z"/></clipPath><g clip-path="url(#esS)"><rect x="-2.2" y="-2.3" width="2.2" height="2.2" fill="#C8102E"/><rect y="-2.3" width="2.2" height="2.2" fill="#F2F2F2"/><rect x="-2.2" y="-.1" width="2.2" height="3.6" fill="#F1BF00"/><rect x="-1.75" y="-.1" width=".4" height="3.6" fill="#C8102E"/><rect x="-.95" y="-.1" width=".4" height="3.6" fill="#C8102E"/><rect y="-.1" width="2.2" height="3.6" fill="#C8102E"/></g><path d="M-2.2-2.3h4.4v3.6a2.2 2.2 0 0 1-4.4 0z" fill="none" stroke="#C8A400" stroke-width=".35"/><ellipse cx="0" cy="-.1" rx=".6" ry=".7" fill="#2B4DA0" stroke="#AA151B" stroke-width=".15"/><path d="M-2.3-4.6h4.6v1.4h-4.6zM-1.8-5.3l.6.7.6-.9.6.9.6-.9.6.9.6-.7v.7h-3.6z" fill="#C8A400"/></g></svg>',  # 스페인(11/10) — 문장(기둥 둘 · 방패 · 왕관)을 깃대 쪽 높이 절반 자리에 단순하게
     "fr": '<svg class="flg" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><rect width="12" height="24" fill="#000091"/><rect x="24" width="12" height="24" fill="#E1000F"/></svg>',  # 프랑스(11/10 — 2020 공식 색)
 }
-GLOBE_ICON = '<svg class="gl" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5M10 2.5C7.8 4.8 6.8 7.3 6.8 10s1 5.2 3.2 7.5"/></svg>'  # 바닥글 언어 고르기(11/9 A 지구본) — 국기 대신(나라 ≠ 언어)
+GLOBE_ICON = '<svg class="gl" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5M10 2.5C7.8 4.8 6.8 7.3 6.8 10s1 5.2 3.2 7.5"/></svg>'  # 바닥글 언어 고르기(지구본) — 국기 대신(나라 ≠ 언어)
 CARET_ICON = '<svg class="cr" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="M1.5 3h7L5 7z"/></svg>'  # 펼침 표시 — 열리면 CSS가 뒤집음 · 세모를 상자 한가운데(위아래 3~7)에 두어 뒤집어도 같은 높이(11/17)
 MK_CARET = CARET_ICON.replace('class="cr"', 'class="mkc"')  # 메뉴 펼침 키보드 단추용 — 이름 cr은 언어 고르기 · 영상 출처 줄(.cr)과 겹쳐서(11/15 entest가 출처 줄 대신 집음)
 PAL_FONT = "bon-myeongjo.woff2"  # 글자 팔레트(10/28)의 글자 612가지는 본명조 보통 판에만 담음 — 굵게 · 고딕 판은 늘지 않게(main)
 LIGHT_ONLY = "bon-myeongjo-light.woff2"  # 굵기 300은 한국어판 첫 화면 큰 제목(#home .ht)에만 — 그 글자만 담아 가볍게. 다른 곳에 300을 쓰면 여기를 넓힐 것
 FOOT = {}  # 12/8 푸터 F — 판마다 만든 바닥글(처리방침 · 404가 다시 씀)
-LOGO_FONT = ("ndw-bodoni-logo.woff2", "NAM DONGWON.C", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 500, "opsz": 6})  # 맨 위 줄 표장만 담은 판(11/18 밤 Didot → 11/19 0시 동원 "표장을 굵은 글씨로 … 너무 얇은 느낌" → 시안 표장굵기 v4 → 버튼 "W5 Bodoni 500 · 보정 최대 (권장)") — Bodoni Moda(OFL · 예약 이름 없음) 가변 글꼴을 굵기 500 · 작은 크기 보정 6으로 고정한 뒤 표장 글자만 · GFS Didot(11/18 밤 하루)은 13px에서 가는 획이 사라져 얇아 보였음
+LOGO_FONT = ("ndw-bodoni-logo.woff2", "NAM DONGWON.C", "BodoniModa/BodoniModa[opsz,wght].ttf", {"wght": 500, "opsz": 6})  # 맨 위 줄 표장만 담은 판 — Bodoni Moda(OFL · 예약 이름 없음) 가변 글꼴을 굵기 500 · 작은 크기 보정 6으로 고정한 뒤 표장 글자만 · GFS Didot(11/18 밤 하루)은 13px에서 가는 획이 사라져 얇아 보였음
 ARROW = ("bon-myeongjo-arrow.woff2", "←↑→↓↗")  # 화살표만 담은 작은 판(11/7 밤부터 源ノ明朝 Regular에서 — 본명조와 같은 꼴 · ↗ 있음 · 파일 이름은 그대로)(CSS ARW · unicode-range) — 영어 · 일본어판 명조(Newsreader)에 화살표가 없어 → · ↗ 하나 때문에 본명조 통째 판 131KB를 받던 것(11/3 Lighthouse 점검)
-# 첫 화면 작은 판(10/27 동원 "첫 화면 작은 글꼴은 B로 하자"): 한국어판 첫 화면에 보이는 글자만 담아 미리 받는 판(CSS BMJF · PTDF) — 통째 판(본명조 보통 · 굵게 182KB)을
+# 첫 화면 작은 판(10/27): 한국어판 첫 화면에 보이는 글자만 담아 미리 받는 판(CSS BMJF · PTDF) — 통째 판(본명조 보통 · 굵게 182KB)을
 # 미리 받느라 style.css · main.js가 늦던 것을 덜어 냄(시험용 복사본 실측: 느린 4G 문 열림 3.6 → 3.1초 · 보통 LTE 1.5 → 1.3초, 다 선 화면 같음). 통째 판은 아래 칸에서 그대로 씀
 FIRST = {  # 작은 판: (같은 원본의 통째 판, 담을 글자 — first_text())
     "bon-myeongjo-first.woff2": ("bon-myeongjo.woff2", "door"),           # 본명조 400 작은 판(부제 · 큰 제목)
@@ -121,16 +119,16 @@ FIRST = {  # 작은 판: (같은 원본의 통째 판, 담을 글자 — first_t
 }
 ALWAYS = "".join(chr(c) for c in range(0x20, 0x7F)) + "‘’“”『』「」〈〉《》—–·…→←↑↓↗©\u00a0"  # ↗: 밖으로 나가는 링크(10/24) · 줄 안 바뀜 공백(keep()) · 〈〉《》: 작품 이름 부호(marked())
 NOTE = "Subset for namdongwon.com (only the characters used on the site), 2026"
-# 영어판 글꼴(10/24 ⑤ B): Newsreader — 기준/폰트/Newsreader/(Google Fonts 저장소에서 내려받음, OFL)
+# 영어판 글꼴: Newsreader — 기준/폰트/Newsreader/(Google Fonts 저장소에서 내려받음, OFL)
 EN_FONTS = [("Newsreader[opsz,wght].ttf", "newsreader.woff2"), ("Newsreader-Italic[opsz,wght].ttf", "newsreader-italic.woff2")]
 EN_FIRST = "newsreader-first.woff2"  # 영어판 첫 화면 작은 판(10/27 점검 큼 — 영어판 문이 한국어판보다 0.7초 늦었음): 문 글자 · 첫 화면 글자만 담은 Newsreader(가변 축 그대로)
-# 판 셋(11/1 동원 "그리고 언어도 일본어도 넣자" → 버튼 "영어판처럼 전체 (권장)" — 기준/일본어판 칸 정의서_v1.md): 한국어 / · 영어 /en/ · 일본어 /ja/.
+# 판 셋(11/1 — 기준/일본어판 칸 정의서_v1.md): 한국어 / · 영어 /en/ · 일본어 /ja/.
 # 옮긴 판(TR)은 원고마다 한국어 옆 'en' · 'ja' 칸(같은 꼴) · ui.json은 {"ko", "en", "ja"}. 일본어판 짜임은 영어판을 따르고(원문 곁 한국어 · 대역 · 차례 접기), 표기는 일본어 관행(기울임 없음 · 『』「」 · 2026年11月1日)
 LANGS = ("ko", "en", "ja", "ru", "es", "fr")
 TR = ("en", "ja", "ru", "es", "fr")
 LANG3 = {"ko": "KOR", "en": "ENG", "ja": "JPN", "ru": "RUS", "es": "SPA", "fr": "FRA"}  # 데스크톱 상단 언어 표기
-LANG_NAME = {"ko": "한국어", "en": "English", "ja": "日本語", "ru": "Русский", "es": "Español", "fr": "Français"}  # 스페인어판(11/10 동원 "스페인어로 가자" — 짜임 · 글꼴은 영어판, 표기는 RAE: 책 · 영화 기울임 · 시 «» · 1 de noviembre de 2026) · 프랑스어판(11/10 동원 "스페인어 하고 바로 프랑스어" — 같은 짜임, 표기는 프랑스 조판: « » 안 · ; : ! ? 앞 좁은 붙임 공백 · 1er novembre 2026 · 1 000)  # 러시아어판(11/6 동원 "지인들이 러시아인들이 있어서" → "만들기 (권장)")  # 판권면 '언어' 줄 · 처리방침 다른 판 링크 — 낱말은 그 말 그대로
-# 일본어판 글꼴(11/1 동원 버튼 "A 源ノ明朝 (권장)" — 시안 기준/브랜드 시안/일본어판_글꼴시안_v1_휴대폰.png): 본명조 자리는 Source Han Serif JP(Light · Regular · Bold),
+LANG_NAME = {"ko": "한국어", "en": "English", "ja": "日本語", "ru": "Русский", "es": "Español", "fr": "Français"}  # 스페인어판(11/10 — 짜임 · 글꼴은 영어판, 표기는 RAE: 책 · 영화 기울임 · 시 «» · 1 de noviembre de 2026) · 프랑스어판(11/10 — 같은 짜임, 표기는 프랑스 조판: « » 안 · ; : ! ? 앞 좁은 붙임 공백 · 1er novembre 2026 · 1 000)  # 러시아어판(11/6)  # 판권면 '언어' 줄 · 처리방침 다른 판 링크 — 낱말은 그 말 그대로
+# 일본어판 글꼴(11/1): 본명조 자리는 Source Han Serif JP(Light · Regular · Bold),
 # Pretendard 자리는 Pretendard JP(Light · Regular · SemiBold — Regular는 11/2 본문 고딕) — 기준/폰트/일본어/. 둘 다 OFL 예약 이름('Source' · 'Pretendard')이 있어 줄인 판 이름을 NDW Serif JP · NDW Sans JP로 바꿈(rename_font).
 # 일본어판 쪽(+ 404 · 처리방침의 일본어)에 쓰인 글자만 담고, 한국어 · 영어판 글꼴은 전과 같은 글자로(일본어 글자를 섞지 않음 — 한국어판 손님이 받는 무게 그대로)
 JA_DIR = PTD_DIR / "일본어"
@@ -139,7 +137,7 @@ JA_FONTS = [
     ("SourceHanSerifJP-Regular.otf", "ndw-serif-jp.woff2"),
     ("SourceHanSerifJP-Bold.otf", "ndw-serif-jp-bold.woff2"),
     ("PretendardJP-Light.otf", "ndw-sans-jp-light.woff2"),
-    ("PretendardJP-Regular.otf", "ndw-sans-jp-regular.woff2"),  # 일본어판 본문(11/2 본문 고딕 'A Regular 400' — 한국어 · 영어판과 같은 굵기)
+    ("PretendardJP-Regular.otf", "ndw-sans-jp-regular.woff2"),  # 일본어판 본문(11/2 본문 고딕 Regular 400 — 한국어 · 영어판과 같은 굵기)
     ("PretendardJP-SemiBold.otf", "ndw-sans-jp-semibold.woff2"),
 ]
 # 러시아어판 글꼴(11/6): 키릴 글자가 있는 원본 — 명조는 Source Han Serif JP(본명조와 같은 가족), 고딕은 Pretendard(Inter 키릴). 러시아어판 글자만 남김 · 이름은 NDW …(rename)
@@ -152,7 +150,7 @@ RU_FONTS = [
     ("Pretendard-SemiBold.otf", "ndw-sans-ru-semibold.woff2"),
 ]
 JA_LIGHT_ONLY = "ndw-serif-jp-light.woff2"  # 굵기 300은 일본어판 첫 화면 큰 제목에만(한국어판 LIGHT_ONLY와 같은 규칙)
-JA_NAME = "ndw-sans-jp-name.woff2"  # 한국어 · 영어판 바닥글 언어 줄의 '日本語'만 담은 작은 판(CSS JPN · unicode-range) — 우리 고딕에 한자가 없어 기기 글꼴로 그려지던 것(11/3 Lighthouse 덤 → 목업 일본어이름글꼴시안_v1 'A 일본어판 고딕 (권장)')
+JA_NAME = "ndw-sans-jp-name.woff2"  # 한국어 · 영어판 바닥글 언어 줄의 '日本語'만 담은 작은 판(CSS JPN · unicode-range) — 우리 고딕에 한자가 없어 기기 글꼴로 그려지던 것
 JA_FIRST = {  # 일본어판 첫 화면 작은 판(한국어판 FIRST와 같은 짜임 — 시집 쪽 문 · 첫 화면 글자만, 미리 받음)
     "ndw-serif-jp-first.woff2": ("ndw-serif-jp.woff2", "door"),
     "ndw-serif-jp-bold-first.woff2": ("ndw-serif-jp-bold.woff2", "hs"),
@@ -162,25 +160,6 @@ JA_FIRST = {  # 일본어판 첫 화면 작은 판(한국어판 FIRST와 같은 
 HANGUL = re.compile("[ᄀ-ᇿ㄰-㆏가-힣]")  # 한글 — Source Han Serif JP에는 한글이 없어 일본어판의 한국어(시 원문 · 원제)는 본명조 · Pretendard 판이 그림
 e = html.escape
 NB = "\u00a0"  # 줄 안 바뀜 공백
-# 일본어판 「拓本」 행의 말마디(文節) 끊을 자리(하7 — 11/7 동원 'B 말마디 (권장)') — 행 글 그대로: '|'로 나눈 꼴
-JA_PHRASE = {
-    "扉をあけて出ると生きているものたちで満ちている": "扉をあけて|出ると|生きている|ものたちで|満ちている",
-    "息をするものたち": "息をする|ものたち",
-    "動くものたちとは違う": "動く|ものたちとは|違う",
-    "死んでいるものも動ける": "死んでいる|ものも|動ける",
-    "乾いているだろう": "乾いている|だろう",
-    "あまりに乾いているだろう": "あまりに|乾いている|だろう",
-    "建物の壁にさわってみる": "建物の|壁に|さわってみる",
-    "かさりと何かが落ちる": "かさりと|何かが|落ちる",
-    "水気ひとつなく黒い朱肉をつけたようだ": "水気|ひとつなく|黒い|朱肉を|つけたようだ",
-    "風に押されていくごみや": "風に|押されていく|ごみや",
-    "一定の速度で転がっていく車輪": "一定の|速度で|転がっていく|車輪",
-    "生きているふりをしようか": "生きている|ふりを|しようか",
-    "死んでいるふりをしようか": "死んでいる|ふりを|しようか",
-    "手についた朱肉を払い落とす": "手に|ついた|朱肉を|払い落とす",
-    "風が吹く": "風が|吹く",
-    "いま歩き出す": "いま|歩き出す",
-}
 STORY_N = 7  # 시집 쪽 그림 이야기 장면 수 — ui.json story_alt(6개 말)도 같은 수
 SPLIT = {}  # 시집 제목 → (큰 제목, 작은 제목) — render()가 원고의 book.display에서 채움(이스케이프한 글, tt())
 NOSP = set()  # SPLIT 가운데 두 토막을 빈칸 없이 잇는 제목 — 일본어(11/1 번역 메모: 일본어 제목은 빈칸 없이)
@@ -212,7 +191,7 @@ RU_SKIP = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", re.
 
 
 def ru_bind(html):
-    # 러시아어판 줄 끝(11/6 동원 'A 러시아어만' — 시안 러시아어줄끝묶기시안_v1 · 러시아 조판 관행 · Typograf 규칙): 한두 글자 전치사 · 접속사(в · с · о · и · на …)는
+    # 러시아어판 줄 끝(11/6 — 러시아 조판 관행 · Typograf 규칙): 한두 글자 전치사 · 접속사(в · с · о · и · на …)는
     # 다음 낱말과 붙임 공백으로 묶어 줄 끝에 홀로 남지 않게, 줄표(—)는 앞 낱말에 붙여 줄 머리에 오지 않게 — 태그 · 스크립트 · 스타일 밖 글에만(원고는 그대로)
     def fix(t):
         return re.sub(r"(?<![А-Яа-яЁё])с\. (?=\d)", "с." + NB, RU_SHORT.sub(lambda m: m.group(1) + NB, t)).replace(" —", NB + "—")  # 쪽수 'с. 45'도 한 덩어리
@@ -235,7 +214,7 @@ def build_day():
 
 
 def year_span(s, yr):
-    # 바닥글 저작권 줄의 연도(12/30 동원 '바꾸기') — 원고에는 처음 공개한 해만 두고, 해가 바뀐 뒤 빌드하면 '© 2026–2027'처럼 늘림
+    # 바닥글 저작권 줄의 연도 — 원고에는 처음 공개한 해만 두고, 해가 바뀐 뒤 빌드하면 '© 2026–2027'처럼 늘림
     def span(m):
         first, last = int(m.group(1)), int(m.group(2) or m.group(1))
         return m.group(0) if yr <= last else f"© {first}–{yr}"
@@ -243,7 +222,7 @@ def year_span(s, yr):
 
 
 def verify_tags(site):
-    # 검색 등록 소유 확인(10/27 동원 "수락" · "네이버도 함께 (권장)") — site.json verify.google · verify.naver에 인증 태그의 content 값만 넣으면
+    # 검색 등록 소유 확인(10/27) — site.json verify.google · verify.naver에 인증 태그의 content 값만 넣으면
     # 한국어 첫 쪽(주소 맨 앞 — 두 곳 모두 이 주소로 등록) 머리말에 한 줄씩. 비면 넣지 않음 · 인증 뒤에도 지우지 않음(구글 · 네이버가 다시 확인함). 순서 `기준/검색 등록 순서_v1.md`
     v, out = site.get("verify") or {}, []
     for key, name in (("google", "google-site-verification"), ("naver", "naver-site-verification")):
@@ -256,7 +235,7 @@ def verify_tags(site):
 
 
 def goatcounter(site):
-    # 방문 셈(10/27 동원 "수락 — GoatCounter 자리 미리 만들어 줘"): site.json analytics.goatcounter에 GoatCounter 이름(주소 앞부분 — 이름.goatcounter.com)을
+    # 방문 셈(10/27): site.json analytics.goatcounter에 GoatCounter 이름(주소 앞부분 — 이름.goatcounter.com)을
     # 넣으면 켜지고 비면 꺼짐. 쿠키 없음 · IP 주소 저장 안 함[출처 goatcounter.com/privacy]. 켜려면 처리방침에 방문 셈 문구(privacy.json의 when "goatcounter")가 먼저 있어야 함
     code = ((site.get("analytics") or {}).get("goatcounter") or "").strip()
     if code and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", code):
@@ -267,9 +246,9 @@ def goatcounter(site):
 
 
 def cf_beacon(site):
-    # 방문 수 — Cloudflare Web Analytics(11/2 관리 화면 쿠키 동의율 카드의 분모 '들어온 방문' · 동원 버튼 'A 숫자 카드 (권장)'): site.json analytics.cloudflare에
+    # 방문 수 — Cloudflare Web Analytics(11/2 — 관리 화면 쿠키 동의율 카드의 분모 '들어온 방문'): site.json analytics.cloudflare에
     # 비콘 토큰(쪽 소스에 보이는 공개 값)을 넣으면 켜지고 비면 꺼짐(끄면 사이트 파일이 전과 같음). 쿠키 · 기기 저장소를 쓰지 않음[출처 Cloudflare Web Analytics 문서 ·
-    # 관리 화면 세션 기준/레퍼런스/research_notes/쿠키 동의율 기준표/r3]. 켜려면 처리방침에 when "cfwa" 문구가 먼저 있어야 함(지금 초안 — 켜는 날 동원 확인)
+    # 관리 화면 세션 기준/레퍼런스/research_notes/쿠키 동의율 기준표/r3]. 켜려면 처리방침에 when "cfwa" 문구가 먼저 있어야 함
     tok = ((site.get("analytics") or {}).get("cloudflare") or "").strip()
     if tok and not re.fullmatch(r"[0-9a-f]{32}", tok):
         raise SystemExit(f"Cloudflare Web Analytics 토큰은 영문 소문자 · 숫자 32자(대시보드 '자바스크립트 코드'의 token 값) — 지금 '{tok}'")
@@ -279,7 +258,7 @@ def cf_beacon(site):
 
 
 def cf_consent(site):
-    # 12/17 동원 안 L2-A(개인정보 보호법 제28조의8 제1항 제1호 — 국외 이전 별도 동의): Cloudflare 비콘은 쪽 HTML에 박지 않고, 동의 창 파트너 줄 'C · Cloudflare Web Analytics'에서
+    # 12/17 국외 이전 별도 동의(개인정보 보호법 제28조의8 제1항 제1호): Cloudflare 비콘은 쪽 HTML에 박지 않고, 동의 창 파트너 줄 'C · Cloudflare Web Analytics'에서
     # 인증한 방문만 consent.js가 비콘 스크립트를 붙임(Clarity와 같은 길 · 창 #cz의 data-cf에 토큰). 동의 창은 GA4와 함께 뜨므로 GA4가 켜져 있어야 함
     tok = cf_beacon(site)
     if tok and not ga4(site):
@@ -288,7 +267,7 @@ def cf_consent(site):
 
 
 def ga4(site):
-    # 방문 통계 GA4(11/1 동원 "ga4로 하자 그래야 내가 공부가 되지"): site.json analytics.ga4에 측정 ID(G-로 시작)를 넣으면 켜지고 비면 꺼짐(끄면 사이트 파일이 전과 같음).
+    # 방문 통계 GA4(11/1): site.json analytics.ga4에 측정 ID(G-로 시작)를 넣으면 켜지고 비면 꺼짐(끄면 사이트 파일이 전과 같음).
     # GA4는 쿠키(_ga · _ga_<id> 2년)를 써서 동의한 방문만 셈 — 동의 창(고야드 꼴 세 단계 · consent.js)이 함께 켜짐. 켜려면 처리방침에 GA4 문구(when "ga4")가 먼저 있어야 함
     gid = ((site.get("analytics") or {}).get("ga4") or "").strip()
     if gid and not re.fullmatch(r"G-[A-Z0-9]{4,16}", gid):
@@ -299,7 +278,7 @@ def ga4(site):
 
 
 def clarity(site):
-    # Microsoft Clarity 히트맵 · 녹화(11/3 동원 버튼 "붙이기 — A 파트너 줄 (권장)" — 기준/웹사이트 Clarity 히트맵 칸 정의_v1.md): site.json analytics.clarity에 프로젝트 ID를 넣으면 켜지고 비면 꺼짐(끄면 사이트 파일이 전과 같음).
+    # Microsoft Clarity 히트맵 · 녹화(11/3 — 기준/웹사이트 Clarity 히트맵 칸 정의_v1.md): site.json analytics.clarity에 프로젝트 ID를 넣으면 켜지고 비면 꺼짐(끄면 사이트 파일이 전과 같음).
     # GA4와 같은 길 — 동의 창 파트너 줄 'M · Microsoft Clarity'에서 인증한 방문만 스크립트를 받음 · GA4가 켜져 있어야 함(동의 창이 GA4와 함께 뜸) · 켜려면 처리방침에 Clarity 문구(when "clarity")가 먼저
     cid = ((site.get("analytics") or {}).get("clarity") or "").strip()
     if cid and not re.fullmatch(r"[a-z0-9]{6,16}", cid):
@@ -329,7 +308,7 @@ REDIR_OK = re.compile(r"/(?:[A-Za-z0-9._~%-]+/?)*")
 
 
 def redirect_pages(items, base, docs):
-    # 넘겨주는 작은 쪽(11/7 관리 화면 '404 · 넘겨주기' — 동원 'A 탭 둘'): content/redirects.json의 줄마다(off가 없는 것) 옛 주소 자리에 jekyll-redirect-from 꼴 다섯 겹 —
+    # 넘겨주는 작은 쪽(11/7 관리 화면 '404 · 넘겨주기'): content/redirects.json의 줄마다(off가 없는 것) 옛 주소 자리에 jekyll-redirect-from 꼴 다섯 겹 —
     # canonical · noindex · meta refresh · location.replace(+#꼬리) · 본문 한 줄. GitHub Pages는 서버 넘겨주기(301)를 못 해서 쪽으로 넘김 · 사이트맵 · 찾기 색인엔 넣지 않음
     # 관리 화면은 앞 4,000자 안의 'http-equiv="refresh"'로 넘겨주는 쪽을 알아봄 — 이 낱말을 머리 맨 앞에 둠 · 빌드가 docs를 통째로 새로 쓰므로 끈 줄은 저절로 사라짐
     made, skipped = [], []
@@ -358,7 +337,7 @@ def redirect_pages(items, base, docs):
 
 
 def fs_css(css):
-    # 판권면 '글자'(11/3 동원 '다정한 UX 7가지' ④ → 목업 글자크기시안_v1 'A 판권면 셋째 줄 (권장)'): html data-fs="l" · "xl"이면 읽는 글자를 112.5 · 125%로
+    # 판권면 '글자'(11/3): html data-fs="l" · "xl"이면 읽는 글자를 112.5 · 125%로
     # (단계는 Apple Dynamic Type 본문 17 → 19 · 21pt의 비율과 같은 결). 사이트 글자가 px라 빌드가 20px 이하 글자 크기만 calc(Npx * var(--fs))로 바꿈 —
     # 큰 제목 · 첫 화면 큰 글자(21px 넘음)는 그대로(휴대폰에서 넘치지 않게) · 원본 style.css는 그대로(단 검사도 원본)
     def size(m):
@@ -380,7 +359,7 @@ def fs_css(css):
 
 
 def motion_css(css):
-    # 판권면 '움직임 줄이기'(11/1 밤 명품 제안 ⑥ A): html에 data-motion="reduce"가 있으면 기기 설정 '동작 줄이기'와 똑같이 —
+    # 판권면 '움직임 줄이기'(11/1): html에 data-motion="reduce"가 있으면 기기 설정 '동작 줄이기'와 똑같이 —
     # (prefers-reduced-motion:no-preference)가 든 @media 안 규칙은 data-motion="reduce"가 없을 때만, (…:reduce) 안 규칙은 data-motion="reduce"일 때도(블록 뒤에 한 벌 더).
     # 조건은 :where()로 감싸 우선순위가 그대로 · html에 붙는 표시(.js · .intro · .opened …)와 그 안 요소 모두 맞게 두 꼴(바로 붙임 · 자손)로. 원본 style.css는 그대로(단 검사도 원본)
     no, yes = ':where(:root:not([data-motion="reduce"]))', ':where(:root[data-motion="reduce"])'
@@ -448,7 +427,7 @@ def guestbook_worker(site):
 
 
 def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝트 ID(11/3) · fid: Cloudflare Web Analytics 비콘 토큰(12/17 파트너 줄 'C') — 있을 때마다 파트너가 하나씩 늘어남
-    # 동의 창(11/1 동원 "고야드 식으로 하긴 하는데 좀 정확히 따라해봐" · 버튼 "안 1 — 고야드 문구 바탕") — 고야드(Didomi)처럼 세 단계: 첫 창 · 동의 관리 · 파트너 선택.
+    # 동의 창(11/1) — 고야드(Didomi)처럼 세 단계: 첫 창 · 동의 관리 · 파트너 선택.
     # 글은 ui.json cz_…(고야드 · Didomi · IAB 원문 바탕 — 기준/레퍼런스/동의 창_고야드 · 프라다 원문_2026-11-01.md) · 움직임은 consent.js · 처음엔 숨김(consent.js가 엶)
     g = lambda k: e(L[k])  # noqa: E731
 
@@ -473,7 +452,7 @@ def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝�
     privacy = f'<a href="~R~privacy/">{g("cz_privacy")}</a>'
     policy = f'<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">{g("cz_v_policy_l")}</a>'
     vendor = "Google Analytics Products"
-    # 첫 창(12/28 동원이 고른 시안 '5. 로고 머리 · 가운데 · 480px' — 기준/브랜드 시안/동의창_글자크기_시안.html): 로고 · 글 · 검은 단추 '모두 수락' · 글 단추 '쿠키 설정'
+    # 첫 창(12/28 · 로고 머리 · 가운데 · 480px): 로고 · 글 · 검은 단추 '모두 수락' · 글 단추 '쿠키 설정'
     # 거절 글 단추는 없음 — 창 바깥 누르기 · Esc가 거절(consent.js) · 단추에는 영어를 곁들임(영어판은 영어만 · 긴 말은 영어 덩어리가 통째로 다음 줄)
     en = load("ui.json")
 
@@ -510,21 +489,21 @@ def consent_html(L, gid, site_label, cid="", fid=""):  # cid: Clarity 프로젝�
     # 11/18 동의 창 문단에 rd-extra — 읽기 모드 단추를 띄울지 셀 때(Readability isProbablyReaderable) 닫힌(hidden) 창 안 문단까지 세어
     # 글이 거의 없는 음악 · 인스타그램 쪽에도 단추가 뜨고, 열면 바닥글만 나왔음(실측). 클래스만 더함 — 모양 · 동작 · 화면 읽기는 그대로
     inner = re.sub(r'<p( class="([^"]*)")?>', lambda m: f'<p class="{(m.group(2) + " ") if m.group(2) else ""}rd-extra">', l1 + l2 + l3)
-    # 동의 문구 판 번호(11/19 어드민 세션 전달 · 동원 카드 — 문구를 바꾼 뒤 '어느 판을 본 선택인지' 가름): ui.json의 cz_ 문구 여섯 판 + 파트너 목록(G · M · F — 12/17 Cloudflare 더함)의 지문 8자 —
+    # 동의 문구 판 번호(11/19 — 문구를 바꾼 뒤 '어느 판을 본 선택인지' 가름): ui.json의 cz_ 문구 여섯 판 + 파트너 목록(G · M · F — 12/17 Cloudflare 더함)의 지문 8자 —
     # 문구를 고치면 저절로 바뀜(손으로 올릴 번호 없음). consent.js가 고를 때 localStorage 'consent-ga'의 v에 같이 둠(이 기기 안에만 · 보내지 않음)
     czv = hashlib.sha256((json.dumps({k: v for k, v in load("ui.json").items() if k.startswith("cz_")}, ensure_ascii=False, sort_keys=True) + ("|G" if gid else "") + ("|M" if cid else "") + ("|F" if fid else "")).encode("utf-8")).hexdigest()[:8]
     return f'<div class="cz" id="cz" data-ga="{e(gid)}"{ca} data-czv="{czv}" data-turbo-permanent hidden>{inner}</div>\n'
 
 
 def book_card(site):
-    # 출간일 공유 카드(10/27 동원 "공유 카드는 B로 하자"): 나온 날(book.published)부터 book.card_until 전날까지는 링크 미리보기를 책 카드로
+    # 출간일 공유 카드(10/27): 나온 날(book.published)부터 book.card_until 전날까지는 링크 미리보기를 책 카드로
     # (그림 og-book.jpg · og-book-en.jpg + og:title을 책 제목으로) — 그 밖엔 이름 카드. 정적 사이트라 그날 뒤 처음 빌드할 때 바뀜
-    # 11/21부터 책 카드는 시집 쪽(/book/)에만 — 첫 화면(/)은 늘 첫 화면 카드(og-home — 11/21 저녁부터 진짜 첫 화면 캡처 og_shot.py, 동원 "공유시 책 페이지가 아닌 내 랜딩페이지가 나오게" → 시안 공유카드랜딩시안_v1 'B (권장)')
+    # 11/21부터 책 카드는 시집 쪽(/book/)에만 — 첫 화면(/)은 늘 첫 화면 카드(og-home — 11/21 저녁부터 진짜 첫 화면 캡처 og_shot.py)
     bk = site["book"]
     return date.fromisoformat(bk["published"]) <= build_day() < date.fromisoformat(bk.get("card_until", "9999-12-31"))
 
 
-# 작품 이름 부호(10/24 ⑩ A): 영화·작품 〈 〉 · 책 『 』 · 시 「 」 · 전시 《 》 — 문장 부호 규정(2015)과 관행
+# 작품 이름 부호: 영화·작품 〈 〉 · 책 『 』 · 시 「 」 · 전시 《 》 — 문장 부호 규정(2015)과 관행
 MARKS = {"영화": "〈〉", "작품": "〈〉", "책": "『』", "시": "「」", "전시": "《》"}
 # 일본어판(11/1 — 칸 정의서 3 · 8절): 책 · 영화 『 』 · 시 · 작품 · 전시 「 」(일본어 관행) — 기울임은 쓰지 않음
 MARKS_JA = {"영화": "『』", "작품": "「」", "책": "『』", "시": "「」", "전시": "「」"}
@@ -594,14 +573,14 @@ def art_parts(a, lang="ko"):
     return head, tail
 
 
-GB_MAX = 150  # 방명록 글 한도(12/16 동원 '150자로 하자 책 한 쪽에 들어가는' — 책 한 쪽 실측 약 137~154자 · 11/6엔 200 → 1,000)
+GB_MAX = 150  # 방명록 글 한도(12/16 — 책 한 쪽 실측 약 137~154자 · 11/6엔 200 → 1,000)
 
 
 def ig_dm(url):  # 11/18 인스타그램 프로필 주소 → 메시지 창 짧은 주소(ig.me/m/아이디 — 메타 공식) · 꼴이 다르면 그대로
     return re.sub(r"^https?://(?:www\.)?instagram\.com/([^/?#]+).*$", r"https://ig.me/m/\1", url)
 
 
-def num_txt(n, lang):  # 11/18 숫자 천 단위를 말마다(동원 버튼 "숫자 표기를 말마다 (권장)") — 한 · 영 · 일 1,117 · 러 1 117(붙임 공백) · 프 1 117(좁은 붙임 공백) · 스 네 자리는 붙여 1117, 다섯 자리부터 12 345(RAE)
+def num_txt(n, lang):  # 11/18 숫자 천 단위를 말마다 — 한 · 영 · 일 1,117 · 러 1 117(붙임 공백) · 프 1 117(좁은 붙임 공백) · 스 네 자리는 붙여 1117, 다섯 자리부터 12 345(RAE)
     n = int(n)
     if lang == "es" and n < 10000: return str(n)
     return f"{n:,}".replace(",", NB) if lang in ("ru", "es") else f"{n:,}".replace(",", NNB) if lang == "fr" else f"{n:,}"
@@ -615,11 +594,11 @@ ORIG_LABEL = {"ko": "원제", "en": "Original title", "ja": "原題", "ru": "О�
 
 
 def sentence(w, lang="ko", kinds=None):
-    # 대표 편 정보 한 문장(10/24 ⑩ A — Le Cinéma Club식): '영화 〈제목〉 만든 이. 2001. 일본.' / 'Film *Title* Maker. 2001. Japan.'
+    # 대표 편 정보 한 문장(Le Cinéma Club식): '영화 〈제목〉 만든 이. 2001. 일본.' / 'Film *Title* Maker. 2001. Japan.'
     # 제목 · 만든 이만 먹, 갈래 낱말과 나머지는 옅게(Kunsthalle Basel식 진하기 위계). 사람 이름은 한 덩어리로.
     # data-title은 부호 없는 제목 — 재생 단추 · 플레이어 이름(main.js). 영어판 제목은 <cite>가 기울임(style.css)
     who = e(w.get("creator") or "").replace(" ", NB)
-    # 원제(11/6 동원 'B 사실 줄 끝' — 시안 영상원제시안_v1 · Letterboxd · MUBI · Filmarks): videos.json의 orig · orig_lang(판마다 같음) —
+    # 원제(11/6): videos.json의 orig · orig_lang(판마다 같음) —
     # 그 판의 제목과 다를 때만 사실 줄 끝에 '원제 リリイ・シュシュのすべて.' · 원제 글은 그 말의 lang으로
     orig, olang = (w.get("orig") or "").strip(), (w.get("orig_lang") or "").strip()
     lab = ORIG_LABEL.get(lang, "원제")
@@ -627,7 +606,7 @@ def sentence(w, lang="ko", kinds=None):
     ospan = (f'<span class="og">{lab}{"" if lang == "ja" else " "}<span class="on"><span lang="{e(olang)}">{e(orig)}</span>{"。" if lang == "ja" else "."}</span></span>'
              if orig and orig != w["title"] else "")  # 원제 + 마침표는 한 덩어리(.on) — 들어가면 통째로, 줄보다 길면 그 안에서 갈림
     facts = w.get("facts", [])
-    tail = (" " + NB.join(f"{keep(x)}." for x in facts) if facts else "") + (f" {ospan}" if ospan else "")  # 연도 · 나라는 한 덩어리(11/6 — 원제가 붙은 뒤 '2001. / 일본.'으로 갈렸음 · 시안 B처럼 '만든 이.' 뒤에서 갈리게)
+    tail = (" " + NB.join(f"{keep(x)}." for x in facts) if facts else "") + (f" {ospan}" if ospan else "")  # 연도 · 나라는 한 덩어리(11/6 — 원제가 붙은 뒤 '2001. / 일본.'으로 갈렸음 · '만든 이.' 뒤에서 갈리게)
     key = w.get("kind") or ""
     kind = e((kinds or {}).get(key, key))
     name = e(w["title"]) if not key or lang in ("en", "es", "fr") else marked(key, w["title"], lang)  # 일본어판은 『 』 「 」(11/1)
@@ -746,7 +725,7 @@ def row_lang(row, lang):
     return out
 
 
-# 12/15 동원 "A로 하자"(시안 기준/브랜드 시안/연표독학시안_v1) — 연표의 '독학'은 왼쪽 제목(혼자 배운 것)에 한 번만, 줄에는 분야 이름만.
+# 12/15 — 연표의 '독학'은 왼쪽 제목(혼자 배운 것)에 한 번만, 줄에는 분야 이름만.
 # 원고와 옮긴 칸은 그대로 두고(' 독학'으로 끝나야 왼쪽 칸) 보일 때만 뺌 · 꼴이 다른 옮김 글은 그대로 보임
 STUDY_CUT = {"ko": r" 독학$", "en": r"^Self-study (?:in|of) (?:the )?", "ja": r"を独学$", "ru": r"^Самостоятельное изучение ",
              "es": r"^Estudia | de forma autodidacta$", "fr": r"^Étudie (?:le |la |les |l[’'])?| en autodidacte$"}
@@ -769,18 +748,15 @@ def is_art(p):
     return bool(p.get("art")) and any(str(x).strip() for x in p["art"].values())
 
 
-def tt(t, ko, tail="", q=None):
+def tt(t, ko, tail=""):
     # 작품 제목은 바로 붙은 문장부호 · 조사까지 한 덩어리(.tt — 칸에 들어가면 통째로 다음 줄, 칸보다 길면 그 안에서만 갈림 · 10/25 마지막 점검 ②③).
     # 시집 제목은 그 안을 표지 줄 나눔(큰 제목 | 작은 제목) 두 토막으로 다시 감쌈 — 칸보다 길 때(휴대폰 약력 등)도 '문을 열고 나오면 / 살아 있는 …' 자리에서만 나뉨
     if t in SPLIT:
         a, z = SPLIT[t]
-        if ko or q:
-            o, c = q or ("『", "』")  # q — 러시아어판 «»(11/6)
+        if ko:
             sp = "" if t in NOSP else " "  # 일본어 제목은 두 토막 사이 빈칸 없이(토막 사이에서만 갈림)
-            return f'<span class="tt"><span class="tt">{o}{a}</span>{sp}<span class="tt">{z}{c}{tail}</span></span>'
+            return f'<span class="tt"><span class="tt">『{a}</span>{sp}<span class="tt">{z}』{tail}</span></span>'
         return f'<span class="tt"><i><span class="tt">{a}</span> <span class="tt">{z}</span></i>{tail}</span>'  # 기울임은 한 제목에 하나
-    if q:
-        return f'<span class="tt">{q[0]}{t}{q[1]}{tail}</span>'
     return f'<span class="tt">『{t}』{tail}</span>' if ko else f'<span class="tt"><i>{t}</i>{tail}</span>'
 
 
@@ -807,7 +783,7 @@ SEASON_WARNED = []
 
 
 def season_of(d):
-    # 24절기(10/25 40곳 2차 ⑤ A — ミナ ペルホネン식): d가 든 절기(시작 날이 d 이전인 마지막 것) → (한국어, 영어, 일본어). content/seasons.json 표 밖이면 None
+    # 24절기(ミナ ペルホネン식): d가 든 절기(시작 날이 d 이전인 마지막 것) → (한국어, 영어, 일본어). content/seasons.json 표 밖이면 None
     s = load("seasons.json")
     rows = sorted((date.fromisoformat(x), n) for k, v in s.items() if k.isdigit() for x, n in v)
     if not rows or d < rows[0][0] or d >= rows[-1][0] + timedelta(days=14):
@@ -820,7 +796,7 @@ def season_of(d):
 
 
 def new_tab_mark(h, nt):
-    # 새 창 숨은 안내(11/19 UX 7차 ③ 동원 버튼 "새 창 안내 A '새 창'" — WCAG 기법 G201 · 에르메스 'New tab' · 르메르 'Opens in a new window' 실측):
+    # 새 창 숨은 안내(11/19 UX 7차 ③ — WCAG 기법 G201 · 에르메스 'New tab' · 르메르 'Opens in a new window' 실측):
     # target="_blank" 링크마다 화면 읽기에 ' (새 창)'을 더함 — aria-label이 있으면 이름표 끝에, 없으면 보이는 글로 이름표를 만들어(그림만이면 숨은 글 .sr) · 눈에 보이는 ↗는 그대로 두되
     # 화면 읽기는 건너뜀(aria-hidden — 크롬 접근성 트리에서 '교보문고에서 사기 ↗'처럼 기호가 이름에 들어가던 것) · 이미 붙은 링크는 그대로(두 번 돌아도 같음)
     # nt = {"html의 lang": " (새 창)" …} — content/ui.json js.<말>.new_tab(main.js 찾기 결과의 바깥 링크도 같은 말)
@@ -868,36 +844,37 @@ PTR_ICONS = {"dot": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12"
 HEAD_JS = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{if(localStorage.getItem("door"))H.classList.add("seen");else localStorage.setItem("door","1")}catch(x){}__CIN__})();</script>"""
 # 문이 없는 쪽(소개 · 인스타그램 · 유튜브 · 연락)의 머리 스크립트 — js · 고른 화면 · 다시 온 표시만. 문을 본 표시(door)는 시집 쪽에서만 남김(소개로 먼저 와도 시집 쪽 첫 방문에 문이 열리게)
 HEAD_JS_PLAIN = """<script>(function(){var H=document.documentElement;H.classList.add("js");try{var th=localStorage.getItem("theme");if(th==="dark"||th==="system")H.setAttribute("data-theme",th)}catch(x){}try{if(localStorage.getItem("motion")==="reduce")H.setAttribute("data-motion","reduce")}catch(x){}try{var fs=localStorage.getItem("fs");if(fs==="l"||fs==="xl")H.setAttribute("data-fs",fs)}catch(x){}try{if(localStorage.getItem("door"))H.classList.add("seen")}catch(x){}__CIN__})();</script>"""
-# 쪽 사이 원형 전환(11/1 동원 버튼 '권하는 묶음으로 (권장)' — ⑩ '페이지 인트로'): 메뉴를 누른 쪽이 남긴 자리(sessionStorage cto: x · y · 때)가 5초 안이면
+# 쪽 사이 원형 전환(11/1): 메뉴를 누른 쪽이 남긴 자리(sessionStorage cto: x · y · 때)가 5초 안이면
 # 첫 그림 전에 cin을 붙여 그 자리에서 원이 닫힌 채 시작(여는 건 main.js) · '동작 줄이기' · 시집 첫 방문 문 장면(intro)이면 원 없이
-# 11/19 저녁 쪽 열림 C(동원 버튼 "C 토스식 차례로 또렷 (권장)" — 시안 쪽열림시안_v1 · 토스 실측 research_notes/쪽 열림 토스): 쪽 사이로 넘어와 그려지기 직전(pagereveal · View Transition일 때만)
+# 11/19 저녁 쪽 열림(토스 실측 research_notes/쪽 열림 토스): 쪽 사이로 넘어와 그려지기 직전(pagereveal · View Transition일 때만)
 # 첫 화면에 보이는 글 · 그림을 위에서부터 0.06초 차례로 흐림 8px → 또렷 0.6초(곡선 .333,.667,.667,1) — 많아야 10개(끝까지 약 1.2초) · 문 장면 · 움직임 줄이기면 안 함 · main.js(defer)는 늦어 머리에
 STAG_JS = ('addEventListener("pagereveal",function(e){try{if(!e.viewTransition||H.getAttribute("data-motion")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
            'var vh=innerHeight,seen=[],L=[];document.querySelectorAll("main h1,main h2,main h3,main p,main li,main img,main canvas,main figure,main dt,main dd").forEach(function(el){'
            'if(el.closest(".xs-st"))return;for(var q=el.parentElement;q;q=q.parentElement)if(seen.indexOf(q)>=0)return;var r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.top>vh||r.bottom<0)return;seen.push(el);L.push([r.top,r.left,el])});'
            'L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});L.slice(0,10).forEach(function(x,i){x[2].animate([{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0)"}],{duration:600,delay:i*60,easing:"cubic-bezier(.333,.667,.667,1)",fill:"backwards"})})}catch(x){}});')
-# 11/20 동원 "개인정보 처리 방침 누르면 마우스 나오고 움직이면 동그라미 되긴하는데 마우스가 번뜩이면서 가끔 보여" — 커서 점(cur-on · 기본 화살표 숨김)을 cursor.js(defer)가 켜면
+# 11/20 — 커서 점(cur-on · 기본 화살표 숨김)을 cursor.js(defer)가 켜면
 # 첫 그림은 화살표로 그려지고 크롬은 움직일 때까지 그 화살표를 둠 → 머리에서 먼저 켬(마우스 기기 · 움직임 켬일 때만 — cursor.js sync와 같은 조건)
 CUR_EARLY = ('try{var H=document.documentElement;if(localStorage.getItem("cursor")==="system")H.setAttribute("data-cursor","system");'
              'if(matchMedia("(hover: hover) and (pointer: fine)").matches&&H.getAttribute("data-motion")!=="reduce"&&H.getAttribute("data-cursor")!=="system"'
              '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)H.classList.add("cur-on")}catch(x){}')
-HEAD_JS, HEAD_JS_PLAIN = HEAD_JS.replace("__CIN__", STAG_JS + CUR_EARLY), HEAD_JS_PLAIN.replace("__CIN__", STAG_JS + CUR_EARLY)  # 11/19 원형 전환 뺌(동원 버튼 "A 원 빼기") — CIN_JS는 쓰지 않음(남은 sessionStorage cto는 읽지 않음)
-# 11/18 옛 주소 이어 주기(동원 버튼 "옛 주소 이어 주기 (권장)"): 10/31 쪽 나누기 전 한 쪽 주소(/#poem · /#toc · /#l7 · /#photo · /#contact …)가 첫 화면 맨 위로 떨어졌음(실측 9곳)
+HEAD_JS, HEAD_JS_PLAIN = HEAD_JS.replace("__CIN__", STAG_JS + CUR_EARLY), HEAD_JS_PLAIN.replace("__CIN__", STAG_JS + CUR_EARLY)  # 11/19 원형 전환 뺌 — CIN_JS는 쓰지 않음(남은 sessionStorage cto는 읽지 않음)
+# 11/18 옛 주소 이어 주기: 10/31 쪽 나누기 전 한 쪽 주소(/#poem · /#toc · /#l7 · /#photo · /#contact …)가 첫 화면 맨 위로 떨어졌음(실측 9곳)
 # → 판 첫 화면에서 옮겨 간 칸 이름이면 그 쪽으로 바로 바꿔 감(location.replace — 뒤로 가기에 옛 주소가 남지 않게 · 그리기 전 머리에서). 첫 화면에 있는 칸(#me · #y3 …)은 그대로
 OLD_HASH_JS = ('(function(){var h=location.hash.slice(1),m=location.pathname.match(/^(\\/(?:en|ja|ru|es|fr)\\/|\\/)(?:index\\.html)?$/);if(!h||!m)return;'
                # 사라진 시집 칸은 그 판의 첫 장면으로 보내고, 표지로 가는 #bookcard는 유지한다.
                'if(/^(poem|toc|palette|mline|[ltn]\\d+)$/.test(h)){location.replace(m[1]+"book/"+location.search);return}'
+               'if(/^fq\\d+$/.test(h)){location.replace(m[1]+"contact/"+location.search);return}'
                'var R=[[/^bookcard$/,"book/"],[/^(photo|posts|p\\d+|v-[\\w-]+-\\d+)$/,"photo/"],[/^video$/,"video/"],[/^(music|mu\\d+)$/,"music/"],'
-               '[/^(contact|fq\\d+)$/,"contact/"],[/^guestbook$/,"guestbook/"],[/^rococo$/,"rococo/"]];'
+               '[/^contact$/,"contact/"],[/^guestbook$/,"guestbook/"],[/^rococo$/,"rococo/"]];'
                'for(var i=0;i<R.length;i++)if(R[i][0].test(h)){location.replace(m[1]+R[i][1]+location.search+"#"+h);return}})();')
 HEAD_JS, HEAD_JS_PLAIN = (x.replace("<script>(function(){var H=", "<script>" + OLD_HASH_JS + "(function(){var H=", 1) for x in (HEAD_JS, HEAD_JS_PLAIN))
-# 페이지 이어 받기(11/21 B — Hotwire Turbo · 동원 버튼 "Hotwire Turbo (권장)"): 1단계는 소개 · 시집(여섯 판)만 — 그 사이를 오가면 body만 갈아 끼움(새 페이지를 받으면 크롬이
+# 페이지 이어 받기(11/21 — Hotwire Turbo): 1단계는 소개 · 시집(여섯 판)만 — 그 사이를 오가면 body만 갈아 끼움(새 페이지를 받으면 크롬이
 # 첫 마우스 움직임 전까지 커서를 다시 안 정해 화살표가 남던 것 — 11/20 가려냄). 머리 시작 줄은 갈아 끼울 때 다시 돌지 않게(data-turbo-eval="false" — 문 · 테마 · 프리로더는 처음 한 번),
 # 머리 표시 셋: 같은 문서 넘김 효과(헤더 · 메뉴 점 · 밑줄 View Transition 이름은 style.css 그대로) · 찍어 둔 화면 쓰지 않음(뒤로 가기도 새로 그림) · 스크립트 지문(다르면 새로 받음 — 배포 뒤 옛 main.js가 새 HTML을 맡지 않게)
-TURBO_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook", "contact")  # 11/21 2단계(동원 "화살표 안 나와") — 메뉴 페이지 모두 · 처리방침 · 404는 꼴이 달라(main.js 없음) 새로 받음
+TURBO_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook", "contact")  # 11/21 2단계 — 메뉴 페이지 모두 · 처리방침 · 404는 꼴이 달라(main.js 없음) 새로 받음
 HEAD_JS, HEAD_JS_PLAIN = (x.replace("<script>", '<script data-turbo-eval="false">', 1) for x in (HEAD_JS, HEAD_JS_PLAIN))
 TURBO_HEAD = '<meta name="view-transition" content="same-origin">\n<meta name="turbo-cache-control" content="no-cache">\n<meta name="ndw-build" content="~TB~" data-turbo-track="reload">\n'
-# 프리로더(11/18 밤 동원 "개인 포트폴리오 사이트인데 있는 게 낫지 않을까 좀 있어 보이잖아" → '늦을 때만' → 시안 기준/브랜드 시안/프리로더시안_v1 → 버튼 "A 이름 + 가는 줄 (권장)"):
+# 프리로더(11/18):
 # 관리 화면 로딩(admin.css .boot)과 같은 꼴 — 0.4초가 지나도 쪽이 아직 다 안 왔을 때(DOMContentLoaded 전 — readyState는 뒤로 미룬 스크립트를 기다리기 전에 interactive가 되어 못 씀)만 NAMDONGWON · CREATIVE STUDIO + 흐르는 먹 줄 · 다 그려지면(DOMContentLoaded) 0.45초에 걷힘 · 4초 상한
 # 첫 방문 문 장면(html.intro) 때는 띄우지 않음 · 고른 화면(어둡게)과 움직임 줄이기를 따름 · style.css가 아직 안 왔을 수 있어 색 · 꼴은 붙여 씀(CSP style-src 'unsafe-inline') · 읽기 도구엔 숨김
 PL_JS = ('(function(){var H=document.documentElement;var el,ok=0,t=setTimeout(function(){if(ok)return;'
@@ -912,20 +889,19 @@ PL_JS = ('(function(){var H=document.documentElement;var el,ok=0,t=setTimeout(fu
 HEAD_JS, HEAD_JS_PLAIN = (x[:x.rindex("</script>")] + PL_JS + "</script>" for x in (HEAD_JS, HEAD_JS_PLAIN))
 # 시집 본문과 스타일이 도착하면 메인 스크립트가 늦어도 첫 화면을 사용할 수 있어요.
 BOOK_READY_JS = '<script data-turbo-eval="false">document.dispatchEvent(new Event("ndw-book-ready"));</script>'
-# 쪽 넘김 미리 받기(11/4 동원 '넣기 (권장)' — Speculation Rules · 구글 검색 · Shopify가 씀): 같은 사이트 쪽 링크에 마우스를 올리거나 누르기 시작하면 그 쪽 HTML을 미리 받아 둠(moderate).
+# 쪽 넘김 미리 받기(11/4 — Speculation Rules · 구글 검색 · Shopify가 씀): 같은 사이트 쪽 링크에 마우스를 올리거나 누르기 시작하면 그 쪽 HTML을 미리 받아 둠(moderate).
 # 미리 '그리기'(prerender)가 아니라 '받기'(prefetch) — 그리기는 원형 전환(cto) · 문 장면 · 들어오는 장면이 손님이 보기 전에 끝나 버림. 받기는 스크립트를 돌리지 않아 통계 · 동의에도 닿지 않음.
 # 지원: 크롬 · 엣지 · 안드로이드 크롬 · 사파리는 받기를 만드는 중(2026-05 WebKit 트렁크) — 모르는 브라우저는 이 줄을 그냥 넘김. 파일(점 있는 주소) · 새 탭 · 내려받기는 뺌
 SPEC_RULES = ('<script type="speculationrules">' + json.dumps({"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.*"}},
               {"not": {"selector_matches": "[target=_blank], [download]"}}]}, "eagerness": "moderate"}]}) + "</script>")
 
-# 쪽 나누기(10/31 동원 "랜딩페이지는 내 소개를 넣고, 다른 시집, 인스타그램, 유튜브 이런 것들은 따로 페이지를 분리 … 연락페이지도 따로 빼는 게 좋다고 생각해"
-# · 버튼 '같은 도메인 아래 주소 (권장)' · "지금 구조 만들어"): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
-PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽(동원 "방명록 사이트를 먼저 추가") — 연락 칸 안에서 떼어 /guestbook/
+# 쪽 나누기(10/31): 쪽 열쇠(주소 폴더) → 그 쪽에 담는 칸 id, 첫째가 그 쪽 맨 위 칸. "" = 첫 화면(소개)
+PAGES = {"": ("me",), "book": ("home", "poem", "palette"), "photo": ("photo",), "video": ("video",), "music": ("music",), "rococo": ("rococo",), "guestbook": ("guestbook",), "contact": ("contact",)}  # 11/2 방명록 쪽 — 연락 칸 안에서 떼어 /guestbook/
 NAV_PG = ("", "book", "photo", "video", "music", "rococo", "guestbook")  # 맨 위 메뉴 · 휴대폰 메뉴 차례(11/17 음악 — 유튜브 다음)
 PAGE_PRE = {"t": "book", "l": "book", "n": "book", "pn": "book", "pnr": "book", "toc": "book", "bookcard": "book", "mline": "book", "y": "", "p": "photo", "fq": "contact", "mu": "music", "back": "book", "write": "guestbook", "rc-feat": "rococo", "v-intro": "video", "v-film": "video", "v-stills": "video", "v-credits": "video", "v-next": "video"}  # 12/8 유튜브 E 장(소개 · 영상 · 스틸 · 크레딧 · 다음 편)  # 칸 안 자리 id → 쪽(차례 t · 시 행 l · 소식 n · 연표 y · 사진 p · 이달의 한 줄 무대 mline 11/4)
 
 
-# 보안 덧막이(11/16 관리 화면 세션 보안 점검 '기준/보안 점검_2026-11-16.md' · 동원 "응, 고쳐"): GitHub Pages는 머리줄을 못 보내 <meta> CSP로.
+# 보안 덧막이(11/16 관리 화면 세션 보안 점검 '기준/보안 점검_2026-11-16.md'): GitHub Pages는 머리줄을 못 보내 <meta> CSP로.
 # 허용은 지금 쓰는 곳만 — 스스로(self) · GA4(googletagmanager · google-analytics · www.google.com/g/collect — 실측 11/16 gtag가 이리로도 보냄) · Clarity · Cloudflare 웹 분석 · YouTube(nocookie 포함) · 구글 폼.
 # 쪽 안 스크립트(머리 시작 줄 · speculationrules)와 onerror · onload 같은 속성은 그 쪽의 글로 sha256을 재어 허락('unsafe-inline' 없이) · 데이터 JSON(application/json · ld+json)은 실행되지 않아 뺌
 # frame-ancestors · report-uri는 meta로 안 됨 — 뺌. 스타일은 JS가 style을 바꾸고 style 속성 셋이 있어 'unsafe-inline' 그대로
@@ -935,9 +911,9 @@ MAIN_ERR_JS = '<script data-turbo-eval="false">(function(s){s&&s.addEventListene
 PAGE_SHARE_JS = '<script data-turbo-eval="false">' + (SRC / "page-share.js").read_text(encoding="utf-8") + '</script>'
 # · 소개 첫 화면 책 그림이 오면(이미 와 있어도) img에 on — 빈 책 꼴(회색 면) 위로 0.35초에 스며듦 · Turbo로 갈아 끼운 화면은 main.js가 같은 일을 함
 CVH_JS = '<script data-turbo-eval="false">(function(b){[].forEach.call(b.querySelectorAll("img"),function(i){function g(){i.classList.add("on")}if(i.complete)g();else{i.addEventListener("load",g);i.addEventListener("error",g)}})})(document.currentScript.previousElementSibling)</script>'
-# 12/18 처리방침 점검 제안 2(동원 '2번만 진행' — 기준/처리방침 정리 제안 목록): 안 쓰는 곳은 허용하지 않음 — Clarity(*.clarity.ms · c.bing.com)는 analytics.clarity를 켠 때만,
+# 12/18 처리방침 점검 제안 2(기준/처리방침 정리 제안 목록): 안 쓰는 곳은 허용하지 않음 — Clarity(*.clarity.ms · c.bing.com)는 analytics.clarity를 켠 때만,
 # 구글 폼(docs.google.com — connect · form-action)은 방명록 Worker가 없어 구글 폼으로 받는 쪽일 때만. main()이 켜짐을 CSP_CFG에 적음
-CSP_CFG = {"clarity": False, "cfwa": False}  # 12/19 cfwa(Cloudflare Web Analytics)도 켜진 때만 — 12/19 동원이 방문 수 측정을 GA4 하나로 줄여 site.json analytics.cloudflare를 비움
+CSP_CFG = {"clarity": False, "cfwa": False}  # 12/19 cfwa(Cloudflare Web Analytics)도 켜진 때만
 CSP_HOSTS = {
     "script": "https://www.googletagmanager.com https://www.youtube.com",
     "connect": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com",
@@ -1035,7 +1011,7 @@ MU_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" f
 LRC_T = re.compile(r"\[(\d+):(\d{1,2}(?:\.\d+)?)\]")
 
 
-def parse_lrc(s):  # 11/23 가사 따라가기(음악 v3 'A 레코드판 + D 가사 따라가기') — 곡의 줄 시간표(LRC 글: '[01:23.45]가사 한 줄' · 빈 줄 '[01:30.00]'은 연 사이) → [(초, 줄)] · 없으면 []
+def parse_lrc(s):  # 11/23 가사 따라가기 — 곡의 줄 시간표(LRC 글: '[01:23.45]가사 한 줄' · 빈 줄 '[01:30.00]'은 연 사이) → [(초, 줄)] · 없으면 []
     out = []
     for line in str(s or "").splitlines():
         ts = LRC_T.findall(line)
@@ -1114,8 +1090,8 @@ def save_jpg(src, dst, maxw, quality=80):
 
 
 def slim_js(code, name, miss):
-    # 방문자가 받는 스크립트에서 주석 · 빈칸을 뺌(12/29 동원 '5 진행') — src/는 그대로, docs/로 옮길 때만. 이름 · 문법은 바꾸지 않음(--minify-whitespace).
-    # 도구는 저장소 밖 한 곳(~/작업/웹사이트/build_tools — 작업 사본 · 운영 사본이 함께 씀). 시험용 복사본(임시 폴더)에서도 같은 결과가 나오게 홈 자리도 봄
+    # 방문자가 받는 스크립트에서 주석 · 빈칸을 뺌(12/29) — src/는 그대로, docs/로 옮길 때만. 이름 · 문법은 바꾸지 않음(--minify-whitespace).
+    # 도구는 저장소 밖 한 곳(build_tools — 작업 사본 · 운영 사본이 함께 씀). 시험용 복사본(임시 폴더)에서도 같은 결과가 나오게 홈 자리도 봄
     tool = next((p for p in (HERE.parent / "build_tools", Path.home() / "작업/웹사이트/build_tools") if (p / "node_modules/.bin/esbuild").exists()), None)
     if not tool:
         miss.append(name)
@@ -1139,8 +1115,8 @@ _XSC = {}  # 한 번의 빌드 안 — 원본 자리 → 색(쪽마다 메뉴에
 
 
 def strip_color(src):
-    # 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자" — 시안 기준/브랜드 시안/인스타인터랙션시안_v1/J_색순서띠):
-    # 사진 평균 색(띠 바탕) · 채도 가중 색상(원형 평균) · 채도 · 밝기 — 시안 colors.json과 같은 셈(48 × 64로 줄여 잼) · 원본 지문으로 .cache/xs에 두고 같으면 꺼내 씀(photo_pick과 같은 꼴)
+    # 12/8 인스타그램 색 순서 띠:
+    # 사진 평균 색(띠 바탕) · 채도 가중 색상(원형 평균) · 채도 · 밝기 — 48 × 64로 줄여 잼 · 원본 지문으로 .cache/xs에 두고 같으면 꺼내 씀(photo_pick과 같은 꼴)
     if str(src) in _XSC:
         return _XSC[str(src)]
     data = Path(src).read_bytes()
@@ -1167,21 +1143,21 @@ def strip_color(src):
     return out
 
 
-def strip_key(c):  # 차례 — 채도가 낮은(무채색에 가까운) 사진은 끝에 밝은 것부터, 나머지는 색상 30° 묶음(빨강 → 보라) · 같은 묶음 안에서 밝기(시안 그대로)
+def strip_key(c):  # 차례 — 채도가 낮은(무채색에 가까운) 사진은 끝에 밝은 것부터, 나머지는 색상 30° 묶음(빨강 → 보라) · 같은 묶음 안에서 밝기
     if c["sat"] < 0.18:
         return (1, -c["lum"])
     return (0, ((c["hue"] + 20) % 360) // 30, c["lum"])
 
 
 def item_color(p, k, src):
-    # 띠의 색 — 12/13 새 사진 100장은 동원이 시안(사진색띠시안_v1 I안)에서 본 막대 색 bar와 차례를 정한 평균 색 avg를 photos.json에 저장해 둔 값 그대로 · 값이 없는 사진만 지금 평균 색
+    # 띠의 색 — 12/13 새 사진 100장은 막대 색 bar와 차례를 정한 평균 색 avg를 photos.json에 저장해 둔 값 그대로 · 값이 없는 사진만 지금 평균 색
     stored = p if k == 0 else {}
     c = stored.get("avg") or strip_color(src)
     return {**c, "hex": stored["bar"]} if re.fullmatch(r"#[0-9a-fA-F]{6}", str(stored.get("bar") or "")) else c  # 색 꼴만 받음(style 칸에 그대로 들어감)
 
 
 def photo_pick(src):
-    # 사진 꼴(11/2 동원 버튼 'WebP 80 (권장)' — 비교 기준/브랜드 시안/사진압축시안_v1.png): 같은 1080px에서
+    # 사진 꼴(11/2): 같은 1080px에서
     # WebP 80과 JPEG 80 가운데 작은 쪽(결이 아주 촘촘한 몇 장은 WebP가 더 커서 JPEG). 늘 다시 구움 — 받은 파일을 그대로 싣는 길은 없음(사진 속 정보)
     k = str(src)
     if k not in _PHOTO:
@@ -1332,7 +1308,7 @@ def og_chip(d, x, y, h, text, f):
 
 
 def og_book(d, site, src, lang, words, room):
-    # 출간일 책 카드(10/27 B — 시안 기준/브랜드 시안/공유카드시안_v1): 사이트 첫 화면과 같은 차례 — '이름 첫 시집' → 큰 제목(가는 본명조 ·
+    # 출간일 책 카드(10/27): 사이트 첫 화면과 같은 차례 — '이름 첫 시집' → 큰 제목(가는 본명조 ·
     # 영어판 Newsreader · 일본어판 Source Han Serif JP Light) → 굵은 부제 → '● 판매 중 · 교보문고 퍼플' → 주소. 칸(room)보다 긴 줄은 글자를 줄임
     bk, en, ja = site["book"], lang in ("en", "es", "fr"), lang == "ja"  # 스페인어판(11/10)도 Newsreader
     jf = ja or lang == "ru"  # 러시아어판(11/6) 명조는 Source Han Serif JP(키릴 글자 있음)
@@ -1364,7 +1340,7 @@ def og_book(d, site, src, lang, words, room):
 
 
 def make_og(site, cover, src, lang, words):
-    # 출간일 책 카드(10/27 B) og-book.jpg · og-book-<말>.jpg (1200×630) — 줄이기 전 원본 글꼴로 그림. words = 책 카드 낱말(kick · on)
+    # 출간일 책 카드(10/27) og-book.jpg · og-book-<말>.jpg (1200×630) — 줄이기 전 원본 글꼴로 그림. words = 책 카드 낱말(kick · on)
     # 이름 카드 og.jpg는 12/30부터 그리지 않고 첫 화면 캡처를 그대로 씀(main의 '공유 카드' 칸 — 디자인 · 소개 글이 바뀌면 저절로 따라감)
     W, H = 1200, 630
     im = Image.new("RGB", (W, H), "white")
@@ -1379,7 +1355,7 @@ def make_og(site, cover, src, lang, words):
     im.save(ASSETS / (f"og-book-{lang}.jpg" if lang in TR else "og-book.jpg"), "JPEG", quality=86, optimize=True)
 
 
-OG_PAGES = ("photo", "video", "guestbook")  # 쪽마다 공유 카드(11/4 동원 'A 지금 틀 그대로 (권장)' — 목업 공유카드시안_v2): 이 쪽들은 이름 카드 대신 제 그림 · 제 한 줄
+OG_PAGES = ("photo", "video", "guestbook")  # 쪽마다 공유 카드(11/4): 이 쪽들은 이름 카드 대신 제 그림 · 제 한 줄
 
 
 def og_page_text(site, photos, lang, k):
@@ -1399,7 +1375,6 @@ def make_og_pages(site, photos, src, keep):
     covers = [psrc(p) for p in photos["items"][:4]]
     host = site["base_url"].replace("https://", "").rstrip("/")
     for lang in LANGS:
-        L = ui_lang(load("ui.json"), lang)
         if lang in ("en", "es", "fr"):  # 스페인어 · 프랑스어판(11/10)도 Newsreader
             need = ("NR", "Pretendard-Light.otf"); tf_ = lambda z, b: vfont(src["NR"], z, (650 if b else 400, min(z, 72)))
         elif lang == "ru":  # 러시아어판(11/6)
@@ -1504,9 +1479,9 @@ ICON_V = 3  # 아이콘 주소 끝 ?v= — 아이콘 모양을 바꾸면 하나 
 
 
 def make_icons():
-    # 바탕 없는 먹 동그라미(10/28 동원 "바탕없는 먹 동그라미는 어때?" → "C 바탕 없는 동그라미" — 전엔 흰 네모 위 먹 동그라미, 10/26 동원 "검정색 동그라미로 하자").
+    # 바탕 없는 먹 동그라미(10/28 — 전엔 흰 네모 위 먹 동그라미).
     # 지름 40/64 그대로 흰 네모만 뺌 — 회색 탭 막대(안 고른 탭)에서 상자 없이 점 하나. 어두운 탭 막대에서는 사이트 어둡게의 먹(#ecebe6)으로 —
-    # SVG 안 prefers-color-scheme은 크롬 · 엣지 · 파이어폭스가 따르고 사파리는 무시(먹 그대로 · WebKit 버그 309949). 시안 `기준/브랜드 시안/탭아이콘시안_v2_지금·A·C.png`
+    # SVG 안 prefers-color-scheme은 크롬 · 엣지 · 파이어폭스가 따르고 사파리는 무시(먹 그대로 · WebKit 버그 309949).
     (DOCS / "favicon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>circle{fill:#111}'
         '@media (prefers-color-scheme:dark){circle{fill:#ecebe6}}</style>'
@@ -1519,7 +1494,7 @@ def make_icons():
         ImageDraw.Draw(im).ellipse((m, m, big - m, big - m), fill=(17, 17, 17, 255))
         im = im.resize((size, size), Image.LANCZOS)
         (im.convert("RGB") if paper else im).save(DOCS / name)
-    # 바탕 투명 아이콘 둘 더(11/3 동원 "네이버 검색하면 … 왜 아이콘 검은색 원만 들어간 게 아니라 흰색 네모도 들어가있어?" → '투명 아이콘 더하기 (권장)'):
+    # 바탕 투명 아이콘 둘 더(11/3):
     # 검색 로봇이 먼저 찾는 /favicon.ico(16 · 32 · 48)가 없어(404) 흰 바탕 홈 화면 그림을 가져간 것으로 봄[추정] — 같은 먹 동그라미 · 바탕 투명. 홈 화면 그림(흰 바탕)은 그대로
     big = 512 * 4
     im = Image.new("RGBA", (big, big), (255, 255, 255, 0))
@@ -1530,7 +1505,7 @@ def make_icons():
 
 
 def page_soon(site, k):
-    # 12/17 동원 '페이지도 준비중이라는 페이지로' — site.json soon.video · music · rococo(true면 그 페이지와 메뉴 판이 안내만)
+    # 12/17 site.json soon.video · music · rococo(true면 그 페이지와 메뉴 판이 안내만)
     return bool((site.get("soon") or {}).get(k))
 
 
@@ -1544,7 +1519,7 @@ def render(site, poem, videos, photos, lang="ko"):
     S, PH = localize(site, lang), localize(photos, lang)
     tb = tables(site)
     # 사이트 안 찾기(10/26 검색 A)의 찾을 거리 — 칸을 그리면서 갈래마다 [갈래 이름, 글, 자리, 갈 곳]을 모아 쪽 안 JSON(#sidx)으로. 갈래 차례가 결과의 차례
-    ix = {k: [] for k in ("sec", "book", "toc", "poem", "me", "news", "photo", "video", "music", "contact")}  # 찾은 것이 같은 자리에서 맞으면 이 차례(칸 이름이 먼저)
+    ix = {k: [] for k in ("sec", "book", "me", "news", "photo", "video", "music", "contact")}  # 찾은 것이 같은 자리에서 맞으면 이 차례(칸 이름이 먼저)
     tg = dict(zip(("toc", "poem", "book", "me", "news", "photo", "video", "contact", "sec", "music"), L["search_tags"].split("|")))  # ui.json search_tags 차례대로
     plain = lambda s: re.sub(r"\*", "", s)  # noqa: E731 — 영어 원고의 *기울임* 표시는 찾기 글에서 뺌
     # 영상(videos.json — 다음 편 · 올린 편): 5절 규칙, 올린 편은 날짜로 최근 것부터(설계서 ④)
@@ -1554,10 +1529,9 @@ def render(site, poem, videos, photos, lang="ko"):
     es = lang == "es"  # 스페인어판(11/10) — 짜임 · 기울임은 영어판(lat), 날짜 · 시 제목 «»만 스페인어
     fr = lang == "fr"  # 프랑스어판(11/10) — 스페인어판과 같은 갈래, 날짜 · 부호만 프랑스어
     lat = en or es or fr
-    # 옮긴 판(영어 · 일본어 — 11/1): 짜임은 영어판을 따름(원문 곁 한국어 · 「탁본」 대역 · 차례 접기 · 한국어 글은 lang="ko"). en은 영어 표기(기울임 · 서수 · 영어 날짜)에만
+    # 옮긴 판은 한국어 표기에 lang="ko"를 붙임. en은 영어 표기(기울임 · 서수 · 영어 날짜)에만 씀.
     tr_ = lang in TR
     ru = lang == "ru"  # 일본어 · 러시아어판(러시아어 11/6 — 짜임은 영어판을 따르고 날짜 · 제목 부호만 러시아 관행)
-    RQ = ("«", "»")
     P = "~P~"  # assets 자리 — 쪽 깊이에 따라 page()가 채움(한국어 소개 "" · 그 밖 쪽 "../" · 옮긴 판은 한 칸 더 위)
     base = S["base_url"].rstrip("/")
     here = f"{base}/{lang}/" if tr_ else f"{base}/"
@@ -1577,11 +1551,11 @@ def render(site, poem, videos, photos, lang="ko"):
     ch = site.get("channel", {})
     NAMES[:] = [e(n) for n in (ch.get("name"), *(ch.get(x, {}).get("name") for x in TR)) if n]
     NOWRAP[:] = [e(S["name"])] if lang == "ja" and " " not in S["name"] and S["name"] != site["name"] else []
-    title = S.get("tab_title") or f'{S["name"]} — {S["tagline"]}'  # 영어 탭 제목만 짧게(10/27 밤 '이대로 넣어' — en.tab_title, 소개 칸 한 줄은 tagline 그대로)
-    # 링크 미리보기(og): 출간일 책 카드 기간에는 책 그림 · 책 제목(10/27 B — book_card), 그 밖엔 시집 쪽 캡처 · 이름 제목. 탭 제목(<title>)은 늘 이름
+    title = S.get("tab_title") or f'{S["name"]} — {S["tagline"]}'  # 영어 탭 제목만 짧게(10/27 — en.tab_title, 소개 칸 한 줄은 tagline 그대로)
+    # 링크 미리보기(og): 출간일 책 카드 기간에는 책 그림 · 책 제목(book_card), 그 밖엔 시집 쪽 캡처 · 이름 제목. 탭 제목(<title>)은 늘 이름
     card = book_card(site)
     gc = goatcounter(site)  # 방문 셈(10/27) — GoatCounter가 알려 준 꼴 그대로(쪽 맨 끝, async)[출처 goatcounter.com/help/start]
-    # 교보 링크 누름(10/27 동원 수락 — 관리 화면 숫자판 M2 '책장에 꽂기', 정의서 v2 W2): 네 자리 × 한 · 영에 이름을 붙여 셈 — 방문 셈을 켰을 때만.
+    # 교보 링크 누름(10/27 — 관리 화면 숫자판 M2 '책장에 꽂기', 정의서 v2 W2): 네 자리 × 한 · 영에 이름을 붙여 셈 — 방문 셈을 켰을 때만.
     # 이름 '책장에 꽂기-첫화면 · -소장처 · -책카드 · -찾기', 영어판은 끝에 -en(관리 화면이 이 이름으로 읽음). 값을 붙이면 count.js가 누름을 셈[출처 goatcounter.com/help/events]
     ga = ga4(site)  # 방문 통계 GA4(11/1) — 동의한 방문만 셈 · 동의 창은 consent_html · consent.js
     # 교보 링크 누름 — GA4는 같은 이름을 data-ga-click으로(consent.js가 동의한 방문에서만 kyobo_click 이벤트 · 값 spot)
@@ -1591,13 +1565,13 @@ def render(site, poem, videos, photos, lang="ko"):
     dtxt = lambda s: (lambda d: f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d))(date.fromisoformat(s)) if tr_ else s.replace("-", ".")  # noqa: E731  소식 · 방명록 날짜 — 한국어 2026.11.01 · 영어 November 1, 2026(같은 쪽 다른 영어 날짜와 같은 꼴, 10/27 점검) · 일본어 2026年11月1日
     gc_tag = f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n' if gc else ""
     og_img = (f"og-book-{lang}.jpg" if tr_ else "og-book.jpg") if card else (f"og-bookpage-{lang}.jpg" if tr_ else "og-bookpage.jpg")  # 책 카드 기간 밖엔 시집 쪽 캡처(12/30)
-    og_title = L["og_book_title"].format(title=book["title"], name=S["name"]) if card else ""  # 책 카드 기간 밖엔 쪽 이름 '시집 — 남동원'(12/30 동원)
+    og_title = L["og_book_title"].format(title=book["title"], name=S["name"]) if card else ""  # 책 카드 기간 밖엔 쪽 이름 '시집 — 남동원'(12/30)
     # 첫 화면 og 설명(전엔 책 카드 기간 og_book_desc)은 11/21부터 첫 화면 문장 tk_about — 아래 쪽 만들기에서
-    # 검색 미리 보기(11/5 동원 백 오피스 'A Yoast 꼴 (권장)'): content/seo.json 쪽마다 제목 · 설명 — 채운 칸만 <title> · meta description · og에, 빈 칸은 지금 값 그대로
+    # 검색 미리 보기(11/5 백 오피스): content/seo.json 쪽마다 제목 · 설명 — 채운 칸만 <title> · meta description · og에, 빈 칸은 지금 값 그대로
     # 한국어는 item.title · desc, 옮긴 판은 item[lang]. 책 카드 기간(card)의 첫 화면 · 시집 og는 책 카드가 먼저
     seo = {x["path"]: (x if not tr_ else x.get(lang, {})) for x in (load("seo.json").get("items", []) if (CONTENT / "seo.json").exists() else []) if x.get("path")}
     links = [l for l in S["links"] if l["url"]]
-    # 구조화 데이터(10/27 점검 남은 것 가5): 사람 + 사이트 이름(검색 결과 윗줄) + 책. 값 · ISBN은 넣지 않음(10/24 동원 "값과 ISBN은 지금은 넣지 말자")
+    # 구조화 데이터(10/27 점검 남은 것 가5): 사람 + 사이트 이름(검색 결과 윗줄) + 책. 값 · ISBN은 넣지 않음(10/24)
     me, kb = f"{base}/#me", site["book"]
     # 사양은 자유 글이다. 읽을 수 없는 쪽수 때문에 다른 페이지까지 생성을 중단하지 않는다.
     book_meta = {}
@@ -1617,9 +1591,9 @@ def render(site, poem, videos, photos, lang="ko"):
         {"@type": "Book", "name": kb["title"], "alternateName": [book["title"], site["en"]["book"]["title"]] if lang == "ja" and book["title"] != kb["title"] else site["en"]["book"]["title"], "author": {"@id": me}, "inLanguage": "ko",
          "datePublished": kb["published"], **book_meta, "url": kb["buy_url"], "image": f"{base}/assets/img/cover.jpg"}]}
     poem_t = e(S["poem"]["title"])
-    # 로코코(11/15 동원 'D 큰 한 줄 · 좌우 번갈아' — 원고 content/rococo.json · 기획 기준/로코코 소개 페이지 기획_v1.md): 판 말이 비면 영어 → 한국어
+    # 로코코(원고 content/rococo.json): 판 말이 비면 영어 → 한국어
     RC = load("rococo.json") if (CONTENT / "rococo.json").exists() else {}
-    # 음악(11/17 동원 "GNB에 음악 페이지도 하나 넣자 나 수노를 통해서 음악도 만들어볼 거야" → 목업 기준/브랜드 시안/음악페이지시안_v1 'A 목록 + 재생 줄' · 칸 정의 같은 폴더)
+    # 음악(11/17)
     MU = load("music.json") if (CONTENT / "music.json").exists() else {}
     mu_t = lambda k: e((MU.get(k) or {}).get(lang) or (MU.get(k) or {}).get("en") or (MU.get(k) or {}).get("ko", ""))  # noqa: E731
     mu_items = music_items(MU)
@@ -1628,33 +1602,12 @@ def render(site, poem, videos, photos, lang="ko"):
                      f"#mu{len(mu_items) - i}") for i, x in enumerate(mu_items)]
     mu_cover = next((f"{P}assets/img/music/{c_}" for c_ in [a_.get("cover") for a_ in sorted(MU.get("albums", []), key=lambda a_: a_.get("date", ""), reverse=True)] + [x.get("cover") for x in mu_items] if c_), None)
     rc_t = lambda k: e((RC.get(k) or {}).get(lang) or (RC.get(k) or {}).get("en") or (RC.get(k) or {}).get("ko", ""))  # noqa: E731
-    title_br = "<br>".join(e(x) for x in book["title_lines"])
-    book_title = f"<i>{title_br}</i>" if lat else f"«{title_br}»" if ru else f"『{title_br}』"  # 영어판 책 제목은 기울임, 아래에 한국어 원제(표지 · 교보는 한국어)
-    # 첫 화면(10/25 A 시집을 전시하다 — 무채색): 동원이 보낸 웹 전시 그림의 원리만(물건 하나 · 아주 큰 제목 · 박물관 라벨), 색은 흰 바탕 · 먹 그대로.
-    # 이름 · '첫 시집 · 웹 전시' → 아주 큰 제목 → 떠 있는 3D 책(옆으로 밀어 돌림) → 라벨: 작품 · 지은이(한 문장) · 사양 · 소장처 '당신의 책장 — 책장에 꽂기 ↗'.
-    # 화살표 규칙: 밖으로 나가는 링크는 ↗, 사이트 안에서 내려가는 링크는 ↓
+    # 시집 표지 화면의 큰 제목과 작은 제목은 원고의 줄바꿈을 따름.
     disp = book["display"]
     ht, hs = ("<br>".join(e(x) for x in disp[k]) for k in ("big", "small"))
-    work = (f'Poetry collection, {tt(e(book["title"]), False)} <small lang="ko">{tt(e(site["book"]["title"]), True)}</small>' if en
-            else f'Recueil {tt(e(book["title"]), False)} <small lang="ko">{tt(e(site["book"]["title"]), True)}</small>' if fr  # 프랑스어판(11/10)
-            else f'Poemario {tt(e(book["title"]), False)} <small lang="ko">{tt(e(site["book"]["title"]), True)}</small>' if es  # 스페인어판(11/10) — 책 제목 기울임
-            else f'Сборник стихов {tt(e(book["title"]), False, q=RQ)} <small lang="ko">{tt(e(site["book"]["title"]), True)}</small>' if ru  # 러시아어판(11/6)
-            else f'詩集{tt(e(book["title"]), True)} <small lang="ko">{tt(e(site["book"]["title"]), True)}</small>' if tr_  # 일본어판(11/1): '詩集『…』' + 한국어 원제(영어판과 같은 자리)
-            else f'시집 {tt(e(book["title"]), True)}')
-    # 글자 팔레트(10/28 동원 'B 첫 화면 바로 아래' — 10/26 동원 제안 '색의 팔레트가 아닌 글자의 팔레트'): 시집 본문에 쓴 글자를 많이 쓴 글자부터 한 번씩(content/palette.json).
-    # 먹색은 쓴 횟수의 로그를 열 단으로(g0 한 번 → g9 가장 많이) — 같은 단은 한 span이라 칸 612개를 요소로 만들지 않음. 사진은 10/28 동원 "일단 팔레트 아래에 내 사진은 빼자"로 뺌(글자 견본만)
-    pl = load("palette.json")
-    pg = pl["glyphs"]
-    ptotal = num_txt(pl["total"], lang)
-    medium = keep(L["ex_medium_v"].format(n=len(pg), total=ptotal))  # 12/9 동원 "이것도 없애줘" — 팔레트 칸을 빼서 '팔레트 보기 ↓' 길도 뺌 · 재료(10/28 — 미술관 라벨의 재료 칸, 팔레트로 가는 길) — 첫 화면 라벨 · 책 카드 라벨이 같이 씀
-    exl = (f'<dl><div><dt>{t("ex_object")}</dt><dd>{work}</dd></div>'
-           f'<div><dt>{t("ex_author")}</dt><dd>{e(S["name"])}</dd></div>'  # 지은이는 이름만(10/25 동원)
-           f'<div><dt>{t("ex_spec")}</dt><dd>{keep(book["spec"])}</dd></div>\x00MONTH\x00'  # 이달의 한 줄(10/28 동원 'A 라벨에 한 줄') — 차례를 그린 뒤 채움
-           f'<div><dt>{t("ex_medium")}</dt><dd>{medium}</dd></div>'
-           f'<div><dt>{t("ex_collection")}</dt><dd>{t("ex_shelf")}</dd></div></dl>')  # 소장처는 '당신의 책장' 글만(10/29 고침 2 — 사는 길이 첫 화면 두 길로 올라가 한 화면에 두 번 나오지 않게). 첫 화면 라벨은 컴퓨터 · 태블릿에서만 보임
 
-    # 연표(years.json) — 줄의 note 칸이 각주(10/25 40곳 2차 ④ A, Andrew Trousdale식 경의의 각주): 줄 끝 위첨자 번호 + 연표 바로 아래 각주 목록
-    # 줄 글은 rich()로(11/2 동원 '여기에 첫 시집 내 책 제목 들어가면 좋지' · '첫은 빼자' — 『시집 제목』은 표지 줄 나눔 자리에서만 갈리고, 영어판 *제목*은 기울임)
+    # 연표(years.json) — 줄의 note 칸이 각주(10/25 — Andrew Trousdale식 경의의 각주): 줄 끝 위첨자 번호 + 연표 바로 아래 각주 목록
+    # 줄 글은 rich()로(11/2 — 『시집 제목』은 표지 줄 나눔 자리에서만 갈리고, 영어판 *제목*은 기울임)
     notes, lis = [], []
     # 연표 · 소식 줄 링크(11/19 어드민 칸 보강 years.url · news.url — 칸 정의 v1 3 · 7절 2): '#id'는 칸 자리(쪽 주소는 아래 go()가 바꿈) · 'buy'는 교보 · https는 새 창
     def row_link(v, inner):
@@ -1676,74 +1629,39 @@ def render(site, poem, videos, photos, lang="ko"):
             notes.append(r["note"])
         lis.append(f'<li id="y{len(lis) + 1}"><b>{e(r["year"])}</b><span>{row_link(r.get("url"), rich(r["text"]))}' + (f'<sup class="fr">{len(notes)}</sup>' if r["note"] else '') + '</span></li>')
         ix["me"].append((tg["me"], f'{r["year"]} {plain(r["text"])}', L["search_timeline"], f"#y{len(lis)}"))
-    fnb = ('<ol class="fn">' + "".join(f'<li><b>{i}</b><span>{note_html(x, lang)}</span></li>' for i, x in enumerate(notes, 1)) + '</ol>') if notes else '<ol class="fn" hidden></ol>'  # 각주가 없을 때도 빈 자리(숨김)는 둠 — 관리 화면 미리 보기가 '.years, .fn' 자리를 찾음(11/3 동원 '이거 없애자'로 각주 글을 비움)
-    # 소개 칸의 지금(10/25 ⑥ A — William Jansson 'Now'식): 연표 아래 읽는 책 · 편집 중인 편 · 쓰는 시 + 고친 날(손으로 적는 날). 빈 줄은 안 보임
+    fnb = ('<ol class="fn">' + "".join(f'<li><b>{i}</b><span>{note_html(x, lang)}</span></li>' for i, x in enumerate(notes, 1)) + '</ol>') if notes else '<ol class="fn" hidden></ol>'  # 각주가 없을 때도 빈 자리(숨김)는 둠 — 관리 화면 미리 보기가 '.years, .fn' 자리를 찾음(11/3 각주 글을 비움)
+    # 소개 칸의 지금(William Jansson 'Now'식): 연표 아래 읽는 책 · 편집 중인 편 · 쓰는 시 + 고친 날(손으로 적는 날). 빈 줄은 안 보임
     nw = {**tb["now"], "items": row_lang(tb["now"]["items"], lang)}  # 말 규칙은 줄마다(고친 날 · 세 줄을 담은 겉은 그대로)
     now_rows = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{rich(x["text"]) if lat else note_html(x["text"], lang)}</dd></div>' for x in nw.get("items", []) if x.get("text"))  # 한국어도 〈 〉 안 띄어쓰기를 붙임(10/27 가2 — 320에서 '〈릴리 슈슈의 모든 / 것〉')
     nd = date.fromisoformat(nw["updated"]) if nw.get("updated") else None
     nday = (f"{MONTHS[nd.month - 1]}{NB}{nd.day}, {nd.year}" if en else esday(nd) if es else frday(nd) if fr else rday(nd) if ru else jday(nd) if tr_ else f"{nd.year}년{NB}{nd.month}월{NB}{nd.day}일") if nd else ""
-    # '지금' 꼬리표 옆 절기 한 낱말(10/25 40곳 2차 ⑤ A) — 고친 날이 든 절기, 줄이 갈리지 않게 붙임
+    # '지금' 꼬리표 옆 절기 한 낱말 — 고친 날이 든 절기, 줄이 갈리지 않게 붙임
     sn = season_of(nd) if nd else None
     nlab = t("now_label") + (f'<i>{t("now_season", name=e(sn[1] if en else sn[2] if tr_ else sn[0])).replace(" ", NB)}</i>' if sn and not ru and not es and not fr else "")  # 러시아어 · 스페인어판(11/10)은 절기 이름 없이(11/6 — 절기 표에 러시아어 칸이 없음)
     nowb = (f'<div class="now"><p class="nk"><span class="nl">{nlab}</span><span>{t("now_updated", date=nday)}</span></p><dl>{now_rows}</dl></div>' if now_rows else "")
 
-    ko_attr = ' lang="ko"' if tr_ else ""  # 옮긴 판 안의 한국어(시 원문 · 탁본 한 장 · 채널 이름)는 한국어로 읽히게
-    # 「탁본」: 연은 문단, 행은 한 줄씩 — 화면이 좁아 행이 넘어가면 넘어간 부분만 한 글자 들여씀(style.css).
-    # 영어판(10/24 ③)은 행마다 원문(.ln)과 번역(.le)을 한 쌍으로 — 휴대폰은 위아래, 컴퓨터는 두 단(style.css)
+    ko_attr = ' lang="ko"' if tr_ else ""  # 옮긴 판의 한국어 채널 이름
+    # 「탁본」 읽기 판이 빠진 뒤에도 원문과 번역의 연 · 행 수는 대조함.
     ko_st = stanzas_of(poem)
-    # 시 칸의 행마다 id(l1, l2 …) — 찾기 결과가 그 행으로 감
-    # 일본어판(11/1)도 대역(content/poem_ja.txt — site.json ja.poem.file) · 번역 파일이 아직 없으면 한국어판처럼 원문만(출처 줄의 '번역' 줄도 뺌 — 빈 칸 알림은 ja_gaps)
     pfile = S["poem"]["file"] if not tr_ or S["poem"]["file"] != site["poem"]["file"] else f"poem_{lang}.txt"
     pair = en or (tr_ and (CONTENT / pfile).exists())
     tr = stanzas_of((fr_type if fr else str)((CONTENT / pfile).read_text(encoding="utf-8"))) if pair else ko_st  # 프랑스어 시도 조판(11/10)
     if [len(x) for x in tr] != [len(x) for x in ko_st]:
         raise SystemExit(f"번역의 연 · 행 수가 원문과 다름: 원문 {[len(x) for x in ko_st]} · 번역 {[len(x) for x in tr]}")
-    # 시집 페이지 공유 미리보기 설명(og:description)은 「탁본」 가운데 물음 세 행(11/19 UX 7차 ① 동원 버튼 "공유 미리보기 A" — 뉴요커 시 페이지가
-    # 시 행을 슬래시로 이어 설명에 씀 · 시안 UX일곱째시안_v1/1_공유미리보기). 13 ~ 15째 행 = 살아 있는 척할까 / 죽어 있는 척할까 / 손에 묻은 인주를 털어낸다
-    # (연 · 행 수가 원문과 같음을 바로 위에서 확인하므로 판마다 같은 자리) · 제목 부호는 시 제목(h2)과 같은 판별 관행 · 검색 설명 meta는 그대로
-    og_poem = ""  # 12/14 동원 "권장" — 시 줄을 공유 설명에 싣지 않음(12/13 "탁본은 이제 읽을 수 없으니까") · 시집 페이지 공유 설명은 검색 설명과 같게
-    stz, ln_no = [], 0
-    # 번역판 각주(11/19 UX 7차 동원 버튼 '시 낱말 곁주' · 'B 시 끝 각주' — Tufte CSS · 시집 역주 관행): content/poem_notes.json의 줄(line = 몇째 행)마다
-    # 그 판 번역 행 끝에 작은 숫자(누르면 시 아래 풀이로) · 풀이는 시 바로 아래 한 줄씩(되돌아가는 ↩). 그 판 풀이가 없으면 아무것도 안 붙음(한국어 · 일본어판)
-    pn_rows = [r for r in (load("poem_notes.json").get("items", []) if (CONTENT / "poem_notes.json").exists() else []) if pair and r.get(lang)]
-    pn_at = {r["line"]: i + 1 for i, r in enumerate(pn_rows)}
-    pnote = lambda n: f'<sup class="fnr"><a href="#pn{n}" id="pnr{n}" aria-label="{t("pnote")} {n}">{n}</a></sup>'  # noqa: E731
-    # 하7(11/7 동원 'B 말마디 (권장)' — 시안 일본어시줄바꿈_v1): 일본어 번역 행은 말마디(文節)에서만 꺾임 — 끊을 자리에 <wbr> + keep-all(.le.ph).
-    # 브라우저의 word-break:auto-phrase는 크롬 155 시험에서 먹지 않아 손으로 표시 · 행 글이 바뀌어 표에 없으면 예전처럼 글자 사이에서 꺾임(넘치지 않음)
-    def le(b, n=0):
-        ph = JA_PHRASE.get(b) if lang == "ja" else None
-        fn = pnote(pn_at[n]) if n in pn_at else ""
-        return f'<span class="le ph">{"<wbr>".join(e(x) for x in ph.split("|"))}{fn}</span>' if ph and ph.replace("|", "") == b else f'<span class="le">{e(b)}{fn}</span>'
-    for st, tl in zip(ko_st, tr):
-        spans = []
-        for a, b in zip(st, tl):
-            ln_no += 1
-            if pair:
-                spans.append(f'<span class="pair" id="l{ln_no}"><span class="ln" lang="ko">{e(a)}</span><br>{le(b, ln_no)}</span>')  # 11/18 원문 · 번역 사이 <br>도 읽기 모드용
-                pass  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 줄은 찾기에 넣지 않음  # 어디 칸에 쪽수(10/27 출처 한 줄 — 레퍼런스 제안 ⑥)
-            else:
-                spans.append(f'<span class="ln" id="l{ln_no}"{ko_attr}>{e(a)}</span>')
-        stz.append("<p>" + "<br>".join(spans) + "</p>")  # 11/18 행 사이 <br>(화면에선 .poem>p>br 숨김) — 읽기 모드(사파리 읽기 도우미 · 파이어폭스 리더)는 우리 CSS를 빼서 행이 '있다숨 쉬는'처럼 붙었음(Readability 실측)
 
-    # 첫 방문의 문 — 시집 제목 첫 줄이 두 문짝에 걸쳐 적힘(움직임은 main.js)
-    # 탁본 한 장 — 「탁본」을 길게 누르면 열리는 검은 먹 종이(움직임·간직하기는 main.js). 자바스크립트가 없으면 숨은 채로.
-    # 끝 화면(10/27 동원 "A 같은 먹 종이" · "① 나머지 쉰아홉 편" — 레퍼런스 제안 ①): 다 찍히면 판권면과 같은 인사 · 종이책으로 가는 다리 한 문장,
-    # '간직하기'를 마치면 그 자리가 교보 단추로(main.js) — 나가는 길은 사기 · 닫기 둘. 화면 읽기는 종이의 설명(aria-describedby)으로 두 줄을 읽음
-    sheet = ""  # 12/14 탁본 한 장(시 전문이 든 숨은 종이)을 싣지 않음 — 열 길이 없었는데 페이지 코드에 전문이 남아 있었음
     # 기록 — 본 영화·전시를 칸으로(그림은 main.js가 캔버스 하나에 그림, 숫자는 글자로 남김)
     # 숫자는 기록 칸과 같은 네모 점으로 찍고(dot-n), 글자 숫자(.n)는 화면 읽기 프로그램용으로 남김 — 자바스크립트가 없으면 글자 숫자가 보임
-    # 올해 본 것(10/29 동원 'B 올해만 먹' — 새 눈 비평 고침 3): 칸 그림은 다 찬 뒤 옅어지고 끝의 year_n칸만 먹으로 남음 + 설명 줄 끝 '· 올해 24편'.
+    # 올해 본 것(10/29): 칸 그림은 다 찬 뒤 옅어지고 끝의 year_n칸만 먹으로 남음 + 설명 줄 끝 '· 올해 24편'.
     # 원고의 year가 빌드한 해와 같을 때만 — 해가 바뀌고 새로 적기 전에는 저절로 모두 옅게(틀린 '올해'가 보이지 않게)
-    yr = build_day().year
 
-    # (소개 첫 화면 문장 · 문장 사이 그림 hb는 11/1 밤 뺌 — TOKA식 첫 화면과 같은 말이라. 동원 "랜딩페이지나, 웹페이지는 했던 말을 또하고 그러면 안되는거야" ·
+    # (소개 첫 화면 문장 · 문장 사이 그림 hb는 11/1 밤 뺌 ·
     #  원고 site.json hero · 그림 칸 style.css .hb · .hpic은 남겨 둠, 되살리려면 2026-11-01 커밋 0983520의 hero_line)
 
     # 사진 칸
-    shots, caps, alts = [], [], []
+    caps, alts = [], []
     for i, p in enumerate(PH["items"]):
-        # 전시 작품 사진("art")은 자르지 않음(10/24 ⑫ A 흰 벽 — style.css의 .art) · 캡션은 작품 틀
-        # 대체 글은 사진 설명(photos.json의 alt — 10/27 동원 "이대로 넣어", 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
+        # 전시 작품 사진("art")은 자르지 않음(흰 벽 — style.css의 .art) · 캡션은 작품 틀
+        # 대체 글은 사진 설명(photos.json의 alt — 10/27 · 정의 `기준/사진 설명 칸 정의_v1.md`)이 먼저, 없으면 작가 · 작품 · 해 / 장소 글 / '사진 n'(12/13 — 글 없는 새 사진)
         a = p["art"] if is_art(p) else None
         alt = p.get("alt") or ""
         if not alt.strip() and a:
@@ -1755,25 +1673,13 @@ def render(site, poem, videos, photos, lang="ko"):
             alt = p.get("where") or ""
         if not alt.strip():
             alt = L["photo_alt"].format(n=i + 1)
-        art = ' class="art"' if a else ""
-        w, h = out_size(psrc(p), 1080)
-        # 띠의 둘째 장부터는 data-src — main.js가 보는 장 + 다음 한 장만 받음(10/27 점검: 가까이 오면 큰 사진 3–5장을 한꺼번에 받아 첫 장이 늦었음)
-        sa, lz = ("src", ' loading="lazy"') if i == 0 else ("data-src", "")
         alts.append(alt)
-        ko_alt = ' lang="ko"' if tr_ and re.search("[가-힣]", alt) else ""  # 영어판 · 일본어판에서 한국어 대체 글은 한국어로 읽히게(10/27 점검 a11y 9)
-        img = f'<img {sa}="{P}assets/img/photos/{e(Path(p["file"]).stem)}.{photo_pick(psrc(p))[0]}" alt="{e(alt)}"{ko_alt}{lz} width="{w}" height="{h}">'
-        if p.get("kids"):  # 여러 장짜리 게시물(10/25 ⑤ A): 누르면 그 게시물 안 사진을 넘겨 보는 창 · 오른쪽 위 'N장'
-            k = 1 + len(p["kids"])
-            name = t("pop_post", i=i + 1, n=len(PH["items"])) if ko_alt else e(alt)  # 단추 이름은 한 언어로 — 영어판은 'Post 2 of 8 — …', 한국어 글은 보이는 캡션(lang=ko)이 맡음
-            img = (f'<button type="button" class="pop" data-i="{i}" aria-haspopup="dialog" aria-label="{name} — {t("pop", n=k)}">{img}'
-                   f'<span class="many" aria-hidden="true">{t("many", n=k)}</span></button>')
-        shots.append(f'<figure{art}>{img}</figure>')
         words = " · ".join(x for x in (p.get("where"), p.get("when")) if x)
         credit = p.get("credit")
-        # 작품 캡션 두 결 두 줄(10/25 ⑦ A — Mennour식): '작가, 〈작품〉, 해'는 먹 한 줄로 세우고, 전시 · 미술관은 작은 줄로(작가 이름이 가장 옅은 글자가 되지 않게)
+        # 작품 캡션 두 결 두 줄(Mennour식): '작가, 〈작품〉, 해'는 먹 한 줄로 세우고, 전시 · 미술관은 작은 줄로(작가 이름이 가장 옅은 글자가 되지 않게)
         head, tail = art_parts(a, lang) if a else ("", "")
         aw = f'<span class="aw">{head}</span>' if head else ""
-        # 캡션 두 층(11/19 UX 7차 동원 버튼 '사진 창 캡션 두 층' — 레이크스 미술관 작품 페이지: 제목 아래 한 줄 + 접힌 '전체 정보' · 시안 UX일곱째시안_v1/N2):
+        # 캡션 두 층(11/19 UX 7차 — 레이크스 미술관 작품 페이지: 제목 아래 한 줄 + 접힌 '전체 정보'):
         # 작품 사진에 전시 · 미술관이 있으면 첫 층은 '작가, 〈작품〉, 해' + 날짜 · 게시물 ↗, '자세히'를 펴면 전시 · 장소 · 사진(찍은 이).
         # 날짜 · 게시물은 첫 층에 이미 있어 펼친 칸에 다시 적지 않음(같은 카피 두 번 금지) · 전시 · 미술관이 없으면 지금 한 층 그대로
         deep, det = bool(a and (a.get("show") or a.get("venue"))), ""
@@ -1786,14 +1692,13 @@ def render(site, poem, videos, photos, lang="ko"):
         # 글이 있는 사진만 캡션 줄(12/13 — 새 사진엔 글이 없어 빈 칸 · 지어낸 글이나 자리표시를 싣지 않음) · data-pid는 사진 한 장 링크의 이름(파일 이름)
         line = f'<p>{wtxt}{aw}' + (f'<small>{small}</small>' if small else "") + "</p>" + det if words or small or aw else ""  # 펼친 칸은 <p> 밖(블록 — <p> 안이면 문단이 끊김)
         caps.append(f'<div class="cap" data-pid="{e(Path(p["file"]).stem)}"{"" if i == 0 else " hidden"}>{line}</div>')
-    n = len(PH["items"])
     iu = link_url(site, PH["account"].get("link", "instagram"))
     acc = {**PH["account"], "url": iu, "handle": iu.rstrip("/").rsplit("/", 1)[-1]}  # 계정 이름은 links 인스타 주소 끝(설계서 ③)
-    # 게시물 열어 보기(10/25 ⑤ A) — 게시물마다 띠의 사진 + 게시물 안 사진 주소(창은 main.js가 열 때 채움). 한 장짜리 게시물은 빈 목록
+    # 게시물 열어 보기 — 게시물마다 띠의 사진 + 게시물 안 사진 주소(창은 main.js가 열 때 채움). 한 장짜리 게시물은 빈 목록
     posts = [[f'{P}assets/img/photos/{Path(p["file"]).stem}.{photo_pick(psrc(p))[0]}'] + [f'{P}assets/img/photos/post/{Path(k).stem}.{photo_pick(k)[0]}' for k in p.get("kids", [])]
              for p in PH["items"]]  # 12/8 한 장짜리 게시물도 창으로 열림(전엔 여러 장 게시물만 목록 — 한 장은 빈 목록이라 눌러도 안 열렸음)
     posts_js = json.dumps(posts).replace("</", "<\\/")
-    # 11/23 동원 버튼 "B 흰 바탕 + 오른쪽 글 칸" · "B로 하는 건 좋은데 디자인 어느정도 맞춰야해"(인스타그램 게시물 창 캡처 — 시안 기준/브랜드 시안/인스타창시안_v1):
+    # 11/23 게시물 창:
     # 넓은 창(1024~)은 사진 오른쪽에 글 칸 — 머리(프로필 · 아이디) · 인스타그램 원문 그대로(해시태그는 아래 줄로 모음) · 아래 칸(인스타그램에서 보기 · 링크 복사 · 날짜).
     # 원문 전체 · 해시태그는 게시물마다 여기 · 작품 정보(.aw · 자세히)는 main.js가 띠 캡션에서 옮겨 옴 · 휴대폰 · 좁은 창은 지금 아래 글 줄 그대로
     def tags_of(c):
@@ -1803,15 +1708,15 @@ def render(site, poem, videos, photos, lang="ko"):
                           for p in PH["items"]], ensure_ascii=False).replace("</", "<\\/")
     pv = (f'<div class="pv" role="dialog" aria-modal="true" aria-label="{t("pv_label")}" hidden><div class="pvh"><p class="pvc" aria-live="polite"></p>'
           f'<button type="button" class="pvx">{t("close")}</button></div><div class="pvb"><div class="pvw"><div class="pvs" tabindex="0" aria-label="{t("pv_label")}"></div>'
-          f'<button type="button" class="pva pvp" aria-label="{t("pv_prev")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 4 5.8 8l4 4"/></svg></button><button type="button" class="pva pvn" aria-label="{t("pv_next")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.2 4 4 4-4 4"/></svg></button></div>'  # 11/23 동원 인스타그램 캡처 "이 화살표랑 색상" — 글자 ←→ 대신 굵은 꺾쇠 그림  # 넘기기 단추 — 마우스로 보는 컴퓨터에서만(10/26 동원 "컴퓨터에서는 확대해도 안 넘어가는 거 같네")
+          f'<button type="button" class="pva pvp" aria-label="{t("pv_prev")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 4 5.8 8l4 4"/></svg></button><button type="button" class="pva pvn" aria-label="{t("pv_next")}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.2 4 4 4-4 4"/></svg></button></div>'  # 11/23 글자 ←→ 대신 굵은 꺾쇠 그림  # 넘기기 단추 — 마우스로 보는 컴퓨터에서만
           f'<aside class="pvi"><div class="pvi-h"><img class="pvi-av" src="{P}assets/img/me.webp" alt="" width="32" height="32">'
           f'<a class="pvi-n" href="{e(acc["url"])}" target="_blank" rel="noopener">{e(acc["handle"])}</a></div><div class="pvi-b"></div><div class="pvi-f"></div></aside></div>'
           f'<div class="pvf"></div></div>\n'
           f'<script id="posts" type="application/json">{posts_js}</script>\n<script id="postinfo" type="application/json">{info_js}</script>\n') if any(posts) else ""
     # 옛 작은 줄 · '모아 보기' 격자는 11/3 흐르는 벽으로 바뀌며 뺌(11/4 정리) — 작은 사진(thumb)은 찾기 · 공유에서 그대로 씀
-    # 벽 사진 작은 판(photos/wall 480px · 360px) — 11/3 흐르는 벽(세 줄)은 12/8 J 색 순서 띠로 바뀜(아래)
+    # 벽 사진 작은 판(photos/wall 480px · 360px) — 11/3 흐르는 벽(세 줄)은 12/8 색 순서 띠로 바뀜(아래)
     wsrc = lambda f, sfx="": f'{P}assets/img/photos/wall/{e(Path(f).stem)}{sfx}.webp'
-    # 12/8 인스타그램 J 색 순서 띠(동원 "J 색 순서 띠 너무 좋다 이거로 하자") — 흐르는 벽(세 줄)을 색 막대로: 벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩.
+    # 12/8 인스타그램 색 순서 띠 — 흐르는 벽(세 줄)을 색 막대로: 벽에 실리던 사진 전부를 평균 색 차례로 세로 띠 하나씩.
     # 띠는 지금 벽과 같은 .pop.wt 단추(data-i · data-k) — 누르면 지금 게시물 창이 그 띠 자리에서 커지며 누른 장부터 열림 · 펼침 · 캡션 크로스페이드는 main.js
     xs = []
     for i, p in enumerate(PH["items"]):
@@ -1842,7 +1747,7 @@ def render(site, poem, videos, photos, lang="ko"):
     xs.sort(key=lambda z: (z[0], z[1], z[2]))
     xs_strips = "".join(x[3].replace("{selected}", " mp-cur" if j == 0 else "", 1)
                        .replace("{photo-order}", str(j + 1), 1) for j, x in enumerate(xs))
-    mp_stage = mp_controls = mp_scrub = mp_hint = ""
+    mp_stage = mp_controls = mp_scrub = ""
     if xs:
         _, i, k, _, tone, src, name, name_lang = xs[0]
         total = len(xs)
@@ -1858,7 +1763,6 @@ def render(site, poem, videos, photos, lang="ko"):
         mp_scrub = (f'<div class="mp-scrub" tabindex="0" role="slider" aria-label="{t("mp_pick")}" aria-valuemin="1"'
                     f' aria-valuemax="{total}" aria-valuenow="1" style="--mp-band:linear-gradient(90deg,{band})">'
                     f'<i aria-hidden="true"></i><b aria-hidden="true" style="left:{50 / total:.4f}%"></b></div>')
-        mp_hint = ""  # 12/17 동원 '컴퓨터에는 이런 문구 없잖아' — 휴대폰 사진 안내 문구 뺌(띠의 이름표 aria-label은 그대로)
 
     # 영상 칸 — 최신 한 편 크게 + 지난 편은 차례처럼(편 번호 없음)
     ch, items, kinds = {**S["channel"], "url": link_url(site, S["channel"]["link"])}, V["items"], L["kinds"]
@@ -1881,29 +1785,23 @@ def render(site, poem, videos, photos, lang="ko"):
             ix["video"].append((tg["video"], " ".join(y for y in (kinds.get(u.get("kind", ""), u.get("kind", "")), u["title"], u.get("creator", "")) if y),
                                 L["search_soon"], "#video"))
         if u.get("thumb") and u.get("title"):
-            # 첫 편 준비 중(10/24 B): 고른 썸네일 시안을 흑백으로 + '준비 중' + 스틸 출처. 올리면 이 자리에 유튜브 썸네일(색)과 재생 단추
+            # 첫 편 준비 중(10/24): 썸네일을 흑백으로 + '준비 중' + 스틸 출처. 올리면 이 자리에 유튜브 썸네일(색)과 재생 단추
             first = e(u["title"]) if lat or not u.get("kind") else marked(u["kind"], u["title"], lang)
-            # 썸네일에 올리면 보도 자료 스틸이 넘어감(11/1 ⑦ '올리면 재생되는 썸네일' — 영상 · 예고편 대신 스틸만, 마우스 기기만 · main.js) — 스틸은 올릴 때 처음 받음
-            ds = f' data-stills="{"|".join(f"{P}assets/img/stills/{i}.jpg" for i in range(1, len(u["stills"]) + 1))}"' if u.get("stills") else ""
-            # 대체 글(11/19 어드민 칸 보강 thumb_alt · stills_alt — 말판마다, 비면 한국어 · 칸 정의 v1 7절 6): 썸네일은 thumb_alt가 먼저 · 스틸은 i번째 줄 = stills[i](main.js가 넘길 때 alt도)
-            s_alt = [x for x in (u.get("stills_alt") or [])] if isinstance(u.get("stills_alt"), list) else str(u.get("stills_alt") or "").split("\n")
-            if any(x.strip() for x in s_alt) and u.get("stills"):
-                ds += f' data-stills-alt="{e("|".join(x.strip().replace("|", "/") for x in s_alt[:len(u["stills"])]))}"'
             th_alt = u.get("thumb_alt") or t("first_alt", title=first)
-            latest = (f'<div class="nt"{ds}><img src="{P}assets/img/next.jpg" alt="{e(th_alt) if u.get("thumb_alt") else th_alt}" width="1280" height="720" fetchpriority="high"{focus_style((videos.get("upcoming") or {}).get("thumb_focus"))}>'  # 영상 페이지 첫 화면의 가장 큰 그림(LCP) — lazy면 CSS를 다 받은 뒤에야 받기 시작해 느린 휴대폰 망에서 3.5초(11/14 실측) → 바로 · 먼저
+            latest = (f'<div class="nt"><img src="{P}assets/img/next.jpg" alt="{e(th_alt) if u.get("thumb_alt") else th_alt}" width="1280" height="720" fetchpriority="high"{focus_style((videos.get("upcoming") or {}).get("thumb_focus"))}>'  # 영상 페이지 첫 화면의 가장 큰 그림(LCP) — lazy면 CSS를 다 받은 뒤에야 받기 시작해 느린 휴대폰 망에서 3.5초(11/14 실측) → 바로 · 먼저
                       f'<b><i aria-hidden="true"></i>{t("coming")}</b></div>')
             info = sentence(u, lang, kinds) + (f'<p class="cr">{keep(u["credit"])}</p>' if u.get("credit") else "")
         else:
             latest = f'<div class="big soon" role="img" aria-label="{t("first_soon")}"><span>{t("first_soon")}</span></div>'
             info = sentence(u, lang, kinds) if u.get("title") else ""
         past = ""
-        go, sub_ = t("go_channel"), "?sub_confirmation=1"  # 11/18 첫 편 전에는 구독 확인 창으로(동원 버튼 "B '유튜브에서 구독하기' (권장)" — 유튜브 고객센터 안내 기능 · 문구가 누른 뒤 일을 그대로 말함)
-    # 지난 편이 없을 때(첫 편 전 · 첫 편만 있을 때, 10/29 동원 'B 접고 첫 편을 크게' — 새 눈 비평 그 밖 8): '지난 편' 칸 대신 한 줄 + 컴퓨터는 첫 편을 두 단에 걸쳐 크게(#video.solo)
+        go, sub_ = t("go_channel"), "?sub_confirmation=1"  # 11/18 첫 편 전에는 구독 확인 창으로(유튜브 고객센터 안내 기능 · 문구가 누른 뒤 일을 그대로 말함)
+    # 지난 편이 없을 때(첫 편 전 · 첫 편만 있을 때, 10/29): '지난 편' 칸 대신 한 줄 + 컴퓨터는 첫 편을 두 단에 걸쳐 크게(#video.solo)
     #   — 지난 편이 하나라도 생기면 지금 모양(오른쪽 차례)으로. 한 줄의 '지난 편'은 칸 꼬리표와 같은 .sub(영어는 대문자)
     solo = not past
-    # 12/8 유튜브 E+C(동원 "유튜브는 편상세 e로 가자 · 근데 다음편이라는 마지막 세션은 c의 필름띠로 대체" — 시안 기준/브랜드 시안/영상쪽시안_v1/E_편상세 · C_필름띠):
+    # 12/8 유튜브:
     # 첫 편 공개 전(스틸이 있는 다음 편)일 때 — 첫 편 상세 첫 화면(스틸 전폭 · 조작 띠) → 머리 밑에 붙는 장 막대(소개 · 영상 · 스틸 · 크레딧 · 다음 편) →
-    # 다음 편 장은 C의 핀 고정 가로 필름 띠(1~20편 · content/lineup.json). 편이 공개되면(items) 지금까지의 꼴(최신 한 편 + 지난 편)이 그대로 맡음
+    # 다음 편 장은 핀 고정 가로 필름 띠(1~20편 · content/lineup.json). 편이 공개되면(items) 지금까지의 꼴(최신 한 편 + 지난 편)이 그대로 맡음
     vx_sec = ""
     if not items and V["upcoming"].get("title") and V["upcoming"].get("stills"):
         u, U0 = V["upcoming"], videos.get("upcoming") or {}
@@ -2043,16 +1941,15 @@ def render(site, poem, videos, photos, lang="ko"):
     pastnone = f'<p class="pastnone"><b class="sub">{t("past")}</b> — {t("empty")}</p>' if solo else ""
 
     c = S["contact"]
-    # 문의 폼은 쓰지 않음(10/27 동원 "문의 폼은 B로 하자 — 문의 폼 없이 인스타그램 · 메일 두 길") — 연락 칸은 인스타그램 단추 · 메일 · 방명록.
-    # 아래 폼은 동의가 한 칸뿐인 옛 꼴이라, 다시 켜려면 동의 두 칸(시안 A `기준/브랜드 시안/문의폼시안_v1_A·B.png`) · 처리방침 1 · 2절부터 맞출 것
+    # 문의 폼은 쓰지 않음(10/27) — 연락 칸은 인스타그램 단추 · 메일 · 방명록.
+    # 아래 폼은 동의가 한 칸뿐인 옛 꼴이라, 다시 켜려면 동의 두 칸 · 처리방침 1 · 2절부터 맞출 것
     if c["formspree_id"]:
-        raise SystemExit("문의 폼(contact.formspree_id)은 10/27 B로 쓰지 않기로 함 — 다시 켜려면 동의 두 칸(시안 A)과 처리방침 1 · 2절을 먼저 맞출 것")
-    endpoint = ""
+        raise SystemExit("문의 폼(contact.formspree_id)은 쓰지 않음 — 다시 켜려면 동의 두 칸과 처리방침 1 · 2절을 먼저 맞출 것")
     # 주소를 긁어 가는 프로그램 대비로 공개 저장소의 원고 · 쪽 원본 어디에도 주소를 한 덩어리로 두지 않음: site.json은 아이디 · 도메인을 나눠 두고,
     # 쪽에는 뒤집은 두 조각(data-u · data-d)과 '@'를 따로 감싼 글만 → main.js가 화면에서 주소와 mailto를 이어 붙임. 찾을 거리 · 구조화 데이터에도 주소는 넣지 않음
     em = c.get("email") or {}
-    # 12/14 동원 'C로 가자'(시안 기준/브랜드 시안/연락쪽시안_v2/C_큰제목한줄 — 레퍼런스 Caroline Polachek · 한강): 큰 'Contact' 아래 낱말 셋(인스타그램 ↗ · 메일 · 방명록 →)만.
-    # 올리거나 초점이 오면 그 낱말에 밑줄 + 아래 값 한 줄(아이디 · 주소 · 한 줄)이 떠오름 · 손가락 화면 · 스크립트 없이는 값이 늘 보임. 전의 B 길 고르기(12/8)는 걷음.
+    # 12/14: 큰 'Contact' 아래 낱말 셋(인스타그램 ↗ · 메일 · 방명록 →)만.
+    # 올리거나 초점이 오면 그 낱말에 밑줄 + 아래 값 한 줄(아이디 · 주소 · 한 줄)이 떠오름 · 손가락 화면 · 스크립트 없이는 값이 늘 보임. 전의 길 고르기(12/8)는 걷음.
     # 메일 주소는 전처럼 뒤집은 조각(data-u · data-d)만 — '메일' · '눌러서 복사'를 누르면 복사, 주소를 누르면 메일 앱(main.js)
     ig_u = link_url(site, "instagram")
     ig_h = "@" + ig_u.rstrip("/").rsplit("/", 1)[-1] if ig_u else ""
@@ -2064,8 +1961,8 @@ def render(site, poem, videos, photos, lang="ko"):
                 + ct_mail
                 + f'<li class="ct-i" data-k="gb"><a class="ct-w" href="~R~guestbook/"><span class="ct-n">{t("gb_title")}</span> <i aria-hidden="true">→</i></a><span class="ct-v">{t("next_d_guestbook")}</span></li>'
                 + '</ul>')
-    # 방명록(10/26 동원 "방명록은 A 같은 글자 목록으로 하자" — 설계 `기준/웹사이트 방명록 설계_v2.md`) — 11/2부터 제 쪽(/guestbook/ · #guestbook 칸 — 관리 화면 미리 보기 자리, 전엔 연락 칸 안).
-    # 받은 글은 Formspree → 동원 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
+    # 방명록(10/26 — 설계 `기준/웹사이트 방명록 설계_v2.md`) — 11/2부터 제 쪽(/guestbook/ · #guestbook 칸 — 관리 화면 미리 보기 자리, 전엔 연락 칸 안).
+    # 받은 글은 Formspree → 메일 → 관리 화면 '방명록' 표(content/guestbook.json)에 고른 글만 → 다시 올림. 방문자 글 · 이름은 글자로만(e()) · 줄바꿈만 살림 · 찾기에는 넣지 않음.
     # 방문자 글은 원문 그대로라 row_lang을 쓰지 않음(영어판에서 비지 않게) — 답만 en.reply가 있으면 영어. 받는 곳(구글 폼 · Formspree 아이디)이 없으면 폼 대신
     # '곧 열립니다' 한 줄(11/2). 폼을 이으려면 개인정보 처리방침(content/privacy.json)이 먼저 있어야 함(동의 문구가 그 쪽을 가리킴)
     worker = guestbook_worker(site)
@@ -2076,30 +1973,28 @@ def render(site, poem, videos, photos, lang="ko"):
                    key=lambda x: x["date"], reverse=True)
 
     def gb_li(x, n):
-        # 12/8 E 한 장씩 — 실린 글 한 편 = 한 줄(li). main.js가 이 줄을 종이 한 장으로 옮겨 그림(스크립트가 없으면 이 목록 그대로 보임) · 번호는 실린 차례(오래된 글이 No. 01)
+        # 한 장씩 — 실린 글 한 편 = 한 줄(li). main.js가 이 줄을 종이 한 장으로 옮겨 그림(스크립트가 없으면 이 목록 그대로 보임) · 번호는 실린 차례(오래된 글이 No. 01)
         txt = "<br>".join(e(ln) for ln in x["text"].strip().split("\n"))
         lk = ' lang="ko"' if tr_ and re.search(r"[가-힣]", x["text"]) else ""  # 영어판 · 일본어판에서 한국어 글은 한국어로 읽히게
         rp = ((x.get(lang) or {}).get("reply") or x.get("reply", "")) if tr_ else x.get("reply", "")
         rep = f'<div class="re"><span class="who">{t("gb_reply_by")}</span><p class="rp">{e(rp)}</p></div>' if rp else ""
         return f'<li data-no="{n:02d}" data-d="{e(dtxt(x["date"]))}"><p class="tx"{lk}>{txt}</p>{rep}</li>'  # 날짜는 받은 날(관리 화면 시트) — 종이 아래 옅은 한 줄
-    # 11/2 방명록 쪽(/guestbook/ — 동원 "방명록 사이트를 먼저 추가하는 게 나은 거 같아 … 디자인은 바꿀 수 있으니까"): 묶음을 연락 칸에서 떼어 제 칸으로. 받는 곳(구글 폼)이 없으면
+    # 11/2 방명록 쪽(/guestbook/): 묶음을 연락 칸에서 떼어 제 칸으로. 받는 곳(구글 폼)이 없으면
     # 쓰는 칸 대신 '곧 열립니다' 한 줄 — 받을 곳 없이 폼을 열면 남긴 글이 사라짐. 실린 글이 없으면 '첫 글을 기다립니다'
-    # 12/8 동원 '방명록 E로 하자'(11/9 시안 기준/브랜드 시안/방명록쪽시안_v1/E_한장씩) — 실린 글은 모두 한 목록(최근 글이 먼저 · 12편 끊기 · '지난 글' 접기 없음 — 넘겨 읽음)
+    # 12/8 — 실린 글은 모두 한 목록(최근 글이 먼저 · 12편 끊기 · '지난 글' 접기 없음 — 넘겨 읽음)
     body = f'<ol class="gx-src">{"".join(gb_li(x, len(gbook) - i) for i, x in enumerate(gbook))}</ol>' if gbook else ""
-    # 11/2 엽서 한 장(동원 버튼 '① + ⑤ 엽서 + 달 묶음 (권장)' → '질문 없이' · '달 묶음은 없어도' · 실린 글 '가는 줄 목록, 번호 없이' · '이름 날짜도 없이 그냥 내용만'
-    # — 목업 기준/브랜드 시안/방명록일곱방향_v1_휴대폰.png · 보고서 기준/레퍼런스/reports/방명록 화면 레퍼런스와 아이디어.md): 맨 위 쓰는 카드 한 장(받는 사람 줄 · 줄 친 글 칸 ·
+    # 11/2 엽서 한 장: 맨 위 쓰는 카드 한 장(받는 사람 줄 · 줄 친 글 칸 ·
     # 글자 수 · 안내 한 줄 · 남기기 · 단추 아래 약속 한 줄 — 보내면 그 자리가 상태 한 줄) → 아래 실린 글(글만 · 가는 줄). 이름 칸은 없음(받지 않음)
-    # 동의 체크 둘(싣기 · 저작권 / 국외 이전)은 11/2 밤 안내 한 줄로(동원 "근데 방명록 쓰는데 무슨 동의 할 게 있어" → 목업 방명록동의시안_v1 → 'B 안내 한 줄 (권장)'):
+    # 동의 체크 둘(싣기 · 저작권 / 국외 이전)은 11/2 밤 안내 한 줄로:
     # 받는 것은 글 하나뿐 · 국외 이전은 처리방침 공개로(개인정보보호법 제28조의8 — 공개로 갈음하는 길[추정 · 법률 자문 아님]) · 체크 없이 단추 위 한 줄 + 처리방침 링크
-    # 12/8 E — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
-    # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="worker") · 받는 사람 줄(gb_to)은 시안에 없어 뺌
+    # 12/8 — 쓰는 칸은 가운데 큰 한 줄 아래 알약 하나(누르면 글 칸으로 펼침 · 'n / 1,000' · 펼칠 때만 안내 한 줄 · 국외 이전 동의 · 처리방침).
+    # 보내기는 전과 같은 길(form.gbf · data-endpoint · data-kind="worker") · 받는 사람 줄(gb_to)은 뺌
     arw_up = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12.5V1.5M2 6.5l5-5 5 5"/></svg>'
     if worker:
         form_start = '<form class="gbf gx-pw" data-clarity-mask="true" data-kind="worker" method="post">'
-        note = ""
         agreement = e(gb_labels["consent"])
-        more = e(gb_labels["privacyMore"])  # 12/17 동원 '자세히로' — 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
-        short = f'<a href="~R~privacy/#s3" aria-label="{t("gb_privacy")} {more}">{more}</a>'  # 12/18 동원 '자세히를 누르면 내용에 해당하는 부분으로' — 처리방침 맨 위가 아니라 ③ 국외로 옮겨지는 곳으로
+        more = e(gb_labels["privacyMore"])  # 12/17 문장에 무슨 동의인지 적혀 있어 링크는 짧게 · 읽어 주기엔 '개인정보 처리방침 자세히'
+        short = f'<a href="~R~privacy/#s3" aria-label="{t("gb_privacy")} {more}">{more}</a>'  # 12/18 처리방침 맨 위가 아니라 ③ 국외로 옮겨지는 곳으로
         for link in ("({privacy})", "（{privacy}）"):
             agreement = agreement.replace(link, '<span class="gb3-privacy">' + link.replace("{privacy}", short) + "</span>")
         card = (form_start
@@ -2118,7 +2013,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 + '<button type="button" class="gx-again" hidden></button></form>')
     else:  # 받는 곳이 없으면 쓰는 칸 대신 '곧 열립니다'
         card = f'<div class="gx-pw"><p class="when">{t("gb_soon")}</p></div>'
-    # 화면 상태(data-mode): empty 실린 글 0편 — 가운데 한 줄 + 알약 / read 한 편씩 넘김 / end 다 읽은 뒤 먹 화면 + 알약(main.js가 바꿈) · data-one: 1편이면 화살표 · 더미 · n / N 숨김(권장안)
+    # 화면 상태(data-mode): empty 실린 글 0편 — 가운데 한 줄 + 알약 / read 한 편씩 넘김 / end 다 읽은 뒤 먹 화면 + 알약(main.js가 바꿈) · data-one: 1편이면 화살표 · 더미 · n / N 숨김
     arw = lambda d: f'<svg viewBox="0 0 44 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="{d}"/></svg>'  # noqa: E731
     deck = ('<div class="gx-deckwrap" id="all" role="region" aria-label="' + t("gb_deck") + '">'
             '<div class="gx-deck" id="recent"><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-under"></div><div class="gx-sheets" aria-live="polite"></div></div>'
@@ -2134,10 +2029,10 @@ def render(site, poem, videos, photos, lang="ko"):
     if worker:
         book_guest = (SRC / "guestbook-book.html").read_text(encoding="utf-8").format(
             **{k: e(v) for k, v in gb_labels.items()}, worker=e(worker[0]), sitekey=e(worker[1]))
-    # 바닥글 아래 띠 오른쪽은 고야드 문구 그대로 'Copyright © 2026 남동원. All rights reserved'(11/2 동원 "이런 느낌으로 바꿔" — site.json copyright) ·
-    # 판권면(10/24 A)에서 이어 온 고친 날 · 판 · 쇄 줄은 이때 뺌(쇄를 세던 printing_no도 함께 — 되살릴 땐 git 기록 56579fb). 다시 쓰기 안내(note)는 안내 단에
-    # 화면 밝게 · 어둡게 · 시스템(10/26 A 먹 종이) — 판권면 줄, 처음은 밝게 · 누르면 main.js가 이 기기에 기억
-    # 글자 대신 그림(10/28 B 선 그림 — 이름은 읽기 프로그램 · 마우스를 올리면 보이는 말로)
+    # 바닥글 아래 띠 오른쪽은 고야드 문구 그대로 'Copyright © 2026 남동원. All rights reserved'(11/2 — site.json copyright) ·
+    # 판권면에서 이어 온 고친 날 · 판 · 쇄 줄은 이때 뺌(쇄를 세던 printing_no도 함께 — 되살릴 땐 git 기록 56579fb). 다시 쓰기 안내(note)는 안내 단에
+    # 화면 밝게 · 어둡게 · 시스템(10/26) — 판권면 줄, 처음은 밝게 · 누르면 main.js가 이 기기에 기억
+    # 글자 대신 그림(10/28 선 그림 — 이름은 읽기 프로그램 · 마우스를 올리면 보이는 말로)
     thm = "".join(f'<button type="button" data-th="{k}" aria-pressed="{"true" if k == "light" else "false"}" aria-label="{e(x)}" title="{e(x)}">{THEME_ICONS[k]}</button>'
                     for k, x in zip(("system", "light", "dark"), L["theme_opts"].split("|")))
     def lang_item(x):  # 판권면 '언어' 줄 한 칸 — 지금 판은 글자(aria-current) · 다른 판은 같은 쪽 그 판으로(~L:말~) · 앞에 국기(11/10)
@@ -2145,9 +2040,9 @@ def render(site, poem, videos, photos, lang="ko"):
         if x == lang:
             return f'<span aria-current="true">{nm}</span>'
         return f'<a class="lang" href="~L:{x}~" hreflang="{x}" lang="{x}">{nm}</a>'
-    # 바닥글 — 고야드 꼴(11/2 동원 "우리 하단 푸터 고야드처럼 바꾸자 벤치마킹해보자 … 이모지 로 링크 타는 방식도 좋고" → 목업 기준/브랜드 시안/푸터시안_v1_A·B.png → "A 고야드 꼴 (권장)"):
+    # 바닥글 — 고야드 꼴(11/2):
     # 네 단(둘러보기 · 시집 · 안내 · 설정) 가운데 정렬 → 이름 표장 → 원 아이콘(인스타그램 · 유튜브 · 연락 · 교보문고) → 맺음 인사 → 아래 띠(왼쪽 언어 · 오른쪽 © · 고친 날 · 판 · 쇄).
-    # 판권면(10/24 A)의 기록은 아래 띠 한 줄로 이어 감 · 스크립트가 읽는 이름(.colo · .thm · .mot · .lang · .cz-open)은 그대로 · 쪽 주소는 ~R~(page()가 그 판 맨 위로 채움)
+    # 판권면의 기록은 아래 띠 한 줄로 이어 감 · 스크립트가 읽는 이름(.colo · .thm · .mot · .lang · .cz-open)은 그대로 · 쪽 주소는 ~R~(page()가 그 판 맨 위로 채움)
     def fli(href, label, extra=""):  # 단 안 한 줄 링크 — 여는 부호로 시작하면 내어 걺(.hgs — 11/15)
         hg = ' class="hgs"' if label[:1] in "『「" else ""
         return f'<li{hg}><a href="{href}"{extra}>{label}</a></li>'
@@ -2157,26 +2052,26 @@ def render(site, poem, videos, photos, lang="ko"):
     priv_name = t("gb_privacy").replace("プライバシー", "プライバシー&#8203;", 1)  # 12/29 점검 — 글자를 키운 좁은 폰에서 일본어 '처리방침'이 'ポリ / シー'로 끊김 → 여기서만 끊을 자리(<wbr>은 404 휴대폰 바닥글 옮겨 쓰기가 마디 수로 맞춰서 못 씀)
     info_li = ((fli("~R~privacy/", priv_name, f' data-lp="{t("lp_privacy")}"') if (CONTENT / "privacy.json").exists() else "")
                + (f'<li><button type="button" data-lp="{t("lp_cookie")}" class="cz-open">{t("cz_open")}</button></li>' if ga else "")  # GA4를 켰을 때만 '쿠키 설정'(동의 관리 창 다시 열기 — consent.js)
-               )  # 안내 단 작은 글 두 줄('글과 사진을 가져다 쓰려면…' · '광고 · 저절로 재생되는…')은 뺌(11/3 동원 '이거 지우자') — 처리방침 · 쿠키 설정 두 줄만
-    # 설정 — 화면 밝게 · 어둡게 · 시스템(10/26 A · 10/28 선 그림) · 움직임 줄이기(11/1 밤 명품 제안 ⑥ 'A 스위치')
+               )  # 안내 단 작은 글 두 줄('글과 사진을 가져다 쓰려면…' · '광고 · 저절로 재생되는…')은 뺌(11/3) — 처리방침 · 쿠키 설정 두 줄만
+    # 설정 — 화면 밝게 · 어둡게 · 시스템(10/26 · 10/28 선 그림) · 움직임 줄이기(11/1)
     ctl = (f'<dl class="ctl"><dt class="thm">{t("theme")}</dt><dd class="thm"><div role="group" aria-label="{t("theme")}">{thm}</div></dd>'
-           f'<dt class="mot">{t("motion")}</dt><dd class="mot"><label><input type="checkbox" role="switch" aria-label="{t("motion_aria")}"></label></dd>'  # 스위치만(11/6 동원 "끔 - 기기 설정을 따름 이런 설명 없어도 되잖아" · "줄이기도 없어도 되지") — 이름은 화면 읽기(aria-label)에만
-           # 글자(11/3 '다정한 UX' ④ A) — 보통 · 크게 · 더 크게, 단추 글자도 세 크기 · 화면 줄과 같은 꼴(고른 것 먹 + 밑줄)
+           f'<dt class="mot">{t("motion")}</dt><dd class="mot"><label><input type="checkbox" role="switch" aria-label="{t("motion_aria")}"></label></dd>'  # 스위치만(11/6) — 이름은 화면 읽기(aria-label)에만
+           # 글자(11/3) — 보통 · 크게 · 더 크게, 단추 글자도 세 크기 · 화면 줄과 같은 꼴(고른 것 먹 + 밑줄)
            f'<dt class="thm">{t("fs")}</dt><dd class="thm fsz"><div role="group" aria-label="{t("fs")}">'
            + "".join(f'<button type="button" data-fs="{v}" aria-pressed="{str(v == "m").lower()}" aria-label="{t("fs_" + v)}" title="{t("fs_" + v)}"><span>{t("fs_g")}</span></button>' for v in ("m", "l", "xl"))
            + '</div></dd>'
-           # 12/17 동원 '마우스 넣기' — 사이트 점 / 기본 화살표(마우스 있는 기기만 보임) · '설정 처음대로 좋다'
+           # 12/17 사이트 점 / 기본 화살표(마우스 있는 기기만 보임)
            f'<dt class="thm msp">{t("pointer")}</dt><dd class="thm msp"><div role="group" aria-label="{t("pointer")}">'
            + "".join(f'<button type="button" data-cur="{k}" aria-pressed="{str(k == "dot").lower()}" aria-label="{e(x)}" title="{e(x)}">{PTR_ICONS[k]}</button>'
                      for k, x in zip(("dot", "system"), L["pointer_opts"].split("|")))
            + f'</div></dd><dt class="thm msp"></dt><dd class="thm msp"><button type="button" class="rst-b ksh-b" aria-haspopup="dialog">{e(L["js"]["kb_title"])}</button></dd><dt class="thm rst"></dt><dd class="thm rst"><button type="button" class="rst-b">{t("set_reset")}</button></dd></dl>')  # 묶음 이름(role=group)은 dd 안쪽 div에 — dd에 role을 주면 dl에 둘 수 없는 칸이 됨(11/3 Lighthouse 접근성 · axe definition-list)
     ext = ' target="_blank" rel="noopener"'
-    # 메뉴 펼침(11/15 동원 무인양품 캡처 "gnb 마우스 오버하면 저렇게 아래로 간단한 설명 나오는 거 너무 좋은 거 같은데" → 목업 기준/브랜드 시안/메뉴펼침시안_v1 → "b로 가자"):
+    # 메뉴 펼침(11/15):
     # 넓은 창 · 마우스 기기에서 맨 위 메뉴에 0.15초 머물면 띠 아래로 칸 — 설명 한 줄 + 진짜 사진 카드(이름 아래) · 사진 없는 곳은 줄 친 엽서 · 차례는 1부 첫 여섯 편 제목.
     # 띠 밖(</header> 뒤)에 둠(띠의 backdrop-filter가 안쪽 fixed를 가둠 — 휴대폰 메뉴와 같은 까닭) · 닫혀 있을 땐 inert + aria-hidden(키보드 · 읽기 도구는 메뉴 링크 그대로) ·
     # 사진은 data-src — 처음 열 때만 받음(쪽마다 쓸데없이 받지 않게) · 움직임은 main.js · 꾸밈은 style.css .mm
-    # 메뉴 펼침 칸 — content/menu.json이 틀(11/18 동원 "번갈아가면서 … 미리 틀 … 까먹지 않게" → "틀은 원고에, 빈 칸은 숨김 (권장)")
-    # 소개 4 · 시집 4 · 인스타그램 4 · 유튜브 4 · 음악 3 · 로코코 4 · 방명록 3(11/18 동원 "최대 4개 … 최소는 3개") — show: false 칸은 그리지 않음 · 보이는 칸이 하나면 그 메뉴의 solo 한 줄
+    # 메뉴 펼침 칸 — content/menu.json이 틀(11/18 · 틀은 원고에, 빈 칸은 숨김)
+    # 소개 4 · 시집 4 · 인스타그램 4 · 유튜브 4 · 음악 3 · 로코코 4 · 방명록 3 — show: false 칸은 그리지 않음 · 보이는 칸이 하나면 그 메뉴의 solo 한 줄
     # 카드 위 멘트(11/17 토스 짜임 — 이어 읽으면 한 문장, 끝은 이름) · 위 설명 줄은 화면 읽기용(.sr)으로만 한 번 · 바깥 링크(교보문고)는 카드 아래
     # 설명 줄(mm_d_*)은 찾기 결과 그림 옆 한 줄(sr_th)에서 그대로 씀
     MENU = load("menu.json")
@@ -2242,7 +2137,7 @@ def render(site, poem, videos, photos, lang="ko"):
         return {"@ig": e(iu), "@yt": e(ch.get("url", "")), "@buy": e(book["buy_url"])}.get(v, v)
 
     def soon_when(d):
-        # '준비 중' 칸의 공개 날짜(11/18 동원 UX 넷 시안 ③ '틀만 넣기 · A 꼴 (권장)' — 기준/브랜드 시안/UX넷시안_v1): menu.json 칸의 date "YYYY" · "YYYY-MM" · "YYYY-MM-DD"
+        # '준비 중' 칸의 공개 날짜(11/18): menu.json 칸의 date "YYYY" · "YYYY-MM" · "YYYY-MM-DD"
         # 날짜가 있고 아직 안 지났으면 배지가 '12월 공개'(빌드한 해와 다르면 '2027년 3월 공개') · 없거나 지났으면 '준비 중' 그대로(지난 날짜가 틀린 말로 남지 않게)
         if not d:
             return t("coming")
@@ -2257,8 +2152,8 @@ def render(site, poem, videos, photos, lang="ko"):
         return t("soon_m", m=m, mn=mn) if y == build_day().year else t("soon_ym", y=y, m=m, mn=mn)
 
     def mm_xs(k_, x):
-        # 12/8 인스타그램 메뉴 B '넓은 색 띠 하나'(동원 "B 넓은 띠 하나" — 시안 기준/브랜드 시안/인스타메뉴시안_v1/B): 페이지와 같은 색 차례 띠(사진 전부)를 메뉴 폭 한 줄로 ·
-        # 처음엔 늘 첫 색(맨 왼쪽) 사진이 펼쳐 있고(12/13 동원) · 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
+        # 12/8 인스타그램 메뉴 '넓은 색 띠 하나': 페이지와 같은 색 차례 띠(사진 전부)를 메뉴 폭 한 줄로 ·
+        # 처음엔 늘 첫 색(맨 왼쪽) 사진이 펼쳐 있고(12/13) · 마우스가 지나가면 그 자리 띠가 펼침(main.js — 페이지 띠와 같은 셈이라 열린 띠는 늘 마우스 밑) · 사진은 펼칠 때만 받음 ·
         # 아래 줄 오른쪽 '인스타그램에서 더 보기 ↗' — 띠 자체도 누르면 페이지로(마우스 몫 · 키보드 · 읽기 도구는 아래 두 링크)
         kick = mtext(x["k"], "photo xs 멘트")
         cells = []
@@ -2267,30 +2162,30 @@ def render(site, poem, videos, photos, lang="ko"):
             cells.append(f'<i class="o" style="--c:{hx}"><img data-src="{im}" alt="" width="150" height="206" decoding="async"></i>' if not cells
                          else f'<i style="--c:{hx}" data-im="{im}"></i>')
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
-                # 12/13 동원 "인스타그램에서 더보기도 없애고 사진 73장을 색 차례로 늘어놓았어요 이거도 없애" — 위 문장(눈에 보이는 것만 · 읽기 도구용 p.sr는 둠)과 아래 링크를 뺌
+                # 12/13 위 문장(눈에 보이는 것만 · 읽기 도구용 p.sr는 둠)과 아래 링크를 뺌
                 f'<a class="mm-c mm-xc" href="{mhref(x["href"])}" tabindex="-1" aria-hidden="true"><span class="mm-ph mm-xs">{"".join(cells)}</span></a></div></div>')
 
     def mm_write(k_, pane):
-        # 12/8 방명록 메뉴 A '쓰기 칸'(동원 "A 쓰기 칸" — 시안 기준/브랜드 시안/방명록메뉴시안_v1/A): 빈 줄 칸 둘 + '준비 중' 먹 칸 → 방명록 글 칸과 같은 꼴의 둥근 칸 하나(890 폭) ·
+        # 12/8 방명록 메뉴 '쓰기 칸': 빈 줄 칸 둘 + '준비 중' 먹 칸 → 방명록 글 칸과 같은 꼴의 둥근 칸 하나(890 폭) ·
         # 누르면 방명록 글 칸으로 가 바로 씀(#write — main.js가 초점) · 아래 줄 약속 한 줄(gb_when — 날짜 없는 말이라 빌드 뒤에도 안 낡음) · 오른쪽 '방명록 →'
         w_ = pane["write"]
         kick = mtext(pane["solo"], "guestbook solo")
         arrow = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>'
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'
-                f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}" aria-label="{t("gb_write")}">'  # 12/14 동원 '이거 빼' — 쓰기 칸 위 멘트 없음(화면 읽기용 이름만)
-                '<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i></span>'  # 12/14 동원 '이거도 빼' — 칸 속 안내 글 없음(깜박이는 커서와 화살표만 · 링크 이름은 aria-label)
+                f'<a class="mm-c mm-wc" href="{mhref(w_["href"])}" aria-label="{t("gb_write")}">'  # 12/14 쓰기 칸 위 멘트 없음(화면 읽기용 이름만)
+                '<span class="mm-ph mm-wb"><span class="mm-wt"><i aria-hidden="true"></i></span>'  # 12/14 칸 속 안내 글 없음(깜박이는 커서와 화살표만 · 링크 이름은 aria-label)
                 f'<b aria-hidden="true">{arrow}</b></span></a>'
-                f'</div></div>')  # 12/13 동원 "방명록 화살표도 없애"
+                f'</div></div>')
 
     def mm_wait(k_, key_, href):
-        # 12/17 동원 'B안' — 영상 · 곡 · 앱이 아직 없는 동안 유튜브 · 음악 · 로코코 판은 같은 안내만('● 준비 중' · 한 줄 · 그 페이지로) · 나오면 아래 원래 판이 저절로
+        # 12/17 영상 · 곡 · 앱이 아직 없는 동안 유튜브 · 음악 · 로코코 판은 같은 안내만('● 준비 중' · 한 줄 · 그 페이지로) · 나오면 아래 원래 판이 저절로
         line = t(f"sn_{key_}")
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{line}</p><div class="mm-row mm-xr"><a class="mm-c mm-sn" href="{href}">'
                 f'<span class="mm-k" aria-hidden="true"><i></i>{t("coming")}</span><span class="mm-n">{line}</span>'
                 f'<span class="mm-d">{t(f"sn_{key_}_go")} <span aria-hidden="true">→</span></span></a></div></div>')
 
     def mm_rc(k_, pane):
-        # 12/9 로코코 메뉴 C '앱 화면 다섯'(동원 "C 앱 화면 다섯" — 시안 기준/브랜드 시안/로코코메뉴시안_v1/C): 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
+        # 12/9 로코코 메뉴 '앱 화면 다섯': 아이콘 + '준비 중' 먹 칸 셋 → 기능 다섯(rococo.json features)의
         # 실제 앱 화면(사이트에 둔 캡처 shot)을 폰 틀로 · 이름은 기능 제목 · 위 멘트는 줄 전체에 한 줄(로코코 한 줄 소개 — 칸마다 기능 머리말을 달면 이름과 같은 말이 두 번)
         # · 아래 줄 상태 한 줄(준비 중이면 soon_web · 열면 cta) · 오른쪽 '로코코 →'
         s_ = pane["shots"]
@@ -2305,10 +2200,10 @@ def render(site, poem, videos, photos, lang="ko"):
         st_ = rc_t("soon_web") if RC.get("status", "preparing") == "preparing" else rc_t("cta")
         kick = mtext(pane["solo"], "rococo solo")
         return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr"><div class="mm-r5">{"".join(out)}</div>'
-                f'<p class="mm-n mm-xf"><span>{st_}</span></p></div></div>')  # 12/13 동원 "로코코 화살표도 없애"
+                f'<p class="mm-n mm-xf"><span>{st_}</span></p></div></div>')
 
     def mm_mu(k_, pane):
-        # 12/9 음악 메뉴 C '재생 줄'(동원 "C 재생 줄" — 시안 기준/브랜드 시안/음악메뉴시안_v1/C): '준비 중' 먹 칸 둘 + 빈 줄 칸 → 음악 페이지 재생 줄 꼴 한 줄(890 폭) ·
+        # 12/9 음악 메뉴 '재생 줄': '준비 중' 먹 칸 둘 + 빈 줄 칸 → 음악 페이지 재생 줄 꼴 한 줄(890 폭) ·
         # 표지(가장 최근 앨범 · 없으면 먹 칸) · 제목(앨범이 있으면 앨범 이름 · 없으면 음악 페이지 제목) · 아래 줄(앨범 해 · 없으면 '첫 앨범을 만들고 있어요') · 재생 원 · 0:00 ── –:––
         # 줄 전체가 음악 페이지로 가는 링크(재생은 페이지에서 — 메뉴에서 소리가 나지 않게) · 곡이 생기면 재생 원이 먹으로
         def tx(v):
@@ -2319,14 +2214,14 @@ def render(site, poem, videos, photos, lang="ko"):
         sub = e(str(a0.get("date", ""))[:4]) if a0 else tx(MU.get("empty"))
         cov = f'<img data-src="{mu_cover}" alt="" width="56" height="56" decoding="async">' if mu_cover else ""
         on = " on" if mu_items else ""
-        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'  # 12/14 동원 '이거 빼' — 재생 줄 위 멘트 없음(화면 읽기용 이름만)
+        return (f'<div class="mm-in" data-pg="{k_}" hidden><p class="sr">{kick}</p><div class="mm-row mm-xr">'  # 12/14 재생 줄 위 멘트 없음(화면 읽기용 이름만)
                 f'<a class="mm-c mm-pw{on}" href="{mhref(pane["player"]["href"])}"><span class="mm-ph mm-pl"><span class="mm-pcv">{cov}</span>'
                 f'<span class="mm-plt"><b>{title}</b><small>{sub}</small></span><i class="mm-plb" aria-hidden="true"></i>'
                 f'<span class="mm-plr" aria-hidden="true">0:00<i></i>–:––</span></span></a>'
-                '</div></div>')  # 12/13 동원 "음악 화살표도 없애"
+                '</div></div>')
 
     def mm_vid(k_, pane):
-        # 12/9 유튜브 메뉴 A '첫 편 크게'(동원 "A 첫 편 크게" — 시안 기준/브랜드 시안/유튜브메뉴시안_v1/A): 첫 편 공개 전(items 없음)일 때만 —
+        # 12/9 유튜브 메뉴 '첫 편 크게': 첫 편 공개 전(items 없음)일 때만 —
         # 최신 편 · 장면 모음 · '준비 중' 먹 칸 · 유튜브 네 칸 → 썸네일(next.jpg 366 × 206 · '공개 전 · 지금 편집 중') + 첫 편 줄(영상 페이지 첫 화면과 같은 말 vx_eyebrow · vx_who) ·
         # 아래 줄 '유튜브에서 구독하기 ↗'(채널 한 줄은 12/13 뺌)(영상 페이지와 같은 구독 확인 주소) · 편이 공개되면 menu.json의 옛 네 칸(cards)이 다시 맡음
         u_ = V["upcoming"]
@@ -2338,10 +2233,10 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<a class="mm-c mm-vw" href="{mhref(pane["hero"]["href"])}"><span class="mm-ph mm-vt">{thumb}'
                 f'<b>{t("vx_state_b")} · {t("vx_state")}</b></span><span class="mm-vx"><small>{t("vx_eyebrow", no="001", kind=kind_)}</small>'
                 f'<span class="mm-vh">{marked(u_.get("kind") or "영화", u_["title"], lang)}</span><span class="mm-vs">{t("vx_who", creator=e(u_.get("creator", "")), facts=facts_)}</span></span></a>'
-                '</div></div>')  # 12/13 동원 "유튜브에서 구독하기도 없애"
+                '</div></div>')
 
     def mm_me(k_, pane, vis):
-        # 12/9 소개 메뉴 A '사진 + 한 줄 + 목록'(동원 "A 사진 + 한 줄 + 목록" — 시안 기준/브랜드 시안/소개메뉴시안_v1/A): 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
+        # 12/9 소개 메뉴 '사진 + 한 줄 + 목록': 글 칸 · 사진 · 연도 목록 · 질문 목록 네 칸 →
         # 사진(190 × 260) · 이름 + 첫 화면 한 줄(tk_about) · 오른쪽 목록 셋(About Me → · 걸어온 길 첫 해 — 끝 해 · 연락하기 →) · 자주 묻는 질문은 12/13 뺌 · 위 멘트는 옛 앞 세 칸 멘트를 이음
         # (이름 아래 '크리에이티브 스튜디오'는 넣지 않음 — 아래 한 줄 끝과 같은 말이라)
         cs = pane["cards"]
@@ -2357,7 +2252,7 @@ def render(site, poem, videos, photos, lang="ko"):
                 f'<ul class="mm-n mm-abl">{lis}</ul></div></div></div>')
 
     def mm_pane(k_, pane):
-        if k_ in ("video", "music", "rococo") and page_soon(site, k_):  # '준비 중'이면 메뉴 판도 안내만(B안)
+        if k_ in ("video", "music", "rococo") and page_soon(site, k_):  # '준비 중'이면 메뉴 판도 안내만
             return mm_wait(k_, k_, f"~R~{k_}/")
         if pane.get("xs"):
             return mm_xs(k_, pane["xs"])
@@ -2379,7 +2274,7 @@ def render(site, poem, videos, photos, lang="ko"):
             href = mhref(c_["href"])
             label = mtext(c_["n"], f"{k_ or '소개'} 칸 이름") + (" ↗" if c_.get("arrow") else "")
             img, fit = mimg(c_.get("img")), c_.get("fit", "img")
-            if fit == "soon":  # 아직 내용이 없는 칸(11/18 동원 "미리 만들어 놓으라고 했잖아 5 4 5 4") — 먹 칸 + 음악 표지와 같은 '● 준비 중' 배지
+            if fit == "soon":  # 아직 내용이 없는 칸(11/18) — 먹 칸 + 음악 표지와 같은 '● 준비 중' 배지
                 ph = f'<span class="mm-ph mm-soon"><b><i aria-hidden="true"></i>{soon_when(c_.get("date"))}</b></span>'
             elif fit == "tc":
                 ph = '<span class="mm-ph mm-tc">' + "".join(f"<i>{e(x)}</i>" for x in mlines(c_.get("lines"))) + "</span>"
@@ -2401,10 +2296,10 @@ def render(site, poem, videos, photos, lang="ko"):
             + "".join(mm_pane(k_, MENU["panes"][k_]) for k_ in ("", "book", "photo", "video", "music", "rococo", "guestbook") if k_ in MENU["panes"])
             + '</div>')
     fnm = dict(zip(("ig", "yt", "mail", "book"), t("ficon_names").split("|")))  # 11/18 아이콘 아래 작은 이름(읽기 도구는 aria-label을 읽으니 aria-hidden)
-    # 언어(10/31 동원 "언어 설정 하단 푸터로 빼" · 11/1 세 판 '한국어 · English · 日本語') — 아래 띠 왼쪽: 지금 판은 먹 글자 · 다른 판은 그 쪽의 같은 자리로(~L:말~)
-    # 11/9 네 개 나열 → '🌐 KO ▾' 하나 + 위로 펼침(동원 레퍼런스 그림 · 목업 기준/브랜드 시안/푸터언어고르기시안_v1 → "A 지구본 (권장)") · 펼친 목록엔 국기(11/10 동원 — 위 FLAG_ICON)
+    # 언어(10/31 · 11/1 세 판 '한국어 · English · 日本語') — 아래 띠 왼쪽: 지금 판은 먹 글자 · 다른 판은 그 쪽의 같은 자리로(~L:말~)
+    # 11/9 네 개 나열 → '🌐 KO ▾' 하나 + 위로 펼침 · 펼친 목록엔 국기(11/10 — 위 FLAG_ICON)
     # <details>라 스크립트 없이도 열림(처리방침 · 404처럼 main.js 없는 쪽도 같음) · 바깥 누름 · Esc로 닫기는 main.js · 고른 판의 ✓는 CSS(글자에 섞지 않음)
-    # 11/20 동원 — 현재 언어부터. 12/16 동원 — 바닥글은 메뉴와 같은 말 이름.
+    # 11/20 현재 언어부터. 12/16 바닥글은 메뉴와 같은 말 이름.
     lang_items = "".join(f"<li>{lang_item(x)}</li>" for x in [lang] + [y for y in LANGS if y != lang])
 
     def language_picker(label, classes, icon=""):
@@ -2415,11 +2310,11 @@ def render(site, poem, videos, photos, lang="ko"):
         return (f'<details class="{classes}"><summary><span class="sr">{t("lng_pick")}: </span>'
                 f'{icon}<span lang="{lang}">{label}</span>{CARET_ICON}</summary><ul>{items}</ul></details>')
 
-    # 12/17 바닥글 언어: 휴대폰은 말 이름(모바일 통합 시안), 768px 이상은 운영처럼 KOR 세 글자(시안 "768px 이상은 약자 그대로")
+    # 12/17 바닥글 언어: 휴대폰은 말 이름, 768px 이상은 운영처럼 KOR 세 글자
     langs = language_picker(f'<span class="ls-n">{LANG_NAME[lang]}</span><span class="ls-s">{LANG3[lang]}</span>', "lsw", GLOBE_ICON)
-    # 12/8 푸터 F '먹 바탕 빈 화면'(동원 "일단 F로 해봐봐" — 시안 기준/브랜드 시안/푸터시안_v3/F_먹바탕 · 이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
+    # 12/8 푸터 '먹 바탕 빈 화면'(이솝 꼴): 짙은 바탕 #252525 · 아이보리 글자 ·
     # 한 화면 높이 한가운데 NAMDONGWON.COM(표장 글꼴 · 들어오면 자간이 모이며 나타남) + 바닥 한 줄(저작권 | 둘러보기 8 | 안내 …… 아이콘 셋 | 설정 ∧ | 언어 ∧).
-    # 동원 12/8 "왜 계속 시집을 강조하는 거야 … 남동원의 페이지라는 것만" → '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
+    # 12/8 '시집' 단 · 교보문고 아이콘 · 가운데 표장 줄은 뺌. 설정(.ctl — .thm · .mot · .fsz)과 언어(.lsw) · 쿠키 설정(.cz-open)은
     # main.js · 시험이 읽는 이름 그대로 두고 자리만 옮김 — 설정은 '설정 ∧'를 누르면 바닥 줄 위로 펼침
     icons = "".join(f'<li><a href="{h}" aria-label="{a}"{x}>{FOOT_ICONS[k]}<span class="fnm" aria-hidden="true">{e(fnm[k])}</span></a></li>' for k, h, a, x in (
         ("ig", e(iu), e(L["ficon_names"].split("|")[0]), ext), ("yt", e(ch.get("url", "")), e(L["nav"][3]), ext), ("mail", "~R~contact/", L["nav_cta"], "")))
@@ -2442,17 +2337,8 @@ def render(site, poem, videos, photos, lang="ko"):
     preload = ("".join(f'<link rel="preload" href="{P}assets/fonts/{f}" as="font" type="font/woff2" crossorigin>\n' for f in
                        ((EN_FIRST, "ndw-sans-light-first.woff2", "ndw-sans-semibold-first.woff2") if lat
                         else () if ru else (JA_LIGHT_ONLY, *JA_FIRST) if tr_ else ("bon-myeongjo-light.woff2", *FIRST)) + (LOGO_FONT[0],)))  # 맨 위 줄 표장(2.5KB · 11/19 0시) — 늦게 오면 맥 Didot(가늘게)에서 바뀌어 보여 모든 판에서 미리  # 러시아어판(11/6)은 첫 화면 작은 판 없이(러시아어 글꼴 한 벌)  # 일본어판(11/1)은 일본어 첫 화면 작은 판
-    # 첫 화면 작은 판만 미리 받음(한국어 10/27 B · 영어 10/27 점검 — 영어 첫 화면은 본명조를 한 자도 안 그리는데 통째 판을 받아 문이 늦었음). 작은 고딕 판(PTDF)은 ASCII를 늘 담아 영어 첫 화면에도 씀
-    # 시 아래 출처 줄은 시집 제목 · 쪽수(10/27 동원 "탁본 - 61쪽 이런식으로 쓰는 게 아니라 문을 열고 나오면 살아 있는 것들로 가득 차 있다 - 61쪽") — 제목은 표지 줄 나눔 자리에서만 갈리고,
-    # 쪽수는 제목 끝 토막 안에 붙여 함께 넘어감(토막 밖에 두면 영어 390에서 'Living Things' / ', pages 61–62'로 갈렸음). 영어는 기울임을 제목에만
-    head, _, tail = t("pgno", book="\0", pages=e(S["poem"]["pages"]).replace(" ", NB)).partition("\0")
-    bt = e(book["title"])
-    if lat and bt in SPLIT:
-        a, z = SPLIT[bt]
-        ptitle = f'<span class="tt"><i><span class="tt">{a}</span></i> <span class="tt"><i>{z}</i>{tail}</span></span>'
-    else:
-        ptitle = tt(bt, not lat, tail, q=RQ if ru else None)
-    # 시집 쪽 = 글 없는 흑백 선 그림 일곱 장면(12/31 동원 '가 2' · '스테이징까지 넣어') → 표지 · 제목 · 책장에 꽂기 · 공유.
+    # 첫 화면 작은 판만 미리 받음(한국어 10/27 · 영어 10/27 점검 — 영어 첫 화면은 본명조를 한 자도 안 그리는데 통째 판을 받아 문이 늦었음). 작은 고딕 판(PTDF)은 ASCII를 늘 담아 영어 첫 화면에도 씀
+    # 시집 쪽 = 글 없는 흑백 선 그림 일곱 장면(12/31) → 표지 · 제목 · 책장에 꽂기 · 공유.
     # 차례 · 뒤표지 칸 · 책 정보 · 소개 글은 그리지 않음(원고 site.json · monthly.json은 그대로 — 상세는 교보문고 · 되살릴 땐 git 12/31 앞 판)
     day = build_day()
     toc_ko = site["book"]["toc"]
@@ -2481,10 +2367,10 @@ def render(site, poem, videos, photos, lang="ko"):
                         "promptHero": L["gb_ask"],
                         "privacy": L["gb_privacy"]}} if worker else L["js"], ensure_ascii=False).replace("</", "<\\/")
 
-    # 사이트 안 찾기(10/26 검색 A 전체 화면 창 · 12/28 동원 '시안 6번' — 좁은 단에 아주 큰 '검색' · 굵은 밑줄 · 제안 네 줄) — 맨 위 막대 돋보기 → 흰 한 장 · 찾을 거리(#sidx). 찾기는 main.js
-    # 칸 이름(10/26 동원 "소개나 시집 이런 대분류들도 검색될 수 있게") — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
-    # 페이지 줄 그림 + 설명(11/16 동원 구글 캡처 "gnb에 좀 닿는 그런 검색들은 이미지로 넣을까?" → 시안 기준/브랜드 시안/찾기결과그림시안_v1 'A 그림 사각 (권장)'):
-    # (12/28 시안 6번부터 결과 줄은 제목 · 자리 글만 — 여섯째 값은 화면에 그리지 않음. 관리 화면 '결과 설명' 칸 · 시험이 사이트 글로 확인하므로 남김)
+    # 사이트 안 찾기(10/26 전체 화면 창 · 12/28 — 좁은 단에 아주 큰 '검색' · 굵은 밑줄 · 제안 네 줄) — 맨 위 막대 돋보기 → 흰 한 장 · 찾을 거리(#sidx). 찾기는 main.js
+    # 칸 이름(10/26) — 맨 위 막대의 다섯 칸. 다섯째 값은 그 칸에 든 것의 낱말(약력 · 차례 …) — 칸 이름에 없는 말로도 찾게
+    # 페이지 줄 그림 + 설명(11/16):
+    # (12/28부터 결과 줄은 제목 · 자리 글만 — 여섯째 값은 화면에 그리지 않음. 관리 화면 '결과 설명' 칸 · 시험이 사이트 글로 확인하므로 남김)
     # 여섯째 값 [그림 · 맞춤 · 설명] — 그림 · 설명은 메뉴 펼침(mm_panes)과 같은 것(같은 카피 · 같은 사진) · 그림 없는 연락 · 방명록은 선 그림 이름(mail · pen) · 맞춤 ct = 표지 통째로 옅은 바탕 위(메뉴 펼침과 같게 — 윗부분만 자르면 검은 띠만 보였음)
     sr_d = lambda k_, d_: f'{t("coming")} · {t("sn_" + k_)}' if page_soon(site, k_) else t(d_)  # noqa: E731  12/22 점검 8 — '준비 중'인 동안 찾기 결과의 한 줄도 그 페이지 안내와 같은 말로(site.json soon을 끄면 원래 설명)
     sr_th = {"me": (f"{P}assets/img/me.webp", "", t("mm_d_me", name=S["name"])), "poem": (f"{P}assets/img/cover.jpg", "ct", t("mm_d_book")),
@@ -2494,12 +2380,12 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["sec"] = [(tg["sec"], x, w, f"#{'home' if sid == 'poem' else sid}", k, list(sr_th[sid])) for sid, x, w, k in zip(secs, L["nav"], L["search_sec_where"].split("|"), L["search_sec_keys"].split("|"))]
     # 12/9 글자 팔레트 칸을 빼서 찾기 줄('팔레트' → #palette)도 뺌
     ix["book"] += [(tg["book"], plain(book["title"]), book["spec"], "#bookcard"), (tg["book"], book["buy_label"], book["store"], book["buy_url"], L["search_buy_keys"])]  # 책 제목 결과는 책 카드로(10/27 가4 — 휴대폰에서 #poem이면 책 카드가 한 화면 아래)
-    # 12/13 동원 "없는 데이터가 있는 거 같은데" — 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
+    # 12/13 화면에서 빠진 자기소개 문장 · 소식 칸은 찾을 거리에서도 뺌(이름 · 한 줄만)
     ix["me"][:0] = [(tg["me"], S["name"], "", "#me"), (tg["me"], S["tagline"], "", "#me")]
-    # 12/17 동원 '검색 내용을 지금 사이트에 맞게' — 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
-    ix["contact"] += ([(tg["contact"], L["label_contact"], "", "#contact")] if endpoint else []) + [(tg["contact"], l["name"], "", l["url"]) for l in links]
-    # 12/17 지금 화면에 있는데 검색에 없던 것 — 시집 메뉴의 네 칸 · 로코코 기능 · 유튜브의 스틸 · 크레딧 · 방명록 쓰기 · 메일 · 처리방침
-    pg_, bk_, a_ = L["nav"][1], plain(book["title"]), f"{P}assets/img/"
+    # 12/17 남기는 틀이 없으면 '메시지로 남기기' 줄은 뺌(연락 페이지에 없음)
+    ix["contact"] += [(tg["contact"], l["name"], "", l["url"]) for l in links]
+    # 시집 메뉴의 표지 · 뒤표지 · 책등과 다른 쪽의 주요 링크
+    pg_, a_ = L["nav"][1], f"{P}assets/img/"
     ix["book"] += [(tg["book"], name_, "", href_, f"{pg_} {name_}", [a_ + im_, "ct", pg_]) for name_, href_, im_ in
                    ((L["mm_front"], "#home", "cover.jpg"), (L["mm_back"], "#back", "back.jpg"), (L["mm_side"], "#back", "spine.jpg"))]
     rn_ = L["nav"][6]
@@ -2514,7 +2400,7 @@ def render(site, poem, videos, photos, lang="ko"):
     ix["guestbook"] = [(L["nav"][5], L["mm_write"], "", "#write", f"{L['nav'][5]} {L['mm_write']}", ["pen", "i", L["nav"][5]])]
     ix["contact"] += [(tg["contact"], L["mail"], "", "#contact", f"{L['mail']} email gmail", ["mail", "i", L["nav_cta"]]),
                       (tg["contact"], L["gb_privacy"], "", "~R~privacy/", f"{L['gb_privacy']} privacy")]
-    # 11/18 다른 이름으로도 찾기(동원 — 시안 기준/브랜드 시안/UX여섯째시안_v1/⑨): 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
+    # 11/18 다른 이름으로도 찾기: 한국어판에서 lily · rubbing · iwai, 영어판에서 '릴리'가 0건이었음(실측).
     # 다른 판 제목 · 원제 · 만든 이 · 로마자를 그 판 찾을 낱말(다섯째 값) 끝에 '¦'로 이어 붙임 — 보이는 글은 그 판 말 그대로 · main.js가 '¦' 뒤 이름으로 맞으면 결과 밑에 그 이름
     RAW = site  # render가 받은 원고(시험은 자기 폴더에 site.json을 두지 않음 — 11/18 arttest)
     def al_(*vals):
@@ -2528,7 +2414,6 @@ def render(site, poem, videos, photos, lang="ko"):
         for k_ in ks: d_ = (d_ or {}).get(k_)
         return d_
     AL = {"#bookcard": al_(*(l_(l, "book", "title") for l in LANGS)),
-          "#poem": al_(*(l_(l, "poem", "title") for l in LANGS), romanize(RAW["poem"]["title"]), *(l_(l, "book", "title") for l in LANGS)),
           "#me": al_(*(l_(l, "name") for l in LANGS), romanize(RAW["name"]), "Nam Dongwon"),
           "#video": al_(RAW["channel"]["name"], *((RAW["channel"].get(l) or {}).get("name") for l in LANGS), romanize(RAW["channel"]["name"]))}
     vids_ = [videos.get("upcoming") or {}] + list(videos.get("items", []))
@@ -2539,7 +2424,7 @@ def render(site, poem, videos, photos, lang="ko"):
         if not names_: return it_
         kw_ = (it_[4] if len(it_) > 4 and isinstance(it_[4], str) else "") + "¦" + "¦".join(names_)
         return (*it_[:4], kw_, *it_[5:]) if len(it_) > 4 else (*it_, kw_)
-    # 12/17 동원 화면 — 한국어판에서 'cont'가 0건: 페이지 줄은 여섯 말의 메뉴 이름(Contact · Photo · Music …)으로도 찾음
+    # 12/17 한국어판에서 'cont'가 0건: 페이지 줄은 여섯 말의 메뉴 이름(Contact · Photo · Music …)으로도 찾음
     navs_ = [ui_lang(load("ui.json"), l)["nav"] for l in LANGS]
     ix["sec"] = [add_al(it_, al_(*(n_[k_] for n_ in navs_))) for k_, it_ in enumerate(ix["sec"])]
     for cat_, lst_ in ix.items():
@@ -2554,7 +2439,7 @@ def render(site, poem, videos, photos, lang="ko"):
                     if it_[1] == ((m_.get(lang) or {}).get("title") or m_["title"]): lst_[i_] = add_al(it_, al_(m_["title"], *((m_.get(l) or {}).get("title") for l in LANGS)))
     sj = load("search.json") if (CONTENT / "search.json").exists() else {"suggest": []}
 
-    # 제안 네 줄(12/28 동원 '시안 6번') — content/search_rank.json 앞 4개(판별 term). 순위 번호 · 날짜 · 변화 표시는 그리지 않음.
+    # 제안 네 줄(12/28) — content/search_rank.json 앞 4개(판별 term). 순위 번호 · 날짜 · 변화 표시는 그리지 않음.
     # 순위(판마다 채운 줄 5줄 이상 · updated 또는 curated)가 없으면 content/search.json suggest 앞 4개
     rk = load("search_rank.json") if (CONTENT / "search_rank.json").exists() else {}
     # 11/24 원고 꼴(어드민 세션 제안 · 관리 화면 표와 같은 꼴): items[] 한 줄 = 한국어 term + 줄 안 판별 term · 옛 꼴(langs.{판}.items)도 읽음(순서가 어긋나도 안전)
@@ -2595,7 +2480,7 @@ def render(site, poem, videos, photos, lang="ko"):
     x_svg = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>'
     lens = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="13.5" cy="13.5" r="10.5"/><path d="M21 21 30 30"/></svg>'
     # 입력 칸은 combobox — 제안 · 결과 목록(listbox) 가운데 보이는 쪽을 aria-controls로, 방향키로 고른 줄은 aria-activedescendant로(main.js)
-    # 오른쪽 위는 '닫기' 글자만(12/28 동원 "x빼서 닫기만") · 읽기 도구 이름은 '검색 닫기'
+    # 오른쪽 위는 '닫기' 글자만(12/28) · 읽기 도구 이름은 '검색 닫기'
     srch = (f'<div class="srch" role="dialog" aria-modal="true" aria-label="{t("search_label")}" hidden><div class="in">'
             f'<button type="button" class="x" aria-label="{t("search_close")}">{t("close")}</button><div class="sr-col">'
             f'<div class="bar"><input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="sr-sug" placeholder="{t("search_ph")}" data-ph-s="{t("search_ph_s")}" aria-label="{t("search_label")}" autocomplete="off" enterkeyhint="search">'
@@ -2607,21 +2492,18 @@ def render(site, poem, videos, photos, lang="ko"):
     # 찾을 거리(#sidx)는 쪽마다 page()가 — 갈 곳(#t3 등)을 그 쪽에서 본 주소로 바꿔 넣음
 
     def paths(k):
-        # 첫 화면 두 길(10/29 동원 'A' — 새 눈 비평 고침 2 · 10/24 '같은 무게'): 「탁본」 읽기 · 책장에 꽂기를 한자리에 — 휴대폰은 책 옆 아래(.ps · 책 아랫선),
-        # 컴퓨터 · 태블릿은 작은 제목 아래 한 줄(.pl). 한 번에 하나만 보여 읽기 도구도 한 번만 읽음(.hs · .hsl과 같은 방식)
-        # 12/9 동원 "시 탁본 읽기 이거 없애줘" — 첫 화면 「탁본」 읽기 링크 뺌(메뉴 셋째 칸도 같은 날 '시집 옆면'으로) · 「탁본」은 아래로 내려 읽음 · 찾기 · 바닥글 길은 그대로
+        # 시집 표지 아래 책장에 꽂기 · 공유
         shared, copy_fail = (e(L["js"][key]) for key in ("shared", "copy_fail"))
         return (f'<p class="paths {k}"><span class="buyrow">'
                 f'<a class="buy sb" href="{e(book["buy_url"])}" target="_blank" rel="noopener"{gcc("첫화면")}>{e(book["buy_label"])} <span class="ar ne" aria-hidden="true">↗</span></a>'
                 f'<button type="button" class="buy shr" data-shared="{shared}" data-copy-fail="{copy_fail}">{t("share")}{SHARE_ICON}</button>'
                 f'<span class="share-status" role="status"></span><span class="whr">{kyobo_mark(t("buy_where"))}</span></span></p>')
 
-    # 쪽 나누기(10/31 — PAGES): 칸은 전처럼 그리고 쪽마다 나눠 담음 — 소개(/) · 시집(/book/: 문 · 첫 화면 책 · 「탁본」 · 책 카드 · 소식 · 차례 · 글자 팔레트)
-    # · 인스타그램(/photo/) · 유튜브(/video/) · 연락(/contact/ — 방명록 함께). 판권면은 연락 칸 끝에서 모든 쪽 끝 바닥글로
-    # 소개 쪽은 소개만(10/31 동원 "애초에 랜딩페이지랑 각자 따로 놀게 하면 좋잖아, 굳이 저렇게 소개에서 링크를 깔 필요가 없잖아") — 쪽 사이 길은 맨 위 띠 메뉴가 맡음(갈래 넷 목록 뺌)
-    # 소개 첫 화면 '한 권'(12/28 동원 — 시안 기준/브랜드 시안/첫화면_시안_2026-12-28/3번 "정확히 저대로"): 창 전체 높이의 회색 네 단 바탕 · 표지 + 책등 입체 책 · 그림자 세 겹 ·
-    #   왼쪽 아래 CREATIVE STUDIO(ui.json tk_big) 하나 · 오른쪽 아래 tk_kick + tk_cta ↗(book/). 값은 시안 1px 단위(--k) · 768px부터 1440×900 배치, 아래는 402×874 배치(style.css .cvh).
-    #   12/28 동원 '2번'(시안 첫화면_글자크기_2026-12-28.html) — 아래 소개 글(tk_about)은 첫 화면에서 빼고 글자를 로고 크기(19px · 휴대폰 17px)로. tk_about은 메뉴 '소개' 판 · 공유 카드에 그대로
+    # PAGES의 칸을 쪽별로 모으고 모든 쪽에 공통 바닥글을 붙임.
+    # 소개 쪽은 소개만(10/31) — 쪽 사이 길은 맨 위 띠 메뉴가 맡음(갈래 넷 목록 뺌)
+    # 소개 첫 화면 '한 권'(12/28): 창 전체 높이의 회색 네 단 바탕 · 표지 + 책등 입체 책 · 그림자 세 겹 ·
+    #   왼쪽 아래 CREATIVE STUDIO(ui.json tk_big) 하나 · 오른쪽 아래 tk_kick + tk_cta ↗(book/). 값은 1px 단위(--k) · 768px부터 1440×900 배치, 아래는 402×874 배치(style.css .cvh).
+    #   12/28 아래 소개 글(tk_about)은 첫 화면에서 빼고 글자를 로고 크기(19px · 휴대폰 17px)로. tk_about은 메뉴 '소개' 판 · 공유 카드에 그대로
     #   전의 큰 이름 · 뒷모습 사진 · 시계 첫 화면(11/1 TOKA식 ~ 12/27)은 뺌 — 원고 값(tk_word · tk_title · tk_clock · me_alt)은 ui.json에 그대로
     with Image.open(CONTENT / site["book"]["cover"]) as im:
         cv_w, cv_h = im.width, im.height
@@ -2633,24 +2515,11 @@ def render(site, poem, videos, photos, lang="ko"):
             f'<div class="cvh-box"><div class="cvh-bk"><div class="cvh-sp" aria-hidden="true"><img src="{P}assets/img/spine-full.jpg" width="{sp_w}" height="{sp_h}" alt="" decoding="async" draggable="false"></div>'
             f'<div class="cvh-cv"><img src="{P}assets/img/cover-full.jpg" width="{cv_w}" height="{cv_h}" alt="{cover_alt}" fetchpriority="high" decoding="async" draggable="false"></div></div>{CVH_JS}</div></div>'
             f'<div class="cvh-ft"><span>{t("tk_kick")}</span><a class="cvh-go" href="~R~book/">{t("tk_cta")}<i aria-hidden="true">↗</i></a></div></div>\n')
-    # 아래 소개 칸의 약력은 첫 화면 왼쪽 책 제목과 겹치지 않게 제목을 뺌(11/1 밤) — '첫 시집 『…』로' → '첫 시집으로' · 第一詩集『…』で → 第一詩集で · 영어 ', *…*' 뺌. 검색 · 다른 곳의 약력은 그대로
-    bio_me = (re.sub(r"\s*『[^』]*』로", "으로", S["bio"]) if lang == "ko" else re.sub(r"『[^』]*』", "", S["bio"]) if lang == "ja"
-              else re.sub(r"\s*«[^»]*»", "", S["bio"]) if lang == "ru"  # 러시아어판(11/6) — '… сборником стихов «…».' → '… сборником стихов.'
-
-              else re.sub(r",\s*\*[^*]+\*", "", S["bio"]))
-    if lang == "ko":  # 휴대폰에서 '… 태어났다. 2026년 / 첫 시집으로'로 갈리지 않게 둘째 문장 머리를 붙임 공백으로 — 줄은 문장 끝에서 갈림(10/25 마지막 점검 ③의 뜻)
-        bio_me = re.sub(r"(\d{4}년) (첫) (시집으로)", rf"\1{NB}\2{NB}\3", bio_me)
-    # 읽은 사람의 한 줄(11/3 동원 '추천 리스트 더' ① → 목업 읽은사람한줄시안_v1 'A 고른 한 줄 (권장)' — 칸 정의 `기준/웹사이트 읽은 사람의 한 줄 칸 정의_v1.md`):
-    # 실린 방명록 글 가운데 동원이 백오피스에서 '시집 쪽에' 건 하나(guestbook.json book: true · 여럿이면 날짜가 늦은 것) → 「탁본」 아래 · 글은 원문 그대로(옮기지 않음) · 이름 없음 · 걸린 글이 없으면 칸 없음
-    pin = next((x for x in gbook if x.get("book")), None)
-    if pin:
-        lk = ' lang="ko"' if tr_ and re.search(r"[가-힣]", pin["text"]) else ""
-    # 소개 허브(11/23 동원 "소개는 B랑 C 합치면 좋을 거 같아 연도 연혁 끝나면 C가 차례로 나오는 식으로" → 시안 기준/브랜드 시안/소개허브시안_v2/BC_합침 · "둘 다 넣어"):
+    # 소개 허브(11/23):
     # 첫 화면 → 약력(가운데 인용 단락) → 연혁(연표 years.json을 해마다 묶어 큰 연도 · 왼쪽 고정 연도 롤 · 가운데 실) → 마지막 해 실 끝에서 갈래 문 넷(시집 · 인스타그램 · 유튜브 · 방명록 —
-    # 큰 그림 + 글 좌우 번갈아). 전의 연표 목록 · '지금' 칸 · 기록 점 그림 · 다음 페이지 카드는 시안대로 뺌(문이 그 몫). 움직임은 main.js(hub)
-    dfmt = lambda d: (f"{MONTHS[d.month - 1]}{NB}{d.day}, {d.year}" if en else esday(d) if es else frday(d) if fr else rday(d) if ru else jday(d) if tr_ else f"{d.year}년{NB}{d.month}월{NB}{d.day}일")  # noqa: E731 — '지금' 고친 날과 같은 꼴
-    # 12/13 동원 "1번으로 … 이 페이지들(About Me · 다섯 칸)은 둘 다 계속 있어야 돼 … 그 사이의 것을 1번으로 채워" — 해마다 한 칸(11/23~)을 접고 연표 한 장:
-    # 왼쪽 배운 것(원고가 ' 독학'으로 끝나는 줄) · 가운데 연도(검은 실이 지나감) · 오른쪽 낸 것 · 만든 것(시안 기준/브랜드 시안/연표기획시안_v1 1번)
+    # 큰 그림 + 글 좌우 번갈아). 전의 연표 목록 · '지금' 칸 · 기록 점 그림 · 다음 페이지 카드는 뺌(문이 그 몫). 움직임은 main.js(hub)
+    # 12/13 해마다 한 칸(11/23~)을 접고 연표 한 장:
+    # 왼쪽 배운 것(원고가 ' 독학'으로 끝나는 줄) · 가운데 연도(검은 실이 지나감) · 오른쪽 낸 것 · 만든 것
     yg, yn, yf = [], 0, 0  # 해마다 [해, [(id, 글, 배운 것인가), …]] — id는 전처럼 줄마다 y1 · y2 …(찾기 · '걸어온 길'이 그 줄로) · yf = 각주 번호(아래 각주 목록 fnb와 같은 차례)
     for r, k in zip(row_lang(tb["years"]["items"], lang), row_lang(tb["years"]["items"], "ko")):
         if not r["text"]:
@@ -2664,7 +2533,7 @@ def render(site, poem, videos, photos, lang="ko"):
         col = k.get("col")  # 12/17 어드민 칸 — "study" 혼자 배운 것 · "made" 낸 것·만든 것 · 없으면 전처럼 글 끝 ' 독학'
         study = col == "study" if col in ("study", "made") else k["text"].strip().endswith(" 독학")
         yg[-1][1].append((f"y{yn}", row_link(r.get("url"), rich(study_name(r["text"], lang) if study else r["text"])) + (f'<sup class="fr">{yf}</sup>' if r["note"] else ""), study))
-    # 12/26 동원 "6 차례로 가자"(어드민 세션에서 시안 기준/브랜드 시안/연표_만든것_시안_2026-12-26/3차/06_차례): 두 기둥(12/13)을 접고 차례 꼴 —
+    # 12/26: 두 기둥(12/13)을 접고 차례 꼴 —
     # 낸 것 · 만든 것(줄마다 … 점선 … 해) → 배운 것(같은 해는 한 줄) → 맨 끝 태어남(원고 첫 줄이 혼자 배운 것이 아닐 때) · 12/27부터 크기 · 색은 모두 같음
     flat = [(y, k, x, st) for y, rows in yg for k, x, st in rows]
     born = flat[:1] if flat and not flat[0][3] else []
@@ -2677,7 +2546,7 @@ def render(site, poem, videos, photos, lang="ko"):
             learned[-1][1].append((k, x))
         else:
             learned.append((y, [(k, x)]))
-    # 12/26 동원 "태어난 날이 가장 아래니까 위에도 좀 반대로" — 두 목록 모두 최근 것이 위(같은 해 한 줄 안의 '철학 · 인문학'은 원고 차례 그대로)
+    # 12/26 두 목록 모두 최근 것이 위(같은 해 한 줄 안의 '철학 · 인문학'은 원고 차례 그대로)
     made.reverse()
     learned.reverse()
     ytn = [0]  # 나타나는 차례(--i)
@@ -2704,14 +2573,14 @@ def render(site, poem, videos, photos, lang="ko"):
     chron = re.sub(r'<sup class="fr">(\d+)</sup>', renum, chron)
     if seen_:
         fnb = '<ol class="fn">' + "".join(f'<li><b>{i}</b><span>{note_html(notes[n], lang)}</span></li>' for i, n in enumerate(seen_, 1)) + '</ol>'
-    # 왼쪽 연도 롤(.rail)은 11/24 뺌(동원 "이거 없애고 그냥 기존대로 그 작은 선으로 대체해") — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
-    def rococo_sec():  # 로코코 쪽 본문 — 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰 · 토스 홈 꼴)
+    # 왼쪽 연도 롤(.rail)은 11/24 뺌 — 연혁 구간도 왼쪽 칸 표시(main.js .si)가 맡음
+    def rococo_sec():  # 로코코 쪽 본문 — 12/8 '고정 폰'(토스 홈 꼴)
         # 첫 화면(아이콘 · 슬로건 두 줄 · 한 줄 · 홈 폰 떠오름) → 넓은 창은 폰이 붙고 왼쪽 기능 ①~⑤ 진행(지금 것만 먹 · 나머지 .2 · 폰 화면 겹쳐 바뀜 · 01/05 · 눈금 · 폰 밖 카드) → 믿음 두 줄 → 끝 칸
-        # 휴대폰은 고정을 풀고 기능 = 카드 한 장. 기능 하나 = 1.0화면(시안 1.2에서 줄임 — 동원 '전체를 짧게'). 단추는 status 그대로(preparing → 'artrococo.com · 곧 열려요' 글자 · 스토어 배지 없음)
+        # 휴대폰은 고정을 풀고 기능 = 카드 한 장. 기능 하나 = 1.0화면. 단추는 status 그대로(preparing → 'artrococo.com · 곧 열려요' 글자 · 스토어 배지 없음)
         if not RC:
             return ""
         tr = lambda d: e((d or {}).get(lang) or (d or {}).get("en") or (d or {}).get("ko", ""))  # noqa: E731
-        icon = f"{P}assets/img/rococo-app.png"  # 12/14 동원 "로코코 로고도 로코코 페이지에" — 12/11 새 앱 아이콘(이 페이지만)
+        icon = f"{P}assets/img/rococo-app.png"  # 12/11 새 앱 아이콘(이 페이지만)
         shot = lambda f: f"{P}assets/img/rococo/{e(f)}" if f and (CONTENT / "img/rococo" / f).exists() else ""  # noqa: E731
         feats = RC.get("features", [])
         N = len(feats)
@@ -2766,8 +2635,8 @@ def render(site, poem, videos, photos, lang="ko"):
   </section>
 """
 
-    def music_sec():  # 음악 쪽 본문(11/17 'A 목록 + 재생 줄' — 왼쪽 표지 · 오른쪽 곡 목록 · 고른 곡 가사 · 누르면 화면 아래 재생 줄) · 재생은 main.js
-        # 11/17 동원 "이런 거 쓰지말고 뭐 몇년도 앨범이다 이런 거 말해야지" → 앨범마다 한 판(애플 뮤직 앨범 페이지 짜임): 갈래 · 해 → 앨범 이름 → 이름 → 곡 목록 → 발매일 · 곡 수, 길이 — 만든 도구 문구는 쓰지 않음
+    def music_sec():  # 음악 쪽 본문(11/17 — 왼쪽 표지 · 오른쪽 곡 목록 · 고른 곡 가사 · 누르면 화면 아래 재생 줄) · 재생은 main.js
+        # 11/17 앨범마다 한 판(애플 뮤직 앨범 페이지 짜임): 갈래 · 해 → 앨범 이름 → 이름 → 곡 목록 → 발매일 · 곡 수, 길이 — 만든 도구 문구는 쓰지 않음
         play, pause = t("mu_play"), t("mu_pause")
         def fmt(sec_):
             return f"{int(sec_) // 60}:{int(sec_) % 60:02d}" if sec_ else ""
@@ -2809,7 +2678,7 @@ def render(site, poem, videos, photos, lang="ko"):
             kind = t("mu_kind_" + ab.get("kind", "album")) + (f' · {ab["date"][:4]}' if ab.get("date") else "")
             hid = ' id="music-t"' if ai == 0 else ""
             c0 = img(tr_s[0].get("cover") or ab.get("cover"))
-            pre = ab.get("status") == "preparing" or ab.get("date", "") > day.isoformat()  # 발매 전(발매일이 빌드한 날보다 뒤 · status preparing) — 표지에 '준비 중'(유튜브 첫 편 썸네일과 같은 배지 · 11/17 동원 "준비중 띄워야지")
+            pre = ab.get("status") == "preparing" or ab.get("date", "") > day.isoformat()  # 발매 전(발매일이 빌드한 날보다 뒤 · status preparing) — 표지에 '준비 중'(유튜브 첫 편 썸네일과 같은 배지)
             vst = f' style="background-image:url({c0})"' if c0 else ""
             vy = f'<div class="ma-vy" aria-hidden="true"><i><b{vst}></b></i></div>'  # 11/23 표지 뒤 레코드판(Erased Tapes 꼴) — 재생하면 오른쪽으로 나와 33회전(1.8초에 한 바퀴) · main.js
             blocks.append(f'''    <div class="ma"><div class="ma-l"><div class="ma-st">{vy}<div class="ma-cv{" soon" if pre else ""}">{f'<img src="{c0}" alt="{loc(ab.get("cover_alt"))}" loading="lazy" decoding="async"{focus_style(ab.get("cover_focus"))}>' if c0 else ""}{SOON if pre else ""}</div></div></div>
@@ -2838,20 +2707,18 @@ def render(site, poem, videos, photos, lang="ko"):
                    '</figure></div>')
     sec = {
         # 그림 다음 표지 영역은 '첫 화면' 대신 저자 · 시집 이름을 담은 h1을 읽기 도구의 영역 이름으로도 쓴다.
-        # 11/18 읽기 모드에서 시만(동원 버튼 "A 시만 깨끗이 (권장)"): 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
-        # 12/31 가 2: 그림 이야기 → 표지 · 제목 한 화면. #bookcard(찾기의 책 제목 · 옛 주소) · #back(메뉴 '뒤표지 · 책등' — main.js가 책을 띄워 뒤표지로)은 표지 화면의 빈 표시
+        # 11/18 읽기 모드에서 시만: 첫 화면 · 이달의 한 줄 · 팔레트에 rd-extra — Readability가 'extra'가 든 칸을 본문 후보에서 뺌(접근성 영향 없는 클래스만 · role은 바꾸지 않음)
+        # 12/31: 그림 이야기 → 표지 · 제목 한 화면. #bookcard(찾기의 책 제목 · 옛 주소) · #back(메뉴 '뒤표지 · 책등' — main.js가 책을 띄워 뒤표지로)은 표지 화면의 빈 표시
         "home": f"""  {story}<div class="bx-stage"><section id="home" class="bx-hero rd-extra" aria-labelledby="book-title"><i id="bookcard" aria-hidden="true"></i><i id="back" aria-hidden="true"></i>
     <div class="bx-hi"><figure class="bx-cov"><button type="button" disabled aria-haspopup="dialog" aria-label="{e(L["js"]["bk3_open"])}" data-name="{e(plain(book["title"]))}"><img src="{P}assets/img/cover.jpg" alt="{t("cover_alt", book=e(book["title"]) if en else e(book["title"]))}" width="600" height="881" loading="lazy" draggable="false"></button></figure>
       <div class="bx-tt"><h1 class="hh" id="book-title"><span class="kick"><span class="sr">{e(S["name"])} </span><span class="name" data-type="{e("|".join(typing_steps(L["ex_kick"])))}">{t("ex_kick")}</span></span>
       <span class="ht">{ht}</span><span class="hs">{hs}</span></h1>{paths("pl")}</div></div>
   </section></div>
 """,
-        # 11/18 시 칸은 <article>(따로 읽히는 한 편 — HTML 표준) — 읽기 모드 단추는 '긴 문단 · article' 글자 수로 뜨는데(Readability isProbablyReaderable) 한국어 시 행은 짧아 못 넘음 · 칸 전체로 899자(점수 27.5 > 20)
-        # 「탁본」 — 스크립트가 있으면 D의 '펼쳐 읽기' 화면(차례 「탁본」 줄에서 clip-path로 펼쳐짐 · 한 면 = 한 연 · 끌어 넘김 · ← → · Esc) · 없으면 차례 아래 그대로 읽힘.
-        # 길게 눌러 탁본 뜨기 · 세 줄 복사 출처 · 각주 · 읽은 사람의 한 줄은 그대로(같은 .poem · .ln)
-        "poem": "",  # 12/13 동원 "탁본은 이제 읽을 수 없으니까" — 시 칸을 내지 않음(글은 content/poem*.txt에 남음)
-        "palette": "",  # 12/9 글자 팔레트 칸 뺌 · 12/31 사기(뒤표지) 칸도 뺌
-        # 소개 허브(11/23) — 약력 → 연혁 → 마지막 장 그림(12/26 — 갈래 다섯 줄은 뺌). '지금'(.now)은 시안대로 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
+        # PAGES가 옛 주소를 시집 쪽으로 연결할 때 쓰는 칸 이름은 유지함.
+        "poem": "",
+        "palette": "",
+        # 소개 허브(11/23) — 약력 → 연혁 → 마지막 장 그림(12/26 — 갈래 다섯 줄은 뺌). '지금'(.now)은 화면에서 빠짐(편집 중인 편은 유튜브 문 둘째 줄) — 관리 화면 미리 보기가 찾는 자리만 빈 채로 남김(.fn과 같은 까닭)
         "me": f"""  {hero}  <section id="me" class="hub" aria-labelledby="me-t">
     <div class="hi"><p class="label">{t("label_me")}</p><h2 class="h2" id="me-t">{t("me_h").replace(" ", " <br>")}</h2><p class="bio">{e(S["tagline"])}</p><p class="hi-yrs" aria-hidden="true">{e(yg[0][0]) if yg else ""}—{e(yg[-1][0]) if yg else ""}</p></div>
     <div class="hflow">
@@ -2863,7 +2730,7 @@ def render(site, poem, videos, photos, lang="ko"):
     <div class="wall xs"><div class="wl"><h2 class="sr" id="photo-t">{e(acc["handle"])}</h2>{f'<p class="wd">{e(acc["desc"])}</p>' if acc.get("desc") else ""}</div>
       {mp_stage}{mp_controls}
       <div class="xs-bar" role="group" aria-label="{t("wall_label", n=len(xs))}">{xs_strips}</div>
-      {mp_scrub}{mp_hint}
+      {mp_scrub}
       </div>
     <div class="caps" hidden>{"".join(caps)}</div>
   </section>
@@ -2889,7 +2756,7 @@ def render(site, poem, videos, photos, lang="ko"):
   </section>
 {book_guest}""",
     }
-    # 지난번 뒤 새로 생긴 것 점(11/3 동원 '다정한 UX' ⑥ → 칸 정의 `기준/웹사이트 새것 점 칸 정의_v1.md` → 목업 새것점시안_v1 'A 먹 점 6px (권장)'):
+    # 지난번 뒤 새로 생긴 것 점(11/3 — 칸 정의 `기준/웹사이트 새것 점 칸 정의_v1.md` · 먹 점 6px):
     # 쪽마다 지금 보이는 항목 열쇠의 지문(sha1 8자) — 판과 상관없이 한국어 원고 기준(번역만 고친 것은 새것 아님) · 모든 쪽에 다섯 쪽 표(#nw)를 실어 main.js가 이 기기의 지난 지문과 견줌
     # 12/17 '준비 중' 페이지 — 원래 내용은 그대로 두고 soon 칸이 켜진 동안만 안내로 바꿔 끼움
     for k_ in ("video", "music", "rococo"):
@@ -2924,7 +2791,7 @@ def render(site, poem, videos, photos, lang="ko"):
         PP = R + ("../" if tr_ else "")  # docs 맨 위(assets · 아이콘)까지
         kp = f"{k}/" if k else ""
         url = f"{base}{'/' + lang if tr_ else ''}/{kp}"
-        # 검색 결과 이동 경로(11/4 동원 '④ 넣기 (권장)' — Schema.org BreadcrumbList · 구글 결과에 'namdongwon.com › 시집'): 첫 화면(이름) › 이 쪽 — 첫 화면은 없음
+        # 검색 결과 이동 경로(11/4 — Schema.org BreadcrumbList · 구글 결과에 'namdongwon.com › 시집'): 첫 화면(이름) › 이 쪽 — 첫 화면은 없음
         # 쪽마다 덧붙는 구조화 데이터(11/19 어드민 칸 보강 — 칸 정의 v1 7절 7 · 8 · 9): 사진 · 스틸 ImageObject(출처 · 쓰는 조건이 있을 때만) ·
         # 음악 MusicRecording(길이 · digitalSourceType — 화면 글에는 안 씀) · 영상 VideoObject(published_at이 찼을 때만 — 유튜브 API가 나중에 채움)
         pld = []
@@ -2983,27 +2850,27 @@ def render(site, poem, videos, photos, lang="ko"):
             return link(pg) if PAGES[pg][0] == href[1:] else link(pg) + href
         # 맨 위 띠: 메뉴 넷(소개 · 시집 · 인스타그램 · 유튜브 — 쪽 차례와 같게, 지금 쪽은 먹 · 밑줄 · aria-current) | 언어 · 찾기 · [연락하기](10/28 차례 그대로)
         nav = "".join(f'<a href="{link(pg)}" data-pg="{pg}"' + (' class="on" aria-current="page"' if pg == k else "") + f'>{e(navname[top_of[pg]])}</a>'
-                      # 메뉴 펼침 키보드 단추(11/15 동원 버튼 "① 메뉴 펼침 키보드 (권장)" — 애플 실측 꼴: 메뉴 링크 다음 ⌄ 단추, 초점일 때만 보임 · Enter로 #mm 그 쪽 칸 · main.js)
+                      # 메뉴 펼침 키보드 단추(11/15 — 애플 실측 꼴: 메뉴 링크 다음 ⌄ 단추, 초점일 때만 보임 · Enter로 #mm 그 쪽 칸 · main.js)
                       + f'<button type="button" class="mmk" data-mk="{pg}" aria-expanded="false" aria-controls="mm" aria-label="{t("mm_open", page=e(navname[top_of[pg]]))}">{MK_CARET}</button>'
                       for pg in NAV_PG)  # data-pg — 새것 점(11/3)이 쪽을 앎
-        # 맨 위 띠(10/31 동원 "gnb 이거 있잖아 가운데로 넣어" · "언어 설정 하단 푸터로 빼"): 이름 | 메뉴 넷(가운데) | 찾기 · [연락하기] — 언어는 바닥글 판권면 '언어' 줄로
-        # 11/18 맨 위 줄 언어(동원 "gnb 검색 옆에다 두는 게 나을까?" → 시안 기준/브랜드 시안/UX여섯째시안_v1/⑭ → "A는 좋긴한데 … 검색 오른쪽 왼쪽" → 버튼 "A-2 검색 왼쪽 (권장)"):
+        # 맨 위 띠(10/31): 이름 | 메뉴 넷(가운데) | 찾기 · [연락하기] — 언어는 바닥글 판권면 '언어' 줄로
+        # 11/18 맨 위 줄 언어:
         # 바닥글과 같은 '🌐 KOR ▾'를 찾기 왼쪽에 · 목록은 아래로 펼침(.lsw-top) · 넓은 창(메뉴가 보이는 폭)에서만 — 휴대폰 · 태블릿은 메뉴 맨 아래 언어 줄 · 바닥글은 그대로
-        act = language_picker(LANG3[lang], "lsw lsw-top")  # 11/18 동원 — 맨 위 줄은 'KOR ▾' 글자만
+        act = language_picker(LANG3[lang], "lsw lsw-top")  # 11/18 맨 위 줄은 'KOR ▾' 글자만
         act += f'<button type="button" class="sq" aria-label="{t("search_label")}" aria-haspopup="dialog">{SEARCH_ICON}<span class="sqt" aria-hidden="true">{t("search_label")}</span><span class="sqs" aria-hidden="true">{t("search_ph")}</span></button>'  # 사이트 안 찾기(10/26) · 11/18 1280부터 빈 칸 꼴(.sqt — NN/g 넓은 창은 보이는 글 칸) · .sqs = 휴대폰 띠의 짧은 말(12/29)
         act += f'<a class="cta{" on" if k == "contact" else ""}" href="{link("contact")}"' + (' aria-current="page"' if k == "contact" else "") + f'>{t("nav_cta")}</a>'  # 연락하기 — 먹 채운 상자(연락 쪽에선 맨 위에서도 먹 — 지금 쪽 표시)
-        # 휴대폰 메뉴 단추의 목록(11/1 밤 동원 버튼 "B 메뉴 단추"): 메뉴와 같은 쪽 · 같은 차례, 쪽 이름만 큰 명조로(동원 "url 은 빼") — 띠 밖(</header> 뒤)에 둠: 띠의 흐림(backdrop-filter)이 안쪽 fixed를 띠 높이에 가둠
+        # 휴대폰 메뉴 단추의 목록(11/1): 메뉴와 같은 쪽 · 같은 차례, 쪽 이름만 큰 명조로 — 띠 밖(</header> 뒤)에 둠: 띠의 흐림(backdrop-filter)이 안쪽 fixed를 띠 높이에 가둠
         # 11/18 휴대폰 · 태블릿 메뉴 맨 아래 언어 줄(전엔 메뉴에 언어가 없어 바닥글까지 내려가야 했음) — 지금 판은 굵은 글자 · 다른 판은 같은 쪽 그 판으로(~L:말~ · .lang이라 보던 칸으로도)
         mlang = (f'<p class="mlang" role="group" aria-label="{t("lng_pick")}">{GLOBE_ICON}' + "".join(f'<span aria-current="true" lang="{x}">{LANG_NAME[x]}</span>' if x == lang else f'<a class="lang" href="~L:{x}~" hreflang="{x}" lang="{x}">{LANG_NAME[x]}</a>' for x in LANGS) + '</p>')
         mnu = "".join(f'<li><a href="{link(pg)}" data-pg="{pg}"' + (' aria-current="page"' if pg == k else "") + f'>{e(navname[top_of[pg]])}</a></li>' for pg in NAV_PG)
-        # 12/28 동원 '2번 시안처럼' — 연락하기는 메뉴 맨 아래 줄(.mnu-u — 768부터는 숨김: 태블릿은 띠에 그대로 있음) · 12/29 '1번' — 검색은 휴대폰도 맨 위 띠에
+        # 12/28 연락하기는 메뉴 맨 아래 줄(.mnu-u — 768부터는 숨김: 태블릿은 띠에 그대로 있음) · 12/29 검색은 휴대폰도 맨 위 띠에
         mnu += f'<li class="mnu-u"><a href="{link("contact")}"' + (' aria-current="page"' if k == "contact" else "") + f'>{t("nav_cta")}</a></li>'
         lang_href = {x: f'{PP}{"" if x == "ko" else x + "/"}{kp}' for x in others}  # 같은 쪽의 다른 판 — 바닥글 '언어' 줄(~L:말~)
         ptitle = title if not k else f'{L["nav"][secs.index(top_of[k])]} — {S["name"]}'
-        tab = S["logo"] if not k else f'{S["logo"]} — {L["nav"][secs.index(top_of[k])]}'  # 탭 제목은 표장 먼저(11/3 동원 "내 지금 웹사이트 이렇게 나오는 것도 바꾸자" → 목업 탭제목시안_v1 'B 표장만') — 링크 미리보기(og) · 읽기 도구용 h1은 이름 · 소개 그대로
+        tab = S["logo"] if not k else f'{S["logo"]} — {L["nav"][secs.index(top_of[k])]}'  # 탭 제목은 표장 먼저(11/3) — 링크 미리보기(og) · 읽기 도구용 h1은 이름 · 소개 그대로
         h1 = "" if bpg else f'<h1 class="sr">{e(S["name"] if not k else ptitle)}</h1>\n'  # 시집 쪽은 표지의 h1 하나만 쓴다.
-        oimg, otitle, odesc = (og_img, og_title or ptitle, og_poem) if k == "book" else (f"og-{lang}.jpg" if tr_ else "og.jpg", ptitle, S["description"])
-        if not k:  # 첫 화면(11/21 'B 첫 화면 닮은 카드' · '이름 한 줄 + 첫 화면 문장'): 책 카드 기간에도 첫 화면 카드 — 제목은 이름 한 줄, 설명은 첫 화면 CREATIVE STUDIO 아래 문장(tk_about)
+        oimg, otitle, odesc = (og_img, og_title or ptitle, "") if k == "book" else (f"og-{lang}.jpg" if tr_ else "og.jpg", ptitle, S["description"])
+        if not k:  # 첫 화면(11/21): 책 카드 기간에도 첫 화면 카드 — 제목은 이름 한 줄, 설명은 첫 화면 CREATIVE STUDIO 아래 문장(tk_about)
             oimg, odesc = (f"og-home-{lang}.jpg" if tr_ else "og-home.jpg"), L["tk_about"].format(city=L["tk_city"])
         if k in OG_PAGES:  # 쪽마다 공유 카드(11/4) — 그 쪽 그림 · 그 쪽 한 줄
             oimg, odesc = (f"og-{k}-{lang}.jpg" if tr_ else f"og-{k}.jpg"), og_page_text(site, photos, lang, k)[1]
@@ -3018,7 +2885,7 @@ def render(site, poem, videos, photos, lang="ko"):
         body_cls = "" if k else ' class="lp"'
         sidx = json.dumps([[*x[:3], go(x[3]), *x[4:]] for x in items], ensure_ascii=False).replace("</", "<\\/")
         body = "".join(sec[s] for s in PAGES[k])
-        # 12/13 동원 "이 다음 페이지 이것도 빼도 될 거 같아" — 쪽 끝 다음 쪽 카드(11/3~)를 모든 쪽에서 뺌
+        # 12/13 쪽 끝 다음 쪽 카드(11/3~)를 모든 쪽에서 뺌
         ld_js = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")  # '</'는 '<\/'로(11/16 보안 점검) — 파이썬 3.9는 f-string 안에 \\를 못 씀
         html_ = f"""<!doctype html>
 <html lang="{lang}">
@@ -3069,7 +2936,7 @@ def render(site, poem, videos, photos, lang="ko"):
 {h1}{body}</main>{BOOK_READY_JS if bpg else ""}
 <footer class="foot">{colo}</footer>
 <button type="button" class="totop" aria-label="{t("totop")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button><button type="button" class="totop tobot" aria-label="{t("tobot")}" hidden><svg viewBox="0 0 8 6" aria-hidden="true" focusable="false"><path d="M.4 4.8 4 1.2l3.6 3.6"/></svg></button>
-{sheet if bpg else ""}
+
 {pv if k == "photo" else ""}{srch}<script id="sidx" type="application/json">{sidx}</script><script id="nw" type="application/json">{nw_js}</script>
 <script id="ui" type="application/json">{ui_js}</script>
 {f'<script src="{P}assets/turbo.js" defer data-turbo-eval="false"></script>{chr(10)}' if k in TURBO_PG else ""}<script src="{P}assets/main.js" defer data-turbo-eval="false"></script>{MAIN_ERR_JS}
@@ -3077,7 +2944,7 @@ def render(site, poem, videos, photos, lang="ko"):
 {consent_html(L, ga, urlparse(base).netloc or base, clarity(site), cf_consent(site)).replace('href="~R~privacy/"', 'href="/' + (lang + '/' if tr_ else '') + 'privacy/"').replace('href="#cz-sv3"', 'href="~CZSK~"').replace(' data-turbo-permanent hidden>', f' data-lang="{lang}" data-turbo-permanent hidden>', 1) + f'<script src="{P}assets/consent.js" defer data-turbo-eval="false"></script>{chr(10)}' if ga else ""}{gc_tag}<div class="tbar" aria-hidden="true"></div></body>
 </html>
 """
-        html_ = re.sub(r'href="(#[\w-]+)"', lambda m: f'href="{go(m.group(1))}"', html_)  # 칸 사이 링크(첫 화면 '「탁본」 읽기' · 차례 · 찾기 추천 …)를 쪽 주소로
+        html_ = re.sub(r'href="(#[\w-]+)"', lambda m: f'href="{go(m.group(1))}"', html_)  # 칸 사이 링크(찾기 추천 등)를 쪽 주소로
         html_ = html_.replace("~P~", PP).replace("~R~", R).replace("~CZSK~", "#cz-sv3")  # 11/21 동의 창(#cz)은 페이지를 갈아 끼워도 그대로 남아(Turbo permanent) 안 링크가 페이지마다 같아야 함 — 처리방침은 뿌리부터(/privacy/ · /en/privacy/) · '저장으로 건너뛰기'는 #만(위 칸 사이 링크 바꾸기에서 뺌)
         for x, href in lang_href.items():
             html_ = html_.replace(f"~L:{x}~", href)
@@ -3085,20 +2952,20 @@ def render(site, poem, videos, photos, lang="ko"):
     return {k: page(k) for k in PAGES}
 
 
-# 처리방침 고르개 닫기(11/20) — 바깥을 누르거나 Esc면 닫힘 · 하나를 열면 다른 하나는 닫힘(동원 "다른 곳 마우스 눌러도 나갈 수 있게 … 전부 다" — 이 쪽은 main.js가 없어 따로 몇 줄)
+# 처리방침 고르개 닫기(11/20) — 바깥을 누르거나 Esc면 닫힘 · 하나를 열면 다른 하나는 닫힘(이 쪽은 main.js가 없어 따로 몇 줄)
 PPV_JS = ('<script data-turbo-eval="false">(function(){var D=[].slice.call(document.querySelectorAll(".ppv-d"));function shut(x){D.forEach(function(d){if(d!==x)d.open=false})}'
           'D.forEach(function(d){d.addEventListener("toggle",function(){if(d.open)shut(d)})});'
           'document.addEventListener("click",function(e){D.forEach(function(d){if(d.open&&!d.contains(e.target))d.open=false})});'
           'document.addEventListener("keydown",function(e){if(e.key==="Escape")D.forEach(function(d){if(d.open){d.open=false;d.querySelector("summary").focus()}})})})();</script>')
 
 
-# 처리방침 '← 돌아가기'(11/20 동원 "남동원으로 이상한 거 같아 돌아가기나 나가기 아니면 뭐 닫기 이런 거로") — 우리 사이트에서 왔으면 보던 쪽으로(뒤로 가기) · 밖에서 바로 왔으면 링크 그대로 첫 화면으로
+# 처리방침 '← 돌아가기'(11/20) — 우리 사이트에서 왔으면 보던 쪽으로(뒤로 가기) · 밖에서 바로 왔으면 링크 그대로 첫 화면으로
 PPB_JS = ('<script data-turbo-eval="false">(function(){try{var r=document.referrer&&new URL(document.referrer);if(!r||r.origin!==location.origin||history.length<2)return;'
           '[].forEach.call(document.querySelectorAll(".ppt .ppb,.pp .back a"),function(a){a.addEventListener("click",function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.back()})})}catch(x){}})();</script>')
 
 
 def privacy_versions():
-    # 11/20 처리방침 지난 판(동원 "toss.im/privacy-policy?id=… 이런식으로 우리도 좀 깔끔하게 관리" → 시안 처리방침정리시안_v1 → 버튼 "A 토스식"):
+    # 11/20 처리방침 지난 판:
     # content/privacy_versions/<시행일>.json 한 장 = 그 시행일(updated)로 올라간 마지막 원고 — 10/27 · 11/1 · 11/2 · 11/7은 git 기록에서 채움(11/20) · 앞으로는 진짜 빌드가 updated가 바뀌면 그날 판을 남김
     d = CONTENT / "privacy_versions"
     out = {}
@@ -3113,15 +2980,15 @@ def privacy_versions():
 
 def page_privacy(site, lang, ver=None):
     # 개인정보 처리방침 한 쪽(10/27 — 방명록 · 문의 폼을 켜기 전에, 초안 `기준/개인정보 처리방침 초안_v1.md`). content/privacy.json이 없으면 만들지 않음.
-    # 12/28 꼴 '서한'(동원 "이대로 넣어주고" — 시안 `기준/브랜드 시안/처리방침서한시안_v3.html`): 가운데 흐름 · 명조 · 절 번호는 따로 한 줄 · 언어는 바닥글 단추로만
+    # 12/28 꼴 '서한': 가운데 흐름 · 명조 · 절 번호는 따로 한 줄 · 언어는 바닥글 단추로만
     # 한국어 docs/privacy/ · 영어 docs/en/privacy/ · 일본어 docs/ja/privacy/(11/1) — 검색에는 내지 않음(noindex) · 고른 화면(어두운 모드)은 첫 그림 전에 · 글자는 사이트 글꼴(쓰인 글자 모으기에 함께 넣음)
     if not (CONTENT / "privacy.json").exists():
         return None
     P, en, tr_ = load("privacy.json"), lang == "en", lang in TR
     VS = privacy_versions()
     p = VS[ver] if ver else P  # 지난 판이면 그 판 원고 · 화면 말(ver_ui · history · back · title)은 늘 지금 원고에서
-    worker = guestbook_worker(site) if not ver else None
-    preview = None  # 12/17 새 방명록 내용은 privacy.json 본문(12/17 판)에 합침
+    if not ver:
+        guestbook_worker(site)  # 설정 검사(어긋난 주소면 빌드를 멈춤)
     if ver and lang not in p["title"]:
         return None  # 그 판에 이 말이 아직 없었음(일본어판 11/1 · 러시아어판 11/2 판부터 …)
     g = lambda d: e(d["en"] if en else d[lang] if lang in TR and d.get(lang) else d["ko"])  # noqa: E731 — 일본어 · 러시아어(11/6)가 아직 없는 줄은 한국어(빈 칸 알림은 ja_gaps)
@@ -3150,21 +3017,15 @@ def page_privacy(site, lang, ver=None):
     # when이 붙은 줄은 그것을 켰을 때만(방문 셈 when "goatcounter" · 방명록 when "guestbook" — 10/27) · 칸에 보일 줄이 없으면 그 칸의 empty 한 줄 · 방문 셈을 켜면 첫 문단도 lead_counted로
     # GA4(11/1): when "ga4" 줄은 켰을 때만 · unless "ga4" 줄('쿠키를 쓰지 않습니다' · 저장소 둘)은 켜면 숨김 · 첫 문단은 lead_ga · 동의 창과 '쿠키 설정'(동의를 거두는 곳)도 이 쪽에
     ga = ga4(site)
-    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": False,  # 12/20 옛 폼 길을 지움 — 이 조건의 처리방침 문장은 꺼진 채로 둠(동원 '그대로 둠')
+    on = {"goatcounter": bool(goatcounter(site)), "ga4": bool(ga), "clarity": bool(clarity(site)), "cfwa": bool(cf_beacon(site)), "guestbook": False,  # 12/20 옛 폼 길을 지움 — 이 조건의 처리방침 문장은 꺼진 채로 둠
          
           "youtube": bool((load("videos.json") if (CONTENT / "videos.json").exists() else {}).get("items"))}  # 영상 칸 재생(유튜브 퍼가기 재생기 — 11/7 관리 화면 개인정보 데이터 맵 실측) — 실린 영상이 있을 때만
     def shown(section_number, items):
-        if preview:
-            items = preview["sections"].get(str(section_number), []) + [
-                item for item in items if not item.get("legacy_guestbook_storage")
-            ]
         return [i for i in items if on.get(i.get("when"), True) and not on.get(i.get("unless"), False)]
     lead = p["lead_ga"] if on["ga4"] and p.get("lead_ga") else p["lead_counted"] if on["goatcounter"] and p.get("lead_counted") else p["lead"]
-    if preview:
-        lead = preview["lead"]
     # 하9 — 목록 안 가운뎃점(이름 · 메일 · 내용)이 줄 머리로 가지 않게 앞 낱말에 붙임
     dotb = lambda h: re.sub(r"(?<![\w/.])(policies\.google\.com/privacy)", r'<a href="https://\1" target="_blank" rel="noopener">\1</a>', h.replace(" · ", NB + "· ")).replace("1833-6972", '<span class="nw">1833-6972</span>')  # 신고센터 번호는 줄에서 나뉘지 않게(12/28 — 글자는 그대로) · Google 처리방침은 눌러 가게(YouTube API 서비스 정책 III.A.2 '링크')
-    # 8절 보호책임자 메일(11/18 동원 버튼 '메일 주소 (권장)') — 원문엔 {mail}만, 주소는 site.json contact.email에서 글자 참조(&#nn;)로 넣어 긁는 봇을 덜 탐(연락 쪽 .ml과 같은 뜻 · 이 쪽은 main.js가 없어 글자 참조로)
+    # 8절 보호책임자 메일(11/18) — 원문엔 {mail}만, 주소는 site.json contact.email에서 글자 참조(&#nn;)로 넣어 긁는 봇을 덜 탐(연락 쪽 .ml과 같은 뜻 · 이 쪽은 main.js가 없어 글자 참조로)
     em = site["contact"].get("email") or {}
     mref = "".join(f"&#{ord(ch)};" for ch in f'{em.get("user", "")}@{em.get("domain", "")}') if em.get("user") else ""
     mail = f'<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;{mref}">{mref}</a>' if mref else ""
@@ -3188,7 +3049,7 @@ def page_privacy(site, lang, ver=None):
     h9 = (f"{chr(0x245F + n9)} " if g(p["sections"][0]["h"]).startswith("①") else f"{n9}. ") + g(VU["h9"]) if VU.get("h9") else ""  # 11/28 토스 말투 — 그 판 그 말의 첫 절이 ①~⑧ 꼴이면 ⑨(지금 한국어판), 1. 꼴이면 9.(다른 말 · 지난 판)
     hist = [x for x in P.get("history", []) if x["date"] <= me]
     log_li = "".join('<li><time datetime="' + x["date"] + '">' + fday(x["date"]) + "</time><span>" + g(x["note"]) + "</span></li>" for x in hist)
-    sec9 = sec(n9, h9, '<p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 and not preview else ""
+    sec9 = sec(n9, h9, '<p class="ppv-now">' + g(VU["this"]).replace("{d}", fday(me)) + '</p><ul class="ppv-log">' + log_li + "</ul>") if h9 else ""
     if sec9:
         secs += sec9
         heads.append((n9, h9))
@@ -3199,7 +3060,7 @@ def page_privacy(site, lang, ver=None):
     eff = lambda x: g(VU["eff"]).replace("{d}", fday(x)) + (g(VU["cur"]) if x == cur else "")  # noqa: E731
     ver_d = (f'<details class="ppv-d ppv-v"><summary><span class="sr">{g(VU["ver"])}: </span><span>{eff(me)}</span><i aria-hidden="true"></i></summary><ul>'
              + "".join(f'<li><a class="ppv-o" href="{vhref(x)}"' + (' aria-current="page"' if x == me else "") + f'>{eff(x)}</a></li>' for x in dates) + '</ul></details>')
-    date_display = f'<p class="ppv-now">{g(preview["effective"])}</p>' if preview else ver_d
+    date_display = ver_d
     sels = date_display + "\n" if VU.get("eff") else ""
     oldbar = f'<p class="ppv-old"><a href="{vhref(cur)}">{g(VU["old"])}</a></p>\n' if ver else ""  # 지난 판 알림 · 지금 판 링크
     cz = ckp = ""
@@ -3221,7 +3082,7 @@ def page_privacy(site, lang, ver=None):
 <p class="ld">{g(lead)}</p>
 {ckp}{toc}<div class="rl"></div>
 {secs}
-<div class="end">{"" if sec9 or preview else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}<div class="rl"></div><a class="ppl sg" href="{up}">{e(site.get("logo") or site["name"])}</a>
+<div class="end">{"" if sec9 else f'<p class="up">{g(p["updated_label"])} <time datetime="{d.isoformat()}">{when}</time></p>'}<div class="rl"></div><a class="ppl sg" href="{up}">{e(site.get("logo") or site["name"])}</a>
 <p class="back"><a href="{up}">{g(P["back"])}</a></p></div>
 </main>{pp_foot}{PPV_JS if sels else ""}{PPB_JS}{cz}{kb_ui_tag(kb_words(lang))}<script src="{R}assets/turbo.js" defer data-turbo-eval="false"></script><script src="{R}assets/main.js" defer data-turbo-eval="false"></script><script src="{R}assets/cursor.js" defer data-turbo-eval="false"></script><div class="tbar" aria-hidden="true"></div></body></html>
 """
@@ -3253,7 +3114,7 @@ def page_404(site, ja=True):
     ui = load("ui.json")
     k, en = (lambda key: e(ui[key]["ko"])), (lambda key: e(ui[key]["en"]))
     jl = (lambda key: e(ui[key]["ja"])) if ja and all(ui[x].get("ja") for x in ("nf_title", "nf_lead", "nf_back")) else None
-    # 다섯 쪽 길(11/3 동원 '추천 리스트 더' ③ → 목업 404길시안_v1 'B 다섯 쪽만' — NN/g 404 개선 글의 '주요 쪽으로 가는 길' 관행): 말마다 '첫 화면으로' 아래 그 판의 다섯 쪽
+    # 다섯 쪽 길(11/3 — NN/g 404 개선 글의 '주요 쪽으로 가는 길' 관행): 말마다 '첫 화면으로' 아래 그 판의 다섯 쪽
     def five(lang, base):
         names = ui["nav"][lang]
         return (f'<nav class="nfp" lang="{lang}" aria-label="{e(ui["nav_label"][lang])}">'
@@ -3279,7 +3140,7 @@ def page_404(site, ja=True):
              'h.lang=L;h.textContent=T[L][0];l.textContent=T[L][1];h.after(l);l.after(b);b.after(n);'
              'var f=document.getElementById("nf-foot"),t=document.getElementById("nf-foot-"+L);'
              'if(f&&t){f.replaceChildren(t.content.cloneNode(true));f.lang=L}})(' + json.dumps(nf_txt, ensure_ascii=False).replace("</", "<\\/") + ')</script>')
-    # 12/27 동원 "페이지 찾을 수 없음 화면 만들면 되지"(12/30 컴퓨터 · 태블릿도) — 한 화면 한 장: 보는 사람 말 하나만(① 주소 앞 칸 ② 브라우저 말 ③ 한국어) · 다른 말은 작은 글자 한 줄(눌러 바꿈).
+    # 12/27 404 화면(12/30 컴퓨터 · 태블릿도) — 한 화면 한 장: 보는 사람 말 하나만(① 주소 앞 칸 ② 브라우저 말 ③ 한국어) · 다른 말은 작은 글자 한 줄(눌러 바꿈).
     # 원래 글은 건드리지 않고 한 말 칸(.nf-one · .nf-more)을 덧붙여 CSS가 그것만 보임 — 스크립트가 꺼지면 여섯 말 모두. 위 nf_js(순서 바꾸기)보다 먼저 돌아야 원래 마디를 잡음
     nf_one = ('<script>(function(T,N){var M=document.querySelector("main.nf"),h=M&&M.querySelector("h1"),k=h&&h.nextElementSibling;if(!k)return;'
               'var q=function(s){return M.querySelector(s)},S={ko:{b:k.nextElementSibling.querySelector("a"),n:q(\'nav[lang="ko"]\')}};'
@@ -3365,30 +3226,29 @@ def gap_check():
         print("틈 점검: 0곳")
 
 
-# 단 검사(10/28 동원 '고치고 검사기 넣어' — 기준/웹사이트 단 검사_2026-10-28.md): style.css가 10/28 단(머리 주석)을 지키는지 빌드마다 훑음.
+# 단 검사(10/28 — 기준/웹사이트 단 검사_2026-10-28.md): style.css가 10/28 단(머리 주석)을 지키는지 빌드마다 훑음.
 # 단 밖인데 일부러 둔 값은 (선택자 머리, 속성): 까닭으로 허용 — 새로 일부러 둘 값이 생기면 까닭과 함께 여기에
 SCALE_SP = {0, 2, 4, 6, 8, 12, 16, 22, 30, 36, 44, 64, 20, 72, *range(48, 61)}  # 간격 열한 단 + 자리 값(옆 여백 20 · 64 · 두 단 틈 72 · 창 안쪽 48–60)
 SCALE_LH = {"1", "1.05", "1.2", "1.3", "1.5", "1.6", "1.7", "1.9", "2"}
 SCALE_FS = {11, 12.5, 13, 14, 15}
-SCALE_LS = {"0", "normal", "inherit", "-.05em", "-.04em", "-.035em", "-.02em", "-.01em", ".04em", ".12em", ".3em"}  # 자간 다섯 단(11/3 UX 점검 ⑦ → 목업 자간정리시안_v1 'A 다섯 단 (권장)') — 큰 제목 보정(음수) · 0 · 작은 머리 · 메뉴 · 라벨 0.04 · 대문자 · 영어 머리 0.12 · 표장 0.3  # 16px 아래 작은 글자 — 고딕 11 · 12.5 · 14 · 명조 13 · 14 · 15
+SCALE_LS = {"0", "normal", "inherit", "-.05em", "-.04em", "-.035em", "-.02em", "-.01em", ".04em", ".12em", ".3em"}  # 자간 다섯 단(11/3 UX 점검 ⑦) — 큰 제목 보정(음수) · 0 · 작은 머리 · 메뉴 · 라벨 0.04 · 대문자 · 영어 머리 0.12 · 표장 0.3  # 16px 아래 작은 글자 — 고딕 11 · 12.5 · 14 · 명조 13 · 14 · 15
 SCALE_ALLOW = {
-    (".ff-nm", "letter-spacing"): "푸터 F 표장 NAMDONGWON.COM — 시안 실측 자간(휴대폰 .16em · 넓은 창 .2em · 12/8 동원 '일단 F로')",
+    (".ff-nm", "letter-spacing"): "푸터 표장 NAMDONGWON.COM — 실측 자간(휴대폰 .16em · 넓은 창 .2em · 12/8)",
     (".colo .mot input", "margin"): "스위치 누르는 자리 24px의 줄 높이 되돌림(11/3)", (".colo .mot input::before", "top"): "스위치 틀 자리", (".colo .mot input::after", "left"): "스위치 손잡이 자리", (".colo .mot input:checked::after", "left"): "스위치 손잡이 자리(켬)",
     (".ptr", "margin-left"): "26px 당겨서 새로 고침 표시 가운데(11/14)", (".skip", "left"): "화면 밖에 숨김", (".hp", "left"): "방명록 빈칸 함정 — 화면 밖",
-    (".top nav a::before", "inset"): "누르는 자리 44px", (".pbook .bk .sh", "bottom"): "책 그림자 자리",
+    (".top nav a::before", "inset"): "누르는 자리 44px",
     (".top nav .lang .fl", "line-height"): "국기 줄 높이 0", (".years sup.fr", "font"): "각주 위첨자 줄 높이 0",
-    (".lsw .cr", "top"): "바닥글 언어 고르개 화살표를 대문자 가운데에 — 토스 실측 맞춤(11/17 동원 \"바로 글자 중간에\")", (".lsw .cr", "margin-left"): "화살표를 글자에 붙임 — 토스 실측(11/17 동원 \"좀 더 붙어있는 거 같지 않아?\")", (".top .lsw-top .cr", "top"): "맨 위 줄 언어 화살표를 글자 가운데(32)에 — 실측(11/18 동원 \"kor 자체가 지금 크기나 위치가 안 맞잖아\")",
-    (".vplay .play", "margin"): "58px 동그라미 가운데", (".touch", "margin"): "58px 동그라미 가운데",
+    (".lsw .cr", "top"): "바닥글 언어 고르개 화살표를 대문자 가운데에 — 토스 실측 맞춤(11/17)", (".lsw .cr", "margin-left"): "화살표를 글자에 붙임 — 토스 실측(11/17)", (".top .lsw-top .cr", "top"): "맨 위 줄 언어 화살표를 글자 가운데(32)에 — 실측(11/18)",
+    (".vplay .play", "margin"): "58px 동그라미 가운데",
     (".vplay .play::after", "left"): "재생 세모 자리", (".vplay .play::after", "top"): "재생 세모 자리",
-    ("#poem>.l", "top"): "띠 아래 제목 자리", ("#me>.l", "top"): "띠 아래 제목 자리",
-    ("#contact>.l", "top"): "띠 아래 제목 자리", ("#palette>.l", "top"): "띠 아래 제목 자리",
-    (".ct-ln", "margin"): "연락 C — 큰 'Contact'와 낱말 셋 사이 150px(12/14 동원 'C로 가자' · 시안 그대로)",
-    (".gx>.l", "top"): "방명록 E — 라벨 아래 캡션 자리(30 + 라벨 19 + 12)", (".gx-prev", "left"): "방명록 E — 종이 밖 화살표 자리(시안 136px)", (".gx-next", "right"): "방명록 E — 종이 밖 화살표 자리(시안 136px)",
-    (".gx-go", "right"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데", (".gx-go", "top"): "방명록 E — 56px 알약 안 40px 둥근 단추 가운데",
-    # 표장(11/3 동원 '이름 표기 여덟' → "2 자간 넓게 가늘게" · 실측 겹침으로 좁은 폭 한 단계 작게)
-    (".top .logo", "font"): "표장 Didot 13px — 고른 꼴(11/18 밤)", (".ppl", "letter-spacing"): "처리방침 위 띠 표장 — 헤더 표장과 같은 Didot 자간 0.2em · 휴대폰 0.16em(11/20 동원 버튼 'B 얇은 위 띠')", (".top .logo", "letter-spacing"): "표장 Didot 자간 0.2em — 11/18 밤 동원 버튼 'T2 .2em'(시안 표장자간13 v3)", (".js .top .logo", "letter-spacing"): "휴대폰 표장 자간 0.16 · 0.12em(11/18 밤 Didot) — 폭 따라 줄임", (".js:lang(ja) .top .logo", "letter-spacing"): "일본어판 표장 자간 0.1em — 430 아래", (".js .top .logo", "font-size"): "휴대폰 표장 10px — 390 아래 찾기 단추와 겹침", (".js:lang(ja) .top .logo", "font-size"): "일본어판 표장 9px — 430 아래 겹침",
-    # 동의 창(.cz…) — 안쪽 두 창은 고야드 창에서 잰 값 그대로(11/1 동원 '좀 정확히 따라해봐' · 단 검사 29곳에 버튼 '고야드 값 그대로 (권장)') · 첫 창은 12/28 동원이 고른 시안 5번 값
-    **{(".cz", p): "동의 창 — 고야드에서 잰 값 · 첫 창은 12/28 시안 5번" for p in ("padding", "margin", "margin-top", "gap", "top", "right", "left", "inset", "font", "letter-spacing")},
+    ("#palette>.l", "top"): "띠 아래 제목 자리",
+    (".ct-ln", "margin"): "연락 — 큰 'Contact'와 낱말 셋 사이 150px(12/14)",
+    (".gx-prev", "left"): "방명록 E — 종이 밖 화살표 자리(시안 136px)", (".gx-next", "right"): "방명록 E — 종이 밖 화살표 자리(시안 136px)",
+    (".gx-go", "right"): "방명록 — 56px 알약 안 40px 둥근 단추 가운데", (".gx-go", "top"): "방명록 — 56px 알약 안 40px 둥근 단추 가운데",
+    # 표장(11/3 · 실측 겹침으로 좁은 폭 한 단계 작게)
+    (".top .logo", "font"): "표장 Didot 13px(11/18 밤)", (".ppl", "letter-spacing"): "처리방침 위 띠 표장 — 헤더 표장과 같은 Didot 자간 0.2em · 휴대폰 0.16em(11/20)", (".top .logo", "letter-spacing"): "표장 Didot 자간 0.2em — 11/18 밤", (".js .top .logo", "letter-spacing"): "휴대폰 표장 자간 0.16 · 0.12em(11/18 밤 Didot) — 폭 따라 줄임", (".js:lang(ja) .top .logo", "letter-spacing"): "일본어판 표장 자간 0.1em — 430 아래", (".js .top .logo", "font-size"): "휴대폰 표장 10px — 390 아래 찾기 단추와 겹침", (".js:lang(ja) .top .logo", "font-size"): "일본어판 표장 9px — 430 아래 겹침",
+    # 동의 창(.cz…) — 안쪽 두 창은 고야드 창에서 잰 값 그대로(11/1) · 첫 창은 12/28 값
+    **{(".cz", p): "동의 창 — 고야드에서 잰 값 · 첫 창은 12/28 값" for p in ("padding", "margin", "margin-top", "gap", "top", "right", "left", "inset", "font", "letter-spacing")},
 }
 
 # 선택자 · 속성 · 값이 모두 똑같을 때만 허용(12/27 단 정리) — 위 SCALE_ALLOW는 선택자 '머리'라 넓게 걸려, 새로 두는 값은 여기에 정확히 적음.
@@ -3405,7 +3265,6 @@ SCALE_EXACT = (
     )),
     ("바깥 여백에서 뺀 만큼을 안에서 되돌려 글 왼쪽 · 오른쪽 줄을 맞춤(한쪽만 바꾸면 어긋남)", (
         (".js .top .mb", "padding", "0 10px"),  # .js .top padding calc(mpad - 10px)
-        ("nav.bt a", "padding", "0 10px"),  # nav.bt padding calc(mpad - 10px)
         (".nf .nfp", "margin", "8px 0 0 -10px"), (".nf .nfp a", "padding", "0 10px"),
         (".vx-chap ol a", "padding", "0 10px"),  # ol padding calc(vx-pad - 10px)
         (".vx-chap ol a::after", "left", "10px"), (".vx-chap ol a::after", "right", "10px"),  # 밑줄을 글 폭에
@@ -3425,18 +3284,18 @@ SCALE_EXACT = (
         (".colo .fsz button+button span", "top", "-1.2px"), (".colo .fsz button+button+button span", "top", "-2.4px"),  # 크기 다른 '가' 셋의 밑선(12/17 실측)
         (".gx-pw.op .gx-fine", "padding-bottom", "24px"), (".gx-pw.op .gx-fine", "margin-bottom", "-24px"),  # 남기기 단추 그림자가 잘리지 않게(12/16)
     )),
-    ("동원이 고른 개선점 시안 값 — 시집 첫 화면 단추 사이 28px(12/30 '전체 다 진행')", (
+    ("시집 첫 화면 단추 사이 28px(12/30)", (
         ("#home.bx-hero .buyrow", "gap", "12px 28px"),
     )),
-    ("동원이 고른 시안 값 — 처리방침 '서한'의 넓은 숨(12/28 시안 처리방침서한시안_v3 '이대로 넣어주고' · 가장 가까운 단 72로 줄이면 꼴이 달라짐)", (
+    ("처리방침 '서한'의 넓은 숨(12/28 · 가장 가까운 단 72로 줄이면 꼴이 달라짐)", (
         (".pp", "padding", "88px 0 150px"), (".pp", "padding", "52px 0 96px"), (".pp .ltc", "margin", "64px -90px 0"),
         (".pp .sec+.sec", "margin-top", "128px"), (".pp .sec+.sec", "margin-top", "84px"), (".pp .end .rl", "margin", "104px auto 44px"),
     )),
-    ("동원이 고른 시안 값 — 벌린 자간이 그 꼴(12/26 속표지 · 연표 제목)", (
+    ("벌린 자간이 그 꼴(12/26 속표지 · 연표 제목)", (
         (".hub .hi .label", "letter-spacing", ".5em"), (".hub .hi .h2", "letter-spacing", ".24em"), (".hub .hi .h2", "line-height", "1.34"),
-        (".hub .hi-yrs", "letter-spacing", ".16em"), (".hub .yt-h", "letter-spacing", ".2em"),
+        (".hub .hi-yrs", "letter-spacing", ".16em"),
     )),
-    ("동원이 고른 시안 값 — 첫 화면 '한 권'(12/28 시안 3번 '정확히 저대로' · 맨 위 띠 비율까지: 좌우 40 · 글 14.5 · 14px)", (
+    ("첫 화면 '한 권'(12/28 · 맨 위 띠 비율까지: 좌우 40 · 글 14.5 · 14px)", (
         (".cvh-tx", "left", "40px"), (".cvh-tx", "bottom", "49px"), (".cvh-tx", "padding", "102px var(--mpad-r,24px) 16px var(--mpad-l,24px)"),
         (".cvh-cap", "font", '400 calc(19px * var(--fs,1))/1.4 "NDC",Didot,"Bodoni 72",serif'), (".cvh-cap", "letter-spacing", ".17em"), (".cvh-cap", "letter-spacing", ".15em"),
         (".cvh-cap", "font-size", "calc(17px * var(--fs,1))"),
@@ -3444,10 +3303,10 @@ SCALE_EXACT = (
         (".cvh-ft", "margin", "0 var(--mpad-r,24px) 52px var(--mpad-l,24px)"),
         (".cvh-go", "padding-bottom", "5px"), (".cvh-go i", "margin-left", "9px"),
         ("html:root header.top", "padding", "0 40px"), ("html:root header.top .logo", "letter-spacing", ".055em"),
-        ("html.js:root header.top .logo", "font-size", "17px"), ("html.js:root header.top .logo", "letter-spacing", ".055em"),  # 휴대폰 표장(시안 값)
+        ("html.js:root header.top .logo", "font-size", "17px"), ("html.js:root header.top .logo", "letter-spacing", ".055em"),  # 휴대폰 표장
         ("html.js:root header.top", "padding-left", "var(--mpad-l,24px)"), ("html.js:root header.top .mb", "padding", "0 10px"),
     )),
-    ("동원이 고른 시안 값 — 검색 창 6번(12/28 '그냥 기존 6번대로' · 좁은 단 · 아주 큰 '검색' · 자리 · 크기 · 간격 그대로)", (
+    ("검색 창(12/28 · 좁은 단 · 아주 큰 '검색' · 자리 · 크기 · 간격)", (
         (".srch .x", "right", "52px"), (".srch .x", "right", "max(25px,var(--sar))"),
         (".srch .bar", "letter-spacing", "-.045em"), (".srch input", "line-height", "1.48"),
         (".srch .sr-lab", "letter-spacing", "-.012em"), (".srch #sr-lab", "margin-top", "39px"), (".srch #sr-lab", "margin-top", "32px"),
@@ -3532,7 +3391,7 @@ def ja_gaps():
 
 
 def feeds(site, base):
-    # RSS 2.0 피드 세 판(11/3 동원 버튼 "RSS 피드 (권장)" — 기준/웹사이트 RSS 피드 칸 정의_v1.md): 시집 소식(날짜가 지난 것 · 최근 20) → /feed.xml · /en/feed.xml · /ja/feed.xml.
+    # RSS 2.0 피드 세 판(11/3 — 기준/웹사이트 RSS 피드 칸 정의_v1.md): 시집 소식(날짜가 지난 것 · 최근 20) → /feed.xml · /en/feed.xml · /ja/feed.xml.
     # guid는 한국어 글의 지문이라 세 판이 같은 항목을 같은 이름으로 셈 · lastBuildDate는 가장 새 항목의 날(내용이 같으면 파일도 같게). 유튜브 편 · 기록 색인은 생기면 v2
     from email.utils import format_datetime
     ui, day, rows = load("ui.json"), build_day(), tables(site)["news"]["items"]
@@ -3614,6 +3473,15 @@ def main():
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
+    # 같은 파일에 작업 메모가 섞이면 기존 결과를 비우기 전에 알린다.
+    rc_dir = CONTENT / "img/rococo"
+    notice = rc_dir / "출처.txt"
+    credit = None
+    if notice.is_file() and not notice.is_symlink():
+        credit = notice.read_text(encoding="utf-8")
+        if credit.strip() != "로코코 앱 화면 캡처":
+            raise SystemExit("로코코 화면의 공개 출처 문구를 확인해 주세요.")
+
     # docs/를 새로 만든다(옛 결과는 지운다 — docs는 빌드 결과라 원본이 아님). 줄인 글꼴·미리보기 그림은 원본을 못 찾을 때를 위해 먼저 옮겨 둔다
     keep = {}
     for f in [*(ASSETS / "fonts").glob("*.woff2"),
@@ -3630,7 +3498,7 @@ def main():
     pages = {lg: render(site, poem, videos, photos, lg) for lg in LANGS}  # 판마다 쪽 다섯(10/31 쪽 나누기 — PAGES) · 11/1 일본어판
     page404 = page_404(site)
     priv = {lg: page_privacy(site, lg) for lg in LANGS}  # 처리방침 쪽(없으면 None)
-    # 처리방침 지난 판(11/20 'A 토스식') — 진짜 빌드면 먼저 지금 원고를 그 시행일 판으로 남김(견본 · 미리 보기 빌드는 쓰지 않음 · lastmod.json과 같은 가름) → 지금 판을 뺀 판마다 /privacy/<시행일>/
+    # 처리방침 지난 판(11/20) — 진짜 빌드면 먼저 지금 원고를 그 시행일 판으로 남김(견본 · 미리 보기 빌드는 쓰지 않음 · lastmod.json과 같은 가름) → 지금 판을 뺀 판마다 /privacy/<시행일>/
     if (CONTENT / "privacy.json").exists() and not any(os.environ.get(k) for k in ("IG_TOKEN_FILE", "IG_CACHE", "SITE_TODAY")):
         _pv = CONTENT / "privacy_versions"; _pv.mkdir(exist_ok=True)
         _now = (CONTENT / "privacy.json").read_text(encoding="utf-8")
@@ -3648,6 +3516,7 @@ def main():
     no_ja = lambda h: re.sub(r'<a class="(?:lang|oth)"[^>]*\blang="ja"[^>]*>[^<]*</a>', "", h)  # noqa: E731
     page404_koen = page_404(site, ja=False)
     text = used_text([*(no_ja(no_pal(h)) for lg in ("ko", "en", "es", "fr") for h in pages[lg].values()), page404_koen, *(no_ja(priv[lg]) for lg in ("ko", "en", "es", "fr") if priv.get(lg)), *(no_ja(h) for lg in ("ko", "en", "es", "fr") for h in priv_old.get(lg, {}).values())])  # 스페인어 · 프랑스어판(11/10)도 같은 글꼴
+    text += "냅묾"  # 옛 시집 장면의 JS 주석에서 수집되던 두 글자도 남겨 한국어 글꼴 여섯 개의 글자 구성을 유지함.
     pal_text = load("palette.json")["glyphs"]  # 시 본문 글자 — 쪽 HTML에 없는 글자가 있어 PAL_FONT에 따로 담음(12/9 지워 보니 본명조에서 109자 빠져 되돌림)
     srcs = {}
     title_text = unicodedata.normalize("NFC", "".join(site["book"]["display"]["big"]) + " " + ALWAYS[95:])  # 굵기 300 판에 담을 글자(큰 제목 + 빈칸 · 부호 — 영문 · 숫자는 빼고 가볍게)
@@ -3661,7 +3530,7 @@ def main():
             print(f"알림: 원본 {name}을 찾지 못해 지난 줄인 판을 씀 — 새로 생긴 글자는 빠질 수 있음")
         else:
             raise SystemExit(f"글꼴을 찾지 못함: {name}")
-    ft = first_text(pages["ko"]["book"])  # 첫 화면 작은 판(10/27 B) — 통째 판과 같은 원본에서 첫 화면 글자만(10/31 문 · 첫 화면 책은 시집 쪽)
+    ft = first_text(pages["ko"]["book"])  # 첫 화면 작은 판 — 통째 판과 같은 원본에서 첫 화면 글자만(10/31 문 · 첫 화면 책은 시집 쪽)
     for out, (whole, kind) in FIRST.items():  # (base는 아래 사이트 주소가 쓰는 이름이라 피함)
         name, rename = next((n, r) for n, _, _, o, r in FONTS if o == whole)
         if name in srcs:
@@ -3671,7 +3540,7 @@ def main():
         else:
             raise SystemExit(f"첫 화면 작은 판을 만들 원본을 찾지 못함: {name}")
     print(f"글꼴에 남긴 글자 {len(set(text))}자")
-    # 영어판 글꼴(10/24 ⑤ B) — Newsreader 바로 · 기울임을 영어판의 글자만 남겨 줄임(가변 축 그대로, 예약된 이름 없어 이름 그대로)
+    # 영어판 글꼴 — Newsreader 바로 · 기울임을 영어판의 글자만 남겨 줄임(가변 축 그대로, 예약된 이름 없어 이름 그대로)
     text_en = used_text([*(no_ja(h) for lg in ("en", "es", "fr") for h in pages[lg].values()), page404_koen, *(no_ja(priv[lg]) for lg in ("en", "es", "fr") if priv.get(lg)), *(no_ja(h) for lg in ("en", "es", "fr") for h in priv_old.get(lg, {}).values())])  # 스페인어 · 프랑스어판(11/10)도 Newsreader  # 404의 영어 두 줄도 Newsreader로(10/28) · 처리방침 본문이 명조가 되어(12/28) 그 글자도
     fte = first_text(pages["en"]["book"])
     fte["serif"] += first_text(pages["es"]["book"])["serif"] + first_text(pages["fr"]["book"])["serif"]  # 스페인어판 첫 화면 글자(á · ñ …)도 같은 작은 판에(11/10)  # 영어판 첫 화면 작은 판에 담을 글자(문 글자 · 첫 화면 — 시집 쪽)
@@ -3717,7 +3586,7 @@ def main():
         (ASSETS / "fonts" / JA_NAME).write_bytes(keep[JA_NAME])
     else:
         raise SystemExit(f"'日本語' 작은 판을 만들 원본을 찾지 못함: {name}")
-    # 화살표 작은 판(11/7 밤 — 본명조에 ↗가 없어 찾기 결과의 ↗만 기기 글꼴로 그려지던 것 · 동원 버튼 "같은 꼴로 맞추기 (권장)"):
+    # 화살표 작은 판(11/7 밤 — 본명조에 ↗가 없어 찾기 결과의 ↗만 기기 글꼴로 그려지던 것):
     # 源ノ明朝 Regular에서 — 본명조와 같은 Adobe Source Han 계열이라 ← → 꼴이 윤곽까지 같고(실측) ↗도 있음. 예약 이름 'Source'를 쓰지 않게 이름 바꿈
     name = "SourceHanSerifJP-Regular.otf"
     if name in srcs:
@@ -3776,14 +3645,25 @@ def main():
     print(f"러시아어판 글꼴에 남긴 글자 {len(set(text_ru))}자")
 
 
-    if (CONTENT / "img/rococo-icon.png").exists():  # 로코코 앱 아이콘(11/15 — 메뉴 펼침 칸 · 원본 ~/작업/로코코/artrococo/brand · content/img/rococo-출처.txt)
+    if (CONTENT / "img/rococo-icon.png").exists():  # 메뉴용 로코코 아이콘
         (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-icon.png", ASSETS / "img/rococo-icon.png")
     (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-app.png", ASSETS / "img/rococo-app.png")  # 12/14 새 앱 아이콘(로코코 페이지)
     for src_, dst_ in ((CONTENT / "music", ASSETS / "music"), (CONTENT / "img/music", ASSETS / "img/music")):  # 음악(11/17) — 소리 파일 · 표지
         if src_.is_dir():
             shutil.copytree(src_, dst_, dirs_exist_ok=True)
-    if (CONTENT / "img/rococo").is_dir():  # 로코코 화면 캡처(rococo.json features[].shot — 생기면)
-        shutil.copytree(CONTENT / "img/rococo", ASSETS / "img/rococo", dirs_exist_ok=True)
+    # 로코코는 원고에 연결된 화면과 공개 출처만 옮긴다.
+    if rc_dir.is_dir() and (CONTENT / "rococo.json").is_file():
+        rc = load("rococo.json")
+        shots = {rc.get("shot_home"), *(f.get("shot") for f in rc.get("features") or [])}
+        rc_out = ASSETS / "img/rococo"
+        rc_out.mkdir(parents=True, exist_ok=True)
+        for shot in rc_dir.iterdir():
+            if not shot.is_file() or shot.is_symlink():
+                continue
+            if shot.name in shots and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.(?:webp|jpg|jpeg|png)", shot.name):
+                shutil.copy2(shot, rc_out / shot.name)
+        if credit:
+            (rc_out / notice.name).write_text(credit, encoding="utf-8")
     # 글꼴 라이선스 전문은 글꼴 옆에 함께 둔다(OFL·GPL 조건)
     for lic in sorted((CONTENT / "licenses").glob("*.txt")):
         shutil.copy2(lic, ASSETS / "fonts" / lic.name)
@@ -3796,14 +3676,14 @@ def main():
     slim_miss = []  # 주석 빼기 도구가 없으면 그대로 옮기고 끝에 알림
     css = re.sub(r'url\("(fonts/[\w.-]+\.woff2)"\)', lambda m: f'url("{m.group(1)}' + (f'?v={ver[m.group(1)]}' if m.group(1) in ver else "") + '")', css)
     if worker:
-        css += "\n" + fs_css((SRC / "guestbook-book.css").read_text(encoding="utf-8"))  # 12/29 '4건 다' — 방명록 책 칸 글자도 '더 크게'를 따름
+        css += "\n" + fs_css((SRC / "guestbook-book.css").read_text(encoding="utf-8"))  # 12/29 방명록 책 칸 글자도 '더 크게'를 따름
         scripts = (SRC / "guestbook-book.js").read_text(encoding="utf-8") + "\n" + (SRC / "main.js").read_text(encoding="utf-8")
         (ASSETS / "main.js").write_text(slim_js(scripts, "main.js", slim_miss), encoding="utf-8")
     else:
         (ASSETS / "main.js").write_text(slim_js((SRC / "main.js").read_text(encoding="utf-8"), "main.js", slim_miss), encoding="utf-8")
     (ASSETS / "style.css").write_text(css, encoding="utf-8")
     (ASSETS / "cursor.js").write_text(slim_js((SRC / "cursor.js").read_text(encoding="utf-8"), "cursor.js", slim_miss), encoding="utf-8")
-    shutil.copy2(SRC / "turbo.js", ASSETS / "turbo.js")  # Hotwire Turbo 8.0.23(MIT · npm @hotwired/turbo 그대로 — 11/21 페이지 이어 받기 · 라이선스 content/licenses/turbo-LICENSE.txt)  # 커서 점 · 누르면 파동(11/9 'A 점만') — 모든 쪽(처리방침 · 404 포함)
+    shutil.copy2(SRC / "turbo.js", ASSETS / "turbo.js")  # Hotwire Turbo 8.0.23(MIT · npm @hotwired/turbo 그대로 — 11/21 페이지 이어 받기 · 라이선스 content/licenses/turbo-LICENSE.txt)  # 커서 점 · 누르면 파동(11/9) — 모든 쪽(처리방침 · 404 포함)
     if ga4(site):
         (ASSETS / "consent.js").write_text(slim_js((SRC / "consent.js").read_text(encoding="utf-8"), "consent.js", slim_miss), encoding="utf-8")  # 동의 창 움직임(11/1) — GA4를 켰을 때만(끄면 사이트 파일이 전과 같음)
     if slim_miss:
@@ -3851,7 +3731,7 @@ def main():
             out = ASSETS / "img/story" / name
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(hit.read_bytes())
-    # 소개 첫 화면의 사람(11/1) — 투명 바탕 그대로 WebP(원고 PNG 300KB → 52KB). 원본 사진 · 사람만 남기기는 기준/브랜드 시안/첫화면_TOKA시안_v1/
+    # 소개 첫 화면의 사람(11/1) — 투명 바탕 그대로 WebP(원고 PNG 300KB → 52KB).
     if ME_IMG.exists():  # 디스크 저장(11/4 점심 QA — 이 한 장에 1.8초 · 원본 지문이 같으면 .cache/me의 지난 결과)
         hit = HERE / ".cache/me" / (hashlib.sha1(ME_IMG.read_bytes() + b"|me82-v1").hexdigest()[:20] + ".webp")
         if not hit.exists():
@@ -3861,7 +3741,7 @@ def main():
             hit.parent.mkdir(parents=True, exist_ok=True)
             hit.write_bytes(b.getvalue())
         (ASSETS / "img/me.webp").write_bytes(hit.read_bytes())
-    # 첫 편 준비 중(10/24)의 썸네일 시안 — 800px(휴대폰 2배·컴퓨터 칸 폭에 넉넉). 흑백은 CSS가 함
+    # 첫 편 준비 중(10/24)의 썸네일 — 800px(휴대폰 2배·컴퓨터 칸 폭에 넉넉). 흑백은 CSS가 함
     up = videos.get("upcoming") or {}
     if not videos.get("items") and up.get("thumb"):
         save_jpg(CONTENT / up["thumb"], ASSETS / "img/next.jpg", 1280, quality=80)  # 원본 1280px 그대로(10/28 모양 점검 ⑨ — 800px를 컴퓨터 칸에 1.55배로 늘여 제목 글자가 흐렸음)
@@ -3882,7 +3762,7 @@ def main():
         x, data = photo_pick(psrc(p))  # 큰 사진 — WebP 80 또는 JPEG 가운데 작은 쪽(11/2)
         (ASSETS / "img/photos" / f'{Path(p["file"]).stem}.{x}').write_bytes(data)
         save_jpg(psrc(p), ASSETS / "img/photos/thumb" / (Path(p["file"]).stem + ".jpg"), 240, quality=72)
-        for f in (psrc(p), *p.get("kids", [])):  # 흐르는 벽 작은 판 — 11/4 동원 '① 하기 (권장)': WebP 72 두 벌(480 · 휴대폰 360) — 전엔 480px JPEG 72(73장 3.0MB)
+        for f in (psrc(p), *p.get("kids", [])):  # 흐르는 벽 작은 판 — 11/4: WebP 72 두 벌(480 · 휴대폰 360) — 전엔 480px JPEG 72(73장 3.0MB)
             # 디스크 저장(11/4 점심 QA — 빌드마다 147장을 새로 구워 5.5초 · 관리 화면 미리 보기가 3초 → 14.5초): 원본 지문으로 .cache/wall에 두고 같으면 그대로(photo_pick과 같은 꼴)
             (ASSETS / "img/photos/wall").mkdir(parents=True, exist_ok=True)
             wc, im = HERE / ".cache/wall", None
@@ -3900,7 +3780,7 @@ def main():
                 wc.mkdir(parents=True, exist_ok=True)
                 hit.write_bytes(b.getvalue())
                 out.write_bytes(b.getvalue())
-        for k in p.get("kids", []):  # 한 칸에 여러 장(10/25 ⑤ A)
+        for k in p.get("kids", []):  # 한 칸에 여러 장
             (ASSETS / "img/photos/post").mkdir(parents=True, exist_ok=True)
             x, data = photo_pick(k)
             (ASSETS / "img/photos/post" / f"{Path(k).stem}.{x}").write_bytes(data)
@@ -3925,7 +3805,7 @@ def main():
         if (ASSETS / f"og-home{suf}.jpg").exists():  # 이름 카드(소개 · 음악 · 로코코 · 연락하기 등 제 그림이 없는 쪽) = 그 말의 첫 화면
             shutil.copyfile(ASSETS / f"og-home{suf}.jpg", ASSETS / f"og{suf}.jpg")
     make_og_pages(site, photos, srcs, keep)  # 쪽마다 공유 카드(11/4) — 이름 카드를 대신 쓰는 경우가 있어 위 뒤에
-    if book_card(site):  # 출간일 책 카드 기간(10/27 B) — 쪽의 og 태그도 이 그림 · 책 제목을 가리킴(render)
+    if book_card(site):  # 출간일 책 카드 기간 — 쪽의 og 태그도 이 그림 · 책 제목을 가리킴(render)
         ui = load("ui.json")
         ptd = ("Pretendard-Light.otf", "Pretendard-SemiBold.otf")
         for lg, sl, out, need in (("ko", site, "og-book.jpg", ("BonMyeongjoKR-Light.ttf", "BonMyeongjoKR-Bold.ttf", *ptd)),
@@ -3969,7 +3849,7 @@ def main():
             d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(stamp(ru_bind(html) if lg == "ru" else fr_bind(html) if lg == "fr" else html, join=True), encoding="utf-8")
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
-    # 사이트맵 lastmod = 쪽별 실제 수정일(11/19 어드민 세션 전달 · 동원 카드 '표 데이터에서 더 받을 칸' — 구글은 lastmod가 '꾸준히, 검증 가능하게' 정확할 때만 씀
+    # 사이트맵 lastmod = 쪽별 실제 수정일(11/19 — 구글은 lastmod가 '꾸준히, 검증 가능하게' 정확할 때만 씀
     # https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap · 전엔 36주소 모두 빌드한 날). 쪽 본문(<main>)의 지문이 바뀐 날만 새 날짜:
     # 지문은 스크립트 · 스타일 · 주소 끝 ?v= 지문을 뺀 <main> 글 — 꾸밈 파일만 바뀐 날은 그대로. 기록은 lastmod.json(저장소에 둠 — 다른 작업 사본 · 다음 빌드가 이어 받음)
     # 견본 · 미리 보기 빌드(IG_TOKEN_FILE · IG_CACHE · SITE_TODAY를 준 빌드 — QA 견본 · 관리 화면 미리 보기)는 읽기만 하고 쓰지 않음(진짜 날짜를 견본 글로 덮지 않게)
@@ -3990,7 +3870,7 @@ def main():
     if not any(os.environ.get(x) for x in ("IG_TOKEN_FILE", "IG_CACHE", "SITE_TODAY")) and lm_new != lm_old:
         lm_path.write_text(json.dumps({"_설명": "사이트맵 lastmod 기록(build.py가 씀 — 쪽 본문 지문이 바뀐 날). 손으로 고치지 않음", "pages": lm_new}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     lm_day = lambda pre, kp: (lm_new.get(f"{pre}/{kp}") or {}).get("date", today)  # noqa: E731
-    # 이미지 사이트맵(12/29 동원 '6 진행') — 사진 페이지의 사진 띠는 화면에 오기 전엔 <img src>가 비어 검색 로봇이 사진 주소를 못 찾음 → 한국어 /photo/ 칸에 주소를 적음
+    # 이미지 사이트맵(12/29) — 사진 페이지의 사진 띠는 화면에 오기 전엔 <img src>가 비어 검색 로봇이 사진 주소를 못 찾음 → 한국어 /photo/ 칸에 주소를 적음
     img_map = "".join(f'<image:image><image:loc>{e(base)}/assets/img/photos/{Path(p_["file"]).stem}.{photo_pick(psrc(p_))[0]}</image:loc></image:image>' for p_ in photos["items"])
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
@@ -3999,7 +3879,7 @@ def main():
                   f'<xhtml:link rel="alternate" hreflang="x-default" href="{e(base)}/{kp}"/></url>'
                   for pre in ("", "/en", "/ja", "/ru", "/es", "/fr") for kp in (f"{k}/" if k else "" for k in PAGES))  # lastmod는 빌드한 날 · x-default는 머리말과 같게(10/27 가5) · 쪽마다(10/31) · 일본어판(11/1)
         + "</urlset>\n", encoding="utf-8")
-    for lg in LANGS:  # 웹 앱 매니페스트(11/3 동원 버튼 "B NAM DONGWON" — 목업 기준/브랜드 시안/홈화면이름시안_v1): 홈 화면 이름은 맨 위 띠 표장과 같은 말 · 세 판 같음,
+    for lg in LANGS:  # 웹 앱 매니페스트(11/3): 홈 화면 이름은 맨 위 띠 표장과 같은 말 · 세 판 같음,
         # 판마다 시작 주소만 그 판 · display는 browser(주소창 · 공유가 그대로인 바로가기 — 앱처럼 감싸지 않음, 담백하게) · 바탕 · 띠 색은 흰 바탕
         pre = f"/{lg}/" if lg in TR else "/"
         man = {"name": "NAM DONGWON", "short_name": "NAM DONGWON", "lang": lg, "dir": "ltr", "id": pre, "start_url": pre, "scope": "/",
@@ -4009,7 +3889,7 @@ def main():
     for lg, xml in feeds(site, base).items():  # RSS(11/3) — 판마다 그 판 맨 위에
         (DOCS / (f"{lg}/feed.xml" if lg in TR else "feed.xml")).write_text(xml, encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages가 파일을 다시 가공하지 않게
-    # 연결 끊김 한 장(11/5 'A') — 서비스 워커는 사이트 맨 위(/sw.js)라야 세 판 모두를 지킴 · 글은 ui.json offline
+    # 연결 끊김 한 장(11/5) — 서비스 워커는 사이트 맨 위(/sw.js)라야 세 판 모두를 지킴 · 글은 ui.json offline
     (DOCS / "sw.js").write_text((SRC / "sw.js").read_text(encoding="utf-8").replace("__TEXT__", json.dumps(load("ui.json")["offline"], ensure_ascii=False)), encoding="utf-8")
     if (CONTENT / "CNAME").exists():  # 도메인을 산 뒤에만 둔다 — docs는 매번 새로 만들어지므로 여기서 옮겨 넣음
         shutil.copy2(CONTENT / "CNAME", DOCS / "CNAME")

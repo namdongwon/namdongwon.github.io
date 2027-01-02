@@ -303,7 +303,7 @@
     "fr": "Soixante poèmes en coréen · 1er novembre 2026 · Kyobo PubPle"
   },
   "lp_contact": {
-    "_설명": "바닥글 링크 쪽지(11/21 동원 \"연락하기도 마우스 오버시 아무것도 안 나온다\") — 메가 메뉴에 칸이 없는 링크의 한 줄",
+    "_설명": "바닥글 링크 쪽지 — 메가 메뉴에 칸이 없는 링크의 한 줄",
     "ko": "메일 주소 — 시 인용 · 출처 · 그 밖의 문의",
     "en": "Email address — quoting the poems, credits and other enquiries",
     "ja": "メールアドレス — 詩の引用・出典などのお問い合わせ",
@@ -842,7 +842,7 @@
     "fr": "Les épisodes apparaîtront ici au fil de leur sortie."
   },
   "ficon_names": {
-    "_설명": "11/18 바닥글 원 아이콘 아래 작은 이름(동원 버튼 \"A 아이콘 아래 작은 이름 (권장)\" — NN/g 아이콘엔 글 이름표) · 인스타그램|유튜브|연락|교보문고 차례",
+    "_설명": "바닥글 원 아이콘 아래 작은 이름(NN/g 아이콘엔 글 이름표) · 인스타그램|유튜브|연락|교보문고 차례",
     "ko": "인스타그램|유튜브|연락|교보문고",
     "en": "Instagram|YouTube|Contact|Kyobo",
     "ja": "Instagram|YouTube|連絡|教保文庫",
