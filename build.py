@@ -2044,7 +2044,7 @@ def render(site, poem, videos, photos, lang="ko"):
     # 문의 폼은 쓰지 않음(10/27) — 연락 칸은 인스타그램 단추 · 메일 · 방명록.
     # 아래 폼은 동의가 한 칸뿐인 옛 꼴이라, 다시 켜려면 동의 두 칸 · 처리방침 1 · 2절부터 맞출 것
     if c["formspree_id"]:
-        raise SystemExit("문의 폼(contact.formspree_id)은 10/27 B로 쓰지 않기로 함 — 다시 켜려면 동의 두 칸(시안 A)과 처리방침 1 · 2절을 먼저 맞출 것")
+        raise SystemExit("문의 폼(contact.formspree_id)은 쓰지 않음 — 다시 켜려면 동의 두 칸과 처리방침 1 · 2절을 먼저 맞출 것")
     endpoint = ""
     # 주소를 긁어 가는 프로그램 대비로 공개 저장소의 원고 · 쪽 원본 어디에도 주소를 한 덩어리로 두지 않음: site.json은 아이디 · 도메인을 나눠 두고,
     # 쪽에는 뒤집은 두 조각(data-u · data-d)과 '@'를 따로 감싼 글만 → main.js가 화면에서 주소와 mailto를 이어 붙임. 찾을 거리 · 구조화 데이터에도 주소는 넣지 않음
