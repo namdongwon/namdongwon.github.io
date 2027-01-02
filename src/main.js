@@ -2923,6 +2923,25 @@
     const calmF = () => H.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calmF() || !("IntersectionObserver" in window)) ffc.classList.add("seen");
     else { const io = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { ffc.classList.add("seen"); io.disconnect(); } }, { threshold: .9 }); io.observe(nm); }
+    const fitLanguages = () => {
+      if (!lsw?.open) return;
+      const list = lsw.querySelector("ul");
+      const edge = top && !top.classList.contains("hide") ? top.offsetHeight : tbH();
+      const room = list.getBoundingClientRect().bottom - Math.max(edge, window.visualViewport?.offsetTop || 0);
+      // 원래 높이를 구할 때 목록 아래의 마우스 이동용 여백은 세지 않는다.
+      const full = list.offsetHeight + (lsw.classList.contains("ls-scroll") ? list.scrollHeight - list.clientHeight : 0);
+      lsw.classList.toggle("ls-scroll", full > room);
+      list.style.maxHeight = full > room ? Math.max(0, Math.floor(room)) + "px" : "";
+    };
+    if (lsw) {
+      lsw.addEventListener("toggle", () => {
+        if (lsw.open) lsw.querySelector("ul").scrollTop = 0;
+        fitLanguages();
+      });
+      addEventListener("resize", fitLanguages);
+      if (window.visualViewport) on(window.visualViewport, "resize", fitLanguages);
+      if (fold && ResizeObserver) new ResizeObserver(fitLanguages).observe(fold);
+    }
     const setSt = o => { st.setAttribute("aria-expanded", String(o)); fold.classList.toggle("open", o); fold.inert = !o; };
     if (st && fold) {
       setSt(false);
@@ -2953,7 +2972,7 @@
     if (nm) nm.addEventListener("click", ev => { ev.preventDefault(); scrollTo({ top: 0, behavior: calmF() ? "auto" : "smooth" }); });
     // 화면 가장자리 흰 안개(.fog)는 먹 푸터 위에선 걷음 — 위 안개는 푸터가 화면 위까지 오면 · 아래 안개는 푸터가 보이면
     let fp = false;
-    const fogs = () => { fp = false; if (dead) return; const r = ffc.getBoundingClientRect(); H.classList.toggle("ff-top", r.top < 120); H.classList.toggle("ff-vis", r.top < innerHeight); if (r.top < innerHeight) H.style.setProperty("--ffh", `${Math.round(r.height)}px`); };
+    const fogs = () => { fp = false; if (dead) return; fitLanguages(); const r = ffc.getBoundingClientRect(); H.classList.toggle("ff-top", r.top < 120); H.classList.toggle("ff-vis", r.top < innerHeight); if (r.top < innerHeight) H.style.setProperty("--ffh", `${Math.round(r.height)}px`); };
     addEventListener("scroll", () => { if (!fp) { fp = true; requestAnimationFrame(fogs); } }, { passive: true });
     fogs();
   }

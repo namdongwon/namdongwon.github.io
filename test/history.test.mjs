@@ -4,6 +4,33 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
 const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+
+test("첫 화면의 옛 질문 주소는 언어와 쿼리만 유지해 연락 페이지로 간다", () => {
+  const build = readFileSync(new URL("../build.py", import.meta.url), "utf8");
+  const block = build.match(/OLD_HASH_JS = \(([\s\S]*?)\nHEAD_JS,/)[1];
+  const route = [...block.matchAll(/^\s*'([^']+)'/gm)]
+    .map(([, s]) => s.replaceAll("\\\\", "\\")).join("");
+  function redirect(pathname, hash, search = "") {
+    const calls = [];
+    runInNewContext(route, { location: { pathname, hash, search, replace: url => calls.push(url) } });
+    return calls;
+  }
+  for (const base of ["/", "/en/", "/ja/", "/ru/", "/es/", "/fr/"]) {
+    const page = readFileSync(new URL("../docs" + base + "contact/index.html", import.meta.url), "utf8");
+    assert.ok(page.includes('id="contact"') && !/id="fq\d+"/.test(page));
+    for (let n = 1; n <= 5; n++) {
+      assert.deepEqual(redirect(base, "#fq" + n), [base + "contact/"]);
+      assert.deepEqual(redirect(base + "index.html", "#fq" + n, "?q=a%23b&x=2"),
+        [base + "contact/?q=a%23b&x=2"]);
+    }
+    assert.deepEqual(redirect(base, "#contact", "?x=1"), [base + "contact/?x=1#contact"]);
+    assert.deepEqual(redirect(base, "#bookcard"), [base + "book/#bookcard"]);
+    assert.deepEqual(redirect(base, "#toc"), [base + "book/"]);
+    assert.deepEqual(redirect(base, "#fq1x"), []);
+    assert.deepEqual(redirect(base + "contact/", "#fq1"), []);
+  }
+});
+
 function part(start, end) {
   const from = main.indexOf(start), to = main.indexOf(end, from);
   assert.ok(from >= 0 && to > from, start);

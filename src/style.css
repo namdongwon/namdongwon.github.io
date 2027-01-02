@@ -1298,7 +1298,7 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
 /* 맨 위 줄 비율에 맞춤: 메뉴 · 연락하기와 같은 12.5 · 600 · 가운데 32 · 지구본은 돋보기와 같은 16 · 선 1.4 · ▾는 글자 가운데에 · 글자와 6px(반 글자) — 바닥글은 그대로 */
 .top .lsw-top summary{gap:6px;margin:0;padding:6px 0;font-weight:600}  /* 600 · 먹(메뉴 · 연락하기와 같은 굵기) */.top .lsw-top{margin-right:-4px}  /* 눈에 보이는 간격(▾ 끝 → 돋보기 선)을 돋보기 선 → 연락하기와 같게 */
 .top .lsw-top .cr{top:-3px}  /* ▾는 바닥글처럼 글자에 붙이고 그림 상자가 3px 내려앉은 것(실측 35)을 글자 가운데(32)로 */
-.top .lsw-top ul{top:calc(100% + 12px);bottom:auto;left:50%;right:auto;transform:translateX(-50%)}  /* 판은 KOR 가운데 아래 */.lsw ul::before{content:"";position:absolute;left:0;right:0;top:100%;height:12px}.top .lsw-top ul::before{top:auto;bottom:100%;height:14px}  /* 11/23 올리면 펼침 — KOR과 판 사이 틈(바닥글 10px 아래 · 맨 위 12px 위)에서 마우스가 빠져 닫히지 않게 다리 */  /* .top을 붙여 바닥글 .lsw ul(뒤에 있음)보다 앞서게 — 같은 우선순위면 bottom이 함께 걸려 판이 납작해졌음 */
+.top .lsw-top ul{top:calc(100% + 12px);bottom:auto;left:50%;right:auto;transform:translateX(-50%)}  /* 판은 KOR 가운데 아래 */.lsw ul::before,.lsw.ls-scroll[open]::before{content:"";position:absolute;left:0;right:0;top:100%;height:12px}.top .lsw-top ul::before{top:auto;bottom:100%;height:14px}  /* 11/23 올리면 펼침 — KOR과 판 사이 틈(바닥글 10px 아래 · 맨 위 12px 위)에서 마우스가 빠져 닫히지 않게 다리 */  /* .top을 붙여 바닥글 .lsw ul(뒤에 있음)보다 앞서게 — 같은 우선순위면 bottom이 함께 걸려 판이 납작해졌음 */
 .mnu .mlang{display:flex;flex-wrap:wrap;gap:8px 12px;margin:30px 0;padding-top:20px;border-top:1px solid var(--line);font:400 13px/1.5 var(--sans)}
 .mnu .mlang .gl{width:16px;height:16px;align-self:center;color:var(--ink)}  /* 언어 줄 표시 — 맨 위 줄 돋보기와 같은 16 */
 .mnu .mlang a,.mnu .mlang span{display:inline;padding:0;font:inherit;color:var(--ink);text-decoration:none}.mnu .mlang [aria-current]{font-weight:600}
@@ -1349,6 +1349,7 @@ html:lang(ja) .pp{--lt:calc(16.5px * var(--fs,1));line-height:2}html:lang(ja) .p
   .js .top .logo,.js:is(:lang(es),:lang(ru)) .top .logo{font-size:9px;letter-spacing:.04em}
   .js .top .sq{width:32px}
   html.js .top .act a.cta{padding:0 6px}
+  html:lang(ja) .cz-3 .cz-rd button{padding-inline:.5em}
 }
 
 /* 12/16 모바일 반응형 — 모바일 메뉴 */
@@ -2518,6 +2519,8 @@ html:not(.js) .gx-fine{max-height:none;opacity:1;visibility:visible;margin-top:1
   #guestbook .gx-bar .cnt{font-size:var(--m-14);color:var(--muted)}
   /* 쓰던 글 되돌리기 — 12.5px · 28px 높이 → 14px · 44px */
   #guestbook .gx-bar .gbback{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:var(--m-14)}
+  html:lang(fr) #guestbook .gx-bar .gbback{white-space:normal}
+  html:lang(fr) #guestbook .gx-bar .gbback svg{flex:none}
   #guestbook.gx .gx-fine .send{height:48px;margin-top:4px;padding:0 22px;border-radius:24px;font-size:var(--m-16)}
 
   /* 안내 · 동의 — 11px 옅은 가운데 글 · 13px 상자 → 14px 진한 회색 · 왼쪽 정렬 · 24px 상자 · 줄 전체 44px */
@@ -3630,6 +3633,9 @@ html:not(.js) .ff-fold{display:none}  /* 설정 단추는 스크립트가 있어
 html:not(.js) .ff-st,html:not(.js) .ff-st+.ff-vr{display:none}
 .foot .colo.ff .lng{margin:0}
 .foot .colo.ff .lsw summary{color:var(--muted)}
+.foot .lsw.ls-scroll ul{overflow-y:auto;overscroll-behavior:contain}
+.foot .lsw.ls-scroll ul::before{content:none}
+.foot .lsw.ls-scroll[open]::before{top:auto;bottom:100%}
 .foot .colo.ff .lsw ul{left:auto;right:0;background:var(--bg);border-color:var(--rule)}  /* 오른쪽 끝에 맞춰 위로 — 화면 밖으로 나가지 않게 */
 @media (min-width:768px){
   .foot .colo.ff{min-height:max(100vh,680px)}

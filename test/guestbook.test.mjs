@@ -112,6 +112,32 @@ test("한도에서 가운데 입력을 잘라낸 뒤 초안이 화면의 글과 
   assert.equal(storage.has("gb-draft"), false);
 });
 
+test("프랑스어 방명록은 한 글자를 지워도 글자 수와 되돌리기 단추가 도구 줄 안에서 줄바꿈된다", () => {
+  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../docs/fr/guestbook/index.html", import.meta.url), "utf8");
+  const label = page.match(/"gb_undo":\s*"([^"]+)"/)[1];
+  const button = Object.assign(new EventTarget(), { lastChild: {} });
+  const ta = Object.assign(new EventTarget(), { value: "a".repeat(150), getAttribute: () => "150" });
+  const count = {};
+  runInNewContext(section(main, 'const DK = "gb-draft"', "let waitingToOpenComposer"), {
+    gbTa: ta, gbf: new EventTarget(), gbCnt: { before() {}, querySelector: () => count },
+    gbMsg: { classList: { contains: () => false } }, gxPill: null, H: { lang: "fr" },
+    document: { createElement: tag => tag === "button" ? button : { appendChild() {} } },
+    localStorage: { getItem: () => null, setItem() {} }, uiText: key => key === "gb_undo" ? label : "",
+  });
+  ta.value = ta.value.slice(1);
+  ta.dispatchEvent(new Event("input"));
+  assert.equal(count.textContent, "149");
+  assert.equal(button.hidden, false);
+  assert.equal(button.lastChild.textContent, label);
+  const mobile = section(css, "main>#guestbook.gx{padding-left:var(--mpad-l)", "#guestbook.gx .gx-fine .send");
+  assert.ok(mobile.includes("html:lang(fr) #guestbook .gx-bar .gbback{white-space:normal}"));
+  assert.ok(mobile.includes("html:lang(fr) #guestbook .gx-bar .gbback svg{flex:none}"));
+  const height = mobile.match(/#guestbook \.gx-bar\{height:([^;]+)/)[1];
+  assert.ok(mobile.includes("textarea{height:calc(100% - " + height + ")"));
+});
+
 // 12/30 — 보내는 중 떠나거나 답이 늦어도 지우기 열쇠가 남는다
 function publisher(request, storage = new Map()) {
   const localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) };

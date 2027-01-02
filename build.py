@@ -37,8 +37,8 @@ SRC = HERE / "src"
 DOCS = HERE / "docs"
 ASSETS = DOCS / "assets"
 def _poem_dir():
-    # 시집 작업 폴더(본명조 원본 글꼴 자리) — 12/9 03:1x 시집 폴더가 ~/Downloads/남동원 시집 → ~/작업/시집(새 저장소)으로 옮겨져 글꼴을 못 찾던 것
-    # (어드민 세션 알림): 새 자리의 1집 폴더 → 새 자리 전체 → 옛 자리 차례로, 있는 곳을 씀
+    # 본명조 원본은 시집 폴더에서 찾는다.
+    # 첫 권 폴더, 시집 폴더, 이전 위치 순으로 확인한다.
     new = Path.home() / "작업/시집"
     one = sorted(p for p in new.iterdir() if p.is_dir() and unicodedata.normalize("NFC", p.name).startswith("[1집]")) if new.is_dir() else []
     for p in (*one, new, Path.home() / "Downloads/남동원 시집"):
@@ -886,8 +886,9 @@ HEAD_JS, HEAD_JS_PLAIN = HEAD_JS.replace("__CIN__", STAG_JS + CUR_EARLY), HEAD_J
 OLD_HASH_JS = ('(function(){var h=location.hash.slice(1),m=location.pathname.match(/^(\\/(?:en|ja|ru|es|fr)\\/|\\/)(?:index\\.html)?$/);if(!h||!m)return;'
                # 사라진 시집 칸은 그 판의 첫 장면으로 보내고, 표지로 가는 #bookcard는 유지한다.
                'if(/^(poem|toc|palette|mline|[ltn]\\d+)$/.test(h)){location.replace(m[1]+"book/"+location.search);return}'
+               'if(/^fq\\d+$/.test(h)){location.replace(m[1]+"contact/"+location.search);return}'
                'var R=[[/^bookcard$/,"book/"],[/^(photo|posts|p\\d+|v-[\\w-]+-\\d+)$/,"photo/"],[/^video$/,"video/"],[/^(music|mu\\d+)$/,"music/"],'
-               '[/^(contact|fq\\d+)$/,"contact/"],[/^guestbook$/,"guestbook/"],[/^rococo$/,"rococo/"]];'
+               '[/^contact$/,"contact/"],[/^guestbook$/,"guestbook/"],[/^rococo$/,"rococo/"]];'
                'for(var i=0;i<R.length;i++)if(R[i][0].test(h)){location.replace(m[1]+R[i][1]+location.search+"#"+h);return}})();')
 HEAD_JS, HEAD_JS_PLAIN = (x.replace("<script>(function(){var H=", "<script>" + OLD_HASH_JS + "(function(){var H=", 1) for x in (HEAD_JS, HEAD_JS_PLAIN))
 # 페이지 이어 받기(11/21 — Hotwire Turbo): 1단계는 소개 · 시집(여섯 판)만 — 그 사이를 오가면 body만 갈아 끼움(새 페이지를 받으면 크롬이
@@ -3611,6 +3612,15 @@ def main():
     poem = (CONTENT / site["poem"]["file"]).read_text(encoding="utf-8")
     base = site["base_url"].rstrip("/")
 
+    # 같은 파일에 작업 메모가 섞이면 기존 결과를 비우기 전에 알린다.
+    rc_dir = CONTENT / "img/rococo"
+    notice = rc_dir / "출처.txt"
+    credit = None
+    if notice.is_file() and not notice.is_symlink():
+        credit = notice.read_text(encoding="utf-8")
+        if credit.strip() != "로코코 앱 화면 캡처":
+            raise SystemExit("로코코 화면의 공개 출처 문구를 확인해 주세요.")
+
     # docs/를 새로 만든다(옛 결과는 지운다 — docs는 빌드 결과라 원본이 아님). 줄인 글꼴·미리보기 그림은 원본을 못 찾을 때를 위해 먼저 옮겨 둔다
     keep = {}
     for f in [*(ASSETS / "fonts").glob("*.woff2"),
@@ -3773,14 +3783,25 @@ def main():
     print(f"러시아어판 글꼴에 남긴 글자 {len(set(text_ru))}자")
 
 
-    if (CONTENT / "img/rococo-icon.png").exists():  # 로코코 앱 아이콘(11/15 — 메뉴 펼침 칸 · 원본 ~/작업/로코코/artrococo/brand · content/img/rococo-출처.txt)
+    if (CONTENT / "img/rococo-icon.png").exists():  # 메뉴용 로코코 아이콘
         (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-icon.png", ASSETS / "img/rococo-icon.png")
     (ASSETS / "img").mkdir(parents=True, exist_ok=True); shutil.copy2(CONTENT / "img/rococo-app.png", ASSETS / "img/rococo-app.png")  # 12/14 새 앱 아이콘(로코코 페이지)
     for src_, dst_ in ((CONTENT / "music", ASSETS / "music"), (CONTENT / "img/music", ASSETS / "img/music")):  # 음악(11/17) — 소리 파일 · 표지
         if src_.is_dir():
             shutil.copytree(src_, dst_, dirs_exist_ok=True)
-    if (CONTENT / "img/rococo").is_dir():  # 로코코 화면 캡처(rococo.json features[].shot — 생기면)
-        shutil.copytree(CONTENT / "img/rococo", ASSETS / "img/rococo", dirs_exist_ok=True)
+    # 로코코는 원고에 연결된 화면과 공개 출처만 옮긴다.
+    if rc_dir.is_dir() and (CONTENT / "rococo.json").is_file():
+        rc = load("rococo.json")
+        shots = {rc.get("shot_home"), *(f.get("shot") for f in rc.get("features") or [])}
+        rc_out = ASSETS / "img/rococo"
+        rc_out.mkdir(parents=True, exist_ok=True)
+        for shot in rc_dir.iterdir():
+            if not shot.is_file() or shot.is_symlink():
+                continue
+            if shot.name in shots and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.(?:webp|jpg|jpeg|png)", shot.name):
+                shutil.copy2(shot, rc_out / shot.name)
+        if credit:
+            (rc_out / notice.name).write_text(credit, encoding="utf-8")
     # 글꼴 라이선스 전문은 글꼴 옆에 함께 둔다(OFL·GPL 조건)
     for lic in sorted((CONTENT / "licenses").glob("*.txt")):
         shutil.copy2(lic, ASSETS / "fonts" / lic.name)

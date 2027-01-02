@@ -11,3 +11,5 @@ __pycache__/
 *_login*
 *_sessions*
 *.log
+# 공개 사진 목록과 별도로 보관하는 선별 기록
+/content/photo_pick.json
