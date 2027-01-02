@@ -1,5 +1,5 @@
 {
-  "_설명": "로코코 소개 페이지(/rococo/ — 11/15 동원 'D 큰 한 줄 · 좌우 번갈아' · 기획 기준/로코코 소개 페이지 기획_v1.md). status 하나로 단추가 바뀜: preparing(웹 공개 전 — 단추 대신 '곧 열려요' 글자) · web(artrococo.com 링크) · beta(+ beta 링크) · launched(+ stores 배지 — 값이 생긴 쪽만). 문구는 로코코 저장소 정한 것.md의 확정 문구 그대로(한 · 영 · 일) · 러 · 서 · 프는 Claude 옮김. 화면은 11/15 동원 \"화면 준비중 뭐 이런거로 대체 … 구조가 더 중요\" → features마다 shot 칸(assets/img/rococo/ 아래 파일 이름 — 비면 '화면 준비 중' 자리) · 실제 캡처가 생기면 content/img/rococo/에 넣고 shot에 이름만 · 12/8 시안 A '고정 폰'(동원 '로코코는 A로 하자' — 기준/브랜드 시안/로코코소개시안_v2/A_고정폰): 슬로건 '볼 전시는 찾고, 본 전시는 남겨요'(로코코 11/18 슬로건 · 한 · 영 · 일은 로코코 앱 원문) · 기능 다섯(k = 폰 옆 짧은 이름 · tags = 꼬리표 · shot = content/img/rococo/ 캡처) · how · trust · end · pop은 시안 A 문구",
+  "_설명": "로코코 소개 페이지(/rococo/) 원고. status 값에 따라 단추가 바뀜(build.py). features의 shot 칸은 assets/img/rococo/ 아래 파일 이름(비면 '화면 준비 중' 자리 — 캡처는 content/img/rococo/에 넣고 shot에 이름만) · k = 폰 옆 짧은 이름 · tags = 꼬리표",
   "status": "preparing",
   "url": "https://artrococo.com",
   "url_lang": {

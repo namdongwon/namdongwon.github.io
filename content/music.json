@@ -1,5 +1,5 @@
 {
-  "_설명": "음악 페이지(/music/ — 11/17 동원 \"GNB에 음악 페이지도 하나 넣자 나 수노를 통해서 음악도 만들어볼 거야\" → 목업 기준/브랜드 시안/음악페이지시안_v1 'A 목록 + 재생 줄' · 11/17 동원 \"이런 거 쓰지말고 뭐 몇년도 앨범이다 이런 거 말해야지\" → 만든 도구 문구는 쪽에 쓰지 않고 앨범 꼴(애플 뮤직 앨범 페이지 짜임: 갈래 · 해 → 앨범 이름 → 이름 → 곡 목록 → 발매일 · 곡 수, 길이)). albums: 앨범마다 id · title(문자 또는 말마다) · kind(album · ep · single) · date(발매일 YYYY-MM-DD) · cover(content/img/music/ 파일 — 비면 회색 칸) — 새 앨범이 위. items: 곡마다 id · title · album(앨범 id — 비면 그 곡 하나로 싱글) · no(앨범 안 차례) · date · file(content/music/ · m4a) · lyrics(빈 줄 = 연) · from_poem(시 제목) · cover(곡 표지 — 비면 앨범 표지) · status(public · draft). 칸 정의는 같은 폴더 '음악 칸 정의_v1.md'",
+  "_설명": "음악 페이지(/music/) — 앨범 꼴(애플 뮤직 앨범 페이지 짜임: 갈래 · 해 → 앨범 이름 → 이름 → 곡 목록 → 발매일 · 곡 수, 길이) · 만든 도구 문구는 쪽에 쓰지 않음. albums: 앨범마다 id · title(문자 또는 말마다) · kind(album · ep · single) · date(발매일 YYYY-MM-DD) · cover(content/img/music/ 파일 — 비면 회색 칸) — 새 앨범이 위. items: 곡마다 id · title · album(앨범 id — 비면 그 곡 하나로 싱글) · no(앨범 안 차례) · date · file(content/music/ · m4a) · lyrics(빈 줄 = 연) · from_poem(시 제목) · cover(곡 표지 — 비면 앨범 표지) · status(public · draft). 칸 정의는 같은 폴더 '음악 칸 정의_v1.md'",
   "kicker": {
     "ko": "음악 · MUSIC",
     "en": "MUSIC",
